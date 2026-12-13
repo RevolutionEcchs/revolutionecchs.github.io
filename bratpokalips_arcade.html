@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BRATPOKALIPS // HD-2D Pixel Arcade</title>
 <style>
 *{box-sizing:border-box;font-family:'Courier New',monospace}body{margin:0;background:#07080e;color:#fff;padding:10px}
@@ -22,6 +22,60 @@ canvas{width:100%;max-width:980px;height:360px;display:block;margin:0 auto 8px;b
 <button class="btn c" onclick="buyPawn('CHASSIS')">ANTHRO-PC SHELL [450]</button>
 <button class="btn" onclick="buyPawn('BOOK')">RESCUE BOOK + COFFEE [200]</button>
 <span id="pawnMsg" style="color:#39ff14;font-size:.78rem">Walk into SHEETSTAIN PAWN ([F]) or trade anytime!</span></div>
+<div id="skannerzBar" class="bar" style="border-color:#00f0ff;background:#0f1629">
+<strong style="color:#00f0ff">[P-O-X / SKANNERZ WORLD SPAWNER]</strong>
+<input id="scanSeed" type="text" placeholder="Paste UPC (012345678905), URL, or QR text..." style="background:#07080e;color:#39ff14;border:1px solid #00f0ff;padding:5px 8px;min-width:250px;font-family:monospace;font-size:.78rem" value="049000028911">
+<select id="scanKind" style="background:#07080e;color:#ffb000;border:1px solid #ffb000;padding:5px 6px;font-family:monospace;font-size:.78rem">
+<option value="">AUTO (UPC/URL/QR)</option>
+<option value="MOB">FORCE MOB</option>
+<option value="NPC">FORCE NPC</option>
+<option value="OBJECT">FORCE OBJECT</option>
+</select>
+<button class="btn c" onclick="spawnFromScan()">SCAN &amp; SPAWN</button>
+<button class="btn p" onclick="captureScannedMob()">CAPTURE PET (&lt;35% HP)</button>
+<a class="btn a" href="./assets/bratpokalips_ring_pet_prototype.html">ANTHRO-PC RING PET</a>
+<span id="scanMsg" style="color:#00f0ff;font-size:.78rem;width:100%">Ready: Scan any barcode, URL, or QR payload to compile a 15-field P-O-X entity!</span>
+</div>
+<script src="./assets/bratpokalips_skannerz_pox_engine.js"></script>
+<script>
+window.scannedEntities = window.scannedEntities || [];
+function spawnFromScan() {
+if (!window.BratpokalipsSpawner) return;
+const raw = document.getElementById('scanSeed').value || 'REVOLUTIONECCHS';
+const kind = document.getElementById('scanKind').value || null;
+const ent = window.BratpokalipsSpawner.compileWorldEntity(raw, kind);
+const spawnX = (typeof p !== 'undefined' ? p.x + 140 : 320);
+const spawnY = (typeof p !== 'undefined' ? p.y : 270);
+if (ent.entity_kind === 'MOB' && typeof foes !== 'undefined') {
+  foes.push({
+    x: spawnX, y: spawnY, hp: ent.stats.hp, max: ent.stats.hp,
+    n: ent.name + ' [LV.' + ent.level + ']',
+    scanned: ent
+  });
+} else {
+  window.scannedEntities.push({ x: spawnX, y: spawnY, ent: ent });
+}
+document.getElementById('scanMsg').textContent =
+  '[' + ent.source_type + ' -> ' + ent.entity_kind + '] ' + ent.name +
+  ' | TRIBE: ' + ent.tribe + ' | CHASSIS: ' + ent.pox_chassis.head + ' + ' +
+  ent.pox_chassis.torso + ' + ' + ent.pox_chassis.limbs + ' (' + ent.seed_hex + ')';
+}
+function captureScannedMob() {
+const msg = document.getElementById('scanMsg');
+if (typeof foes === 'undefined') return;
+const idx = foes.findIndex(f => f.scanned && f.hp > 0 && (f.hp / f.max) <= 0.35);
+if (idx === -1) {
+  msg.textContent = 'Weaken a scanned MOB below 35% HP with [SPACE] or [1] Materia Bolt first!';
+  return;
+}
+const caught = foes.splice(idx, 1)[0];
+if (typeof squad !== 'undefined' && squad.length < 6) {
+  squad.push({ n: caught.scanned.name, c: caught.scanned.palette_16bit.primary, ox: -38 * squad.length, oy: (squad.length % 2 ? 16 : -16) });
+}
+if (typeof score !== 'undefined') score += 750;
+msg.textContent = 'CAPTURED ' + caught.scanned.name + ' (' + caught.scanned.seed_hex + ') -> Joined Anthro-PC Squad (+750 PTS)!';
+}
+</script>
 <script>
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let room='STREET',camX=0,score=0,hp=100,books=1,matLvl=1,shellIdx=0,atkT=0,visorT=0,superT=0,tick=0,keys={};
