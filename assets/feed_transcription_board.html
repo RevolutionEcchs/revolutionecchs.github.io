@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" data-lens="grimoire">
 <head>
   <meta charset="UTF-8" />
@@ -99,5 +99,112 @@
     }
     render();
   </script>
+<div id="stickam-lowbw-relay" style="max-width:960px;margin:14px auto;padding:12px 16px;border:2px solid currentColor;font-family:monospace;">
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px;">
+  <strong>USERPLANE / STICKAM LOW-BANDWIDTH RELAY (0-VIDEO STREAM MODE)</strong>
+  <span id="relayStatus" style="font-size:0.8rem;font-weight:bold;">READY // NO HEAVY VIDEO PLAYER LOADED</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+  <button type="button" id="btnAutoResolve" style="padding:6px 10px;font-family:inherit;font-weight:bold;cursor:pointer;">1. AUTO-FETCH METADATA &amp; THUMB (NOEMBED)</button>
+  <button type="button" id="btnLiveMicCaption" style="padding:6px 10px;font-family:inherit;font-weight:bold;cursor:pointer;">2. START LIVE STREAM / MIC CAPTIONING</button>
+  <button type="button" id="btnAudioOnlyLink" style="padding:6px 10px;font-family:inherit;font-weight:bold;cursor:pointer;">3. OPEN LOW-BW AUDIO / POPOUT RELAY</button>
+</div>
+<div id="relayCard" style="display:none;border-top:1px dashed currentColor;padding-top:8px;gap:12px;align-items:center;">
+  <img id="relayThumb" alt="1-FPS Low-Bandwidth Frame" style="width:120px;height:68px;object-fit:cover;border:1px solid currentColor;filter:contrast(1.15);">
+  <div style="flex:1;min-width:220px;">
+    <div id="relayMeta" style="font-weight:bold;"></div>
+    <div id="relayLiveTranscript" style="font-size:0.85rem;margin-top:4px;opacity:0.9;">Waiting for live caption stream...</div>
+  </div>
+</div>
+</div>
+<script>
+(function(){
+const inputs = Array.from(document.querySelectorAll('input[type="text"], input:not([type])'));
+const textarea = document.querySelector('textarea');
+const urlInput = inputs.find(i => /paste|url|tiktok|youtube/i.test(i.placeholder || ''));
+const titleInput = inputs.find(i => /title|stream/i.test(i.placeholder || ''));
+const creatorInput = inputs.find(i => /creator|@/i.test(i.placeholder || ''));
+const statusEl = document.getElementById('relayStatus');
+const cardEl = document.getElementById('relayCard');
+const thumbEl = document.getElementById('relayThumb');
+const metaEl = document.getElementById('relayMeta');
+const liveTxEl = document.getElementById('relayLiveTranscript');
+
+async function resolveStreamMeta() {
+  const rawUrl = (urlInput && urlInput.value.trim()) || '';
+  if (!rawUrl) { statusEl.textContent = 'PASTE A STREAM OR VIDEO URL FIRST'; return; }
+  statusEl.textContent = 'FETCHING LOW-BW METADATA...';
+  cardEl.style.display = 'flex';
+  try {
+    const res = await fetch('https://noembed.com' + encodeURIComponent(rawUrl));
+    const data = await res.json();
+    if (data.title && titleInput && !titleInput.value) titleInput.value = data.title;
+    if (data.author_name && creatorInput && !creatorInput.value) creatorInput.value = data.author_name;
+    if (data.thumbnail_url) { thumbEl.src = data.thumbnail_url; thumbEl.style.display = 'block'; }
+    else { thumbEl.style.display = 'none'; }
+    metaEl.textContent = (data.provider_name || 'STREAM').toUpperCase() + ' // ' + (data.title || rawUrl) + (data.author_name ? ' (' + data.author_name + ')' : '');
+    statusEl.textContent = 'LOCKED // 1-FRAME PREVIEW + METADATA READY';
+    if (textarea && !textarea.value) {
+      textarea.value = '[' + (data.provider_name || 'LIVE').toUpperCase() + '] ' + (data.title || rawUrl) + ' — ';
+    }
+  } catch (e) {
+    metaEl.textContent = 'DIRECT RELAY: ' + rawUrl;
+    statusEl.textContent = 'DIRECT RELAY MODE (CORS FALLBACK)';
+  }
+}
+
+if (urlInput) {
+  urlInput.addEventListener('change', resolveStreamMeta);
+  urlInput.addEventListener('paste', () => setTimeout(resolveStreamMeta, 120));
+}
+document.getElementById('btnAutoResolve').addEventListener('click', resolveStreamMeta);
+
+let recog = null, listening = false;
+document.getElementById('btnLiveMicCaption').addEventListener('click', function(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    statusEl.textContent = 'BROWSER SPEECH API UNAVAILABLE — PASTE CAPTIONS BELOW';
+    return;
+  }
+  if (listening && recog) {
+    recog.stop(); listening = false;
+    this.textContent = '2. START LIVE STREAM / MIC CAPTIONING';
+    statusEl.textContent = 'CAPTION RELAY PAUSED';
+    return;
+  }
+  recog = new SR();
+  recog.continuous = true;
+  recog.interimResults = true;
+  recog.onresult = (ev) => {
+    let finalChunk = '', interimChunk = '';
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      const t = ev.results[i][0].transcript;
+      if (ev.results[i].isFinal) finalChunk += t + ' ';
+      else interimChunk += t;
+    }
+    cardEl.style.display = 'flex';
+    liveTxEl.textContent = 'LIVE CAPTION: ' + (finalChunk || interimChunk);
+    if (finalChunk && textarea) {
+      textarea.value += (textarea.value && !textarea.value.endsWith(' ') ? ' ' : '') + finalChunk.trim();
+    }
+  };
+  recog.start();
+  listening = true;
+  this.textContent = '2. STOP LIVE CAPTIONING';
+  statusEl.textContent = 'STREAMING LIVE TRANSCRIPT -> NOREA QUEUE';
+});
+
+document.getElementById('btnAudioOnlyLink').addEventListener('click', function(){
+  const rawUrl = (urlInput && urlInput.value.trim()) || '';
+  const ytMatch = rawUrl.match(/(?:v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  if (ytMatch) {
+    window.open('https://youtube-nocookie.com' + ytMatch[1] + '?autoplay=1&controls=1&modestbranding=1', 'norea_lowbw_relay', 'width=360,height=210');
+    statusEl.textContent = 'OPENED 360x210 LOW-BW POPOUT RELAY';
+  } else if (rawUrl) {
+    window.open(rawUrl, 'norea_lowbw_relay', 'width=420,height=320');
+  }
+});
+})();
+</script>
 </body>
 </html>
