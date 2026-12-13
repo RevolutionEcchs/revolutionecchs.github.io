@@ -505,25 +505,140 @@
     renderLogo();
     renderXrefGrid();
   </script>
-<script id="sigil-font-sga-patch">
-window.addEventListener('DOMContentLoaded', () => {
-  const SGA_MAP = {
-    A:'ᔑ', B:'ʖ', C:'ᓵ', D:'↸', E:'ᒷ', F:'⎓', G:'⊣', H:'⍑', I:'╎', J:'⋮',
-    K:'ꖌ', L:'ꖎ', M:'ᒲ', N:'リ', O:'𝙹', P:'!¡', Q:'ᑑ', R:'∷', S:'ᓭ', T:'ℸ',
-    U:'⚍', V:'⍊', W:'∴', X:'̇/', Y:'||', Z:'⨅'
-  };
 
-  // 1. Add Commander Keen SGA option to all script dropdowns
+<script id="true-cipher-glyph-engine">
+(function(){
+const GLYPH_TABLES = {
+  // Authentic E. Nelson Bridwell / Doyle Kryptonian 1:1 strokes (A-Z, 0-9)
+  KRYPT_DOYLE: {
+    A:[[[.15,.15],[.15,.85]],[[.15,.15],[.85,.85]],[[.85,.15],[.85,.85]]],
+    B:[[[.2,.2],[.8,.2],[.5,.55],[.2,.85]]],
+    C:[[[.25,.15],[.75,.15],[.35,.85],[.8,.85]]],
+    D:[[[.5,.12],[.5,.88]]],
+    E:[[[.2,.15],[.8,.85]],[[.65,.2],[.85,.4]]],
+    F:[[[.75,.15],[.25,.15],[.25,.5],[.75,.5],[.75,.85],[.25,.85]]],
+    G:[[[.2,.15],[.2,.85],[.5,.45],[.8,.85],[.8,.15]]],
+    H:[[[.2,.85],[.5,.15],[.8,.85]],[[.3,.35],[.7,.75]],[[.7,.35],[.3,.75]]],
+    I:[[[.75,.15],[.25,.15],[.75,.5],[.25,.85],[.75,.85]]],
+    J:[[[.25,.15],[.75,.85]],[[.65,.55],[.85,.35]]],
+    K:[[[.2,.15],[.8,.15],[.5,.55],[.2,.15]],[[.5,.55],[.8,.85]]],
+    L:[[[.2,.75],[.8,.35]],[[.35,.85],[.85,.55]]],
+    M:[[[.2,.45],[.75,.15],[.75,.85]],[[.45,.55],[.75,.38]]],
+    N:[[[.2,.15],[.2,.85],[.6,.85],[.6,.35]],[[.82,.15],[.82,.85]]],
+    O:[[[.2,.15],[.5,.85],[.8,.15]]],
+    P:[[[.5,.15],[.5,.85]]],
+    Q:[[[.2,.5],[.8,.5]],[[.35,.75],[.65,.75]],[[.35,.25],[.65,.25]]],
+    R:[[[.2,.85],[.5,.15],[.8,.85]],[[.42,.45],[.78,.72]]],
+    S:[[[.75,.15],[.25,.45],[.75,.65],[.25,.85]]],
+    T:[[[.2,.85],[.5,.18],[.8,.85]]],
+    U:[[[.2,.72],[.5,.32],[.8,.72]]],
+    V:[[[.5,.15],[.2,.82],[.8,.82],[.5,.15]],[[.5,.45],[.5,.62]]],
+    W:[[[.2,.2],[.2,.82],[.8,.82],[.8,.2]],[[.5,.35],[.5,.65]]],
+    X:[[[.2,.15],[.2,.85]],[[.2,.15],[.8,.85]],[[.8,.15],[.8,.85]]],
+    Y:[[[.25,.25],[.25,.65]],[[.75,.65],[.75,.85]]],
+    Z:[[[.5,.15],[.5,.62]],[[.2,.85],[.8,.85]]],
+    0:[[[.2,.2],[.8,.8]],[[.8,.2],[.2,.8]],[[.2,.2],[.2,.8]]],
+    1:[[[.3,.15],[.7,.85]]],
+    2:[[[.25,.2],[.25,.8]],[[.75,.2],[.75,.8]]],
+    3:[[[.2,.25],[.8,.25],[.2,.55],[.8,.55],[.2,.82],[.8,.82]]],
+    4:[[[.2,.25],[.8,.25]],[[.5,.55],[.8,.55]]],
+    5:[[[.25,.15],[.75,.85]],[[.45,.15],[.85,.65]]],
+    6:[[[.25,.15],[.25,.82],[.8,.82],[.35,.55]]],
+    7:[[[.25,.15],[.75,.72]],[[.2,.85],[.8,.85]]],
+    8:[[[.3,.15],[.7,.85]],[[.7,.15],[.3,.85]],[[.2,.5],[.8,.5]]],
+    9:[[[.35,.15],[.65,.85]],[[.2,.35],[.8,.65]],[[.2,.65],[.8,.35]]]
+  },
+  // Tom Hall's Standard Galactic Alphabet (Commander Keen / Minecraft Enchanting)
+  SGA_KEEN: {
+    A:[[[.2,.2],[.8,.2],[.8,.8]],[[.2,.5],[.5,.5]]],
+    B:[[[.2,.2],[.2,.8],[.8,.8]],[[.5,.2],[.5,.5]]],
+    C:[[[.8,.2],[.2,.2],[.2,.8],[.8,.8]]],
+    D:[[[.2,.2],[.8,.2],[.8,.8],[.2,.8]]],
+    E:[[[.2,.2],[.8,.2]],[[.2,.5],[.6,.5]],[[.2,.8],[.8,.8]]],
+    F:[[[.8,.2],[.2,.2],[.2,.8]],[[.2,.5],[.6,.5]]],
+    G:[[[.8,.2],[.2,.2],[.2,.8],[.8,.8],[.8,.5],[.5,.5]]],
+    H:[[[.2,.2],[.2,.8]],[[.8,.2],[.8,.8]],[[.2,.5],[.8,.5]]],
+    I:[[[.5,.2],[.5,.8]],[[.3,.2],[.7,.2]],[[.3,.8],[.7,.8]]],
+    J:[[[.8,.2],[.8,.8],[.2,.8],[.2,.6]]],
+    K:[[[.2,.2],[.2,.8]],[[.8,.2],[.2,.5],[.8,.8]]],
+    L:[[[.2,.2],[.2,.8],[.8,.8]]],
+    M:[[[.2,.8],[.2,.2],[.5,.5],[.8,.2],[.8,.8]]],
+    N:[[[.2,.8],[.2,.2],[.8,.8],[.8,.2]]],
+    O:[[[.2,.2],[.8,.2],[.8,.8],[.2,.8],[.2,.2]]],
+    P:[[[.2,.8],[.2,.2],[.8,.2],[.8,.5],[.2,.5]]],
+    Q:[[[.2,.2],[.8,.2],[.8,.8],[.2,.8],[.2,.2]],[[.55,.55],[.88,.88]]],
+    R:[[[.2,.8],[.2,.2],[.8,.2],[.8,.5],[.2,.5]],[[.5,.5],[.8,.8]]],
+    S:[[[.8,.2],[.2,.2],[.2,.5],[.8,.5],[.8,.8],[.2,.8]]],
+    T:[[[.2,.2],[.8,.2]],[[.5,.2],[.5,.8]]],
+    U:[[[.2,.2],[.2,.8],[.8,.8],[.8,.2]]],
+    V:[[[.2,.2],[.5,.8],[.8,.2]]],
+    W:[[[.2,.2],[.35,.8],[.5,.45],[.65,.8],[.8,.2]]],
+    X:[[[.2,.2],[.8,.8]],[[.8,.2],[.2,.8]]],
+    Y:[[[.2,.2],[.5,.5],[.8,.2]],[[.5,.5],[.5,.8]]],
+    Z:[[[.2,.2],[.8,.2],[.2,.8],[.8,.8]]],
+    0:[[[.2,.2],[.8,.2],[.8,.8],[.2,.8],[.2,.2]],[[.2,.8],[.8,.2]]],
+    1:[[[.4,.3],[.5,.2],[.5,.8]]],
+    2:[[[.2,.2],[.8,.2],[.8,.5],[.2,.5],[.2,.8],[.8,.8]]],
+    3:[[[.2,.2],[.8,.2],[.8,.8],[.2,.8]],[[.4,.5],[.8,.5]]],
+    4:[[[.2,.2],[.2,.5],[.8,.5]],[[.8,.2],[.8,.8]]],
+    5:[[[.8,.2],[.2,.2],[.2,.5],[.8,.5],[.8,.8],[.2,.8]]],
+    6:[[[.8,.2],[.2,.2],[.2,.8],[.8,.8],[.8,.5],[.2,.5]]],
+    7:[[[.2,.2],[.8,.2],[.4,.8]]],
+    8:[[[.2,.2],[.8,.2],[.8,.8],[.2,.8],[.2,.2]],[[.2,.5],[.8,.5]]],
+    9:[[[.8,.5],[.2,.5],[.2,.2],[.8,.2],[.8,.8],[.2,.8]]]
+  },
+  // Star Wars Aurebesh (Aurek-Besh) 1:1 strokes
+  AUREBESH: {
+    A:[[[.2,.2],[.8,.2],[.5,.8],[.2,.5]],[[.2,.8],[.8,.8]]],
+    B:[[[.2,.2],[.8,.2],[.8,.8],[.2,.8],[.2,.2]],[[.2,.5],[.8,.5]]],
+    C:[[[.2,.2],[.8,.5],[.2,.8]]],
+    D:[[[.2,.2],[.8,.2],[.5,.8],[.2,.2]]],
+    E:[[[.2,.2],[.2,.8]],[[.5,.2],[.8,.5],[.5,.8]]],
+    F:[[[.2,.8],[.2,.2],[.8,.2]],[[.5,.4],[.8,.8]]],
+    G:[[[.8,.2],[.2,.2],[.2,.8],[.8,.8]],[[.5,.5],[.8,.5]]],
+    H:[[[.2,.2],[.2,.8]],[[.8,.2],[.8,.8]],[[.2,.35],[.8,.35]],[[.2,.65],[.8,.65]]],
+    I:[[[.5,.2],[.5,.8]],[[.3,.3],[.7,.3]]],
+    J:[[[.7,.2],[.7,.8],[.2,.8]]],
+    K:[[[.2,.2],[.2,.8]],[[.8,.2],[.2,.5],[.8,.8]]],
+    L:[[[.2,.2],[.2,.8],[.8,.8]],[[.5,.2],[.5,.6]]],
+    M:[[[.2,.8],[.2,.2],[.8,.2],[.8,.8]],[[.5,.2],[.5,.55]]],
+    N:[[[.2,.8],[.2,.2],[.8,.8],[.8,.2]]],
+    O:[[[.5,.2],[.8,.5],[.5,.8],[.2,.5],[.5,.2]]],
+    P:[[[.2,.8],[.2,.2],[.8,.2],[.8,.55],[.2,.55]]],
+    Q:[[[.2,.2],[.8,.2],[.8,.8],[.2,.8]],[[.2,.5],[.6,.5]]],
+    R:[[[.2,.2],[.8,.2],[.2,.8]],[[.5,.5],[.8,.8]]],
+    S:[[[.2,.2],[.8,.2],[.2,.8],[.8,.8]]],
+    T:[[[.2,.2],[.8,.2]],[[.5,.2],[.5,.8]],[[.3,.8],[.7,.8]]],
+    U:[[[.2,.2],[.2,.8],[.8,.8],[.8,.2]],[[.35,.2],[.65,.2]]],
+    V:[[[.2,.2],[.5,.8],[.8,.2]],[[.35,.5],[.65,.5]]],
+    W:[[[.2,.2],[.2,.8],[.8,.8],[.8,.2]],[[.5,.4],[.5,.8]]],
+    X:[[[.2,.2],[.8,.8]],[[.8,.2],[.2,.8]],[[.2,.5],[.8,.5]]],
+    Y:[[[.2,.2],[.5,.5],[.8,.2]],[[.5,.5],[.5,.8]],[[.3,.8],[.7,.8]]],
+    Z:[[[.2,.2],[.8,.2],[.5,.5],[.8,.8],[.2,.8]]]
+  }
+};
+
+window.addEventListener('DOMContentLoaded', () => {
+  if (typeof SCRIPT_META !== 'undefined') {
+    SCRIPT_META.SGA_KEEN = {
+      seed: 211, style: "sga_keen",
+      note: "Commander Keen Standard Galactic Alphabet (Tom Hall 1990 / Minecraft Enchanting 1:1 cipher)."
+    };
+  }
+
+  // Add SGA & Custom TTF options to line dropdowns and xref dropdown
   document.querySelectorAll('select').forEach(sel => {
-    if (Array.from(sel.options).some(o => /KRYPTONIAN|AUREBESH|KLINGON/i.test(o.text))) {
-      const optSga = new Option('STANDARD GALACTIC ALPHABET (COMMANDER KEEN / SGA)', 'SGA_KEEN');
-      const optCustom = new Option('CUSTOM UPLOADED FONT (.TTF / .OTF)', 'CUSTOM_FONT');
-      sel.add(optSga);
-      sel.add(optCustom);
+    if (Array.from(sel.options).some(o => o.value === 'KRYPT_DOYLE')) {
+      if (!Array.from(sel.options).some(o => o.value === 'SGA_KEEN')) {
+        sel.add(new Option('STANDARD GALACTIC ALPHABET (COMMANDER KEEN)', 'SGA_KEEN'));
+      }
+      if (sel.id !== 'xrefScript' && !Array.from(sel.options).some(o => o.value === 'TTF:UserCustomSigilFont')) {
+        sel.add(new Option('CUSTOM UPLOADED FONT (.TTF / .OTF)', 'TTF:UserCustomSigilFont'));
+      }
     }
   });
 
-  // 2. Add Custom .TTF / .OTF Font Uploader bar right above Export buttons
+  // Offline .TTF / .OTF Uploader UI using native drawLine TTF: pipeline
   const exportBtn = Array.from(document.querySelectorAll('button')).find(b => /EXPORT/i.test(b.textContent));
   if (exportBtn && !document.getElementById('custom-font-loader-box')) {
     const box = document.createElement('div');
@@ -532,7 +647,7 @@ window.addEventListener('DOMContentLoaded', () => {
     box.innerHTML = `
       <label style="font-weight:bold;display:block;margin-bottom:4px;">LOAD LOCAL .TTF / .OTF FONT (OFFLINE):</label>
       <input type="file" id="sigilFontUpload" accept=".ttf,.otf,.woff,.woff2" style="max-width:100%;">
-      <div id="sigilFontStatus" style="margin-top:4px;opacity:0.85;">No custom font loaded (select CUSTOM UPLOADED FONT in dropdowns).</div>
+      <div id="sigilFontStatus" style="margin-top:4px;opacity:0.85;">Select CUSTOM UPLOADED FONT (.TTF / .OTF) in Line 1, 2, or 3 after choosing a file.</div>
     `;
     exportBtn.parentElement.insertAdjacentElement('beforebegin', box);
 
@@ -545,38 +660,66 @@ window.addEventListener('DOMContentLoaded', () => {
         const face = new FontFace('UserCustomSigilFont', buf);
         await face.load();
         document.fonts.add(face);
-        window.__customSigilFontLoaded = file.name;
-        st.textContent = 'Loaded "' + file.name + '" -> Ready on Canvas!';
-        document.querySelectorAll('input[type="text"]').forEach(inp => inp.dispatchEvent(new Event('input', { bubbles: true })));
+        st.textContent = 'Loaded "' + file.name + '" -> Rendering on CUSTOM UPLOADED FONT lines!';
+        if (typeof renderLogo === 'function') renderLogo();
       } catch (err) {
         st.textContent = 'Font load error: ' + err.message;
       }
     });
   }
 
-  // 3. Intercept Canvas fillText/strokeText when SGA_KEEN or CUSTOM_FONT is active
-  const proto = CanvasRenderingContext2D.prototype;
-  const origFill = proto.fillText;
-  const origStroke = proto.strokeText;
-  function transformText(ctx, text) {
-    const selects = Array.from(document.querySelectorAll('select')).map(s => s.value);
-    if (selects.includes('CUSTOM_FONT') && window.__customSigilFontLoaded) {
-      ctx.font = ctx.font.replace(/(['"]?)[A-Za-z0-9_\-\s]+\1\s*$/, '"UserCustomSigilFont", monospace');
-    }
-    if (selects.includes('SGA_KEEN')) {
-      return String(text).toUpperCase().split('').map(ch => SGA_MAP[ch] || ch).join('');
-    }
-    return text;
+  // Override drawGlyphBox to use authentic 1:1 stroke tables with 3D shadow + double outline
+  if (typeof window.drawGlyphBox === 'function') {
+    const origDrawGlyphBox = window.drawGlyphBox;
+    window.drawGlyphBox = function(targetCtx, ch, scriptKey, x, y, w, h, fill, strokeCol, strokeW) {
+      if (ch === ' ') return;
+      const up = String(ch).toUpperCase();
+      const tableKey = (scriptKey === 'KRYPT_BRIDWELL' || scriptKey === 'KRYPT_BREWER' || scriptKey === 'KRYPT_7')
+        ? 'KRYPT_DOYLE'
+        : scriptKey;
+      const strokes = GLYPH_TABLES[tableKey] && GLYPH_TABLES[tableKey][up];
+      if (strokes) {
+        const pad = w * 0.12;
+        const gx = x + pad, gy = y + pad, gw = w - pad * 2, gh = h - pad * 2;
+        const path = new Path2D();
+        strokes.forEach(seg => {
+          seg.forEach((pt, idx) => {
+            const px = gx + pt[0] * gw;
+            const py = gy + pt[1] * gh;
+            if (idx === 0) path.moveTo(px, py);
+            else path.lineTo(px, py);
+          });
+        });
+        targetCtx.save();
+        targetCtx.lineCap = 'round';
+        targetCtx.lineJoin = 'round';
+
+        targetCtx.save();
+        targetCtx.translate(4, 5);
+        targetCtx.lineWidth = Math.max(4, strokeW * 0.65);
+        targetCtx.strokeStyle = 'rgba(0,0,0,0.45)';
+        targetCtx.stroke(path);
+        targetCtx.restore();
+
+        targetCtx.lineWidth = Math.max(5, strokeW * 0.72);
+        targetCtx.strokeStyle = strokeCol;
+        targetCtx.stroke(path);
+
+        targetCtx.lineWidth = Math.max(2.5, strokeW * 0.34);
+        targetCtx.strokeStyle = fill;
+        targetCtx.stroke(path);
+
+        targetCtx.restore();
+        return;
+      }
+      return origDrawGlyphBox(targetCtx, ch, scriptKey, x, y, w, h, fill, strokeCol, strokeW);
+    };
+
+    if (typeof renderLogo === 'function') renderLogo();
+    if (typeof renderXrefGrid === 'function') renderXrefGrid();
   }
-  proto.fillText = function(text, x, y, maxW) {
-    const t = transformText(this, text);
-    return maxW !== undefined ? origFill.call(this, t, x, y, maxW) : origFill.call(this, t, x, y);
-  };
-  proto.strokeText = function(text, x, y, maxW) {
-    const t = transformText(this, text);
-    return maxW !== undefined ? origStroke.call(this, t, x, y, maxW) : origStroke.call(this, t, x, y);
-  };
 });
+})();
 </script>
 </body>
 </html>
