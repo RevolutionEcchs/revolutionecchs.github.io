@@ -982,5 +982,104 @@ renderRings();
 logEvent("Bratpokalips Top-Bar & Base44 Ring Engine initialized (2-bit NoreaLantern parity).");
 animateScroller();
 </script>
+<style id="bratpokalips-v2-patch">
+/* Hardcore 16-bit SNES/Genesis Marquee */
+.brat-marquee {
+  font-family: 'Courier New', monospace !important;
+  font-weight: 900 !important;
+  letter-spacing: 3px !important;
+  padding: 4px 12px !important;
+  background: linear-gradient(180deg, #ff2a85 0%, #9e1b24 55%, #4a0818 100%) !important;
+  color: #fff700 !important;
+  border: 2px solid #00f0ff !important;
+  box-shadow: 3px 3px 0px #00f0ff, -2px -2px 0px #ffb000, inset 0 0 8px rgba(0,0,0,0.65) !important;
+  text-shadow: 2px 2px 0px #090a14, -1px -1px 0px #ff2a85 !important;
+  transform: skewX(-6deg);
+  display: inline-block;
+}
+/* Fix white-on-white SUMMON button in Soft Landing mode */
+body.soft-landing button, body.soft button, [data-soft="true"] button {
+  background: #1e3a8a !important;
+  color: #faf8f5 !important;
+  border: 2px solid #0f172a !important;
+  font-weight: 800 !important;
+}
+body.soft-landing button:hover, body.soft button:hover {
+  background: #0f172a !important;
+  color: #fde047 !important;
+}
+.era-pill {
+  cursor: pointer; padding: 3px 7px; border: 1px solid #00f0ff;
+  background: #121526; color: #00f0ff; font-size: 11px; font-weight: bold;
+}
+.era-pill.active { background: #ff2a85; color: #fff; border-color: #fff700; }
+</style>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  // Upgrade BRATPOKALIPS title badge
+  document.querySelectorAll('span, div, h1, strong').forEach(el => {
+    if (el.children.length === 0 && el.textContent.trim() === 'BRATPOKALIPS') {
+      el.classList.add('brat-marquee');
+    }
+  });
+
+  // Add 1996 / 2012 / 2026 / 2099 Era Lore Switcher into top header
+  const header = document.querySelector('header') || document.body.firstElementChild;
+  if (header && !document.getElementById('era-timeline-bar')) {
+    const eras = [
+      { y: '1996', tag: '1996 // GEN ECCH BBS', desc: 'Dial-up zines, Baudtown, & early Anthro-PC seeds.' },
+      { y: '2012', tag: '2012 // SIGNAL DRIFT', desc: 'The static wall rises; pocket critters go dormant in ROM.' },
+      { y: '2026', tag: '2026 // NOREA LANTERN', desc: 'Kindling lit: LoRa nodes & WebRings wake the pets.' },
+      { y: '2099', tag: '2099 // REVELATION ECCHS', desc: 'Singularity in interdependence—tables, not walls.' }
+    ];
+    const bar = document.createElement('div');
+    bar.id = 'era-timeline-bar';
+    bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 12px;background:#0b0e1a;border-bottom:1px solid #2c3554;font-family:monospace;font-size:11px;color:#eae2d3;';
+    bar.innerHTML = '<strong style="color:#ffb000;">TIMELINE:</strong> ' +
+      eras.map((e, i) => `<button type="button" class="era-pill ${i===2?'active':''}" data-idx="${i}">${e.tag}</button>`).join('') +
+      '<span id="era-lore-readout" style="margin-left:auto;color:#39ff14;">2026 // Kindling lit: LoRa nodes & WebRings wake the pets.</span>';
+    header.insertAdjacentElement('afterend', bar);
+    bar.querySelectorAll('.era-pill').forEach(btn => {
+      btn.onclick = () => {
+        bar.querySelectorAll('.era-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const e = eras[+btn.dataset.idx];
+        document.getElementById('era-lore-readout').textContent = e.y + ' // ' + e.desc;
+      };
+    });
+  }
+
+  // Skotos Seven / MOO Habitat Interaction Overlay on Canvas
+  const cv = document.querySelector('canvas');
+  if (cv) {
+    cv.style.cursor = 'pointer';
+    cv.title = 'Click inside the habitat to pet, feed, or trigger a MOO/Skotos social emote!';
+    const emotes = [
+      'SGA GLYPH: [ᒷリᓵ⍑ᔑリℸ] -> "KINDLING LIT"',
+      'MOO VERB @poke: *chirps in 2400-baud modem*',
+      'JOHNNY-5 PROTOCOL: "Need input! Reading Zine p.42..."',
+      'HERBIE SPARK: *flashes headlights & shares Base44 seed*',
+      'INTERDEPENDENCE: "No forever war—tables, not walls!"'
+    ];
+    let bubble = null;
+    cv.addEventListener('click', (ev) => {
+      const rect = cv.getBoundingClientRect();
+      const x = ev.clientX - rect.left;
+      const msg = emotes[Math.floor(Math.random() * emotes.length)];
+      if (!bubble) {
+        bubble = document.createElement('div');
+        bubble.style.cssText = 'position:fixed;z-index:9999;background:#121526;color:#39ff14;border:2px solid #ff2a85;padding:5px 9px;font-family:monospace;font-size:11px;font-weight:bold;pointer-events:none;box-shadow:3px 3px 0 #00f0ff;';
+        document.body.appendChild(bubble);
+      }
+      bubble.textContent = msg;
+      bubble.style.left = Math.min(window.innerWidth - 280, Math.max(10, ev.clientX - 60)) + 'px';
+      bubble.style.top = Math.max(10, ev.clientY - 42) + 'px';
+      bubble.style.display = 'block';
+      clearTimeout(window._bratBubbleT);
+      window._bratBubbleT = setTimeout(() => { if (bubble) bubble.style.display = 'none'; }, 2600);
+    });
+  }
+});
+</script>
 </body>
 </html>
