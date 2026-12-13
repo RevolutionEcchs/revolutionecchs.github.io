@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REVOLUTION ECCHS // BRATPOKALIPS // RING & DIGIPET ENGINE v1.0</title>
+<style>
+  :root {
+    --bg-main: #15121f;
+    --bg-panel: #1e1a2e;
+    --bg-card: #262138;
+    --border-ink: #0f0d14;
+    --accent-yellow: #f7cf1b;
+    --accent-pink: #ff2e7e;
+    --accent-cyan: #38bdf8;
+    --accent-lavender: #c4b5fd;
+    --text-primary: #f8fafc;
+    --text-muted: #94a3b8;
+    --lcd-bg: #8bac0f;
+    --lcd-dark: #0f380f;
+    --lcd-mid: #306230;
+    --lcd-light: #9bbc0f;
+    --font-mono: 'Courier New', Courier, monospace;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  /* Soft Landing / Colorblind High-Contrast Powder Blue & Lavender Mode */
+  body.soft-landing {
+    --bg-main: #dbeafe;
+    --bg-panel: #ede9fe;
+    --bg-card: #ffffff;
+    --border-ink: #1e1b4b;
+    --accent-yellow: #1d4ed8;
+    --accent-pink: #6d28d9;
+    --accent-cyan: #0369a1;
+    --accent-lavender: #4c1d95;
+    --text-primary: #0f172a;
+    --text-muted: #334155;
+    --lcd-bg: #e0f2fe;
+    --lcd-dark: #0c4a6e;
+    --lcd-mid: #0284c7;
+    --lcd-light: #bae6fd;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.45;
+    transition: background-color 0.2s, color 0.2s;
+    padding-bottom: 40px;
+  }
+
+  /* MASTHEAD */
+  header {
+    background: var(--border-ink);
+    border-bottom: 4px solid var(--accent-yellow);
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  body.soft-landing header {
+    background: #1e1b4b;
+    border-bottom-color: #93c5fd;
+  }
+
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand-rev {
+    background: #f7cf1b;
+    color: #0f0d14;
+    font-weight: 900;
+    font-size: 1.1rem;
+    padding: 3px 8px;
+    letter-spacing: -0.5px;
+    border: 2px solid #0f0d14;
+  }
+
+  .brand-brat {
+    color: #f7cf1b;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 1.35rem;
+    text-shadow: 2px 2px 0px #ff2e7e;
+    letter-spacing: 1px;
+  }
+
+  .brand-era {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: #c4b5fd;
+    border: 1px solid #c4b5fd;
+    padding: 2px 6px;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  button {
+    font-family: var(--font-mono);
+    font-weight: bold;
+    cursor: pointer;
+    border: 2px solid var(--border-ink);
+    background: var(--accent-yellow);
+    color: #0f0d14;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    box-shadow: 2px 2px 0px var(--border-ink);
+    transition: transform 0.05s;
+  }
+
+  body.soft-landing button {
+    color: #ffffff;
+    box-shadow: 2px 2px 0px #1e1b4b;
+  }
+
+  button:active { transform: translate(2px, 2px); box-shadow: none; }
+  button.secondary { background: var(--accent-pink); color: #ffffff; }
+  button.ghost { background: var(--bg-card); color: var(--text-primary); }
+
+  /* TOP SIDE-SCROLLER PET BAR */
+  .scroller-shell {
+    background: var(--bg-panel);
+    border-bottom: 4px solid var(--border-ink);
+    padding: 8px 16px 12px;
+  }
+
+  .telemetry-ticker {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    background: var(--border-ink);
+    color: #38bdf8;
+    padding: 4px 8px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    border: 1px solid var(--accent-lavender);
+  }
+
+  body.soft-landing .telemetry-ticker {
+    background: #1e1b4b;
+    color: #e0f2fe;
+  }
+
+  .canvas-frame {
+    width: 100%;
+    height: 112px;
+    background: var(--lcd-bg);
+    border: 3px solid var(--border-ink);
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 0 12px rgba(0,0,0,0.25);
+  }
+
+  canvas#petScroller {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+  }
+
+  /* MAIN LAYOUT GRID */
+  .workspace {
+    max-width: 1200px;
+    margin: 16px auto;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 860px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 3px solid var(--border-ink);
+    padding: 14px;
+    box-shadow: 4px 4px 0px var(--border-ink);
+  }
+
+  .panel h2 {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    border-bottom: 2px solid var(--accent-yellow);
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .badge {
+    font-size: 0.7rem;
+    background: var(--accent-pink);
+    color: #fff;
+    padding: 2px 6px;
+  }
+
+  /* INPUT GROUPS */
+  .input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  input[type="text"], select, textarea {
+    flex: 1;
+    min-width: 180px;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    padding: 7px 9px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 2px solid var(--border-ink);
+  }
+
+  .preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .preset-bar button {
+    font-size: 0.7rem;
+    padding: 4px 7px;
+  }
+
+  /* PET INSPECTOR CARD */
+  .pet-card {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    gap: 12px;
+    background: var(--bg-card);
+    border: 2px solid var(--border-ink);
+    padding: 10px;
+    margin-bottom: 12px;
+  }
+
+  .sprite-box {
+    width: 112px;
+    height: 112px;
+    background: var(--lcd-bg);
+    border: 2px solid var(--border-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  canvas#activeSprite {
+    width: 96px;
+    height: 96px;
+    image-rendering: pixelated;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .stat-pill {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-ink);
+    padding: 4px 6px;
+  }
+
+  .stat-pill strong { color: var(--accent-yellow); }
+
+  .lore-box {
+    background: var(--bg-card);
+    border-left: 4px solid var(--accent-pink);
+    padding: 8px 10px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    margin-bottom: 10px;
+  }
+
+  .b44-box {
+    background: var(--border-ink);
+    color: #f7cf1b;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 8px;
+    word-break: break-all;
+    border: 1px solid var(--accent-lavender);
+    margin-bottom: 8px;
+  }
+
+  body.soft-landing .b44-box {
+    background: #1e1b4b;
+    color: #fde047;
+  }
+
+  /* RING & CROSS-PLAY LIST */
+  .ring-item {
+    background: var(--bg-card);
+    border: 2px solid var(--border-ink);
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+  }
+
+  .ring-meta {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  .log-feed {
+    background: var(--border-ink);
+    color: #a7f3d0;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    padding: 8px;
+    height: 110px;
+    overflow-y: auto;
+    border: 2px solid var(--border-ink);
+  }
+
+  body.soft-landing .log-feed {
+    background: #0f172a;
+    color: #bae6fd;
+  }
+
+  .bit-note {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-top: 8px;
+    font-family: var(--font-mono);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-lockup">
+    <span class="brand-rev">RevolutionEcchs</span>
+    <span class="brand-brat">BRATPOKALIPS</span>
+    <span class="brand-era">GEN ECCH 2012 // REVELATION 2099</span>
+  </div>
+  <div class="header-controls">
+    <select id="bitDepthSelect" title="Switch Sprite Bit-Depth (2-bit default for ESP32-S3 NoreaLantern parity)">
+      <option value="1">1-Bit (Pure Monochrome)</option>
+      <option value="2" selected>2-Bit (4-Shade GB / NoreaLantern Default)</option>
+      <option value="4">4-Bit (16-Color Web Upscale)</option>
+    </select>
+    <button id="toggleSoftLanding" class="ghost">SOFT LANDING: OFF</button>
+  </div>
+</header>
+
+<!-- TOP HEADER SIDE-SCROLLER GAME BAR -->
+<section class="scroller-shell">
+  <div class="telemetry-ticker">
+    <span id="tickerLeft">ACTIVE RING: SHEETSTAIN CORE (1996/2026) // ENTITIES ON SCREEN: 4</span>
+    <span id="tickerRight">NOREALANTERN SYNC: READY // BASE44 ALPHABET: 44-CHAR QR SAFE</span>
+  </div>
+  <div class="canvas-frame">
+    <canvas id="petScroller"></canvas>
+  </div>
+</section>
+
+<!-- WORKSPACE: LEFT = STRING/QR HATCHER & INSPECTOR | RIGHT = CUSTOM RING & CROSS-PLAY -->
+<main class="workspace">
+
+  <!-- LEFT PANEL: SEED PARSER & PET/ITEM/LORE INSPECTOR -->
+  <section class="panel">
+    <h2>
+      <span>01 // URL, QR & BARCODE SEED HATCHER</span>
+      <span class="badge">BASE44 ENGINE</span>
+    </h2>
+
+    <div class="input-row">
+      <input type="text" id="seedInput" placeholder="Enter URL, QR text, UPC barcode, or paste a B44:... token" value="sheetstain.org">
+      <button id="hatchBtn">HATCH / PARSE</button>
+      <button id="spawnToBarBtn" class="secondary">+ ADD TO TOP BAR</button>
+    </div>
+
+    <div class="preset-bar">
+      <button class="ghost preset" data-seed="sheetstain.org">sheetstain.org</button>
+      <button class="ghost preset" data-seed="NAVESINK-1895-VGL">NAVESINK-1895-VGL</button>
+      <button class="ghost preset" data-seed="049000006346">UPC:049000006346</button>
+      <button class="ghost preset" data-seed="taft-high-1996.bbs">taft-high-1996.bbs</button>
+      <button class="ghost preset" data-seed="WARDENCLYFFE-1903-07-15">WARDENCLYFFE-1903</button>
+    </div>
+
+    <div class="pet-card">
+      <div class="sprite-box">
+        <canvas id="activeSprite" width="96" height="96"></canvas>
+      </div>
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
+          <strong id="petTitle" style="font-size:1rem;">VANGUARD // "SHEETSTAIN"</strong>
+          <span id="petDropType" class="badge">ENTITY + BUFF</span>
+        </div>
+        <div id="petSubtitle" style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted); margin-top:2px;">
+          STAGE 1: SPARK // ELEMENT: RIBONUCLEIC // ORIGIN: URL
+        </div>
+        <div class="stat-grid" id="statGrid"></div>
+      </div>
+    </div>
+
+    <div class="lore-box" id="loreOutput">
+      <strong>LORE FRAGMENT [0x01]:</strong> Loading seed telemetry...
+    </div>
+
+    <div style="font-family:var(--font-mono); font-size:0.72rem; margin-bottom:4px;">
+      PORTABLE BASE44 TOKEN (QR ALPHANUMERIC / ESP32-S3 LORA PAYLOAD):
+    </div>
+    <div class="b44-box" id="b44TokenBox">B44:0000000000000000</div>
+    <div class="input-row">
+      <button id="copyTokenBtn" class="ghost">COPY BASE44 TOKEN</button>
+      <button id="battleSimBtn">TEST RING SKIRMISH</button>
+    </div>
+
+    <div class="bit-note">
+      * 2-Bit (16x16 = 64 bytes/sprite) runs natively on NoreaLantern ESP32-S3. 4-Bit upscales automatically on web browsers using palette LUTs with zero extra hardware cost.
+    </div>
+  </section>
+
+  <!-- RIGHT PANEL: CUSTOM RING BUILDER & CROSS-PLAY PORTAL -->
+  <section class="panel">
+    <h2>
+      <span>02 // NETWORK RING & CROSS-PLAY HUB</span>
+      <span class="badge">WEBRING SYNC</span>
+    </h2>
+
+    <p style="font-size:0.82rem; margin-bottom:10px;">
+      Every site or zine node runs this same lightweight script as a <strong>Ring Node</strong>. Export your Ring Card or paste a neighbor's Base44 Ring/Pet string to cross-play pets, items, and lore across sites.
+    </p>
+
+    <div class="input-row">
+      <input type="text" id="ringNameInput" placeholder="Your Ring / Site Name (e.g. Arroyo Seco Zine)">
+      <input type="text" id="ringUrlInput" placeholder="Site URL or Handle (e.g. arroyozine.net)">
+      <button id="createRingBtn">MINT RING NODE</button>
+    </div>
+
+    <div id="ringList"></div>
+
+    <h2 style="margin-top:14px;">
+      <span>03 // CROSS-PLAY IMPORT & SKIRMISH LOG</span>
+      <span class="badge">P2P / LORA</span>
+    </h2>
+
+    <div class="input-row">
+      <input type="text" id="importPayloadInput" placeholder="Paste neighbor B44:... token to summon or battle">
+      <button id="importBtn" class="secondary">IMPORT / CROSS-PLAY</button>
+    </div>
+
+    <div class="log-feed" id="activityLog"></div>
+  </section>
+
+</main>
+
+<script>
+// ============================================================================
+// 1. OPEN BASE44 ALPHABET & DETERMINISTIC HASH ENGINE (ZERO EXTERNAL DEPS)
+// ============================================================================
+// 44 QR-Alphanumeric-safe characters (fits cleanly inside QR Code Alphanumeric Mode)
+const B44_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ$%*+-./:";
+
+function encodeBase44(bytes) {
+  let out = "";
+  for (let i = 0; i < bytes.length; i += 2) {
+    const b1 = bytes[i];
+    const b2 = (i + 1 < bytes.length) ? bytes[i + 1] : 0;
+    let val = (b1 << 8) | b2;
+    const c1 = val % 44; val = Math.floor(val / 44);
+    const c2 = val % 44; val = Math.floor(val / 44);
+    const c3 = val % 44;
+    out += B44_CHARS[c1] + B44_CHARS[c2] + B44_CHARS[c3];
+  }
+  return "B44:" + out;
+}
+
+function decodeBase44(token) {
+  const clean = token.trim().toUpperCase().replace(/^B44:/, "");
+  if (clean.length < 3 || clean.length % 3 !== 0) return null;
+  const bytes = [];
+  for (let i = 0; i < clean.length; i += 3) {
+    const c1 = B44_CHARS.indexOf(clean[i]);
+    const c2 = B44_CHARS.indexOf(clean[i + 1]);
+    const c3 = B44_CHARS.indexOf(clean[i + 2]);
+    if (c1 < 0 || c2 < 0 || c3 < 0) return null;
+    const val = c1 + c2 * 44 + c3 * 1936;
+    bytes.push((val >> 8) & 0xff);
+    bytes.push(val & 0xff);
+  }
+  return new Uint8Array(bytes);
+}
+
+// Fast 128-bit deterministic mixer (4 x 32-bit FNV/Murmur rounds) for browser & ESP32-S3 parity
+function stringTo16Bytes(str) {
+  const norm = str.trim().toLowerCase();
+  const seeds = [0x811c9dc5, 0x1b873593, 0x85ebca6b, 0xc2b2ae35];
+  const out = new Uint8Array(16);
+  for (let s = 0; s < 4; s++) {
+    let h = seeds[s] ^ norm.length;
+    for (let i = 0; i < norm.length; i++) {
+      h ^= norm.charCodeAt(i) + (s * 17);
+      h = Math.imul(h, 0x01000193);
+      h ^= h >>> 13;
+    }
+    out[s * 4 + 0] = (h >>> 24) & 0xff;
+    out[s * 4 + 1] = (h >>> 16) & 0xff;
+    out[s * 4 + 2] = (h >>> 8) & 0xff;
+    out[s * 4 + 3] = h & 0xff;
+  }
+  return out;
+}
+
+// ============================================================================
+// 2. 15-FIELD DETERMINISTIC GENOME & LORE SCHEMA
+// ============================================================================
+const SPECIES_LIST = [
+  { id: 0, name: "VANGUARD", role: "NetGolem Brawler", baseSprite: "vanguard" },
+  { id: 1, name: "ANANSI", role: "Web-Spinner Trickster", baseSprite: "anansi" },
+  { id: 2, name: "INKTOMI", role: "Archive Crawler", baseSprite: "inktomi" },
+  { id: 3, name: "GLITCH-WYRM", role: "VHS Breach Mutant", baseSprite: "wyrm" }
+];
+
+const STAGES = ["SPARK (I)", "VECTOR (II)", "OVERDRIVE (III)", "SOVEREIGN (IV)"];
+const ELEMENTS = ["RIBONUCLEIC", "STATIC / RF", "INK / PAPER", "THERMODYNAMIC"];
+const ITEMS = [
+  "Copper Grounding Spike (+12 DEF)",
+  "Riso Cyan Ink Cartridge (+15 INT)",
+  "Brass VGL Transit Token (+10 SPD)",
+  "Taft High Hall Pass (+20 EGGDRIP)",
+  "Cracked Specimen Jar Lid (+18 HP)",
+  "LoRa Whip Antenna (+14 PWR)"
+];
+const BUFFS = [
+  "ANTI-MALL SHIELD: -20% damage from Exec-Drones",
+  "SILURIAN FOOTNOTE: Reveals hidden lore tags on scan",
+  "QUORUM SYNC: +15% stats when 3+ pets walk the bar",
+  "SOFT LANDING: Immune to strobe/glitch confusion"
+];
+const LORE_BOOK = [
+  "PAGE 014 // WOODVILLE ROAD: A brass token stamped NAVESINK 1895 found beside a cedar fencepost after the midnight arcs.",
+  "PAGE 042 // CRETACEOUS STACKS: Beneath the Pacific plate, 6pt margin notes preserve every galley proof the syndicates burned.",
+  "PAGE 077 // THE EMPATHY BOX: Never grip a corporate handle to feel solidarity; carry a pot of beans to a real table instead.",
+  "PAGE 103 // WARDENCLYFFE SHAFT: 120 feet of iron driven into Long Island glacial till, humming at 11-dimensional resonance.",
+  "PAGE 128 // PASADENA VGL POD: The Tesla system never appeared in the Pasadena site—only an empty cockpit smelling of ozone.",
+  "PAGE 156 // SHEETSTAIN PRESS: Two spot colors on cheap newsprint outlive every subscription server on the grid."
+];
+
+function parseGenomeFromBytes(bytes, labelOverride = "") {
+  const species = SPECIES_LIST[bytes[0] % SPECIES_LIST.length];
+  const stageIdx = bytes[1] % STAGES.length;
+  const element = ELEMENTS[bytes[2] % ELEMENTS.length];
+  const dropMode = ["ENTITY + BUFF", "ITEM DROP + LORE", "RARE MUTANT + PAGE"][bytes[3] % 3];
+
+  const hp = 35 + (bytes[4] % 65);
+  const pwr = 8 + (bytes[5] % 28);
+  const def = 6 + (bytes[6] % 24);
+  const spd = 5 + (bytes[7] % 20);
+  const intel = 10 + (bytes[8] % 30);
+  const eggdrip = 1 + (bytes[9] % 10);
+
+  const item = ITEMS[bytes[10] % ITEMS.length];
+  const buff = BUFFS[bytes[11] % BUFFS.length];
+  const lore = LORE_BOOK[bytes[12] % LORE_BOOK.length];
+  const paletteVariant = bytes[13] % 4;
+  const ringTag = (bytes[14] << 8 | bytes[15]).toString(16).toUpperCase().padStart(4, "0");
+
+  return {
+    label: labelOverride || `NODE-${ringTag}`,
+    species,
+    stage: STAGES[stageIdx],
+    stageIdx,
+    element,
+    dropMode,
+    stats: { HP: hp, PWR: pwr, DEF: def, SPD: spd, INT: intel, EGGDRIP: eggdrip },
+    item,
+    buff,
+    lore,
+    paletteVariant,
+    ringTag,
+    bytes,
+    token: encodeBase44(bytes)
+  };
+}
+
+// ============================================================================
+// 3. PROCEDURAL 16x16 MULTI-BIT SPRITE RENDERER (1-BIT, 2-BIT, 4-BIT)
+// ============================================================================
+// 16x16 templates encoded as strings ('.'=0 transparent, '1'=dark, '2'=mid, '3'=highlight)
+const SPRITE_MAPS = {
+  vanguard: [
+    "....11....11....",
+    "...1221..1221...",
+    "...1232112321...",
+    "..122222222221..",
+    "..121122221121..",
+    "..121322221321..",
+    "..122221122221..",
+    "...1221111221...",
+    "..112222222211..",
+    ".12321222212321.",
+    ".12221233212221.",
+    "..11.122221.11..",
+    ".....122221.....",
+    "....12211221....",
+    "...1221..1221...",
+    "...111....111..."
+  ],
+  anansi: [
+    "......1111......",
+    "....11233211....",
+    "...1223333221...",
+    "..122132231221..",
+    "..122112211221..",
+    ".11222222222211.",
+    "121.12233221.121",
+    "11..11222211..11",
+    "...1211111121...",
+    "..121.1..1.121..",
+    ".121..1..1..121.",
+    "121..........121",
+    "11............11",
+    "................",
+    "................",
+    "................"
+  ],
+  inktomi: [
+    ".....111111.....",
+    "...1123333211...",
+    "..123333333321..",
+    ".12331111113321.",
+    ".12312222221321.",
+    ".12312111121321.",
+    ".12312133121321.",
+    ".12312222221321.",
+    "..123111111321..",
+    "...1222222221...",
+    "..121.1221.121..",
+    ".121..1221..121.",
+    "121..121121..121",
+    "11...11..11...11",
+    "................",
+    "................"
+  ],
+  wyrm: [
+    "......11111.....",
+    ".....1233321....",
+    "....121322221...",
+    "....12222111....",
+    ".....122221.....",
+    "......123221....",
+    ".....1233221....",
+    "....1222211.....",
+    "...123221.......",
+    "..1233221.......",
+    "..1222211..111..",
+    "...123221112321.",
+    "....1223333221..",
+    ".....11222211...",
+    ".......1111.....",
+    "................"
+  ]
+};
+
+function getPalette(bitDepth, softLanding, variant) {
+  if (bitDepth === 1) {
+    return softLanding
+      ? ["transparent", "#0c4a6e", "#0c4a6e", "#e0f2fe"]
+      : ["transparent", "#0f380f", "#0f380f", "#9bbc0f"];
+  }
+  if (bitDepth === 2) {
+    return softLanding
+      ? ["transparent", "#0c4a6e", "#0284c7", "#ffffff"]
+      : ["transparent", "#0f380f", "#306230", "#9bbc0f"];
+  }
+  // 4-bit web upscale palettes
+  const fourBitSets = [
+    ["transparent", "#0f0d14", "#ff2e7e", "#f7cf1b"],
+    ["transparent", "#0f0d14", "#0284c7", "#38bdf8"],
+    ["transparent", "#0f0d14", "#7c3aed", "#c4b5fd"],
+    ["transparent", "#0f0d14", "#15803d", "#86efac"]
+  ];
+  return softLanding
+    ? ["transparent", "#1e1b4b", "#4338ca", "#93c5fd"]
+    : fourBitSets[variant % fourBitSets.length];
+}
+
+function drawSprite(ctx, spriteKey, x, y, scale, frame, bitDepth, softLanding, variant, flipX = false) {
+  const map = SPRITE_MAPS[spriteKey] || SPRITE_MAPS.vanguard;
+  const pal = getPalette(bitDepth, softLanding, variant);
+  const bob = (frame % 2 === 1) ? -scale : 0;
+
+  ctx.save();
+  if (flipX) {
+    ctx.translate(x + 16 * scale, y + bob);
+    ctx.scale(-1, 1);
+  } else {
+    ctx.translate(x, y + bob);
+  }
+
+  for (let r = 0; r < 16; r++) {
+    const row = map[r];
+    for (let c = 0; c < 16; c++) {
+      const ch = row[c];
+      if (ch === ".") continue;
+      const idx = parseInt(ch, 10);
+      ctx.fillStyle = pal[idx] || pal[1];
+      ctx.fillRect(c * scale, r * scale, scale, scale);
+    }
+  }
+  ctx.restore();
+}
+
+// ============================================================================
+// 4. APPLICATION STATE & TOP-BAR SIDE-SCROLLER LOOP
+// ============================================================================
+let bitDepth = 2;
+let softLanding = false;
+let activeGenome = null;
+
+let barEntities = [
+  { genome: parseGenomeFromBytes(stringTo16Bytes("sheetstain.org"), "sheetstain.org"), x: 60, dir: 1, speed: 0.7 },
+  { genome: parseGenomeFromBytes(stringTo16Bytes("NAVESINK-1895-VGL"), "VGL-1895"), x: 240, dir: 1, speed: 0.55 },
+  { genome: parseGenomeFromBytes(stringTo16Bytes("taft-high-1996.bbs"), "TAFT-96"), x: 430, dir: -1, speed: 0.65 },
+  { genome: parseGenomeFromBytes(stringTo16Bytes("WARDENCLYFFE-1903-07-15"), "WARDEN-03"), x: 610, dir: 1, speed: 0.8 }
+];
+
+let customRings = [
+  { name: "Sheetstain Core Ring", url: "sheetstain.org", era: "1996/2026 Bratpokalips", token: barEntities[0].genome.token },
+  { name: "Cretaceous Stacks Node", url: "stacks.revelation2099.net", era: "2099 Revelation Ecch", token: barEntities[1].genome.token }
+];
+
+function logEvent(msg) {
+  const log = document.getElementById("activityLog");
+  const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  log.innerHTML = `[${stamp}] ${msg}<br>` + log.innerHTML;
+}
+
+function renderActiveInspector() {
+  if (!activeGenome) return;
+  document.getElementById("petTitle").textContent = `${activeGenome.species.name} // "${activeGenome.label}"`;
+  document.getElementById("petDropType").textContent = activeGenome.dropMode;
+  document.getElementById("petSubtitle").textContent =
+    `STAGE: ${activeGenome.stage} // ${activeGenome.element} // RING #${activeGenome.ringTag}`;
+
+  const statGrid = document.getElementById("statGrid");
+  statGrid.innerHTML = Object.entries(activeGenome.stats)
+    .map(([k, v]) => `<div class="stat-pill">${k}: <strong>${v}</strong></div>`)
+    .join("");
+
+  document.getElementById("loreOutput").innerHTML =
+    `<strong>ITEM DROP:</strong> ${activeGenome.item}<br>` +
+    `<strong>PASSIVE BUFF:</strong> ${activeGenome.buff}<br>` +
+    `<strong>LORE PAGE:</strong> ${activeGenome.lore}`;
+
+  document.getElementById("b44TokenBox").textContent = activeGenome.token;
+
+  const sCanvas = document.getElementById("activeSprite");
+  const sCtx = sCanvas.getContext("2d");
+  sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
+  drawSprite(sCtx, activeGenome.species.baseSprite, 8, 8, 5, 0, bitDepth, softLanding, activeGenome.paletteVariant, false);
+}
+
+function renderRings() {
+  const list = document.getElementById("ringList");
+  list.innerHTML = customRings.map((r, idx) => `
+    <div class="ring-item">
+      <div>
+        <strong>${r.name}</strong> <span class="ring-meta">(${r.url})</span>
+        <div class="ring-meta">STYLE BASE: ${r.era} // SEED: ${r.token.slice(0, 14)}...</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="ghost" onclick="loadRingSeed(${idx})">SUMMON</button>
+        <button onclick="copyRingEmbed(${idx})">COPY RING TAG</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+window.loadRingSeed = function(idx) {
+  const r = customRings[idx];
+  const bytes = decodeBase44(r.token) || stringTo16Bytes(r.url);
+  activeGenome = parseGenomeFromBytes(bytes, r.name);
+  renderActiveInspector();
+  logEvent(`Summoned guardian from ring "${r.name}" (${activeGenome.species.name}).`);
+};
+
+window.copyRingEmbed = function(idx) {
+  const r = customRings[idx];
+  const embedSnippet = `<div data-bratpokalips-ring="${r.name}" data-seed="${r.token}"></div>`;
+  navigator.clipboard?.writeText(embedSnippet);
+  logEvent(`Copied cross-play HTML Ring Tag for "${r.name}" to clipboard.`);
+};
+
+// Side-scroller animation loop
+const scroller = document.getElementById("petScroller");
+const ctx = scroller.getContext("2d");
+let tick = 0;
+
+function resizeScroller() {
+  scroller.width = scroller.parentElement.clientWidth;
+  scroller.height = 112;
+}
+window.addEventListener("resize", resizeScroller);
+resizeScroller();
+
+function animateScroller() {
+  tick++;
+  const w = scroller.width;
+  const h = scroller.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // Scrolling ground & parallax grid lines
+  const groundColor = softLanding ? "#0c4a6e" : "#0f380f";
+  const midColor = softLanding ? "#0284c7" : "#306230";
+  ctx.fillStyle = groundColor;
+  ctx.fillRect(0, h - 18, w, 18);
+
+  // Parallax city/archive pillars
+  ctx.fillStyle = midColor;
+  const scrollOffset = Math.floor(tick * 0.5) % 80;
+  for (let gx = -scrollOffset; gx < w; gx += 80) {
+    ctx.fillRect(gx, h - 26, 12, 8);
+    ctx.fillRect(gx + 36, h - 22, 6, 4);
+  }
+
+  // Update and render each walking entity
+  const animFrame = Math.floor(tick / 18) % 2;
+  barEntities.forEach((ent) => {
+    ent.x += ent.dir * ent.speed;
+    if (ent.x > w - 64) ent.dir = -1;
+    if (ent.x < 8) ent.dir = 1;
+
+    drawSprite(
+      ctx,
+      ent.genome.species.baseSprite,
+      Math.floor(ent.x),
+      h - 68,
+      3,
+      animFrame,
+      bitDepth,
+      softLanding,
+      ent.genome.paletteVariant,
+      ent.dir < 0
+    );
+
+    // Mini overhead tag
+    ctx.fillStyle = groundColor;
+    ctx.font = "bold 10px 'Courier New', monospace";
+    ctx.fillText(`${ent.genome.species.name} HP:${ent.genome.stats.HP}`, Math.floor(ent.x) - 4, h - 74);
+  });
+
+  requestAnimationFrame(animateScroller);
+}
+
+// ============================================================================
+// 5. EVENT HANDLERS
+// ============================================================================
+function parseInputSeed(raw) {
+  const trimmed = raw.trim();
+  if (!trimmed) return;
+  if (trimmed.toUpperCase().startsWith("B44:")) {
+    const decoded = decodeBase44(trimmed);
+    if (decoded) {
+      activeGenome = parseGenomeFromBytes(decoded, "IMPORTED-B44");
+      logEvent(`Decoded portable Base44 payload -> ${activeGenome.species.name} (HP ${activeGenome.stats.HP}).`);
+      renderActiveInspector();
+      return;
+    }
+  }
+  const bytes = stringTo16Bytes(trimmed);
+  activeGenome = parseGenomeFromBytes(bytes, trimmed.slice(0, 18));
+  logEvent(`Parsed string "${trimmed}" -> ${activeGenome.species.name} (${activeGenome.dropMode}).`);
+  renderActiveInspector();
+}
+
+document.getElementById("hatchBtn").addEventListener("click", () => {
+  parseInputSeed(document.getElementById("seedInput").value);
+});
+
+document.querySelectorAll(".preset").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const seed = btn.getAttribute("data-seed");
+    document.getElementById("seedInput").value = seed;
+    parseInputSeed(seed);
+  });
+});
+
+document.getElementById("spawnToBarBtn").addEventListener("click", () => {
+  if (!activeGenome) return;
+  if (barEntities.length >= 8) barEntities.shift();
+  barEntities.push({
+    genome: activeGenome,
+    x: 20 + Math.random() * 200,
+    dir: Math.random() > 0.5 ? 1 : -1,
+    speed: 0.5 + (activeGenome.stats.SPD / 40)
+  });
+  document.getElementById("tickerLeft").textContent =
+    `ACTIVE RING: ${customRings[0].name.toUpperCase()} // ENTITIES ON SCREEN: ${barEntities.length}`;
+  logEvent(`Added ${activeGenome.species.name} ("${activeGenome.label}") to the top side-scroller bar.`);
+});
+
+document.getElementById("copyTokenBtn").addEventListener("click", () => {
+  if (!activeGenome) return;
+  navigator.clipboard?.writeText(activeGenome.token);
+  logEvent(`Copied ${activeGenome.token} to clipboard for QR / NoreaLantern transfer.`);
+});
+
+document.getElementById("bitDepthSelect").addEventListener("change", (e) => {
+  bitDepth = parseInt(e.target.value, 10);
+  renderActiveInspector();
+  logEvent(`Switched renderer bit-depth to ${bitDepth}-bit (${bitDepth === 2 ? 'NoreaLantern native' : 'Web mode'}).`);
+});
+
+document.getElementById("toggleSoftLanding").addEventListener("click", (e) => {
+  softLanding = !softLanding;
+  document.body.classList.toggle("soft-landing", softLanding);
+  e.target.textContent = softLanding ? "SOFT LANDING: ON" : "SOFT LANDING: OFF";
+  renderActiveInspector();
+  logEvent(`Soft Landing colorblind palette ${softLanding ? 'ENABLED' : 'DISABLED'}.`);
+});
+
+document.getElementById("createRingBtn").addEventListener("click", () => {
+  const name = document.getElementById("ringNameInput").value.trim();
+  const url = document.getElementById("ringUrlInput").value.trim();
+  if (!name || !url) return;
+  const g = parseGenomeFromBytes(stringTo16Bytes(url), name);
+  customRings.push({ name, url, era: "Custom Bratpokalips Ring", token: g.token });
+  renderRings();
+  logEvent(`Minted new cross-play Ring Node "${name}" (${url}) -> Guardian: ${g.species.name}.`);
+  document.getElementById("ringNameInput").value = "";
+  document.getElementById("ringUrlInput").value = "";
+});
+
+document.getElementById("importBtn").addEventListener("click", () => {
+  const val = document.getElementById("importPayloadInput").value.trim();
+  if (!val) return;
+  parseInputSeed(val);
+});
+
+document.getElementById("battleSimBtn").addEventListener("click", () => {
+  if (!activeGenome || barEntities.length === 0) return;
+  const foe = barEntities[Math.floor(Math.random() * barEntities.length)].genome;
+  const myScore = activeGenome.stats.PWR + activeGenome.stats.INT + Math.floor(Math.random() * 15);
+  const foeScore = foe.stats.DEF + foe.stats.SPD + Math.floor(Math.random() * 15);
+  const win = myScore >= foeScore;
+  logEvent(
+    `SKIRMISH: ${activeGenome.species.name} (${myScore}) vs ${foe.species.name} (${foeScore}) -> ` +
+    (win ? `VICTORY! Unlocked lore page & +1 EGGDRIP.` : `DRAW/RETREAT! Ring sync stabilized.`)
+  );
+});
+
+// Boot
+parseInputSeed("sheetstain.org");
+renderRings();
+logEvent("Bratpokalips Top-Bar & Base44 Ring Engine initialized (2-bit NoreaLantern parity).");
+animateScroller();
+</script>
+</body>
+</html>

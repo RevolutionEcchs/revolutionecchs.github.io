@@ -1,0 +1,267 @@
+﻿{
+    "schema_version":  "bratpokalips.world.spawner.v1.0",
+    "compatible_pet_core":  "bratpokalips.base44.15field.v1",
+    "design_lineage":  [
+                           "Hasbro P-O-X (2001) 3-Segment Part Chassis",
+                           "Radica Skannerz (2000) Barcode/Signal Combat \u0026 Capture",
+                           "1995 SNES/Genesis 16-Bit Indexed Sprite Atlas"
+                       ],
+    "input_routing":  {
+                          "UPC_EAN":  {
+                                          "pattern":  "^[0-9]{8,14}$",
+                                          "default_distribution":  {
+                                                                       "MOB":  0.65,
+                                                                       "NPC":  0.1,
+                                                                       "OBJECT":  0.25
+                                                                   },
+                                          "prefix_tribes":  {
+                                                                "0":  "ANALOG_STATIC",
+                                                                "1":  "ANALOG_STATIC",
+                                                                "2":  "CHROME_PAYPHONE",
+                                                                "3":  "CHROME_PAYPHONE",
+                                                                "4":  "MIMEO_GRIMOIRE",
+                                                                "5":  "MIMEO_GRIMOIRE",
+                                                                "6":  "CANUPE_CINDER",
+                                                                "7":  "CANUPE_CINDER",
+                                                                "8":  "ASTRAL_THUNDERBIRD",
+                                                                "9":  "ASTRAL_THUNDERBIRD"
+                                                            }
+                                      },
+                          "URL_WEB":  {
+                                          "pattern":  "^https?://",
+                                          "domain_biases":  [
+                                                                {
+                                                                    "match":  "(youtube\\.com|youtu\\.be|tiktok\\.com|twitch\\.tv)",
+                                                                    "entity_weights":  {
+                                                                                           "MOB":  0.5,
+                                                                                           "NPC":  0.4,
+                                                                                           "OBJECT":  0.1
+                                                                                       },
+                                                                    "force_tribe":  "ANALOG_STATIC"
+                                                                },
+                                                                {
+                                                                    "match":  "(\\.edu|\\.org|wikipedia|archive\\.org)",
+                                                                    "entity_weights":  {
+                                                                                           "OBJECT":  0.3,
+                                                                                           "NPC":  0.6,
+                                                                                           "MOB":  0.1
+                                                                                       },
+                                                                    "force_tribe":  "MIMEO_GRIMOIRE"
+                                                                },
+                                                                {
+                                                                    "match":  "(amazon|ebay|etsy|shop|store)",
+                                                                    "entity_weights":  {
+                                                                                           "OBJECT":  0.55,
+                                                                                           "NPC":  0.1,
+                                                                                           "MOB":  0.35
+                                                                                       },
+                                                                    "force_tribe":  "CHROME_PAYPHONE"
+                                                                }
+                                                            ]
+                                      },
+                          "QR_RAW_STRING":  {
+                                                "pattern":  ".*",
+                                                "default_distribution":  {
+                                                                             "MOB":  0.45,
+                                                                             "NPC":  0.35,
+                                                                             "OBJECT":  0.2
+                                                                         }
+                                            }
+                      },
+    "pox_modular_parts":  {
+                              "heads":  [
+                                            {
+                                                "label":  "CRT Scanline Visor",
+                                                "sprite_offset":  [
+                                                                      0,
+                                                                      0
+                                                                  ],
+                                                "id":  "HEAD_CRT_GREMLIN",
+                                                "stat_mod":  {
+                                                                 "wit":  3,
+                                                                 "speed":  2
+                                                             }
+                                            },
+                                            {
+                                                "label":  "Armored Handset Helm",
+                                                "sprite_offset":  [
+                                                                      32,
+                                                                      0
+                                                                  ],
+                                                "id":  "HEAD_BELL_HANDSET",
+                                                "stat_mod":  {
+                                                                 "power":  2,
+                                                                 "grit":  3
+                                                             }
+                                            },
+                                            {
+                                                "label":  "Halftone Antennae",
+                                                "sprite_offset":  [
+                                                                      64,
+                                                                      0
+                                                                  ],
+                                                "id":  "HEAD_STAPLE_MOTH",
+                                                "stat_mod":  {
+                                                                 "vibe":  3,
+                                                                 "wit":  2
+                                                             }
+                                            },
+                                            {
+                                                "label":  "Ember Horned Snout",
+                                                "sprite_offset":  [
+                                                                      96,
+                                                                      0
+                                                                  ],
+                                                "id":  "HEAD_CINDER_SKULL",
+                                                "stat_mod":  {
+                                                                 "power":  4,
+                                                                 "grit":  1
+                                                             }
+                                            }
+                                        ],
+                              "torsos":  [
+                                             {
+                                                 "label":  "Magnetic Tape Cassette",
+                                                 "sprite_offset":  [
+                                                                       0,
+                                                                       32
+                                                                   ],
+                                                 "id":  "TORSO_VHS_SHELL",
+                                                 "stat_mod":  {
+                                                                  "vibe":  1,
+                                                                  "speed":  3
+                                                              }
+                                             },
+                                             {
+                                                 "label":  "Chrome Coin-Return Box",
+                                                 "sprite_offset":  [
+                                                                       32,
+                                                                       32
+                                                                   ],
+                                                 "id":  "TORSO_COIN_VAULT",
+                                                 "stat_mod":  {
+                                                                  "power":  1,
+                                                                  "grit":  4
+                                                              }
+                                             },
+                                             {
+                                                 "label":  "Mimeograph Print Press",
+                                                 "sprite_offset":  [
+                                                                       64,
+                                                                       32
+                                                                   ],
+                                                 "id":  "TORSO_ZINE_FOLIO",
+                                                 "stat_mod":  {
+                                                                  "wit":  4,
+                                                                  "vibe":  1
+                                                              }
+                                             },
+                                             {
+                                                 "label":  "Volcanic Rib Cage",
+                                                 "sprite_offset":  [
+                                                                       96,
+                                                                       32
+                                                                   ],
+                                                 "id":  "TORSO_SLAG_FURNACE",
+                                                 "stat_mod":  {
+                                                                  "power":  3,
+                                                                  "grit":  2
+                                                              }
+                                             }
+                                         ],
+                              "limbs":  [
+                                            {
+                                                "label":  "Unspooled Ribbon Whips",
+                                                "sprite_offset":  [
+                                                                      0,
+                                                                      64
+                                                                  ],
+                                                "id":  "LIMB_TAPE_TENDRIL",
+                                                "stat_mod":  {
+                                                                 "wit":  1,
+                                                                 "speed":  3
+                                                             }
+                                            },
+                                            {
+                                                "label":  "Steel Armored Cords",
+                                                "sprite_offset":  [
+                                                                      32,
+                                                                      64
+                                                                  ],
+                                                "id":  "LIMB_COIL_CORDS",
+                                                "stat_mod":  {
+                                                                 "power":  2,
+                                                                 "grit":  2
+                                                             }
+                                            },
+                                            {
+                                                "label":  "Ben-Day Dot Wings",
+                                                "sprite_offset":  [
+                                                                      64,
+                                                                      64
+                                                                  ],
+                                                "id":  "LIMB_TONER_WINGS",
+                                                "stat_mod":  {
+                                                                 "vibe":  2,
+                                                                 "speed":  4
+                                                             }
+                                            },
+                                            {
+                                                "label":  "Obsidian Cinder Claws",
+                                                "sprite_offset":  [
+                                                                      96,
+                                                                      64
+                                                                  ],
+                                                "id":  "LIMB_EMBER_PAWS",
+                                                "stat_mod":  {
+                                                                 "power":  3,
+                                                                 "speed":  2
+                                                             }
+                                            }
+                                        ]
+                          },
+    "world_spawn_templates":  {
+                                  "MOB":  {
+                                              "drop_pools":  [
+                                                                 "MAGNETIC_TAPE_SPOOL",
+                                                                 "BRASS_PAYPHONE_TOKEN",
+                                                                 "HALFTONE_SCRAP",
+                                                                 "CANUPE_EMBER_SHARD"
+                                                             ],
+                                              "ai_states":  [
+                                                                "PATROL_GRID",
+                                                                "TELEGRAPH_ATTACK",
+                                                                "STAGGERED",
+                                                                "CAPTURABLE_LOW_HP"
+                                                            ]
+                                          },
+                                  "NPC":  {
+                                              "interactions":  [
+                                                                   "TRADE_MATERIA",
+                                                                   "LORE_DISPATCH",
+                                                                   "BASE44_PET_HEAL",
+                                                                   "SIDE_QUEST_HOOK"
+                                                               ],
+                                              "roles":  [
+                                                            "ZINE_COURIER",
+                                                            "INVISIBLE_COLLEGE_ARCHIVIST",
+                                                            "SHEETSTAIN_PAWN_BROKER",
+                                                            "HEYOKA_STREET_BARD"
+                                                        ]
+                                          },
+                                  "OBJECT":  {
+                                                 "interactions":  [
+                                                                      "SAVE_STATE",
+                                                                      "DISPENSE_ITEM",
+                                                                      "DECODE_CIPHER",
+                                                                      "WARP_NODE"
+                                                                  ],
+                                                 "archetypes":  [
+                                                                    "DREAM_CORRIDOR_PAYPHONE",
+                                                                    "SHEETSTAIN_VENDING_CRATE",
+                                                                    "MIMEOGRAPH_SAVE_ALTAR",
+                                                                    "ARCADE_CABINET_NODE"
+                                                                ]
+                                             }
+                              }
+}

@@ -1,0 +1,103 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-lens="grimoire">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE WIRE // LIVE FEED TRANSCRIPTION &amp; PODCAST READER BOARD</title>
+  <script src="technye_lens_engine.js"></script>
+  <style>
+    :root { --dust:#EAE2D3; --rust:#A84A28; --silver:#9BB0C1; --blood:#9E1B24; --paper:#F4EFE6; --ink:#161412; --muted:#4A423B; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 18px; background: var(--dust); color: var(--ink); font-family: "Courier New", Courier, monospace; line-height: 1.5; }
+    .shell { max-width: 1180px; margin: 0 auto; border: 3px solid var(--ink); background: var(--paper); box-shadow: 8px 8px 0 var(--rust); }
+    header { padding: 18px 22px; border-bottom: 3px solid var(--ink); background: rgba(168,74,40,0.12); }
+    .tag { display: inline-block; background: var(--blood); color: #FFF; padding: 3px 9px; font-size: 0.76rem; font-weight: bold; margin-bottom: 6px; }
+    h1 { margin: 0; font-size: 1.45rem; text-transform: uppercase; }
+    .panel { padding: 18px 22px; border-bottom: 2px solid var(--ink); }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+    input, select, textarea { font-family: inherit; font-size: 0.85rem; padding: 8px 10px; border: 2px solid var(--ink); background: #FFF; color: var(--ink); }
+    input[type="text"], input[type="url"] { flex: 1; min-width: 240px; }
+    textarea { width: 100%; min-height: 76px; resize: vertical; }
+    button { font-family: inherit; font-size: 0.82rem; font-weight: bold; padding: 8px 12px; border: 2px solid var(--ink); background: var(--dust); color: var(--ink); cursor: pointer; }
+    button.primary { background: var(--blood); color: #FFF; }
+    .feed-list { display: flex; flex-direction: column; gap: 12px; padding: 18px 22px; }
+    .entry { border: 2px solid var(--ink); background: var(--dust); padding: 12px 14px; }
+    .entry-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--ink); padding-bottom: 6px; margin-bottom: 8px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <span class="tag">PROJECT TECHNYE // THE WIRE &amp; NOREA PODCAST READER</span>
+      <h1>Live Feed Transcription &amp; Podcast Reader Board</h1>
+      <div>Drop a TikTok, YouTube, or Twitch share URL or live caption paste &bull; Queues straight to Norea TTS Reader</div>
+    </header>
+    <section class="panel">
+      <div class="row">
+        <select id="platformSel">
+          <option value="AUTO">AUTO-DETECT</option>
+          <option value="TIKTOK">TIKTOK</option>
+          <option value="YOUTUBE">YOUTUBE</option>
+          <option value="TWITCH">TWITCH</option>
+        </select>
+        <input type="url" id="feedUrl" placeholder="Paste TikTok, YouTube, or Twitch link..." />
+        <input type="text" id="feedTitle" placeholder="Stream / Video Title" />
+        <input type="text" id="feedAuthor" placeholder="@creator" style="max-width:200px;" />
+      </div>
+      <div class="row">
+        <textarea id="feedCaption" placeholder="Paste live captions, transcript snippet, or field notes for the podcast reader..."></textarea>
+      </div>
+      <div class="row">
+        <button type="button" class="primary" onclick="addEntry()">+ ADD TO READER QUEUE</button>
+        <button type="button" onclick="readQueue()">READ QUEUE ALOUD (TTS)</button>
+        <button type="button" onclick="window.speechSynthesis.cancel()">STOP</button>
+        <button type="button" onclick="exportJson()">EXPORT norea_voice_queue.json</button>
+      </div>
+    </section>
+    <main class="feed-list" id="feedList"></main>
+  </div>
+  <script>
+    const KEY = "technye_feed_board_v2";
+    let items = JSON.parse(localStorage.getItem(KEY) || "[]");
+    function detect(u) {
+      u = (u || "").toLowerCase();
+      if (u.includes("tiktok.com")) return "TIKTOK";
+      if (u.includes("youtube.com") || u.includes("youtu.be")) return "YOUTUBE";
+      if (u.includes("twitch.tv")) return "TWITCH";
+      return "FEED";
+    }
+    function addEntry() {
+      const url = document.getElementById("feedUrl").value.trim();
+      let plat = document.getElementById("platformSel").value;
+      if (plat === "AUTO") plat = detect(url);
+      const title = document.getElementById("feedTitle").value.trim() || "(Untitled Dispatch)";
+      const author = document.getElementById("feedAuthor").value.trim() || "@operator";
+      const caption = document.getElementById("feedCaption").value.trim();
+      if (!url && !caption && title === "(Untitled Dispatch)") return;
+      items.unshift({ id: Date.now(), plat, url, title, author, caption });
+      localStorage.setItem(KEY, JSON.stringify(items));
+      ["feedUrl","feedTitle","feedAuthor","feedCaption"].forEach(id => document.getElementById(id).value = "");
+      render();
+    }
+    function readQueue() {
+      window.speechSynthesis.cancel();
+      items.forEach(i => window.speechSynthesis.speak(new SpeechSynthesisUtterance(`${i.plat}. ${i.title}. ${i.caption}`)));
+    }
+    function exportJson() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ queue: items }, null, 2)], { type: "application/json" }));
+      a.download = "norea_voice_queue.json";
+      a.click();
+    }
+    function render() {
+      document.getElementById("feedList").innerHTML = items.length ? items.map((i, idx) => `
+        <article class="entry">
+          <div class="entry-head"><span>[${i.plat}] ${i.title} (${i.author})</span><button onclick="items.splice(${idx},1);localStorage.setItem(KEY,JSON.stringify(items));render();">X</button></div>
+          ${i.url ? `<div><a href="${i.url}" target="_blank">${i.url}</a></div>` : ""}
+          <div style="margin-top:6px;white-space:pre-wrap;">${i.caption}</div>
+        </article>`).join("") : `<div class="entry">No feed items queued yet. Paste a TikTok, YouTube, or Twitch link above.</div>`;
+    }
+    render();
+  </script>
+</body>
+</html>

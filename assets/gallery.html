@@ -1,0 +1,193 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-lens="grimoire">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE INVISIBLE COLLEGE // REVOLUTIONECCHS VISUAL VAULT</title>
+  <style>
+    :root {
+      --dust: #EAE2D3; --rust: #A84A28; --silver: #9BB0C1; --blood: #9E1B24;
+      --paper: #F4EFE6; --ink: #161412; --muted: #4A423B; --cyan: #00E5FF;
+    }
+    html[data-lens="cad"] {
+      --dust: #08090C; --paper: #10131A; --ink: #D8E1E8; --muted: #9BB0C1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 16px; background: var(--dust); color: var(--ink);
+      font-family: "Courier New", Courier, monospace; line-height: 1.5;
+      background-image: radial-gradient(rgba(0,0,0,0.08) 1px, transparent 0); background-size: 14px 14px;
+    }
+    .shell { max-width: 1260px; margin: 0 auto; border: 3px solid var(--ink); background: var(--paper); box-shadow: 8px 8px 0 var(--rust); }
+    header { padding: 18px 20px; border-bottom: 3px solid var(--ink); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: linear-gradient(135deg, rgba(168,74,40,0.12), rgba(158,27,36,0.08)); }
+    .tag { display: inline-block; background: var(--blood); color: #FFF; padding: 2px 8px; font-size: 0.78rem; font-weight: bold; margin-bottom: 6px; }
+    h1 { margin: 0; font-size: 1.5rem; text-transform: uppercase; }
+    .sub { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+    .nav-bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 20px; border-bottom: 2px solid var(--ink); background: rgba(155,176,193,0.15); }
+    button, .nav-link {
+      font-family: inherit; font-weight: bold; font-size: 0.82rem; padding: 7px 12px;
+      border: 2px solid var(--ink); background: var(--paper); color: var(--ink);
+      cursor: pointer; text-decoration: none; display: inline-block;
+    }
+    button:hover, .nav-link:hover { background: var(--rust); color: #FFF; border-color: var(--rust); }
+    button.active { background: var(--blood); color: #FFF; border-color: var(--blood); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; padding: 20px; }
+    .plate { border: 2px solid var(--ink); background: var(--dust); display: flex; flex-direction: column; }
+    .plate-head { min-height: 54px; padding: 8px 12px; border-bottom: 2px solid var(--ink); font-size: 0.82rem; font-weight: bold; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .wing-pill { font-size: 0.7rem; padding: 2px 6px; border: 1px solid var(--ink); background: var(--paper); }
+    .thumb { aspect-ratio: 4 / 3; background: #14171D; display: flex; align-items: center; justify-content: center; overflow: hidden; border-bottom: 2px solid var(--ink); }
+    .thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .meta { min-height: 62px; flex: 1; padding: 10px 12px; font-size: 0.8rem; color: var(--muted); display: flex; align-items: center; }
+    footer { padding: 12px 20px; border-top: 2px solid var(--ink); font-size: 0.78rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  </style>
+<script src="technye_lens_engine.js"></script></head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <span class="tag">PROJECT TECHNYE // THE INVISIBLE COLLEGE ARCHIVE</span>
+        <h1>RevolutionEcchs // Grimoire Visual Vault</h1>
+        <div class="sub">Everyday Grimoire Provenance Index • Sheetstain Multimedia Pressroom • Keep the Receipt; Keep the Joke</div>
+      </div>
+      <div style="text-align:right; font-size:0.8rem;">
+        <div><strong>NODE:</strong> RevolutionEcchs BBS Gateway</div>
+        <div><strong>PROTOCOL:</strong> Local-First Portable Archive</div>
+      </div>
+    </header>
+    <nav class="nav-bar">
+      <button id="btn-ALL" class="active" onclick="filterVault('ALL', this)">ALL ARCHIVE PLATES</button>
+      <button id="btn-ROSTER" onclick="filterVault('ROSTER', this)">THE ROSTER</button>
+      <button id="btn-SNL" onclick="filterVault('SNL', this)">STARSHIP NO LIMITS</button>
+      <button id="btn-ECCH" onclick="filterVault('ECCH', this)">ECCH MULTIVERSE</button>
+      <button id="btn-SIGILS" onclick="filterVault('SIGILS', this)">SIGILS &amp; GLYPHS</button>
+      <button id="btn-PRESS" onclick="filterVault('PRESS', this)">PRESSROOM &amp; CONCEPTS</button>
+      <a class="nav-link" href="starship_no_limits/starship_no_limits_bible.html">OPEN FULL SNL ZINE &rarr;</a>
+      
+    </nav>
+    <main class="grid" id="vaultGrid"></main>
+    <footer>
+      <span>EVERYDAY GRIMOIRE PROVENANCE LAYER • ZERO CLOUD DEPENDENCY</span>
+      <span>REVOLUTIONECCHS // SHEETSTAIN MULTIMEDIA</span>
+    </footer>
+  </div>
+  <script>
+    const VAULT = [
+        { wing: "ECCH", label: "Bratpokalips 16-Bit Sprite Atlas (SNES/Genesis)", src: "ecch_multiverse/bratpokalips_16bit_sprite_atlas.png", note: "VHS Gremlin, Payphone Mimic, Zine-Moth, Slag-Cinder Hound & World NPCs" },
+      { wing: "SNL", label: "Issue #0 Zine Cover", src: "starship_no_limits/Plate_00_Zine_Cover.jpg", note: "Grimoire Plate 00 • Dust Framing" },
+      { wing: "SNL", label: "Vector-Thrust Bridge", src: "starship_no_limits/Plate_01_Main_Bridge_FINAL.jpg", note: "Deck 03 • Silver Shield Command" },
+      { wing: "SNL", label: "Sleep-Net & Medbay", src: "starship_no_limits/Plate_02_Medbay_Lab.jpg", note: "Deck 02 • Neural Cradle" },
+      { wing: "SNL", label: "3-View Corvette Blueprint", src: "starship_no_limits/Plate_03_Ship_Blueprint_FINAL.jpg", note: "42m 9-Alien Kitbash CAD" },
+      { wing: "SNL", label: "Mech & Cryo Hangar", src: "starship_no_limits/Plate_04_Mech_Hangar_FINAL.jpg", note: "Deck 01 • Paiute Gantries" },
+      { wing: "SNL", label: "Deep-Space Hero Flight", src: "starship_no_limits/Plate_05_Space_Flight_FINAL.jpg", note: "Dorsal Broadcast Mast" },
+      { wing: "SNL", label: "Auxiliary Backup Bridge", src: "starship_no_limits/Plate_06_Backup_Bridge.jpg", note: "Deck 02 • 100-Yr Analog Helm" },
+      { wing: "SNL", label: "Three Horned Elk's Lodge", src: "starship_no_limits/Plate_07_Elk_Lodge_Bar.jpg", note: "Zone 1 • Frontier Port" },
+      { roster: true, wing: "SNL", label: "Capt. Toussaint WhiteSun", src: "starship_no_limits/Char_01_Toussaint_WhiteSun.jpg", note: "Roster 01 • Gimbal Pilot" },
+      { roster: true, wing: "SNL", label: "Michelle WhiteSun", src: "starship_no_limits/Char_02_Michelle_WhiteSun.png", note: "Roster 02 • Nest Director" },
+      { roster: true, wing: "SNL", label: "Doorthee (3-Form Lineup)", src: "starship_no_limits/Char_03B_Doorthee_Evolution.png", note: "Roster 03 • Wetware Haruspex" },
+      { roster: true, wing: "SNL", label: "Georges", src: "starship_no_limits/Char_04_Georges.jpg", note: "Roster 04 • Xenolinguist" },
+      { roster: true, wing: "SNL", label: "Big Mek", src: "starship_no_limits/Char_05_Big_Mek.jpg", note: "Roster 05 • Paiute Mech Chief" },
+      { roster: true, wing: "SNL", label: "Sarah", src: "starship_no_limits/Char_06_Sarah.jpg", note: "Roster 06 • Tactical Co-Pilot" },
+      { roster: true, wing: "SNL", label: "Missy Beaudry", src: "starship_no_limits/Char_07_Missy_Beaudry.png", note: "Roster 07 • Ex-Psi-Corp Pilot" },
+      { wing: "ECCH", label: "Bratpokalips", src: "ecch_multiverse/Bratpokalips.jpg", note: "Ecch Multiverse Cover Plate" },
+      { wing: "ECCH", label: "Gen Ecch (Gold)", src: "ecch_multiverse/gen_ecch_gold.jpg", note: "Ecch Multiverse Variant" },
+      { wing: "ECCH", label: "Gen Ecch (Pink)", src: "ecch_multiverse/gen_ecch_pink.jpg", note: "Ecch Multiverse Variant" },
+      { wing: "ECCH", label: "Rev Ecch", src: "ecch_multiverse/rev_ecch.jpg", note: "Ecch Multiverse Cover Plate" },
+      { wing: "ECCH", label: "Revolution Ecchs", src: "ecch_multiverse/revolution_ecchs.jpg", note: "Flagship Multiverse Cover" },
+      { wing: "SIGILS", label: "Kryptonian Thunderbird Crest & Lakota Geometry", src: "thunderbird_kryptonian/neon_kryptonian_thunderbird_emblem_final.jpg", note: "Primary Crest, Omega Medallion & Lakota Four-Direction Geometry" },
+      { wing: "SIGILS", label: "Sundance BeKinnie Tattoo Stencil (Vector)", src: "thunderbird_kryptonian/SundanceBeKinnie-Tattoo-Stencil-Vector.jpg", note: "Print-Ready Chest Tattoo Stencil & Linework Blueprint" },
+      { wing: "SIGILS", label: "Thunderbird Symbol Two", src: "thunderbird_kryptonian/thunderbird_symbol_two.jpg", note: "Alternate Crest Study" },
+      { wing: "SIGILS", label: "Thunderbird English Cipher", src: "thunderbird_kryptonian/thunderbird_english_language.jpg", note: "Glyph Key Sheet" },
+      { wing: "SIGILS", label: "Sundance BeKinnie // Canupe Peje Tohanl Cata", src: "thunderbird_kryptonian/SundanceBeKinnie-Emblem-FullText-Poster.jpg", note: "Brewer Cipher, Bridwell Kryptonese & Smoking Until Cinder Typography" },
+      { wing: "PRESS", label: "Alibi For a Penny", src: "concepts_and_promo/alibi_for_a_penny.jpg", note: "Pressroom Promo Art" },
+      { wing: "PRESS", label: "Antagony Skull", src: "concepts_and_promo/antagony_skull.jpg", note: "Pressroom Mark" },
+      { wing: "PRESS", label: "Coupfeathers", src: "concepts_and_promo/coupfeathers.jpg", note: "Regalia Concept Art" },
+      { wing: "PRESS", label: "Spell Craft", src: "concepts_and_promo/spell_craft.jpg", note: "Fundamental Magick Plate" },
+      { wing: "PRESS", label: "The First Society", src: "concepts_and_promo/the_first_society.jpg", note: "Invisible College Lore Art" },
+      { wing: "PRESS", label: "Gen Ecch Brush Mark", src: "logos_and_merch/logo_gen_ecch_brush.png", note: "Sheetstain Merch Vector" },
+      { wing: "PRESS", label: "Revelation Ecch Master", src: "logos_and_merch/logo_revelation_ecch_master.png", note: "Sheetstain Master Mark" },
+      { wing: "PRESS", label: "Bratpokalips Print", src: "logos_and_merch/revolution_ecchs_bratpokalips_print.png", note: "Apparel & Zine Print" }
+    ];
+    function updateCounts() {
+      const setTxt = (id, label, count) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = `${label} (${count})`;
+      };
+      setTxt("btn-ALL", "ALL ARCHIVE PLATES", VAULT.length);
+      setTxt("btn-ROSTER", "THE ROSTER", VAULT.filter(i => i.roster).length);
+      setTxt("btn-SNL", "STARSHIP NO LIMITS", VAULT.filter(i => i.wing === "SNL").length);
+      setTxt("btn-ECCH", "ECCH MULTIVERSE", VAULT.filter(i => i.wing === "ECCH").length);
+      setTxt("btn-SIGILS", "SIGILS & GLYPHS", VAULT.filter(i => i.wing === "SIGILS").length);
+      setTxt("btn-PRESS", "PRESSROOM & CONCEPTS", VAULT.filter(i => i.wing === "PRESS").length);
+    }
+    function renderVault(filter) {
+      const grid = document.getElementById("vaultGrid");
+      const items = filter === "ALL"
+        ? VAULT
+        : (filter === "ROSTER" ? VAULT.filter(i => i.roster) : VAULT.filter(i => i.wing === filter));
+      grid.innerHTML = items.map(i => `
+        <article class="plate">
+          <div class="plate-head"><span>${i.label}</span><span class="wing-pill">${i.roster ? "ROSTER • " + i.wing : i.wing}</span></div>
+          <div class="thumb"><img src="${i.src}" alt="${i.label}" loading="lazy" /></div>
+          <div class="meta">${i.note}</div>
+        </article>
+      `).join("");
+    }
+    function filterVault(wing, btn) {
+      document.querySelectorAll("nav.nav-bar button").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderVault(wing);
+    }
+    updateCounts();
+    renderVault("ALL");
+  </script>
+<!-- TECHNYE REAL FONT & CANVAS STROKE FIX -->
+<style id="technye-sigil-font-fix">
+@font-face { font-family: 'Kryptonian'; src: url('./fonts/Kryptonian.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Kryptonian7'; src: url('./fonts/Kryptonian7.otf') format('opentype'), url('./fonts/Kryptonian7.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Kryptonian8'; src: url('./fonts/Kryptonian8.otf') format('opentype'); font-display: swap; }
+@font-face { font-family: 'VulcanScript'; src: url('./fonts/VulcanScript.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Aurebesh'; src: url('./fonts/AurebeshTranslate.otf') format('opentype'), url('./fonts/AurebeshTranslate.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Romulan'; src: url('./fonts/Romulan.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'KlingonPiqad'; src: url('./fonts/KlingonPiqad.ttf') format('truetype'), url('./fonts/KlingonPiqad.otf') format('opentype'); font-display: swap; }
+@font-face { font-family: 'Doulos SIL'; src: url('./fonts/DoulosSIL-Regular.woff2') format('woff2'), url('./fonts/DoulosSIL-Regular.ttf') format('truetype'); font-display: swap; }
+</style>
+<script id="technye-sigil-canvas-fix">
+(function() {
+  const origStrokeText = CanvasRenderingContext2D.prototype.strokeText;
+  const origFillText = CanvasRenderingContext2D.prototype.fillText;
+
+  CanvasRenderingContext2D.prototype.strokeText = function(text, x, y, maxWidth) {
+    this.save();
+    this.lineJoin = 'round';
+    this.lineCap = 'round';
+    this.miterLimit = 2;
+    if (this.lineWidth > 6) this.lineWidth = 6;
+    origStrokeText.apply(this, arguments);
+    if (!this.fillStyle || this.fillStyle === 'rgba(0, 0, 0, 0)' || this.fillStyle === 'transparent') {
+      this.fillStyle = this.strokeStyle;
+    }
+    origFillText.apply(this, arguments);
+    this.restore();
+  };
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      window.dispatchEvent(new Event('resize'));
+      document.querySelectorAll('select, input[type="text"]').forEach(el => {
+        el.dispatchEvent(new Event('change'));
+        el.dispatchEvent(new Event('input'));
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+

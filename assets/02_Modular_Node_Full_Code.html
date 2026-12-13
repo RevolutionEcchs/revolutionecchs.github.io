@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REVOLUTION_ECCHS // SHEETSTAIN MULTIMEDIA — Modular Node</title>
+  <style>
+    /* ==========================================================================
+       MODULAR THEME VARIABLES (PLACEHOLDERS FOR MULTI-LLM ITERATION)
+       ========================================================================== */
+    :root {
+      --bg-primary: #0d0d0d;
+      --bg-secondary: #1a1a1a;
+      --text-primary: #f4f4f0;
+      --text-muted: #a3a39e;
+      --accent-hot: #ff1e8a;      /* Zine / Bratpokalips Pink */
+      --accent-highlight: #ffe600; /* Zine Highlighter Yellow */
+      --border-style: 2px solid #f4f4f0;
+      --font-mono: "Courier New", Courier, monospace;
+      --font-sans: "Helvetica Neue", Arial, sans-serif;
+    }
+
+    /* Soft-Landing Colorblind / High-Readability Toggle Mode */
+    body.mode-soft-landing {
+      --bg-primary: #f5f2eb;
+      --bg-secondary: #e6e1d6;
+      --text-primary: #1c1c1c;
+      --text-muted: #4a4a4a;
+      --accent-hot: #005fcc;
+      --accent-highlight: #d97706;
+      --border-style: 2px solid #1c1c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 1rem;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Zine Stripe Header */
+    header {
+      border: var(--border-style);
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--bg-secondary),
+        var(--bg-secondary) 10px,
+        var(--bg-primary) 10px,
+        var(--bg-primary) 20px
+      );
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand-title {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: bold;
+      background-color: var(--accent-highlight);
+      color: #000;
+      padding: 0.25rem 0.6rem;
+      text-transform: uppercase;
+    }
+
+    .controls-bar {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    button.placeholder-btn {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: bold;
+      padding: 0.5rem 0.9rem;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      border: var(--border-style);
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    button.placeholder-btn:hover {
+      background-color: var(--accent-hot);
+      color: #fff;
+    }
+
+    /* 3-Column MySpace / Early-Web Modular Grid */
+    .grid-container {
+      display: grid;
+      grid-template-columns: 280px 1fr 280px;
+      gap: 1.25rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 960px) {
+      .grid-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      border: var(--border-style);
+      background-color: var(--bg-secondary);
+      padding: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .panel-header {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: bold;
+      background-color: var(--accent-hot);
+      color: #fff;
+      padding: 0.2rem 0.5rem;
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    /* Profile & Audio Player Widget */
+    .avatar-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: var(--border-style);
+      background-color: var(--bg-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      margin-bottom: 0.75rem;
+      text-align: center;
+      padding: 0.5rem;
+    }
+
+    .audio-widget {
+      border: 1px dashed var(--text-primary);
+      padding: 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      margin-top: 0.75rem;
+    }
+
+    /* Chronological Feed & Post Composer */
+    .composer-box textarea {
+      width: 100%;
+      min-height: 90px;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      border: var(--border-style);
+      padding: 0.6rem;
+      font-family: var(--font-mono);
+      margin-bottom: 0.5rem;
+      resize: vertical;
+    }
+
+    .feed-item {
+      border-bottom: 1px solid var(--text-muted);
+      padding: 0.85rem 0;
+    }
+
+    .feed-item:last-child {
+      border-bottom: none;
+    }
+
+    .feed-meta {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent-highlight);
+      margin-bottom: 0.3rem;
+    }
+
+    body.mode-soft-landing .feed-meta {
+      color: var(--accent-hot);
+      font-weight: bold;
+    }
+
+    /* Top 8 / Webring Grid */
+    .top8-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+    }
+
+    .top8-node {
+      border: 1px solid var(--text-primary);
+      padding: 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-align: center;
+      background-color: var(--bg-primary);
+    }
+
+    /* Custom User CSS Sandbox */
+    #custom-css-input {
+      width: 100%;
+      height: 80px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      border: 1px solid var(--text-muted);
+      padding: 0.4rem;
+      margin-bottom: 0.5rem;
+    }
+  </style>
+  <style id="user-injected-css"></style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <span class="brand-title">[PLACEHOLDER: REVOLUTION_ECCHS // SHEETSTAIN]</span>
+      <p style="font-family: var(--font-mono); font-size: 0.8rem; margin-top: 0.35rem;">
+        STATUS: CHRONOLOGICAL FEED // NO ALGORITHMIC THROTTLING
+      </p>
+    </div>
+    <div class="controls-bar">
+      <button class="placeholder-btn" onclick="toggleAccessibility()">[BTN_01: SOFT LANDING TOGGLE]</button>
+      <button class="placeholder-btn" onclick="exportFeedJSON()">[BTN_02: EXPORT ARCHIVE]</button>
+      <button class="placeholder-btn" onclick="clearLocalFeed()">[BTN_03: RESET NODE]</button>
+    </div>
+  </header>
+
+  <main class="grid-container">
+    <!-- LEFT COLUMN: IDENTITY, STATUS & CUSTOM CSS -->
+    <aside>
+      <section class="panel">
+        <div class="panel-header">[NODE_IDENTITY]</div>
+        <div class="avatar-box">
+          [AVATAR / ZINE STAMP PLACEHOLDER]<br/>300x300
+        </div>
+        <p style="font-family: var(--font-mono); font-size: 0.85rem;">
+          <strong>MOOD:</strong> DIY / UNRENDERED<br/>
+          <strong>NODE:</strong> SAN ANTONIO / REMOTE<br/>
+          <strong>ROLE:</strong> FIFTH ESTATE ARCHIVE
+        </p>
+        <div class="audio-widget">
+          <strong>[PROFILE_AUDIO_PLAYER]</strong><br/>
+          Track: <em>Placeholder_Demo_01.ogg</em><br/>
+          <button class="placeholder-btn" style="margin-top:0.4rem; width:100%;" onclick="alert('Audio hook placeholder ready for local/stream source')">[PLAY / PAUSE]</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">[MYSPACE_CSS_OVERRIDE]</div>
+        <p style="font-size: 0.8rem; margin-bottom: 0.4rem;">Paste custom CSS rules below to restyle your node live:</p>
+        <textarea id="custom-css-input" placeholder="body { border: 5px solid #ffe600; }"></textarea>
+        <button class="placeholder-btn" style="width:100%;" onclick="applyUserCSS()">[BTN_04: INJECT CSS]</button>
+      </section>
+    </aside>
+
+    <!-- CENTER COLUMN: CHRONOLOGICAL DISPATCH & COMPOSER -->
+    <section>
+      <div class="panel composer-box">
+        <div class="panel-header">[NEW_DISPATCH // RAW TEXT & MARKDOWN]</div>
+        <textarea id="post-input" placeholder="Write dispatch, zine note, or embed link... (Chronological order enforced)"></textarea>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-family: var(--font-mono); font-size: 0.75rem;">LOCALSTORAGE + JSON READY</span>
+          <button class="placeholder-btn" onclick="publishPost()">[BTN_05: PUBLISH TO FEED]</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">[CHRONOLOGICAL_STREAM]</div>
+        <div id="feed-container">
+          <!-- Posts render here in strict reverse-chronological order -->
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: TOP 8 / WEBRING & BULLETIN BOARD -->
+    <aside>
+      <section class="panel">
+        <div class="panel-header">[TOP_8 // LOCAL & WEBRING NODES]</div>
+        <div class="top8-grid">
+          <div class="top8-node">01. SHEETSTAIN HQ</div>
+          <div class="top8-node">02. ZINE PRESS</div>
+          <div class="top8-node">03. MAKER LAB</div>
+          <div class="top8-node">04. FILM SCHOOL</div>
+          <div class="top8-node">05. BOOTH CAST</div>
+          <div class="top8-node">06. LORA MESH</div>
+          <div class="top8-node">07. ARCHIVE NODE</div>
+          <div class="top8-node">08. OPEN SLOT</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">[BULLETIN_BOARD]</div>
+        <ul style="list-style: none; font-family: var(--font-mono); font-size: 0.8rem;">
+          <li style="margin-bottom: 0.5rem;">* [ZINE_CALL]: Open submissions for Issue #01</li>
+          <li style="margin-bottom: 0.5rem;">* [GEAR_SHARE]: Lighting & GoPro rig checkout</li>
+          <li>* [ROADSHOW]: Fandom origins doc prep</li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    // ==========================================================================
+    // MODULAR CLIENT-SIDE LOGIC (PORTABLE ACROSS BROWSERS & OFFLINE DEVICES)
+    // ==========================================================================
+    const STORAGE_KEY = "sheetstain_chronological_feed_v1";
+
+    const defaultPosts = [
+      {
+        id: 1,
+        timestamp: new Date().toISOString(),
+        author: "SYSTEM_NODE",
+        content: "Welcome to the chronological feed. No engagement throttling, no hidden ranking weights. Replace placeholder buttons and expand via local JSON or ActivityPub/ATProto bridges."
+      }
+    ];
+
+    function loadFeed() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      const posts = saved ? JSON.parse(saved) : defaultPosts;
+      const container = document.getElementById("feed-container");
+      container.innerHTML = "";
+
+      posts.forEach(post => {
+        const div = document.createElement("div");
+        div.className = "feed-item";
+        div.innerHTML = `
+          <div class="feed-meta">[${post.timestamp}] // AUTHOR: ${post.author}</div>
+          <div style="white-space: pre-wrap;">${escapeHTML(post.content)}</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function publishPost() {
+      const input = document.getElementById("post-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const saved = localStorage.getItem(STORAGE_KEY);
+      const posts = saved ? JSON.parse(saved) : defaultPosts;
+
+      posts.unshift({
+        id: Date.now(),
+        timestamp: new Date().toISOString(),
+        author: "LOCAL_CREATOR",
+        content: text
+      });
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+      input.value = "";
+      loadFeed();
+    }
+
+    function applyUserCSS() {
+      const css = document.getElementById("custom-css-input").value;
+      document.getElementById("user-injected-css").textContent = css;
+    }
+
+    function toggleAccessibility() {
+      document.body.classList.toggle("mode-soft-landing");
+    }
+
+    function exportFeedJSON() {
+      const saved = localStorage.getItem(STORAGE_KEY) || JSON.stringify(defaultPosts);
+      const blob = new Blob([saved], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "sheetstain_feed_archive.json";
+      a.click();
+    }
+
+    function clearLocalFeed() {
+      localStorage.removeItem(STORAGE_KEY);
+      loadFeed();
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        "'": '&#39;',
+        '"': '&quot;'
+      }[tag]));
+    }
+
+    window.onload = loadFeed;
+  </script>
+</body>
+</html>

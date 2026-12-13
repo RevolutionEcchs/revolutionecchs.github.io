@@ -1,0 +1,12 @@
+﻿{
+  "ringName": "RevolutionEcchs // Core Corps Ring",
+  "hubUrl": "./ring_hub.html",
+  "members": [
+    { "id": "rev-ecchs-01", "name": "RevolutionEcchs Central Raft", "role": "Hub", "url": "./index.html" },
+    { "id": "core-corps", "name": "Core Corps Node", "role": "Node", "url": "./core_corps_page.html" },
+    { "id": "starship-no-limits", "name": "Starship No Limits Zine (10 Scenes)", "role": "Zine", "url": "./starship_no_limits_bible.html" },
+    { "id": "bratpokalips-arcade", "name": "Bratpokalips Arcade", "role": "Game", "url": "./bratpokalips_arcade.html" },
+    { "id": "logo-generator", "name": "RevolutionEcchs Logo Forge", "role": "Tool", "url": "./revolution_ecchs_logo_generator.html" },
+    { "id": "gallery", "name": "Visual Grimoire Gallery", "role": "Gallery", "url": "./assets/gallery.html" }
+  ]
+}

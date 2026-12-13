@@ -1,0 +1,28 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RevolutionEcchs // Core Corps Ring Hub</title>
+<style>
+  body { margin: 0; background: #eae2d3; color: #16181d; font-family: ui-monospace, monospace; padding: 24px; }
+  .box { max-width: 760px; margin: 0 auto; background: #f7f3eb; border: 2px solid #16181d; border-top: 8px solid #9e1b24; padding: 20px; }
+  a.node { display: flex; justify-content: space-between; padding: 10px 12px; margin: 8px 0; border: 2px solid #16181d; text-decoration: none; color: #16181d; font-weight: 800; }
+  a.node:hover { background: #9bb0c1; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>◎ REVOLUTIONECCHS // CORE CORPS RING</h1>
+  <p>Reciprocal local &amp; static node directory.</p>
+  <div id="nodes"></div>
+</div>
+<script>
+  fetch('./webring.json').then(r => r.json()).then(d => {
+    document.getElementById('nodes').innerHTML = d.members.map(m =>
+      `<a class="node" href="${m.url}"><span>${m.name}</span><span>[${m.role}] →</span></a>`
+    ).join('');
+  });
+</script>
+</body>
+</html>

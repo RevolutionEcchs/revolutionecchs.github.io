@@ -1,0 +1,79 @@
+﻿<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BRATPOKALIPS // HD-2D Pixel Arcade</title>
+<style>
+*{box-sizing:border-box;font-family:'Courier New',monospace}body{margin:0;background:#07080e;color:#fff;padding:10px}
+.bar{max-width:980px;margin:0 auto 8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:#121526;border:2px solid #ff2a85;padding:8px 10px}
+canvas{width:100%;max-width:980px;height:360px;display:block;margin:0 auto 8px;border:3px solid #00f0ff;background:#0d0b1e}
+.btn{background:#1b2038;color:#39ff14;border:1px solid #39ff14;padding:5px 9px;font-weight:bold;cursor:pointer;text-decoration:none;font-size:.78rem}
+.btn.p{color:#ff2a85;border-color:#ff2a85}.btn.c{color:#00f0ff;border-color:#00f0ff}.btn.a{color:#ffb000;border-color:#ffb000}
+</style></head><body>
+<div class="bar"><strong style="color:#ffb000">BRATPOKALIPS HD-2D // ARROWS/WASD + [F] DOOR + [SPACE] HIT + [1-4] RING</strong>
+<div style="margin-left:auto"><a class="btn c" href="../index.html">SIDE A</a> <a class="btn" href="../ring_hub.html">SIDE B</a></div></div>
+<canvas id="cv" width="980" height="360"></canvas>
+<div class="bar" style="border-color:#2c3554">
+<button class="btn p" onclick="punch()">HIT [SPACE]</button><button class="btn a" onclick="toggleDoor()">DOOR [F]</button>
+<button class="btn c" onclick="castItem(1)">[1] MATERIA BOLT</button><button class="btn" onclick="castItem(2)">[2] SODA (+HP)</button>
+<button class="btn a" onclick="castItem(3)">[3] ROBO-VISOR</button><button class="btn p" onclick="castItem(4)">[4] X-SUPER</button>
+<button class="btn c" onclick="dropSquad()">+6P SQUAD</button>
+<span id="stat" style="margin-left:auto;color:#39ff14;font-weight:bold;font-size:.8rem">STREET</span></div>
+<div id="pawnShop" class="bar" style="border-color:#ffb000;background:#1a1528">
+<strong style="color:#ffb000">[SHEETSTAIN PRINT &amp; PAWN SHOP]</strong>
+<button class="btn p" onclick="buyPawn('MATERIA')">BUY MATERIA [300]</button>
+<button class="btn c" onclick="buyPawn('CHASSIS')">ANTHRO-PC SHELL [450]</button>
+<button class="btn" onclick="buyPawn('BOOK')">RESCUE BOOK + COFFEE [200]</button>
+<span id="pawnMsg" style="color:#39ff14;font-size:.78rem">Walk into SHEETSTAIN PAWN ([F]) or trade anytime!</span></div>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let room='STREET',camX=0,score=0,hp=100,books=1,matLvl=1,shellIdx=0,atkT=0,visorT=0,superT=0,tick=0,keys={};
+let p={x:160,y:265,dir:1,c:'#ff2a85',n:'SURYAL'};
+let squad=[{n:'CHIBI-CRT',c:'#00f0ff',ox:-44,oy:12}];
+const shells=[['CHIBI-CRT','#00f0ff'],['CYBER-COYOTE','#39ff14'],['BOOMBOX-MK2','#ffb000'],['LANTERN-CORE','#ff2a85']];
+const bldgs=[
+  {id:'MUTANT_HIGH',x:70,w:230,h:140,c:'#261e42',r:'#ff2a85',lbl:'MUTANT HIGH',npc:'HOMEROOM: Never call it a "Quirk" near Gen-Ecch vets.'},
+  {id:'SHEETSTAIN_PAWN',x:370,w:250,h:140,c:'#1b323b',r:'#ffb000',lbl:'SHEETSTAIN PRINT & PAWN',npc:'PAWN COUNTER OPEN BELOW! Spend score on Materia, Shells & Books.'},
+  {id:'DREAM_CORRIDOR',x:690,w:220,h:145,c:'#2e1838',r:'#a855f7',lbl:'DREAM CORRIDOR',npc:'HARLAN HALLWAY: Dark Muses bend the lockers around you!'},
+  {id:'DEAD_MALL',x:980,w:240,h:140,c:'#193024',r:'#39ff14',lbl:'DEAD MALL ARCADE',npc:'1.12 RIFT: Nether cabinet humming at 60Hz.'}
+];
+let foes=[{x:430,y:260,hp:35,max:35,n:'MUSE WRAITH'},{x:750,y:285,hp:45,max:45,n:'HALL MONITOR'},{x:1040,y:250,hp:55,max:55,n:'NIGHTMARE COP'}];
+window.onkeydown=e=>{const k=e.key.toLowerCase();keys[k]=true;if(e.code==='Space'){e.preventDefault();punch()}if(k==='f')toggleDoor();if(['1','2','3','4'].includes(k))castItem(+k)};
+window.onkeyup=e=>keys[e.key.toLowerCase()]=false;
+function dropSquad(){const b=[['SYSOP96','#39ff14'],['BRUJA','#ffb000'],['SILURIAN','#c084fc'],['ROBO-KID','#94a3b8'],['AVENG-96','#38bdf8']];if(squad.length<6){const x=b[(squad.length-1)%5];squad.push({n:x[0],c:x[1],ox:-38*squad.length,oy:(squad.length%2?16:-16)})}}
+function buyPawn(it){const m=document.getElementById('pawnMsg');if(it==='MATERIA'){if(score<300){m.textContent='Need 300 PTS!';return}score-=300;matLvl++;m.textContent='MATERIA LVL '+matLvl+'! Bolt = '+(10+matLvl*12)+' DMG'}else if(it==='CHASSIS'){if(score<450){m.textContent='Need 450 PTS!';return}score-=450;shellIdx=(shellIdx+1)%shells.length;squad[0].n=shells[shellIdx][0];squad[0].c=shells[shellIdx][1];m.textContent='SHELL -> '+squad[0].n}else{if(score<200){m.textContent='Need 200 PTS!';return}score-=200;books++;hp=Math.min(100,hp+35);m.textContent='BOOK RESCUED ('+books+') +35 HP!'}}
+function toggleDoor(){if(room!=='STREET'){room='STREET';p.y=260;return}const h=bldgs.find(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y<235);if(h){room=h.id;p.x=480;p.y=275}}
+function punch(){atkT=10;foes.forEach(f=>{if(f.hp>0&&Math.abs(f.x-p.x)<80&&Math.abs(f.y-p.y)<45){f.hp-=14;f.x+=p.dir*26;score+=150;if(f.hp<=0){score+=500;f.hp=f.max;f.x=p.x+520}}})}
+function castItem(n){if(n===1){atkT=14;foes.forEach(f=>{if(Math.abs(f.x-p.x)<180){f.hp-=(10+matLvl*12);score+=250;if(f.hp<=0){f.hp=f.max;f.x=p.x+540}}})}if(n===2){hp=Math.min(100,hp+25);score+=50}if(n===3)visorT=160;if(n===4){superT=18;foes.forEach(f=>{if(Math.abs(f.x-p.x)<460){f.hp-=40;score+=600;if(f.hp<=0){f.hp=f.max;f.x=p.x+600}}})}}
+function drawPixelHero(x,y,col,lbl,atk,type){
+  const sc=0.85+(y-200)/400,mv=(keys['a']||keys['d']||keys['w']||keys['s']||keys['arrowleft']||keys['arrowright']||keys['arrowup']||keys['arrowdown']);
+  const st=(mv||type==='FOE')?((Math.floor(tick/8)%2===0)?-4:4):0,bob=(mv||type==='FOE')?((Math.floor(tick/8)%2===0)?-2:0):0;
+  ctx.save();ctx.translate(x,y+bob);ctx.scale(sc,sc);
+  ctx.fillStyle='rgba(0,0,0,.5)';ctx.beginPath();ctx.ellipse(0,28-bob,22,8,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#1e293b';ctx.fillRect(-10,16,7,12+st);ctx.fillRect(3,16,7,12-st);
+  ctx.fillStyle=col;ctx.fillRect(-14,-20,28,36);ctx.fillStyle='#0f172a';ctx.fillRect(-6,-16,12,28);
+  if(type==='PET'){ctx.fillStyle=col;ctx.fillRect(-13,-44,26,22);ctx.fillStyle='#05070c';ctx.fillRect(-9,-40,18,14);ctx.fillStyle='#39ff14';ctx.fillRect(-6,-35,4,4);ctx.fillRect(2,-35,4,4)}
+  else if(type==='FOE'){ctx.fillStyle='#4c1d95';ctx.beginPath();ctx.moveTo(0,-54);ctx.lineTo(-16,-20);ctx.lineTo(16,-20);ctx.fill();ctx.fillStyle='#ff2a85';ctx.fillRect(-7,-34,5,4);ctx.fillRect(2,-34,5,4)}
+  else{ctx.fillStyle='#ffe0bd';ctx.fillRect(-11,-40,22,18);ctx.fillStyle='#ff2a85';ctx.fillRect(-13,-46,26,8);ctx.fillStyle='#111';ctx.fillRect(-9,-34,18,5)}
+  if(atk){ctx.fillStyle='#ffb000';ctx.fillRect(p.dir>0?14:-46,-14,32,10);ctx.fillStyle='#fff';ctx.fillRect(p.dir>0?38:-46,-16,8,14)}
+  ctx.fillStyle='#fff';ctx.font='bold 11px monospace';ctx.textAlign='center';ctx.fillText(lbl,0,-56);ctx.restore();
+}
+function loop(){
+  tick++;if(keys['a']||keys['arrowleft']){p.x-=4;p.dir=-1}if(keys['d']||keys['arrowright']){p.x+=4;p.dir=1}
+  if(keys['w']||keys['arrowup'])p.y=Math.max(205,p.y-3);if(keys['s']||keys['arrowdown'])p.y=Math.min(330,p.y+3);
+  p.x=room==='STREET'?Math.max(40,p.x):Math.max(80,Math.min(900,p.x));camX=room==='STREET'?Math.max(0,p.x-260):0;
+  if(atkT>0)atkT--;if(visorT>0)visorT--;if(superT>0)superT--;
+  ctx.fillStyle='#140d2b';ctx.fillRect(0,0,980,200);ctx.fillStyle='#1e2233';ctx.fillRect(0,200,980,160);
+  ctx.save();ctx.translate(-camX,0);
+  if(room==='STREET'){
+    bldgs.forEach(b=>{ctx.fillStyle=b.c;ctx.fillRect(b.x,200-b.h,b.w,b.h);ctx.fillStyle=b.r;ctx.fillRect(b.x-6,200-b.h-12,b.w+12,12);
+    ctx.fillStyle='#070912';ctx.fillRect(b.x+b.w/2-22,142,44,58);ctx.strokeStyle='#00f0ff';ctx.strokeRect(b.x+b.w/2-22,142,44,58);
+    ctx.fillStyle='#fff';ctx.font='bold 12px monospace';ctx.textAlign='center';ctx.fillText(b.lbl,b.x+b.w/2,200-b.h+26)});
+    foes.forEach(f=>{f.x+=(p.x>f.x?0.9:-0.9);drawPixelHero(f.x,f.y,'#a855f7',`${f.n} [${f.hp}]`,false,'FOE');if(visorT>0){ctx.strokeStyle='#39ff14';ctx.strokeRect(f.x-24,f.y-52,48,84)}});
+  }else{
+    const cur=bldgs.find(b=>b.id===room);ctx.fillStyle=cur.c;ctx.fillRect(60,30,860,170);ctx.strokeStyle=cur.r;ctx.lineWidth=3;ctx.strokeRect(60,30,860,170);
+    ctx.fillStyle='#ffb000';ctx.font='bold 16px monospace';ctx.textAlign='center';ctx.fillText('INTERIOR: '+cur.lbl+' // PRESS [F] TO EXIT',490,65);
+    ctx.fillStyle='#39ff14';ctx.font='13px monospace';ctx.fillText(cur.npc,490,105);
+  }
+  squad.forEach(s=>drawPixelHero(p.x+s.ox,p.y+s.oy,s.c,s.n,atkT>6,'PET'));drawPixelHero(p.x,p.y,p.c,p.n,atkT>0,'KID');
+  ctx.restore();if(superT>0){ctx.fillStyle='rgba(0,240,255,0.28)';ctx.fillRect(0,0,980,360)}
+  document.getElementById('stat').textContent=`ROOM: ${room} | HP: ${hp} | BOOKS: ${books} | SCORE: ${score}`;requestAnimationFrame(loop);
+}loop();
+</script></body></html>
