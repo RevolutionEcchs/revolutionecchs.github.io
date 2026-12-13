@@ -1292,5 +1292,54 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 });
 </script>
+<style id="revx-relaunch-ux-polish">
+#five-second-hook {
+  max-width: 980px; margin: 6px auto; padding: 8px 14px;
+  background: #0f172a; color: #f8fafc; border-left: 4px solid #39ff14;
+  font-family: system-ui, -apple-system, sans-serif; font-size: 13px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+}
+#five-second-hook strong { color: #39ff14; font-family: 'Courier New', monospace; }
+/* Calm down competing header borders so hatcher + habitat lead visually */
+header button, .bar button { box-shadow: none !important; }
+</style>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+// 1. Insert plain-English 5-second onboarding hook right above the habitat canvas
+const cv = document.querySelector('canvas');
+if (cv && !document.getElementById('five-second-hook')) {
+  const hook = document.createElement('div');
+  hook.id = 'five-second-hook';
+  hook.innerHTML = '<span><strong>QUICK START:</strong> Turn any URL or barcode into a 2-bit digipet. Trade and battle across the decentralized ring.</span>' +
+    '<span style="font-family:monospace;font-size:11px;color:#94a3b8;">1. Paste URL/Barcode &rarr; 2. Hatch &rarr; 3. Click Habitat to Interact</span>';
+  cv.insertAdjacentElement('beforebegin', hook);
+}
+
+// 2. Prevent overlapping text labels on canvas fillText calls inside the habitat bar
+if (cv) {
+  const ctx = cv.getContext('2d');
+  const origFillText = ctx.fillText.bind(ctx);
+  let frameBoxes = [];
+  let lastReset = 0;
+  ctx.fillText = function(text, x, y, maxW) {
+    const now = performance.now();
+    if (now - lastReset > 14) { frameBoxes = []; lastReset = now; }
+    const str = String(text);
+    const w = Math.min(ctx.measureText(str).width || str.length * 6, maxW || 180);
+    let adjY = y;
+    // Stagger vertically if another label occupies the same horizontal span
+    for (let i = 0; i < frameBoxes.length; i++) {
+      const b = frameBoxes[i];
+      if (Math.abs(x - b.x) < (w + b.w) * 0.52 && Math.abs(adjY - b.y) < 13) {
+        adjY = b.y - 13;
+      }
+    }
+    adjY = Math.max(12, adjY);
+    frameBoxes.push({ x, y: adjY, w });
+    return maxW !== undefined ? origFillText(str, x, adjY, maxW) : origFillText(str, x, adjY);
+  };
+}
+});
+</script>
 </body>
 </html>
