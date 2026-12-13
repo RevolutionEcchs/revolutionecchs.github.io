@@ -5,8 +5,8 @@ RevolutionEcchs is an independent creator ring, zine pressroom, and zero-cost st
 
 Live Hosts & Ring Nodes
 
-• Primary Mirror (Cloudflare Pages): https://workers.dev
-• GitHub Pages Origin: https://github.io
+• Primary Mirror (Cloudflare Workers): https://revolutionecchs.workers.dev
+• GitHub Pages Origin: https://revolutionecchs.github.io/revolutionecchs
 
 Node	File	Status	Description
 Node #01 — Central Raft
@@ -18,7 +18,7 @@ Node #02 — Starship No Limits
 Node #04 — Pressroom Sigil Maker
 	revolution_ecchs_logo_generator.html	Live	Pressroom crest & banner generator with PNG/SVG export (custom .ttf/.otf font loader queued for next pass).
 Node #03 — Bratpokalips Arcade
-	bratpokalips_arcade.html	In Forge	Upcoming 16-bit SNES/Genesis-styled Anthro-PC companion and Base44 pet string world spawner.
+	bratpokalips_arcade.html	Live	16-bit SNES/Genesis-styled Anthro-PC companion and Base44 pet string world spawner.
 
 
 Core Infrastructure Files
