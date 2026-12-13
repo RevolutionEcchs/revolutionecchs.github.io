@@ -1110,5 +1110,187 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 });
 </script>
+<style id="brat-era-fonts-v3">
+/* === 4-ERA FULL LOGOTYPE FONTS & WEB SKINS === */
+/* 1996: GEN ECCH (GeoCities / Dial-up Zine / DOS Bitmap) */
+body[data-era="1996"] {
+  background: #000080 !important; color: #ffff00 !important;
+  font-family: 'Courier New', monospace !important;
+}
+body[data-era="1996"] .era-logo-banner {
+  font-family: 'Times New Roman', serif !important; font-weight: 900; letter-spacing: 2px;
+  background: repeating-linear-gradient(45deg, #c0c0c0, #c0c0c0 6px, #808080 6px, #808080 12px);
+  color: #000080; border: 4px outset #ffffff; text-shadow: 2px 2px 0 #00ffff; padding: 6px 14px;
+}
+
+/* 2012: BRATPOKALIPS (Late-Flash / Tumblr / 16-Bit Arcade Bevel) */
+body[data-era="2012"] {
+  background: #14081c !important; color: #fff0f8 !important;
+  font-family: 'Trebuchet MS', sans-serif !important;
+}
+body[data-era="2012"] .era-logo-banner {
+  font-family: Impact, 'Arial Black', sans-serif !important; letter-spacing: 3px;
+  background: linear-gradient(180deg, #ff2a85 0%, #9e1b24 60%, #3b0714 100%);
+  color: #fff700; border: 3px solid #00f0ff; box-shadow: 4px 4px 0 #00f0ff, -2px -2px 0 #ffb000;
+  text-shadow: 2px 2px 0 #000; transform: skewX(-6deg); padding: 6px 14px;
+}
+
+/* 2026: REVOLUTION ECCHS (Norea's Lantern / Low-Tek IndieWeb) */
+body[data-era="2026"] {
+  background: #0b0e17 !important; color: #eae2d3 !important;
+  font-family: 'Courier New', monospace !important;
+}
+body[data-era="2026"] .era-logo-banner {
+  font-family: 'Courier New', monospace !important; font-weight: 900; letter-spacing: 4px;
+  background: #121829; color: #39ff14; border: 2px solid #ffb000;
+  box-shadow: 0 0 12px rgba(57,255,20,0.35); text-shadow: 1px 1px 0 #ff2a85; padding: 6px 14px;
+}
+
+/* 2099: RIBOFUNK / REVELATION ECCHS (Oontz-Oontz Bio-Synth Chrome) */
+@keyframes oontzPulse {
+  0%, 100% { box-shadow: 0 0 10px #00f5d4, inset 0 0 8px #ff007f; border-color: #00f5d4; }
+  50%      { box-shadow: 0 0 22px #ff007f, inset 0 0 14px #00f5d4; border-color: #ff007f; }
+}
+body[data-era="2099"] {
+  background: radial-gradient(circle at top, #1b0b2e 0%, #05070c 85%) !important; color: #00f5d4 !important;
+  font-family: 'Lucida Console', monospace !important;
+}
+body[data-era="2099"] .era-logo-banner {
+  font-family: 'Arial Black', sans-serif !important; letter-spacing: 5px;
+  background: linear-gradient(90deg, #00f5d4, #ff007f, #fee440, #00f5d4);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  border: 2px solid #00f5d4; animation: oontzPulse 0.92s infinite; padding: 6px 14px;
+}
+
+/* Keep TOKEN / SKIRMISH docked flush under habitat without overflowing viewport */
+#habitat-skirmish-dock {
+  max-width: 100%; margin: 6px auto; padding: 8px 12px;
+  border: 2px solid #ff2a85; background: rgba(12, 15, 28, 0.94);
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  font-family: monospace; font-size: 12px; box-sizing: border-box;
+}
+#lost-angels-quiz {
+  max-width: 100%; margin: 8px auto; padding: 10px 14px;
+  border: 1px dashed #00f0ff; background: rgba(10, 14, 24, 0.88);
+  font-family: monospace; font-size: 12px; box-sizing: border-box;
+}
+</style>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  document.body.setAttribute('data-era', '2026');
+
+  // 1. Create / Upgrade Full Logotype Marquee Banner + 4-Era Switcher
+  const topTarget = document.getElementById('era-timeline-bar') || document.querySelector('header') || document.body.firstElementChild;
+  const eraMeta = {
+    '1996': { logo: 'GENERATION ECCH // 1996 BBS', sub: 'GEOCITIES & BAUDTOWN DIAL-UP ZINE ENGINE' },
+    '2012': { logo: 'BRATPOKALIPS // 2012 ARCADE', sub: 'FLASH-ERA TUMBLR SIGNAL & 16-BIT POCKET ROM' },
+    '2026': { logo: 'REVOLUTION ECCHS // 2026 LANTERN', sub: 'NOREA KINDLING NODE & INDIE-WEB RING' },
+    '2099': { logo: 'REVELATION ECCHS // RIBOFUNK 2099', sub: 'OONTZ-OONTZ BIO-SYNTH CLUB & INTERDEPENDENCE' }
+  };
+
+  if (topTarget && !document.getElementById('era-logo-strip')) {
+    const strip = document.createElement('div');
+    strip.id = 'era-logo-strip';
+    strip.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:2px solid currentColor;';
+    strip.innerHTML = `
+      <div id="activeEraLogo" class="era-logo-banner">${eraMeta['2026'].logo}</div>
+      <div id="activeEraSub" style="font-size:11px;font-weight:bold;">${eraMeta['2026'].sub}</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;">
+        <button type="button" class="era-btn" data-set-era="1996">1996 GEN ECCH</button>
+        <button type="button" class="era-btn" data-set-era="2012">2012 BRATPOKALIPS</button>
+        <button type="button" class="era-btn" data-set-era="2026">2026 REV ECCHS</button>
+        <button type="button" class="era-btn" data-set-era="2099">2099 RIBOFUNK</button>
+      </div>
+    `;
+    topTarget.insertAdjacentElement('beforebegin', strip);
+    strip.querySelectorAll('.era-btn').forEach(b => {
+      b.style.cssText = 'cursor:pointer;padding:4px 8px;font-family:monospace;font-weight:bold;border:1px solid currentColor;background:transparent;color:inherit;';
+      b.onclick = () => {
+        const yr = b.getAttribute('data-set-era');
+        document.body.setAttribute('data-era', yr);
+        document.getElementById('activeEraLogo').textContent = eraMeta[yr].logo;
+        document.getElementById('activeEraSub').textContent = eraMeta[yr].sub;
+      };
+    });
+  }
+
+  // 2. Relocate TOKEN / SKIRMISH directly flush beneath the Habitat Canvas so it never overflows the screen
+  const cv = document.querySelector('canvas');
+  if (cv) {
+    const dock = document.createElement('div');
+    dock.id = 'habitat-skirmish-dock';
+    dock.innerHTML = `
+      <strong style="color:#ffb000;">[HABITAT TOKEN / SKIRMISH DOCK]</strong>
+      <span id="dockTokenCount" style="color:#39ff14;font-weight:bold;">TOKENS: 12 // BOND: LV.1</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" id="btnDockFeed" style="cursor:pointer;padding:4px 8px;background:#1e3a8a;color:#fff;border:1px solid #00f0ff;font-weight:bold;">+1 TOKEN (FEED / PET)</button>
+        <button type="button" id="btnDockSkirmish" style="cursor:pointer;padding:4px 8px;background:#9e1b24;color:#fff700;border:1px solid #ffb000;font-weight:bold;">QUICK SKIRMISH (-1 TOKEN)</button>
+      </div>
+      <span id="dockSkirmishLog" style="color:#00f0ff;width:100%;">Docked right under habitat—zero viewport overflow.</span>
+    `;
+    cv.insertAdjacentElement('afterend', dock);
+
+    let tokens = 12, bond = 1;
+    document.getElementById('btnDockFeed').onclick = () => {
+      tokens++; bond++;
+      document.getElementById('dockTokenCount').textContent = `TOKENS: ${tokens} // BOND: LV.${bond}`;
+      document.getElementById('dockSkirmishLog').textContent = 'Habitat MOO @feed: Pet munched static wafers (+1 Token, Bond up)!';
+    };
+    document.getElementById('btnDockSkirmish').onclick = () => {
+      if (tokens <= 0) { document.getElementById('dockSkirmishLog').textContent = 'Out of tokens—pet your habitat critter to earn more!'; return; }
+      tokens--;
+      const win = Math.random() > 0.3;
+      if (win) tokens += 2;
+      document.getElementById('dockTokenCount').textContent = `TOKENS: ${tokens} // BOND: LV.${bond}`;
+      document.getElementById('dockSkirmishLog').textContent = win
+        ? 'SKIRMISH VICTORY! P-O-X critter deflected a Static Wraith (+2 Tokens)!'
+        : 'SKIRMISH DRAW! Critter retreated to the Norea Lantern holster.';
+    };
+
+    // 3. Lost Angels Starter Character & Crew/Origin Quiz (Ultima / Worlds Chat Style)
+    const quiz = document.createElement('div');
+    quiz.id = 'lost-angels-quiz';
+    quiz.innerHTML = `
+      <strong style="color:#ff2a85;">[LOST ANGELS // STARTER CHARACTER &amp; CREW ORIGIN]</strong>
+      <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        <span>How do you roll into Lost Angels?</span>
+        <select id="laCrewType" style="background:#07080e;color:#39ff14;border:1px solid #39ff14;padding:4px;font-family:monospace;">
+          <option value="SOLO_COURIER">Solo Zine Courier (Worlds Chat Drifter)</option>
+          <option value="GARAGE_BAND">Synth-Punk / Oontz Garage Band</option>
+          <option value="FOUND_FAMILY">Found Family / Mutual Aid Kitchen</option>
+          <option value="BBS_GANG">1996 Dial-Up SysOp Gang</option>
+        </select>
+        <span>First instinct at a locked gate?</span>
+        <select id="laVirtueChoice" style="background:#07080e;color:#ffb000;border:1px solid #ffb000;padding:4px;font-family:monospace;">
+          <option value="BUILD_TABLE">Set a folding table outside (+WIT / +BOND)</option>
+          <option value="PICK_LOCK">Jump the frequency with a LoRa clip (+SPEED / +TECH)</option>
+          <option value="BLARE_AMP">Drop a 130-BPM bassline (+VIBE / +POWER)</option>
+        </select>
+        <button type="button" id="btnRollStarter" style="cursor:pointer;padding:4px 10px;background:#39ff14;color:#07080e;border:none;font-weight:bold;">MINT STARTER SHEET</button>
+      </div>
+      <div id="laStarterResult" style="margin-top:6px;color:#fff700;">Pick your crew &amp; instinct to generate your Lost Angels starter dossier.</div>
+    `;
+    dock.insertAdjacentElement('afterend', quiz);
+
+    document.getElementById('btnRollStarter').onclick = () => {
+      const crew = document.getElementById('laCrewType').value;
+      const choice = document.getElementById('laVirtueChoice').value;
+      const turfs = {
+        SOLO_COURIER: 'Pico-Union Rooftop Relay',
+        GARAGE_BAND: 'Downtown Warehouse Sub-Basement',
+        FOUND_FAMILY: 'Echo Park Community Cookfire',
+        BBS_GANG: 'Valley Strip-Mall Radio Shack Ruins'
+      };
+      const perks = {
+        BUILD_TABLE: 'PASSIVE: +25% MOO Companion Bond & Free Tea Ration',
+        PICK_LOCK: 'PASSIVE: Auto-Scans Nearby LoRa & Skannerz Beacons',
+        BLARE_AMP: 'PASSIVE: Ribofunk 2099 Bass Stun in Skirmishes'
+      };
+      document.getElementById('laStarterResult').textContent =
+        `SPAWN TURF: ${turfs[crew]} | ${perks[choice]} | READY FOR 3.5 HUB ISLANDS`;
+    };
+  }
+});
+</script>
 </body>
 </html>
