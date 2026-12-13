@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" data-lens="grimoire">
 <head>
   <meta charset="UTF-8" />
@@ -505,5 +505,78 @@
     renderLogo();
     renderXrefGrid();
   </script>
+<script id="sigil-font-sga-patch">
+window.addEventListener('DOMContentLoaded', () => {
+  const SGA_MAP = {
+    A:'ᔑ', B:'ʖ', C:'ᓵ', D:'↸', E:'ᒷ', F:'⎓', G:'⊣', H:'⍑', I:'╎', J:'⋮',
+    K:'ꖌ', L:'ꖎ', M:'ᒲ', N:'リ', O:'𝙹', P:'!¡', Q:'ᑑ', R:'∷', S:'ᓭ', T:'ℸ',
+    U:'⚍', V:'⍊', W:'∴', X:'̇/', Y:'||', Z:'⨅'
+  };
+
+  // 1. Add Commander Keen SGA option to all script dropdowns
+  document.querySelectorAll('select').forEach(sel => {
+    if (Array.from(sel.options).some(o => /KRYPTONIAN|AUREBESH|KLINGON/i.test(o.text))) {
+      const optSga = new Option('STANDARD GALACTIC ALPHABET (COMMANDER KEEN / SGA)', 'SGA_KEEN');
+      const optCustom = new Option('CUSTOM UPLOADED FONT (.TTF / .OTF)', 'CUSTOM_FONT');
+      sel.add(optSga);
+      sel.add(optCustom);
+    }
+  });
+
+  // 2. Add Custom .TTF / .OTF Font Uploader bar right above Export buttons
+  const exportBtn = Array.from(document.querySelectorAll('button')).find(b => /EXPORT/i.test(b.textContent));
+  if (exportBtn && !document.getElementById('custom-font-loader-box')) {
+    const box = document.createElement('div');
+    box.id = 'custom-font-loader-box';
+    box.style.cssText = 'margin:10px 0;padding:8px;border:1px dashed currentColor;font-family:monospace;font-size:11px;';
+    box.innerHTML = `
+      <label style="font-weight:bold;display:block;margin-bottom:4px;">LOAD LOCAL .TTF / .OTF FONT (OFFLINE):</label>
+      <input type="file" id="sigilFontUpload" accept=".ttf,.otf,.woff,.woff2" style="max-width:100%;">
+      <div id="sigilFontStatus" style="margin-top:4px;opacity:0.85;">No custom font loaded (select CUSTOM UPLOADED FONT in dropdowns).</div>
+    `;
+    exportBtn.parentElement.insertAdjacentElement('beforebegin', box);
+
+    document.getElementById('sigilFontUpload').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const st = document.getElementById('sigilFontStatus');
+      try {
+        const buf = await file.arrayBuffer();
+        const face = new FontFace('UserCustomSigilFont', buf);
+        await face.load();
+        document.fonts.add(face);
+        window.__customSigilFontLoaded = file.name;
+        st.textContent = 'Loaded "' + file.name + '" -> Ready on Canvas!';
+        document.querySelectorAll('input[type="text"]').forEach(inp => inp.dispatchEvent(new Event('input', { bubbles: true })));
+      } catch (err) {
+        st.textContent = 'Font load error: ' + err.message;
+      }
+    });
+  }
+
+  // 3. Intercept Canvas fillText/strokeText when SGA_KEEN or CUSTOM_FONT is active
+  const proto = CanvasRenderingContext2D.prototype;
+  const origFill = proto.fillText;
+  const origStroke = proto.strokeText;
+  function transformText(ctx, text) {
+    const selects = Array.from(document.querySelectorAll('select')).map(s => s.value);
+    if (selects.includes('CUSTOM_FONT') && window.__customSigilFontLoaded) {
+      ctx.font = ctx.font.replace(/(['"]?)[A-Za-z0-9_\-\s]+\1\s*$/, '"UserCustomSigilFont", monospace');
+    }
+    if (selects.includes('SGA_KEEN')) {
+      return String(text).toUpperCase().split('').map(ch => SGA_MAP[ch] || ch).join('');
+    }
+    return text;
+  }
+  proto.fillText = function(text, x, y, maxW) {
+    const t = transformText(this, text);
+    return maxW !== undefined ? origFill.call(this, t, x, y, maxW) : origFill.call(this, t, x, y);
+  };
+  proto.strokeText = function(text, x, y, maxW) {
+    const t = transformText(this, text);
+    return maxW !== undefined ? origStroke.call(this, t, x, y, maxW) : origStroke.call(this, t, x, y);
+  };
+});
+</script>
 </body>
 </html>

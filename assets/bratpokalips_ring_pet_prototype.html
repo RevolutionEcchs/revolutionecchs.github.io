@@ -1081,5 +1081,34 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 });
 </script>
+<script id="norea-lantern-lora-export">
+window.addEventListener('DOMContentLoaded', () => {
+  const targetBtn = Array.from(document.querySelectorAll('button')).find(b => /COPY BASE44/i.test(b.textContent));
+  if (targetBtn && !document.getElementById('btn-export-lantern-lora')) {
+    const btn = document.createElement('button');
+    btn.id = 'btn-export-lantern-lora';
+    btn.type = 'button';
+    btn.textContent = 'EXPORT NOREA LANTERN LORA / TTS PACKET';
+    btn.style.cssText = targetBtn.style.cssText + ';margin-left:6px;';
+    targetBtn.insertAdjacentElement('afterend', btn);
+
+    btn.onclick = () => {
+      const b44El = Array.from(document.querySelectorAll('div, code, pre, input')).find(el => /B44:/.test(el.textContent || el.value || ''));
+      const b44 = b44El ? (b44El.value || b44El.textContent).trim() : 'B44:F/L142EK3HR7U:V2DLMNP9+F';
+      const packet = {
+        protocol: 'norea.lantern.lora.v1',
+        power_profile: 'INTERNAL_MICRO_CELL_GAUNTLET_DOCKABLE',
+        base44_pet: b44,
+        geocache_beacon: { mode: 'WALKIE_MESH_PING', ttl_hops: 3 },
+        tts_voice_cue: `Lantern beacon active. Companion ${b44.slice(0, 14)} synced. Tables beat walls.`,
+        timestamp_utc: new Date().toISOString()
+      };
+      const jsonStr = JSON.stringify(packet);
+      navigator.clipboard?.writeText(jsonStr);
+      alert('Copied Norea Lantern LoRa + TTS Packet to clipboard:\n\n' + jsonStr);
+    };
+  }
+});
+</script>
 </body>
 </html>
