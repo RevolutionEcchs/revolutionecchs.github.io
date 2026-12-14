@@ -1,212 +1,430 @@
 <!DOCTYPE html>
-<html lang="en" data-lens="grimoire">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>THE WIRE // LIVE FEED TRANSCRIPTION &amp; PODCAST READER BOARD</title>
-  <script src="technye_lens_engine.js"></script>
+  <title>THE WIRE // v03.9 SCREEN CASTER &amp; NOREA VOX MACHINA</title>
   <style>
-    :root { --dust:#EAE2D3; --rust:#A84A28; --silver:#9BB0C1; --blood:#9E1B24; --paper:#F4EFE6; --ink:#161412; --muted:#4A423B; }
+    :root {
+      --bg: #080a0f;
+      --panel: #10141f;
+      --border: #2a3346;
+      --green: #39ff14;
+      --pink: #ff2a6d;
+      --cyan: #00f0ff;
+      --amber: #ffb000;
+      --text: #e6ecf5;
+    }
+    body[data-lens="soft"] {
+      --bg: #e8f0fa;
+      --panel: #ffffff;
+      --border: #6c88b5;
+      --green: #0b5ed7;
+      --pink: #b02a37;
+      --cyan: #084298;
+      --amber: #664d03;
+      --text: #111318;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 18px; background: var(--dust); color: var(--ink); font-family: "Courier New", Courier, monospace; line-height: 1.5; }
-    .shell { max-width: 1180px; margin: 0 auto; border: 3px solid var(--ink); background: var(--paper); box-shadow: 8px 8px 0 var(--rust); }
-    header { padding: 18px 22px; border-bottom: 3px solid var(--ink); background: rgba(168,74,40,0.12); }
-    .tag { display: inline-block; background: var(--blood); color: #FFF; padding: 3px 9px; font-size: 0.76rem; font-weight: bold; margin-bottom: 6px; }
-    h1 { margin: 0; font-size: 1.45rem; text-transform: uppercase; }
-    .panel { padding: 18px 22px; border-bottom: 2px solid var(--ink); }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
-    input, select, textarea { font-family: inherit; font-size: 0.85rem; padding: 8px 10px; border: 2px solid var(--ink); background: #FFF; color: var(--ink); }
-    input[type="text"], input[type="url"] { flex: 1; min-width: 240px; }
-    textarea { width: 100%; min-height: 76px; resize: vertical; }
-    button { font-family: inherit; font-size: 0.82rem; font-weight: bold; padding: 8px 12px; border: 2px solid var(--ink); background: var(--dust); color: var(--ink); cursor: pointer; }
-    button.primary { background: var(--blood); color: #FFF; }
-    .feed-list { display: flex; flex-direction: column; gap: 12px; padding: 18px 22px; }
-    .entry { border: 2px solid var(--ink); background: var(--dust); padding: 12px 14px; }
-    .entry-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--ink); padding-bottom: 6px; margin-bottom: 8px; font-weight: bold; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Courier New', Courier, monospace;
+      padding-bottom: 40px;
+    }
+    .wrap { max-width: 1240px; margin: 14px auto; padding: 0 14px; }
+    .top-card {
+      background: var(--panel);
+      border: 2px solid var(--green);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .top-card h1 { margin: 0; font-size: 18px; color: var(--green); letter-spacing: 1px; }
+    .grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      padding: 14px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: var(--cyan);
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge {
+      background: var(--pink);
+      color: #fff;
+      font-size: 10px;
+      padding: 2px 6px;
+      font-weight: bold;
+    }
+    video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #030406;
+      border: 2px solid var(--cyan);
+      display: block;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    button {
+      background: #171d2c;
+      color: var(--green);
+      border: 1px solid var(--green);
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: var(--green); color: #000; }
+    button.pink { color: var(--pink); border-color: var(--pink); }
+    button.pink:hover { background: var(--pink); color: #fff; }
+    button.amber { color: var(--amber); border-color: var(--amber); }
+    button.amber:hover { background: var(--amber); color: #000; }
+    select, input, textarea {
+      width: 100%;
+      background: #06080d;
+      color: var(--green);
+      border: 1px solid var(--border);
+      padding: 7px;
+      font-family: inherit;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    body[data-lens="soft"] select,
+    body[data-lens="soft"] input,
+    body[data-lens="soft"] textarea {
+      background: #f8fafd;
+      color: #111318;
+    }
+    .meter-wrap {
+      height: 12px;
+      background: #050608;
+      border: 1px solid var(--border);
+      margin: 8px 0;
+      overflow: hidden;
+    }
+    .meter-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #39ff14, #ffb000, #ff2a6d);
+      transition: width 0.08s linear;
+    }
+    .transcript-box {
+      height: 220px;
+      overflow-y: auto;
+      background: #05070b;
+      border: 1px solid var(--cyan);
+      padding: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #f4f6fb;
+      white-space: pre-wrap;
+    }
+    body[data-lens="soft"] .transcript-box {
+      background: #f4f7fc;
+      color: #111318;
+    }
+    .interim { color: var(--amber); font-style: italic; }
+    .feed-item {
+      border-bottom: 1px dashed var(--border);
+      padding: 8px 0;
+      font-size: 12px;
+    }
+    .feed-tag { color: var(--pink); font-weight: bold; }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <header>
-      <span class="tag">PROJECT TECHNYE // THE WIRE &amp; NOREA PODCAST READER</span>
-      <h1>Live Feed Transcription &amp; Podcast Reader Board</h1>
-      <div>Drop a TikTok, YouTube, or Twitch share URL or live caption paste &bull; Queues straight to Norea TTS Reader</div>
-    </header>
-    <section class="panel">
-      <div class="row">
-        <select id="platformSel">
-          <option value="AUTO">AUTO-DETECT</option>
-          <option value="TIKTOK">TIKTOK</option>
-          <option value="YOUTUBE">YOUTUBE</option>
-          <option value="TWITCH">TWITCH</option>
-        </select>
-        <input type="url" id="feedUrl" placeholder="Paste TikTok, YouTube, or Twitch link..." />
-        <input type="text" id="feedTitle" placeholder="Stream / Video Title" />
-        <input type="text" id="feedAuthor" placeholder="@creator" style="max-width:200px;" />
+  <div class="wrap">
+    <div class="top-card">
+      <div>
+        <h1>THE WIRE // v03.9 SCREEN CASTER &amp; NOREA VOX MACHINA</h1>
+        <div style="font-size:11px;color:var(--amber);">360p LOW-BANDWIDTH MESH STEP-DOWN • TAB+MIC AUDIO MIXER • 1.8s AUTO-FINALIZE CAPTIONS • PODCAST READER</div>
       </div>
-      <div class="row">
-        <textarea id="feedCaption" placeholder="Paste live captions, transcript snippet, or field notes for the podcast reader..."></textarea>
+      <div>
+        <button type="button" onclick="toggleLens()">TOGGLE SOFT-LANDING / ARCADE</button>
       </div>
-      <div class="row">
-        <button type="button" class="primary" onclick="addEntry()">+ ADD TO READER QUEUE</button>
-        <button type="button" onclick="readQueue()">READ QUEUE ALOUD (TTS)</button>
-        <button type="button" onclick="window.speechSynthesis.cancel()">STOP</button>
-        <button type="button" onclick="exportJson()">EXPORT norea_voice_queue.json</button>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT: SCREEN CASTER & AUDIO MIXER -->
+      <div class="card">
+        <h2>
+          <span>01 // SCREEN &amp; TAB BROADCAST CASTER</span>
+          <span class="badge" id="castStatus">STANDBY</span>
+        </h2>
+
+        <video id="castVideo" autoplay playsinline muted></video>
+
+        <div class="btn-row">
+          <button type="button" onclick="startScreenCast()">START SCREEN / TAB CAST</button>
+          <button type="button" class="amber" onclick="toggleMicMix()">+ ADD MIC MIX</button>
+          <button type="button" onclick="snapFrame()">GRAB ZINE FRAME</button>
+          <button type="button" class="pink" onclick="stopScreenCast()">STOP CAST</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label style="font-size:11px;font-weight:bold;">MESH RESOLUTION STEP-DOWN</label>
+            <select id="resPreset">
+              <option value="640x360" selected>360p Mesh Stream (640×360 @ 15fps)</option>
+              <option value="854x480">480p Zine Deck (854×480 @ 24fps)</option>
+              <option value="1280x720">720p Studio Booth (1280×720 @ 30fps)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:bold;">AUDIO MIX LEVEL (TAB + MIC)</label>
+            <div class="meter-wrap"><div class="meter-bar" id="audioMeter"></div></div>
+          </div>
+        </div>
+
+        <canvas id="snapCanvas" width="320" height="180" style="display:none;"></canvas>
+        <div id="snapGallery" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>
       </div>
-    </section>
-    <main class="feed-list" id="feedList"></main>
+
+      <!-- RIGHT: NOREA LIVE TRANSCRIPTION & PODCAST READER -->
+      <div class="card">
+        <h2>
+          <span>02 // NOREA LIVE CAPTIONER &amp; PODCAST READER</span>
+          <span class="badge" id="sttStatus">STT IDLE</span>
+        </h2>
+
+        <div class="btn-row">
+          <button type="button" onclick="startLiveSTT()">START LIVE TRANSCRIBE (1.8s)</button>
+          <button type="button" class="pink" onclick="stopLiveSTT()">STOP STT</button>
+          <button type="button" class="amber" onclick="readAloud()">PODCAST TTS READ</button>
+          <button type="button" onclick="exportTranscript()">EXPORT .TXT / .JSON</button>
+        </div>
+
+        <div class="transcript-box" id="transcriptBox" contenteditable="true" aria-label="Live Transcription Log"></div>
+        <div id="interimLine" class="interim" style="min-height:20px;font-size:12px;margin-top:6px;"></div>
+
+        <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
+          <div style="font-size:12px;font-weight:bold;color:var(--cyan);margin-bottom:6px;">03 // LIVE FEED INGEST (TIKTOK / YOUTUBE / TWITCH / RSS)</div>
+          <div style="display:flex;gap:6px;">
+            <input id="feedInput" type="text" placeholder="Paste TikTok/YouTube/Twitch URL or dispatch note..." />
+            <button type="button" onclick="postToWire()" style="white-space:nowrap;">POST TO WIRE</button>
+          </div>
+          <div id="wireFeed"></div>
+        </div>
+      </div>
+    </div>
   </div>
+
   <script>
-    const KEY = "technye_feed_board_v2";
-    let items = JSON.parse(localStorage.getItem(KEY) || "[]");
-    function detect(u) {
-      u = (u || "").toLowerCase();
-      if (u.includes("tiktok.com")) return "TIKTOK";
-      if (u.includes("youtube.com") || u.includes("youtu.be")) return "YOUTUBE";
-      if (u.includes("twitch.tv")) return "TWITCH";
-      return "FEED";
+    let screenStream = null;
+    let micStream = null;
+    let audioCtx = null;
+    let analyser = null;
+    let meterAnim = null;
+    let recognition = null;
+    let sttRunning = false;
+    let autoFinalizeTimer = null;
+    let currentInterim = "";
+
+    const WIRE_KEY = "technye_wire_feed_v039";
+
+    function toggleLens() {
+      if (document.body.getAttribute("data-lens") === "soft") {
+        document.body.removeAttribute("data-lens");
+      } else {
+        document.body.setAttribute("data-lens", "soft");
+      }
     }
-    function addEntry() {
-      const url = document.getElementById("feedUrl").value.trim();
-      let plat = document.getElementById("platformSel").value;
-      if (plat === "AUTO") plat = detect(url);
-      const title = document.getElementById("feedTitle").value.trim() || "(Untitled Dispatch)";
-      const author = document.getElementById("feedAuthor").value.trim() || "@operator";
-      const caption = document.getElementById("feedCaption").value.trim();
-      if (!url && !caption && title === "(Untitled Dispatch)") return;
-      items.unshift({ id: Date.now(), plat, url, title, author, caption });
-      localStorage.setItem(KEY, JSON.stringify(items));
-      ["feedUrl","feedTitle","feedAuthor","feedCaption"].forEach(id => document.getElementById(id).value = "");
-      render();
+
+    async function startScreenCast() {
+      const [w, h] = document.getElementById("resPreset").value.split("x").map(Number);
+      try {
+        screenStream = await navigator.mediaDevices.getDisplayMedia({
+          video: { width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: 15, max: 24 } },
+          audio: true
+        });
+        const video = document.getElementById("castVideo");
+        video.srcObject = screenStream;
+        document.getElementById("castStatus").textContent = "LIVE " + h + "P";
+        setupAudioMeter();
+        screenStream.getVideoTracks()[0].addEventListener("ended", stopScreenCast);
+      } catch (err) {
+        alert("Screen Cast cancelled or blocked: " + err.message);
+      }
     }
-    function readQueue() {
+
+    async function toggleMicMix() {
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        setupAudioMeter();
+        appendLog("[MIXER] Microphone channel patched into live bus.");
+      } catch (err) {
+        alert("Mic access error: " + err.message);
+      }
+    }
+
+    function setupAudioMeter() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const dest = audioCtx.createMediaStreamDestination();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+
+      if (screenStream && screenStream.getAudioTracks().length > 0) {
+        audioCtx.createMediaStreamSource(screenStream).connect(analyser);
+      }
+      if (micStream && micStream.getAudioTracks().length > 0) {
+        audioCtx.createMediaStreamSource(micStream).connect(analyser);
+      }
+
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      cancelAnimationFrame(meterAnim);
+      function tick() {
+        analyser.getByteFrequencyData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) sum += data[i];
+        const pct = Math.min(100, Math.round((sum / data.length) * 1.4));
+        document.getElementById("audioMeter").style.width = pct + "%";
+        meterAnim = requestAnimationFrame(tick);
+      }
+      tick();
+    }
+
+    function stopScreenCast() {
+      if (screenStream) screenStream.getTracks().forEach(t => t.stop());
+      if (micStream) micStream.getTracks().forEach(t => t.stop());
+      screenStream = null;
+      micStream = null;
+      cancelAnimationFrame(meterAnim);
+      document.getElementById("audioMeter").style.width = "0%";
+      document.getElementById("castStatus").textContent = "OFFLINE";
+    }
+
+    function snapFrame() {
+      const video = document.getElementById("castVideo");
+      if (!video.videoWidth) return;
+      const c = document.getElementById("snapCanvas");
+      c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
+      const img = document.createElement("img");
+      img.src = c.toDataURL("image/png");
+      img.style.cssText = "width:120px;border:1px solid #39ff14;";
+      document.getElementById("snapGallery").prepend(img);
+    }
+
+    function appendLog(line) {
+      const box = document.getElementById("transcriptBox");
+      const ts = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      box.textContent += `[${ts}] ${line}\n`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function startLiveSTT() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        alert("SpeechRecognition requires Chrome/Edge over HTTPS or localhost.");
+        return;
+      }
+      sttRunning = true;
+      document.getElementById("sttStatus").textContent = "LISTENING";
+      recognition = new SR();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = "en-US";
+
+      recognition.onresult = (event) => {
+        clearTimeout(autoFinalizeTimer);
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const txt = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            appendLog(txt.trim());
+            currentInterim = "";
+          } else {
+            interim += txt;
+          }
+        }
+        currentInterim = interim;
+        document.getElementById("interimLine").textContent = interim ? ">> " + interim : "";
+
+        // 1.8s Auto-Finalize Watchdog
+        if (interim.trim()) {
+          autoFinalizeTimer = setTimeout(() => {
+            if (currentInterim.trim()) {
+              appendLog(currentInterim.trim() + " [auto]");
+              currentInterim = "";
+              document.getElementById("interimLine").textContent = "";
+            }
+          }, 1800);
+        }
+      };
+
+      recognition.onend = () => {
+        if (sttRunning) {
+          try { recognition.start(); } catch (e) {}
+        }
+      };
+
+      recognition.start();
+    }
+
+    function stopLiveSTT() {
+      sttRunning = false;
+      clearTimeout(autoFinalizeTimer);
+      if (recognition) recognition.stop();
+      document.getElementById("sttStatus").textContent = "STOPPED";
+    }
+
+    function readAloud() {
+      const text = document.getElementById("transcriptBox").textContent.trim();
+      if (!text || !("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
-      items.forEach(i => window.speechSynthesis.speak(new SpeechSynthesisUtterance(`${i.plat}. ${i.title}. ${i.caption}`)));
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 1.02;
+      u.pitch = 0.95;
+      window.speechSynthesis.speak(u);
     }
-    function exportJson() {
+
+    function exportTranscript() {
+      const text = document.getElementById("transcriptBox").textContent;
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify({ queue: items }, null, 2)], { type: "application/json" }));
-      a.download = "norea_voice_queue.json";
+      a.href = URL.createObjectURL(blob);
+      a.download = "norea_wire_transcript_" + Date.now() + ".txt";
       a.click();
     }
-    function render() {
-      document.getElementById("feedList").innerHTML = items.length ? items.map((i, idx) => `
-        <article class="entry">
-          <div class="entry-head"><span>[${i.plat}] ${i.title} (${i.author})</span><button onclick="items.splice(${idx},1);localStorage.setItem(KEY,JSON.stringify(items));render();">X</button></div>
-          ${i.url ? `<div><a href="${i.url}" target="_blank">${i.url}</a></div>` : ""}
-          <div style="margin-top:6px;white-space:pre-wrap;">${i.caption}</div>
-        </article>`).join("") : `<div class="entry">No feed items queued yet. Paste a TikTok, YouTube, or Twitch link above.</div>`;
+
+    function postToWire() {
+      const inp = document.getElementById("feedInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      const list = JSON.parse(localStorage.getItem(WIRE_KEY) || "[]");
+      list.unshift({ ts: new Date().toLocaleString(), text: val.slice(0, 256) });
+      localStorage.setItem(WIRE_KEY, JSON.stringify(list.slice(0, 40)));
+      inp.value = "";
+      renderWire();
     }
-    render();
+
+    function renderWire() {
+      const container = document.getElementById("wireFeed");
+      const list = JSON.parse(localStorage.getItem(WIRE_KEY) || "[]");
+      if (list.length === 0) {
+        container.innerHTML = `<div class="feed-item"><span class="feed-tag">[SEED]</span> Sheetstain Signal Board online — paste any TikTok, YouTube, or Twitch feed note above (256-char mesh cap).</div>`;
+        return;
+      }
+      container.innerHTML = list.map(item =>
+        `<div class="feed-item"><span class="feed-tag">[${item.ts}]</span> ${item.text}</div>`
+      ).join("");
+    }
+
+    renderWire();
   </script>
-<div id="stickam-lowbw-relay" style="max-width:960px;margin:14px auto;padding:12px 16px;border:2px solid currentColor;font-family:monospace;">
-<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px;">
-  <strong>USERPLANE / STICKAM LOW-BANDWIDTH RELAY (0-VIDEO STREAM MODE)</strong>
-  <span id="relayStatus" style="font-size:0.8rem;font-weight:bold;">READY // NO HEAVY VIDEO PLAYER LOADED</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-  <button type="button" id="btnAutoResolve" style="padding:6px 10px;font-family:inherit;font-weight:bold;cursor:pointer;">1. AUTO-FETCH METADATA &amp; THUMB (NOEMBED)</button>
-  <button type="button" id="btnLiveMicCaption" style="padding:6px 10px;font-family:inherit;font-weight:bold;cursor:pointer;">2. START LIVE STREAM / MIC CAPTIONING</button>
-  <button type="button" id="btnAudioOnlyLink" style="padding:6px 10px;font-family:inherit;font-weight:bold;cursor:pointer;">3. OPEN LOW-BW AUDIO / POPOUT RELAY</button>
-</div>
-<div id="relayCard" style="display:none;border-top:1px dashed currentColor;padding-top:8px;gap:12px;align-items:center;">
-  <img id="relayThumb" alt="1-FPS Low-Bandwidth Frame" style="width:120px;height:68px;object-fit:cover;border:1px solid currentColor;filter:contrast(1.15);">
-  <div style="flex:1;min-width:220px;">
-    <div id="relayMeta" style="font-weight:bold;"></div>
-    <div id="relayLiveTranscript" style="font-size:0.85rem;margin-top:4px;opacity:0.9;">Waiting for live caption stream...</div>
-  </div>
-</div>
-</div>
-<script>
-(function(){
-const inputs = Array.from(document.querySelectorAll('input[type="text"], input:not([type])'));
-const textarea = document.querySelector('textarea');
-const urlInput = inputs.find(i => /paste|url|tiktok|youtube/i.test(i.placeholder || ''));
-const titleInput = inputs.find(i => /title|stream/i.test(i.placeholder || ''));
-const creatorInput = inputs.find(i => /creator|@/i.test(i.placeholder || ''));
-const statusEl = document.getElementById('relayStatus');
-const cardEl = document.getElementById('relayCard');
-const thumbEl = document.getElementById('relayThumb');
-const metaEl = document.getElementById('relayMeta');
-const liveTxEl = document.getElementById('relayLiveTranscript');
-
-async function resolveStreamMeta() {
-  const rawUrl = (urlInput && urlInput.value.trim()) || '';
-  if (!rawUrl) { statusEl.textContent = 'PASTE A STREAM OR VIDEO URL FIRST'; return; }
-  statusEl.textContent = 'FETCHING LOW-BW METADATA...';
-  cardEl.style.display = 'flex';
-  try {
-    const res = await fetch('https://noembed.com' + encodeURIComponent(rawUrl));
-    const data = await res.json();
-    if (data.title && titleInput && !titleInput.value) titleInput.value = data.title;
-    if (data.author_name && creatorInput && !creatorInput.value) creatorInput.value = data.author_name;
-    if (data.thumbnail_url) { thumbEl.src = data.thumbnail_url; thumbEl.style.display = 'block'; }
-    else { thumbEl.style.display = 'none'; }
-    metaEl.textContent = (data.provider_name || 'STREAM').toUpperCase() + ' // ' + (data.title || rawUrl) + (data.author_name ? ' (' + data.author_name + ')' : '');
-    statusEl.textContent = 'LOCKED // 1-FRAME PREVIEW + METADATA READY';
-    if (textarea && !textarea.value) {
-      textarea.value = '[' + (data.provider_name || 'LIVE').toUpperCase() + '] ' + (data.title || rawUrl) + ' — ';
-    }
-  } catch (e) {
-    metaEl.textContent = 'DIRECT RELAY: ' + rawUrl;
-    statusEl.textContent = 'DIRECT RELAY MODE (CORS FALLBACK)';
-  }
-}
-
-if (urlInput) {
-  urlInput.addEventListener('change', resolveStreamMeta);
-  urlInput.addEventListener('paste', () => setTimeout(resolveStreamMeta, 120));
-}
-document.getElementById('btnAutoResolve').addEventListener('click', resolveStreamMeta);
-
-let recog = null, listening = false;
-document.getElementById('btnLiveMicCaption').addEventListener('click', function(){
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) {
-    statusEl.textContent = 'BROWSER SPEECH API UNAVAILABLE — PASTE CAPTIONS BELOW';
-    return;
-  }
-  if (listening && recog) {
-    recog.stop(); listening = false;
-    this.textContent = '2. START LIVE STREAM / MIC CAPTIONING';
-    statusEl.textContent = 'CAPTION RELAY PAUSED';
-    return;
-  }
-  recog = new SR();
-  recog.continuous = true;
-  recog.interimResults = true;
-  recog.onresult = (ev) => {
-    let finalChunk = '', interimChunk = '';
-    for (let i = ev.resultIndex; i < ev.results.length; i++) {
-      const t = ev.results[i][0].transcript;
-      if (ev.results[i].isFinal) finalChunk += t + ' ';
-      else interimChunk += t;
-    }
-    cardEl.style.display = 'flex';
-    liveTxEl.textContent = 'LIVE CAPTION: ' + (finalChunk || interimChunk);
-    if (finalChunk && textarea) {
-      textarea.value += (textarea.value && !textarea.value.endsWith(' ') ? ' ' : '') + finalChunk.trim();
-    }
-  };
-  recog.start();
-  listening = true;
-  this.textContent = '2. STOP LIVE CAPTIONING';
-  statusEl.textContent = 'STREAMING LIVE TRANSCRIPT -> NOREA QUEUE';
-});
-
-document.getElementById('btnAudioOnlyLink').addEventListener('click', function(){
-  const rawUrl = (urlInput && urlInput.value.trim()) || '';
-  const ytMatch = rawUrl.match(/(?:v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-  if (ytMatch) {
-    window.open('https://youtube-nocookie.com' + ytMatch[1] + '?autoplay=1&controls=1&modestbranding=1', 'norea_lowbw_relay', 'width=360,height=210');
-    statusEl.textContent = 'OPENED 360x210 LOW-BW POPOUT RELAY';
-  } else if (rawUrl) {
-    window.open(rawUrl, 'norea_lowbw_relay', 'width=420,height=320');
-  }
-});
-})();
-</script>
-<script src="../assets/webring_nav.js"></script>
-<script src="/assets/technye_global_nav.js" defer></script>
+  <script src="/assets/technye_global_nav.js" defer></script>
 </body>
 </html>
