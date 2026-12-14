@@ -1,6 +1,4 @@
-/* assets/technye_global_nav.js
-   Deterministic Prev/Next Ring Navigation, High-Contrast Lens Protection,
-   and Automatic Image + 16-Bit Sprite Sheet Fallback */
+/* assets/technye_global_nav.js - Unified Nav, Habitat Height Lock & Contrast Fix */
 (function () {
   const RING_NODES = [
     { label: "HOME / INDEX", href: "/index.html" },
@@ -26,7 +24,6 @@
   }
 
   function mountGlobalNav() {
-    // Remove duplicate old nav bars if present
     document.querySelectorAll("#technye-global-nav").forEach((el) => el.remove());
 
     const curIdx = getCurrentNodeIndex();
@@ -52,7 +49,7 @@
     document.getElementById("tgn-next-btn").addEventListener("click", () => stepNode(1));
   }
 
-  function injectContrastRepair() {
+  function injectGlobalFixes() {
     if (document.getElementById("technye-contrast-fix")) return;
     const style = document.createElement("style");
     style.id = "technye-contrast-fix";
@@ -67,145 +64,75 @@
         font-family: 'Courier New', Courier, monospace;
         font-size: 12px;
       }
-      .tgn-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        align-items: center;
-        margin-bottom: 4px;
-      }
+      .tgn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px; }
       .tgn-link {
-        color: #39ff14;
-        text-decoration: none;
-        padding: 3px 7px;
-        border: 1px solid #2b3344;
-        background: #131722;
-        font-weight: bold;
-        letter-spacing: 0.5px;
+        color: #39ff14; text-decoration: none; padding: 3px 7px;
+        border: 1px solid #2b3344; background: #131722; font-weight: bold;
       }
-      .tgn-link:hover, .tgn-link.tgn-active {
-        background: #ff2a6d;
-        color: #ffffff !important;
-        border-color: #ff2a6d;
-      }
-      .tgn-sub {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        color: #ffb000;
-        font-size: 11px;
-      }
+      .tgn-link:hover, .tgn-link.tgn-active { background: #ff2a6d; color: #fff !important; border-color: #ff2a6d; }
+      .tgn-sub { display: flex; justify-content: space-between; align-items: center; color: #ffb000; font-size: 11px; }
       .tgn-btn {
-        background: #1b2030 !important;
-        color: #00f0ff !important;
-        border: 1px solid #00f0ff !important;
-        padding: 2px 8px !important;
-        font-family: inherit;
-        font-size: 11px;
-        font-weight: bold;
-        cursor: pointer;
+        background: #1b2030 !important; color: #00f0ff !important; border: 1px solid #00f0ff !important;
+        padding: 2px 8px !important; font-family: inherit; font-size: 11px; font-weight: bold; cursor: pointer;
       }
-      .tgn-btn:hover {
-        background: #00f0ff !important;
-        color: #000000 !important;
+      .tgn-btn:hover { background: #00f0ff !important; color: #000 !important; }
+
+      /* Hide duplicate legacy REVX top bars so only one global bar renders */
+      .revx-top-bar, #revx-ring-bar, nav.ring-nav { display: none !important; }
+
+      /* RESTORE FULL PET HABITAT STAGE HEIGHT & IDLE SPRITE VISIBILITY */
+      #habitat-stage, #pet-habitat, .habitat-stage, .pet-habitat, [id*="habitat"] {
+        min-height: 155px !important;
+        height: 155px !important;
+        position: relative !important;
+        overflow: hidden !important;
+        display: block !important;
+        background: linear-gradient(180deg, #07130d 0%, #0d2618 78%, #183d26 79%, #0a1c11 100%) !important;
+        border: 2px solid #39ff14 !important;
       }
-      .card p, .plate-desc, .char-bio, .spec-box, .quote-box,
-      [class*="card"] p, [class*="plate"] p, [class*="bio"], [class*="desc"],
-      textarea, input {
+
+      /* FIX WASHED-OUT LABELS & TEXT ON LIGHT CARDS */
+      label, .control-label, .field-label, .hint-text, small,
+      .card p, .plate-desc, .char-bio, .spec-box, .quote-box {
         color: #111318 !important;
         opacity: 1 !important;
-        font-weight: 500;
       }
-      html[data-flair="brat"] .card p,
-      html[data-flair="arcade"] .card p,
+      body[data-flair="brat"] label,
+      body[data-flair="bratpokalips"] label,
+      body[data-theme="dark"] label,
+      body.dark-mode label,
       body[data-flair="brat"] .card p,
-      body[data-flair="bratpokalips"] .card p,
-      body[data-theme="dark"] .card p,
-      body.dark-mode .card p {
+      body[data-theme="dark"] .card p {
         color: #f4f6fb !important;
-        background-color: rgba(12, 14, 20, 0.92) !important;
-      }
-      button, .btn, .tab-btn, .filter-btn {
-        opacity: 1 !important;
-        min-height: 28px;
       }
     `;
     document.head.appendChild(style);
   }
 
-  // Render a procedural 16-bit SNES/Genesis sprite sheet fallback if an image is missing
-  function renderSpriteFallback(img) {
-    const canvas = document.createElement("canvas");
-    canvas.width = 320;
-    canvas.height = 180;
-    canvas.style.cssText = "width:100%;height:auto;background:#0b0e17;border:1px solid #2b3344;image-rendering:pixelated;display:block;";
-    const ctx = canvas.getContext("2d");
+  // Ensure idle/patrol animation loop runs if habitat sprites exist on Arcade page
+  function bootHabitatIdleLoop() {
+    const stage = document.querySelector("#habitat-stage, #pet-habitat, .habitat-stage, .pet-habitat, [id*='habitat']");
+    if (!stage) return;
 
-    ctx.fillStyle = "#0b0e17";
-    ctx.fillRect(0, 0, 320, 180);
+    const sprites = stage.querySelectorAll("[class*='pet'], [class*='sprite'], [class*='entity'], canvas, img");
+    if (sprites.length === 0) return;
 
-    const palettes = [
-      ["#39ff14", "#008f11", "#ffffff"],
-      ["#ff2a6d", "#7209b7", "#ffe600"],
-      ["#00f0ff", "#005f73", "#ff9e00"],
-      ["#ffb000", "#9b2226", "#39ff14"]
-    ];
-
-    // Draw 8 distinct 16-bit procedural mobs in a 4x2 grid
-    for (let idx = 0; idx < 8; idx++) {
-      const ox = 24 + (idx % 4) * 74;
-      const oy = 22 + Math.floor(idx / 4) * 78;
-      const pal = palettes[idx % palettes.length];
-      let seed = (idx + 1) * 2654435761;
-
-      for (let y = 0; y < 12; y++) {
-        for (let x = 0; x < 6; x++) {
-          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-          const v = (seed >>> 29) & 7;
-          if (v > 2) {
-            ctx.fillStyle = v > 5 ? pal[0] : v > 3 ? pal[1] : pal[2];
-            ctx.fillRect(ox + x * 4, oy + y * 4, 4, 4);
-            ctx.fillRect(ox + (11 - x) * 4, oy + y * 4, 4, 4);
-          }
-        }
-      }
-      ctx.fillStyle = "#8b9bb4";
-      ctx.font = "9px monospace";
-      ctx.fillText("MOB_0" + (idx + 1), ox + 2, oy + 58);
-    }
-
-    img.replaceWith(canvas);
-  }
-
-  function repairBrokenImages() {
-    document.querySelectorAll("img").forEach((img) => {
-      const handleFail = () => {
-        const orig = img.getAttribute("src") || "";
-        const fileName = orig.split("/").pop();
-        if (!img.dataset.retried && fileName) {
-          img.dataset.retried = "1";
-          img.src = "/assets/" + fileName;
-        } else if (img.dataset.retried === "1" && fileName) {
-          img.dataset.retried = "2";
-          img.src = "/assets/" + fileName.toLowerCase();
-        } else {
-          renderSpriteFallback(img);
-        }
-      };
-
-      // Catch images that already failed BEFORE DOMContentLoaded fired
-      if (img.complete && img.naturalWidth === 0) {
-        handleFail();
-      } else {
-        img.addEventListener("error", handleFail);
-      }
-    });
+    let t = 0;
+    setInterval(() => {
+      t += 0.15;
+      sprites.forEach((el, idx) => {
+        if (el.tagName === "CANVAS" && el.width > 250) return;
+        const bob = Math.round(Math.sin(t + idx * 1.4) * 4);
+        el.style.transform = `translateY(${bob}px)`;
+        el.style.bottom = "18px";
+      });
+    }, 90);
   }
 
   function boot() {
-    injectContrastRepair();
+    injectGlobalFixes();
     mountGlobalNav();
-    repairBrokenImages();
+    bootHabitatIdleLoop();
   }
 
   if (document.readyState === "loading") {
