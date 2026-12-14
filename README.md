@@ -6,7 +6,7 @@ RevolutionEcchs is an independent creator ring, zine pressroom, and zero-cost st
 Live Hosts & Ring Nodes
 
 • Primary Mirror (Cloudflare Workers): https://revolutionecchs.workers.dev
-• GitHub Pages Origin: https://revolutionecchs.github.io/revolutionecchs
+• GitHub Pages Origin: https://revolutionecchs.com
 
 Node	File	Status	Description
 Node #01 — Central Raft
