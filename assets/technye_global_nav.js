@@ -2,7 +2,7 @@
    Injects unified global nav bar, fixes washed-out lens text contrast,
    and auto-resolves case/folder image fallbacks on Cloudflare Pages. */
 (function () {
-    const NAV_LINKS = [
+      const NAV_LINKS = [
     { label: "HOME / INDEX", href: "/index.html" },
     { label: "RING HUB", href: "/ring_hub.html" },
     { label: "CORE CORPS", href: "/core_corps_page.html" },
