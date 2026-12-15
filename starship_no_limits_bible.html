@@ -158,8 +158,9 @@
       { id: "CHAR 07", name: "Missy Beaudry", role: "Ex-Psi-Corp Operative, Frontier Barkeep & Vector Pilot", fileBase: "Char_07_Missy_Beaudry", altBase: "Bonus_Missy_In_Flight", bio: "Covert ex-Psi-Corp telepath recruited from Three Horned Elk's Lodge. Blends a tailored black-and-titanium spy jacket, single black leather glove, and crimson velvet server half-apron with holographic zero-G pilot wrist cuffs." }
     ];
     function buildSmartImg(fileBase, altBase, label) {
-      const candidates = [fileBase + ".png", fileBase + ".jpg"];
-      if (altBase) candidates.push(altBase + ".png", altBase + ".jpg");
+      const baseDir = location.pathname.includes("/assets/starship_no_limits/") ? "./" : "./assets/starship_no_limits/";
+      const candidates = [baseDir + fileBase + ".jpg", baseDir + fileBase + ".png"];
+      if (altBase) candidates.push(baseDir + altBase + ".jpg", baseDir + altBase + ".png");
       const img = document.createElement("img");
       img.alt = label;
       let idx = 0;
@@ -300,6 +301,7 @@
 <script src="/assets/technye_global_nav.js" defer></script>
 </body>
 </html>
+
 
 
 
