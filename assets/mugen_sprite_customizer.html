@@ -85,6 +85,11 @@
     <div class="sub">HD-2D RIM-LIT SPRITES • WET-ASPHALT REFLECTIONS • ZERO-BYTE WEBAUDIO JRPG VOICE SYNTH</div>
   </div>
   <div class="row" style="margin:0;">
+    <select id="renderStyleSelect" onchange="setRenderEngineStyle()">
+      <option value="parappa">STYLE: PARAPPA 2.5D PAPER</option>
+      <option value="silvergun">STYLE: RADIANT SILVERGUN</option>
+      <option value="sunset">STYLE: SUNSET RIDERS ARCADE</option>
+    </select>
     <span class="pill" id="syncBadge">ARCADE BRIDGE: READY</span>
     <button type="button" class="primary" onclick="pushToArcade()">SYNC TO 2.5D ARCADE</button>
   </div>
@@ -626,6 +631,106 @@ const CUTSCENE_SCRIPTS = {
   ]
 };
 
+let renderEngineStyle = "parappa";
+let paperFlipAngle = 0;
+
+function setRenderEngineStyle() {
+  renderEngineStyle = document.getElementById("renderStyleSelect").value;
+  paperFlipAngle = Math.PI; // Trigger a 2.5D paper-cutout spin when switching styles!
+}
+
+// PaRappa white paper-cutout border + Sunset Riders thick arcade ink pass
+function drawStylizedSprite(ctx, grid48x64, ox, oy, scale, flipX, isSpeaking) {
+  if (renderEngineStyle === "parappa") {
+    // 1. Crisp white cardboard cutout backing (PaRappa the Rapper style)
+    ctx.fillStyle = "#ffffff";
+    const pad = Math.max(2, Math.round(scale * 0.85));
+    for (let r = 0; r < 64; r++) {
+      for (let c = 0; c < 48; c++) {
+        if (grid48x64[r][c] === 0) continue;
+        const dc = flipX ? (47 - c) : c;
+        ctx.fillRect(ox + dc * scale - pad, oy + r * scale - pad, scale + pad * 2, scale + pad * 2);
+      }
+    }
+  } else if (renderEngineStyle === "sunset") {
+    // Sunset Riders bold Konami dark-ink + warm rim silhouette
+    ctx.fillStyle = "#08060c";
+    const pad = Math.max(2, Math.round(scale * 0.7));
+    for (let r = 0; r < 64; r++) {
+      for (let c = 0; c < 48; c++) {
+        if (grid48x64[r][c] === 0) continue;
+        const dc = flipX ? (47 - c) : c;
+        ctx.fillRect(ox + dc * scale - pad, oy + r * scale - pad, scale + pad * 2, scale + pad * 2);
+      }
+    }
+  }
+
+  // 2. Render core indexed sprite + EQ overlays
+  renderIndexedSprite(ctx, grid48x64, ox, oy, scale, flipX);
+
+  // 3. Radiant Silvergun Saturn VDP1 Lock-On Reticle over active speaker
+  if (renderEngineStyle === "silvergun" && isSpeaking) {
+    const cx = ox + 24 * scale;
+    const cy = oy + 28 * scale;
+    const rad = 26 * (scale * 0.42) + Math.sin(tick * 0.2) * 4;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(tick * 0.04);
+    ctx.strokeStyle = "#39ff14";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-rad, -rad, rad * 2, rad * 2);
+    ctx.rotate(Math.PI / 4);
+    ctx.strokeStyle = "#00f0ff";
+    ctx.strokeRect(-rad * 0.85, -rad * 0.85, rad * 1.7, rad * 1.7);
+    ctx.restore();
+    ctx.font = "bold 10px Courier New";
+    ctx.fillStyle = "#39ff14";
+    ctx.fillText("LOCK // LVL.33", ox + 4, oy - 6);
+  }
+}
+
+// PaRappa Rhythm Beat Bar + Radiant Silvergun VDP2 Geometric Horizon
+function drawStyleHudOverlay(ctx, W, H, t) {
+  if (renderEngineStyle === "parappa") {
+    // Top-center PaRappa Rhythm Meter ("U RAPPIN' COOL!")
+    const beat = (t % 32) / 32;
+    ctx.fillStyle = "rgba(10, 14, 28, 0.88)";
+    ctx.fillRect(W / 2 - 170, 10, 340, 26);
+    ctx.strokeStyle = "#ffb000";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(W / 2 - 170, 10, 340, 26);
+    ctx.font = "bold 12px Courier New";
+    ctx.fillStyle = beat < 0.25 ? "#39ff14" : "#ffb000";
+    ctx.fillText(beat < 0.25 ? "★ U RAPPIN' COOL!! ★" : "BEAT SYNC // [O] [X] [▲] [■]", W / 2 - 156, 27);
+    // Bouncing beat cursor
+    ctx.fillStyle = "#ff2a85";
+    ctx.fillRect(W / 2 - 164 + beat * 320, 31, 10, 4);
+  } else if (renderEngineStyle === "silvergun") {
+    // Radiant Silvergun rotating Saturn VDP2 wireframe polyhedron in background
+    const cx = W / 2, cy = 110, r = 68;
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 42, 133, 0.35)";
+    ctx.lineWidth = 2;
+    for (let k = 0; k < 3; k++) {
+      ctx.beginPath();
+      for (let i = 0; i <= 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + t * 0.02 * (k % 2 === 0 ? 1 : -1);
+        const px = cx + Math.cos(a) * (r - k * 14);
+        const py = cy + Math.sin(a) * (r - k * 14) * 0.55;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  } else if (renderEngineStyle === "sunset") {
+    // Sunset Riders warm western-neon gradient band
+    const sunGrad = ctx.createLinearGradient(0, 110, 0, 195);
+    sunGrad.addColorStop(0, "rgba(255, 176, 0, 0.0)");
+    sunGrad.addColorStop(1, "rgba(255, 42, 133, 0.28)");
+    ctx.fillStyle = sunGrad;
+    ctx.fillRect(0, 110, W, 85);
+  }
+}
 let chipAudioEnabled = true;
 let audioCtx = null;
 
@@ -705,7 +810,7 @@ function toggleManualGuide() {
 
 function triggerManualEmote(code) {
   manualEmoteOverride = code;
-  emoteTimer = 50;
+  emoteTimer = 50; paperFlipAngle = Math.PI;
   if (code === "HOP") screenShakeTimer = 8;
 }
 
@@ -726,7 +831,7 @@ function advanceCutscene() {
   }
   sceneLineIdx = (sceneLineIdx + 1) % lines.length;
   typedChars = 0;
-  emoteTimer = 50;
+  emoteTimer = 50; paperFlipAngle = Math.PI;
   manualEmoteOverride = null;
   screenShakeTimer = CUTSCENE_SCRIPTS[sceneEra][sceneLineIdx].shake || 0;
 }
@@ -734,7 +839,7 @@ function advanceCutscene() {
 function restartCutscene() {
   sceneLineIdx = 0;
   typedChars = 0;
-  emoteTimer = 50;
+  emoteTimer = 50; paperFlipAngle = Math.PI;
   manualEmoteOverride = null;
 }
 
@@ -848,6 +953,7 @@ function renderCutscene(t) {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
   }
 
+  drawStyleHudOverlay(ctx, W, H, t);
   // Diagonal 16-bit rain streaks
   ctx.strokeStyle = "rgba(140, 250, 255, 0.25)";
   for (let i = 0; i < 45; i++) {
@@ -899,8 +1005,8 @@ function renderCutscene(t) {
     // Draw sprite anchored at feet for authentic 16-bit squash/stretch
     ctx.save();
     ctx.translate(footX, footY + yHop);
-    ctx.scale(sx, sy);
-    renderHd2dSpriteWithReflection(ctx, CAST_SPRITES[member.key], -sprW / 2, -sprH, member.scale, member.flip, isSpeaking);
+    const paperSpinX = (renderEngineStyle === "parappa" && isSpeaking && paperFlipAngle > 0.05) ? Math.cos(paperFlipAngle) : 1; ctx.scale(sx * paperSpinX, sy);
+    drawStylizedSprite(ctx, CAST_SPRITES[member.key], -sprW / 2, -sprH, member.scale, member.flip, isSpeaking);
     ctx.restore();
 
     // Draw comic emote balloon or Doorthee's glasses glint!
@@ -910,7 +1016,7 @@ function renderCutscene(t) {
     }
   });
 
-  if (emoteTimer > 0) emoteTimer--;
+  if (emoteTimer > 0) emoteTimer--; if (paperFlipAngle > 0) paperFlipAngle *= 0.88;
   ctx.restore();
 
   // Typewriter dialogue update + lip-sync mouth flap in the portrait box
@@ -1069,6 +1175,7 @@ requestAnimationFrame(drawFrame);
 <script src="/assets/webring_nav.js" defer></script>
 </body>
 </html>
+
 
 
 
