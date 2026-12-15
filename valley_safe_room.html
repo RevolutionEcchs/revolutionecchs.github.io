@@ -1,0 +1,301 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REVOLUTIONECCHS // PART ONE: WEREWOLVES OF LOS ANGELES (TOPANGA SAFE ROOM)</title>
+  <style>
+    :root {
+      --bg: #080910; --panel: #121521; --ink: #ede6d6;
+      --amber: #ffb000; --cyan: #00f0ff; --crimson: #ff2a55; --green: #39ff14;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: "Courier New", Courier, monospace; padding: 14px;
+    }
+    header {
+      border: 2px solid var(--amber); background: var(--panel); padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      margin-bottom: 12px; max-width: 1240px; margin-left: auto; margin-right: auto;
+    }
+    h1 { margin: 0; font-size: 1.05rem; color: var(--amber); letter-spacing: 1px; }
+    .epigraph { font-size: 0.78rem; color: var(--cyan); font-style: italic; margin-top: 3px; }
+    .shell { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 1fr 360px; gap: 12px; }
+    @media (max-width: 940px) { .shell { grid-template-columns: 1fr; } }
+    .stage-box, .hud-box { border: 2px solid #2d354d; background: var(--panel); padding: 10px; }
+    canvas { width: 100%; height: auto; display: block; border: 2px solid var(--amber); image-rendering: pixelated; }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    button {
+      background: #1a2033; color: var(--ink); border: 1px solid var(--cyan);
+      padding: 6px 10px; font-family: inherit; font-size: 0.76rem; font-weight: bold; cursor: pointer;
+    }
+    button:hover { background: var(--cyan); color: #080910; }
+    button.amber { border-color: var(--amber); color: var(--amber); }
+    button.amber:hover { background: var(--amber); color: #080910; }
+    button.crimson { border-color: var(--crimson); color: var(--crimson); }
+    button.crimson:hover { background: var(--crimson); color: #080910; }
+    .dialogue {
+      margin-top: 8px; border: 3px double var(--ink); background: #0a0d17; padding: 10px 12px; min-height: 92px;
+    }
+    .spk { color: var(--amber); font-weight: bold; font-size: 0.84rem; margin-bottom: 4px; }
+    .txt { font-size: 0.84rem; line-height: 1.45; }
+    .inv-slot {
+      border: 1px solid #384361; background: #0b0e17; padding: 7px 9px; margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem;
+    }
+    .tag { font-size: 0.68rem; padding: 2px 5px; border: 1px solid var(--green); color: var(--green); }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>PART ONE: WEREWOLVES OF LOS ANGELES // TOPANGA CANYON SAFE ROOM</h1>
+    <div class="epigraph">"Hell won't take me and heaven's afraid I'll take over—so I came to LA."</div>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    <button type="button" class="amber" onclick="setZone('saferoom')">SAFE ROOM (INTERIOR)</button>
+    <button type="button" class="crimson" onclick="setZone('topanga')">TOPANGA BLVD (OUTSIDE)</button>
+    <button type="button" onclick="setZone('minddive')">NOREA MIND-DIVE</button>
+  </div>
+</header>
+
+<div class="shell">
+  <div class="stage-box">
+    <canvas id="roomCanvas" width="840" height="360"></canvas>
+    <div class="controls">
+      <button type="button" onclick="movePlayer(-45)">&lt;&lt; WALK LEFT</button>
+      <button type="button" onclick="movePlayer(45)">WALK RIGHT &gt;&gt;</button>
+      <button type="button" class="amber" onclick="interactNearest()">[E] INSPECT / USE STATION</button>
+      <button type="button" onclick="cycleSpeaker()">TALK TO PARTY</button>
+    </div>
+    <div class="dialogue">
+      <div class="spk" id="spkName">NARRATOR // TOPANGA CANYON ANNEX</div>
+      <div class="txt" id="spkText">"Hell won't take me and heaven's afraid I'll take over—so I came to LA." Heavy steel shutters seal the back-alley print shop off Topanga Canyon Blvd. Outside, canyon fog rolls down from the Santa Monica Mountains—and something howls past the Ventura crosswalk.</div>
+    </div>
+  </div>
+
+  <div class="hud-box">
+    <div style="color:var(--amber);font-weight:bold;border-bottom:1px solid #2d354d;padding-bottom:6px;margin-bottom:8px;font-size:0.84rem;">
+      RESIDENT EVIL ITEM BOX &amp; AUDIO LOGS
+    </div>
+    <div id="inventoryList"></div>
+    <div style="color:var(--cyan);font-weight:bold;border-bottom:1px solid #2d354d;padding:6px 0;margin:10px 0 8px 0;font-size:0.84rem;">
+      FOUND VALLEY CASSETTE LOGS (BIOSHOCK)
+    </div>
+    <div id="tapeList"></div>
+  </div>
+</div>
+
+<script>
+// Sync custom palette from MUGEN Lab if available
+let activePal = [
+  "#000000","#0b0d17","#1f2233","#f6cfa9","#cf9363","#875230","#8cfaff","#00d4ff",
+  "#007299","#56688f","#34415e","#1d2538","#ff2a85","#9e1b24","#ffb703","#ffffff"
+];
+try {
+  const saved = JSON.parse(localStorage.getItem("revx_mugen_custom_fighter") || "null");
+  if (saved && Array.isArray(saved.palette)) activePal = saved.palette;
+} catch (e) {}
+
+let zone = "saferoom"; // saferoom | topanga | minddive
+let playerX = 390;
+let tick = 0;
+let partyTalkIdx = 0;
+
+const INVENTORY = [
+  { id: "lantern", name: "Norea Lantern (Mind-Dive Key)", type: "RELIC", desc: "Projects an astral doorway into any party member's psyche." },
+  { id: "saber", name: "Concealed Skywalker Hilt", type: "d20 TECH", desc: "Keep hidden on Earth—we mostly nail the nice ones to trees." },
+  { id: "silver", name: "Silver-Soldered Fuse (30A)", type: "KEY ITEM", desc: "Restores power to the Topanga Blvd security shutter." }
+];
+
+const TAPES = [
+  { title: "TAPE #01: TOPANGA CANYON CURFEW", text: "[STATIC] ...If you're driving north on Topanga after midnight, don't stop for hitchhikers near the canyon mouth. The packs aren't coyotes anymore—they're tracking frequency bleed..." },
+  { title: "TAPE #02: DOORTHEE'S ODDS", text: "[DEEP SYNTHETIC VOICE] Male-presenting chassis reduces street-level predation by 34%. Still can't read street signs past twenty feet without these lenses. Keep the shutter bolted." }
+];
+
+const PARTY_LINES = [
+  { spk: "SUNDANCE BEKINNIE (SKYWALKER)", text: "Keep the plasma hilt under the trenchcoat until we clear Topanga Blvd. Nobody in the Valley needs to see space-wizard tricks tonight." },
+  { spk: "DOORTHEE (MYOPIC SYNTHETIC)", text: "*Squints through thick glasses at the steel shutter* Canyon pack outside. Three—maybe four heartbeats. Statistically, staying inside with the CRT terminal is optimal." },
+  { spk: "CACHEPENNY (3.5 OGL SHADOWDANCER)", text: "Shadows are long under the Topanga streetlights, Sundance. Give me two seconds of cover and I can shadow-jump the alley gate." },
+  { spk: "CHIBI-CRT", text: "[WARM PHOSPHOR HUM] Safe Room save-state verified! Tea kettle and tape deck operational." }
+];
+
+function renderHud() {
+  const invEl = document.getElementById("inventoryList");
+  invEl.innerHTML = INVENTORY.map(item => `
+    <div class="inv-slot">
+      <div><strong>${item.name}</strong><div style="font-size:0.68rem;color:#9aa7c7;">${item.desc}</div></div>
+      <span class="tag">${item.type}</span>
+    </div>
+  `).join("");
+
+  const tapeEl = document.getElementById("tapeList");
+  tapeEl.innerHTML = TAPES.map((t, i) => `
+    <div class="inv-slot">
+      <span>${t.title}</span>
+      <button type="button" class="amber" onclick="playTape(${i})">PLAY</button>
+    </div>
+  `).join("");
+}
+
+function playTape(idx) {
+  document.getElementById("spkName").textContent = TAPES[idx].title;
+  document.getElementById("spkText").textContent = TAPES[idx].text;
+}
+
+function cycleSpeaker() {
+  const line = PARTY_LINES[partyTalkIdx % PARTY_LINES.length];
+  partyTalkIdx++;
+  document.getElementById("spkName").textContent = line.spk;
+  document.getElementById("spkText").textContent = line.text;
+}
+
+function setZone(newZone) {
+  zone = newZone;
+  if (zone === "saferoom") {
+    document.getElementById("spkName").textContent = "SAFE ROOM // OFF TOPANGA CANYON BLVD";
+    document.getElementById("spkText").textContent = "Warm amber desk lamps, a humming CRT save terminal, and reinforced cinderblock walls. Walk left to the Tape Deck, center to the Item Box, or right to the Topanga Blvd Steel Shutter.";
+  } else if (zone === "topanga") {
+    document.getElementById("spkName").textContent = "TOPANGA CANYON BLVD // WOODLAND HILLS BORDER";
+    document.getElementById("spkText").textContent = "Sodium-vapor streetlights pierce the canyon mist. Glowing amber eyes watch from the palm silhouettes along Topanga Canyon Blvd.";
+  } else {
+    document.getElementById("spkName").textContent = "PSYCHONAUTS MIND-DIVE // DOORTHEE'S OPTIC LABYRINTH";
+    document.getElementById("spkText").textContent = "Inside Doorthee's synthetic mind: giant floating corrective lenses and statistical probability grids. Clear the mental static to sharpen his canyon-vision!";
+  }
+}
+
+function movePlayer(dx) {
+  playerX = Math.max(60, Math.min(760, playerX + dx));
+}
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft" || e.key === "a") movePlayer(-32);
+  if (e.key === "ArrowRight" || e.key === "d") movePlayer(32);
+  if (e.key === "e" || e.key === "E") interactNearest();
+});
+
+function interactNearest() {
+  if (zone === "saferoom") {
+    if (playerX < 280) {
+      playTape(0);
+    } else if (playerX < 540) {
+      document.getElementById("spkName").textContent = "RESIDENT EVIL SAFE TERMINAL // GAME SAVED";
+      document.getElementById("spkText").textContent = "Progress & d20/OGL EQ loadout recorded to local memory. Item Box synchronized.";
+    } else {
+      setZone("topanga");
+    }
+  } else if (zone === "topanga") {
+    if (playerX < 260) {
+      setZone("saferoom");
+    } else {
+      document.getElementById("spkName").textContent = "TOPANGA CANYON PACK ENCOUNTER";
+      document.getElementById("spkText").textContent = "A silhouette with glowing amber eyes steps out from behind a Topanga Blvd bus bench—sniffing the air for unshielded relics!";
+    }
+  } else {
+    setZone("saferoom");
+  }
+}
+
+function drawScene() {
+  const c = document.getElementById("roomCanvas");
+  const ctx = c.getContext("2d");
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+
+  if (zone === "saferoom") {
+    // Cozy, fortified Resident Evil Safe Room interior off Topanga Canyon Blvd
+    ctx.fillStyle = "#16131c"; ctx.fillRect(0, 0, W, 250);
+    // Warm cinderblock wall texture
+    ctx.strokeStyle = "#242030"; ctx.lineWidth = 1;
+    for (let y = 20; y < 250; y += 24) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    // Wood/concrete floor
+    ctx.fillStyle = "#0e0c12"; ctx.fillRect(0, 250, W, 110);
+
+    // Station 1 (Left): BioShock Reel-to-Reel Cassette Deck
+    ctx.fillStyle = "#262b3d"; ctx.fillRect(110, 175, 110, 75);
+    ctx.strokeStyle = "#ffb000"; ctx.strokeRect(115, 145, 100, 30);
+    ctx.fillStyle = "#ffb000"; ctx.font = "bold 11px Courier New"; ctx.fillText("TAPE LOGS", 132, 164);
+
+    // Station 2 (Center): Resident Evil CRT Save Terminal & Item Box
+    ctx.fillStyle = "#1d2838"; ctx.fillRect(365, 165, 115, 85);
+    ctx.fillStyle = "#08121e"; ctx.fillRect(385, 122, 74, 42);
+    ctx.strokeStyle = "#39ff14"; ctx.strokeRect(385, 122, 74, 42);
+    ctx.fillStyle = "#39ff14"; ctx.fillText("SAVE CRT", 394, 147);
+
+    // Station 3 (Right): Reinforced Steel Roll-Up Shutter to Topanga Canyon Blvd
+    ctx.fillStyle = "#1e2433"; ctx.fillRect(640, 85, 130, 165);
+    ctx.strokeStyle = "#ff2a55"; ctx.lineWidth = 2; ctx.strokeRect(640, 85, 130, 165);
+    for (let sy = 100; sy < 245; sy += 14) {
+      ctx.beginPath(); ctx.moveTo(640, sy); ctx.lineTo(770, sy); ctx.stroke();
+    }
+    ctx.fillStyle = "#ff2a55"; ctx.fillText("TOPANGA BLVD ->", 652, 76);
+  } else if (zone === "topanga") {
+    // Misty night outside on Topanga Canyon Blvd with Santa Monica Mountains & Werewolf eyes
+    const sky = ctx.createLinearGradient(0, 0, 0, 250);
+    sky.addColorStop(0, "#060812"); sky.addColorStop(1, "#1b1629");
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 250);
+
+    // Santa Monica Mountains silhouette
+    ctx.fillStyle = "#0d0f1a";
+    ctx.beginPath(); ctx.moveTo(0, 250);
+    ctx.lineTo(0, 130); ctx.lineTo(220, 85); ctx.lineTo(480, 125); ctx.lineTo(720, 75); ctx.lineTo(840, 120);
+    ctx.lineTo(840, 250); ctx.closePath(); ctx.fill();
+
+    // Topanga Canyon Blvd Street Sign
+    ctx.fillStyle = "#14452f"; ctx.fillRect(280, 78, 230, 32);
+    ctx.strokeStyle = "#ffffff"; ctx.strokeRect(280, 78, 230, 32);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 13px Courier New";
+    ctx.fillText("TOPANGA CANYON BLVD", 306, 98);
+
+    // Glowing Werewolf eyes peering out of the canyon brush!
+    const blink = Math.floor(tick / 45) % 6 !== 0;
+    if (blink) {
+      ctx.fillStyle = "#ffb000";
+      ctx.fillRect(675, 188, 6, 4); ctx.fillRect(692, 188, 6, 4);
+      ctx.fillStyle = "#ff2a55";
+      ctx.fillRect(735, 198, 5, 3); ctx.fillRect(749, 198, 5, 3);
+    }
+
+    ctx.fillStyle = "#0a0c14"; ctx.fillRect(0, 250, W, 110);
+    ctx.fillStyle = "#00f0ff"; ctx.fillText("<- SAFE ROOM DOOR", 70, 130);
+  } else {
+    // Psychonauts Mind-Dive: Doorthee's Optical Probability Void
+    ctx.fillStyle = "#091326"; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(0, 240, 255, 0.25)";
+    for (let r = 30; r < 240; r += 35) {
+      ctx.beginPath(); ctx.arc(W / 2, H / 2, r + Math.sin(tick * 0.04) * 8, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = "#00f0ff"; ctx.font = "bold 14px Courier New";
+    ctx.fillText("DOORTHEE'S PSYCHE // PROBABILITY & OPTICS CORRIDOR", 210, 48);
+  }
+
+  // Draw Sundance (playable hero) + Doorthee standing guard
+  const drawMiniHero = (x, y, coatCol, hairCol, visorCol, heightScale) => {
+    const h = Math.round(76 * heightScale);
+    const top = y - h;
+    ctx.fillStyle = "rgba(0,0,0,0.55)";
+    ctx.beginPath(); ctx.ellipse(x, y, 22, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = hairCol; ctx.fillRect(x - 12, top, 24, 26);
+    ctx.fillStyle = "#f2c6a0"; ctx.fillRect(x - 9, top + 6, 18, 16);
+    ctx.fillStyle = visorCol; ctx.fillRect(x - 8, top + 11, 7, 4); ctx.fillRect(x + 1, top + 11, 7, 4);
+    ctx.fillStyle = coatCol; ctx.fillRect(x - 15, top + 24, 30, h - 38);
+    ctx.fillStyle = "#161b29"; ctx.fillRect(x - 11, y - 16, 8, 16); ctx.fillRect(x + 3, y - 16, 8, 16);
+  };
+
+  // Towering Doorthee (1.22x height) + Playable Sundance
+  drawMiniHero(190, 286, "#34415e", "#1f2233", "#8cfaff", 1.22);
+  drawMiniHero(playerX, 294, "#26314d", "#141824", "#00d4ff", 1.0);
+
+  tick++;
+  requestAnimationFrame(drawScene);
+}
+
+renderHud();
+requestAnimationFrame(drawScene);
+</script>
+<script src="/assets/webring_nav.js" defer></script>
+</body>
+</html>
