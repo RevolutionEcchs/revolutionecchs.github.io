@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -752,6 +752,62 @@ document.addEventListener("DOMContentLoaded", hotReloadSiteGlyphs);
       });
     });
   } catch (e) {}
+})();
+</script>
+<script id="meme-reel-art-crime-upgrade">
+(function () {
+  window.addEventListener("DOMContentLoaded", () => {
+    const reelBox = document.getElementById("site-meme-reel");
+    if (!reelBox || document.getElementById("reel-grid-toggle")) return;
+
+    const headerSpan = Array.from(reelBox.querySelectorAll("span"))
+      .find(s => s.textContent && s.textContent.includes("SCROLL"));
+    const strip = reelBox.querySelector("div[style*='overflow-x'], div[style*='flex']") || reelBox.children[1];
+
+    const controls = document.createElement("div");
+    controls.style.cssText = "display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;";
+    controls.innerHTML = `
+      <button type="button" id="reel-grid-toggle" style="cursor:pointer;background:#111;color:#fff700;border:1px solid #111;padding:3px 8px;font-family:inherit;font-size:11px;font-weight:bold;">[EXPAND ALL GRID]</button>
+      <label style="cursor:pointer;background:#9e1b24;color:#fff;border:1px solid #111;padding:3px 8px;font-family:inherit;font-size:11px;font-weight:bold;">
+        [+ UPLOAD BOOTLEG PNG]
+        <input type="file" id="reel-custom-upload" accept="image/*" style="display:none;" />
+      </label>
+    `;
+
+    if (headerSpan) headerSpan.replaceWith(controls);
+    else reelBox.insertAdjacentElement("afterbegin", controls);
+
+    let expanded = false;
+    const toggleBtn = document.getElementById("reel-grid-toggle");
+    toggleBtn.onclick = () => {
+      expanded = !expanded;
+      if (strip) {
+        strip.style.flexWrap = expanded ? "wrap" : "nowrap";
+        strip.style.overflowX = expanded ? "visible" : "auto";
+        strip.style.maxHeight = expanded ? "none" : "";
+      }
+      toggleBtn.textContent = expanded ? "[COLLAPSE 1-ROW STRIP]" : "[EXPAND ALL GRID]";
+    };
+
+    // Allow visitors to upload their own PNG/JPG into the reel and stamp it onto the Logo Lab canvas
+    document.getElementById("reel-custom-upload").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !strip) return;
+      const url = URL.createObjectURL(file);
+      const card = document.createElement("div");
+      card.style.cssText = "flex:0 0 auto;width:130px;border:2px solid #9e1b24;background:#fff;padding:4px;cursor:pointer;text-align:center;";
+      card.innerHTML = `<img src="${url}" style="width:100%;height:84px;object-fit:contain;display:block;" /><div style="font-size:10px;font-weight:bold;color:#9e1b24;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${file.name}</div>`;
+      card.onclick = () => {
+        const canvas = document.querySelector("canvas");
+        const img = card.querySelector("img");
+        if (canvas && img) {
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 20, 20, Math.min(220, canvas.width * 0.35), Math.min(220, canvas.height * 0.55));
+        }
+      };
+      strip.insertAdjacentElement("afterbegin", card);
+    });
+  });
 })();
 </script>
 </body>

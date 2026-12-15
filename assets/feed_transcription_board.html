@@ -445,5 +445,81 @@
     renderWire();
   </script>
   <script src="/assets/technye_global_nav.js" defer></script>
+<script id="norea-stt-diagnostics">
+(function () {
+  window.addEventListener("DOMContentLoaded", () => {
+    const readerPanel = Array.from(document.querySelectorAll("div, section"))
+      .find(el => el.textContent && el.textContent.includes("02 // NOREA LIVE CAPTIONER"));
+    if (!readerPanel || document.getElementById("norea-stt-diag-bar")) return;
+
+    const bar = document.createElement("div");
+    bar.id = "norea-stt-diag-bar";
+    bar.style.cssText = "margin:8px 0;padding:8px;border:1px dashed #ffb000;background:#090b12;color:#eae2d3;font-size:11px;font-family:'Courier New',monospace;";
+    bar.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="norea-stt-status" style="color:#00f0ff;">STT READY // MIC-ONLY (BROWSER LIMIT: TAB AUDIO NEEDS +ADD MIC MIX OR LOOPBACK)</span>
+        <span id="norea-mic-meter" style="color:#39ff14;">MIC LVL: IDLE</span>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:6px;">
+        <input id="norea-manual-line" type="text" placeholder="Type or paste live caption / quote & hit Enter..." style="flex:1;background:#111625;color:#fff;border:1px solid #2b354f;padding:4px 6px;font-family:inherit;font-size:11px;" />
+        <button type="button" id="norea-manual-add" style="cursor:pointer;background:#161b2e;color:#39ff14;border:1px solid #39ff14;padding:4px 8px;font-family:inherit;font-weight:bold;">+ LOG CAPTION</button>
+      </div>
+    `;
+
+    const btnRow = readerPanel.querySelector("button")?.parentElement;
+    if (btnRow) btnRow.insertAdjacentElement("afterend", bar);
+    else readerPanel.appendChild(bar);
+
+    const statusEl = document.getElementById("norea-stt-status");
+    const meterEl  = document.getElementById("norea-mic-meter");
+    const inputEl  = document.getElementById("norea-manual-line");
+    const addBtn   = document.getElementById("norea-manual-add");
+
+    function appendCaptionLine(text, tag) {
+      if (!text.trim()) return;
+      const logBox = readerPanel.querySelector("textarea, pre, .transcript-box, [id*='transcript'], [id*='caption']") || readerPanel;
+      const stamp = new Date().toLocaleTimeString();
+      const line = `[${stamp}] [${tag}] ${text.trim()}`;
+      if (logBox.tagName === "TEXTAREA") {
+        logBox.value += (logBox.value ? "\n" : "") + line;
+      } else {
+        const p = document.createElement("div");
+        p.style.cssText = "padding:3px 0;border-bottom:1px solid #1e2638;color:#eae2d3;font-size:12px;";
+        p.textContent = line;
+        readerPanel.appendChild(p);
+      }
+    }
+
+    addBtn.onclick = () => { appendCaptionLine(inputEl.value, "MANUAL"); inputEl.value = ""; };
+    inputEl.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addBtn.click(); } });
+
+    // Wrap existing startLiveSTT to surface clear errors (e.g., cert warning blocking cloud STT) & live mic meter
+    const origStart = window.startLiveSTT;
+    window.startLiveSTT = async function () {
+      statusEl.textContent = "STARTING MIC STT... (NOTE: CHROME BLOCKS CLOUD STT IF SSL CERT WARNING IS ACTIVE)";
+      statusEl.style.color = "#ffb000";
+      try {
+        const micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const actx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = actx.createMediaStreamSource(micStream);
+        const analyser = actx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        setInterval(() => {
+          analyser.getByteFrequencyData(data);
+          const avg = Math.round(data.reduce((a, b) => a + b, 0) / data.length);
+          meterEl.textContent = "MIC LVL: " + "|".repeat(Math.min(20, Math.ceil(avg / 4))) + ` (${avg})`;
+        }, 250);
+      } catch (err) {
+        meterEl.textContent = "MIC BLOCKED: " + err.message;
+        meterEl.style.color = "#ff2a85";
+      }
+      if (typeof origStart === "function") origStart.apply(this, arguments);
+    };
+  });
+})();
+</script>
 </body>
 </html>
+
