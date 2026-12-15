@@ -541,7 +541,278 @@ document.getElementById("norea-quick-input")?.addEventListener("keydown", functi
   if (e.key === "Enter") { e.preventDefault(); if (this.value.trim()) { appendLog(this.value.trim()); this.value = ""; } }
 });
 </script>
+<script id="norea-whisper-tab-engine">
+(function () {
+  // Construct CDN module URL dynamically so it can never be truncated
+  const primaryCdn  = ["https://" + "cdn.jsdelivr.net", "npm", "@xenova", "transformers@2.17.2"].join("/");
+  const fallbackCdn = ["https://esm.sh", "@xenova", "transformers@2.17.2"].join("/");
+
+  let transcriber = null;
+  let whisperActive = false;
+  let activeTabStream = null;
+  let audioCtx = null;
+  let scriptNode = null;
+  let pcmBuffer = [];
+  let isInferring = false;
+
+  const CHUNK_SECONDS = 4;
+  const TARGET_SR = 16000;
+
+  function setStatus(msg, color) {
+    const st = document.getElementById("norea-stt-status");
+    if (st) { st.textContent = msg; if (color) st.style.color = color; }
+  }
+
+  function setMeter(msg, color) {
+    const mt = document.getElementById("norea-mic-meter");
+    if (mt) { mt.textContent = msg; if (color) mt.style.color = color; }
+  }
+
+  function resampleTo16k(float32Arr, origSr) {
+    if (origSr === TARGET_SR) return float32Arr;
+    const ratio = origSr / TARGET_SR;
+    const newLen = Math.round(float32Arr.length / ratio);
+    const out = new Float32Array(newLen);
+    for (let i = 0; i < newLen; i++) {
+      out[i] = float32Arr[Math.floor(i * ratio)] || 0;
+    }
+    return out;
+  }
+
+  function writeCaptionLine(lineText) {
+    if (typeof window.appendLog === "function") {
+      window.appendLog(lineText);
+      return;
+    }
+    const box = document.getElementById("transcriptBox");
+    if (box) {
+      const ts = new Date().toLocaleTimeString();
+      box.textContent += (box.textContent ? "\n" : "") + `[${ts}] ${lineText}`;
+      box.scrollTop = box.scrollHeight;
+    }
+  }
+
+  async function ensureWhisperLoaded() {
+    if (transcriber) return transcriber;
+    try {
+      setStatus("FETCHING TRANSFORMERS.JS + WHISPER-TINY.EN (~40MB ONCE)...", "#ffb000");
+      let mod;
+      try {
+        mod = await import(primaryCdn);
+      } catch (e1) {
+        setStatus("PRIMARY CDN SLOW — TRYING ESM.SH FALLBACK...", "#ffb000");
+        mod = await import(fallbackCdn);
+      }
+      mod.env.allowLocalModels = false;
+      mod.env.useBrowserCache = true;
+      transcriber = await mod.pipeline("automatic-speech-recognition", "Xenova/whisper-tiny.en", {
+        progress_callback: (p) => {
+          if (p && p.status === "progress" && p.file) {
+            setStatus(`CACHING ${p.file}: ${Math.round(p.progress || 0)}%`, "#ffb000");
+          }
+        }
+      });
+      setStatus("WHISPER-TINY.EN READY // TRANSCRIBING LIVE TAB AUDIO", "#39ff14");
+      return transcriber;
+    } catch (err) {
+      setStatus("WHISPER LOAD ERR: " + (err && err.message ? err.message : err), "#ff2a85");
+      throw err;
+    }
+  }
+
+  async function processBufferedAudio(origSr) {
+    if (isInferring || pcmBuffer.length === 0) return;
+    isInferring = true;
+
+    const totalLen = pcmBuffer.reduce((acc, c) => acc + c.length, 0);
+    const merged = new Float32Array(totalLen);
+    let offset = 0;
+    for (const chunk of pcmBuffer) { merged.set(chunk, offset); offset += chunk.length; }
+    pcmBuffer = [];
+
+    let energy = 0;
+    for (let i = 0; i < merged.length; i += 16) energy += Math.abs(merged[i]);
+    if (energy / (merged.length / 16) < 0.003) { isInferring = false; return; }
+
+    try {
+      const model = await ensureWhisperLoaded();
+      const audio16k = resampleTo16k(merged, origSr);
+      const interimEl = document.getElementById("interimLine");
+      if (interimEl) interimEl.textContent = ">> [WHISPER DECODING 4s TAB AUDIO CHUNK...]";
+
+      const res = await model(audio16k, { chunk_length_s: 10, stride_length_s: 2 });
+      const text = (res && res.text ? res.text : "").trim();
+
+      if (interimEl) interimEl.textContent = "";
+      if (text && !/^\[.*\]$|^\(.*\)$/.test(text) && typeof window.appendLog === "function") {
+        writeCaptionLine(text + " [whisper]");
+      }
+    } catch (err) {
+      setStatus("WHISPER ERR: " + err.message, "#ff2a85");
+    } finally {
+      isInferring = false;
+    }
+  }
+
+  function attachTabAudioToWhisper(stream) {
+    activeTabStream = stream;
+    const audioTracks = stream.getAudioTracks();
+    if (!audioTracks.length) {
+      setMeter("TAB AUDIO: NONE (RE-CAST & CHECK 'SHARE TAB AUDIO')", "#ffb000");
+      return;
+    }
+
+    if (audioCtx) { try { audioCtx.close(); } catch (e) {} }
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+
+    const src = audioCtx.createMediaStreamSource(new MediaStream(audioTracks));
+    const analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 256;
+    src.connect(analyser);
+
+    // Route tab audio directly to speakers so you hear the YouTube video while transcribing!
+    src.connect(audioCtx.destination);
+
+    scriptNode = audioCtx.createScriptProcessor(4096, 1, 1);
+    const samplesNeeded = audioCtx.sampleRate * CHUNK_SECONDS;
+    let collected = 0;
+
+    scriptNode.onaudioprocess = (e) => {
+      const input = e.inputBuffer.getChannelData(0);
+      if (whisperActive) {
+        pcmBuffer.push(new Float32Array(input));
+        collected += input.length;
+        if (collected >= samplesNeeded) {
+          collected = 0;
+          processBufferedAudio(audioCtx.sampleRate);
+        }
+      }
+    };
+
+    src.connect(scriptNode);
+    scriptNode.connect(audioCtx.destination);
+
+    const freqData = new Uint8Array(analyser.frequencyBinCount);
+    setMeter("TAB AUDIO: ACTIVE + SPEAKER ON", "#39ff14");
+    setInterval(() => {
+      if (!activeTabStream || !activeTabStream.active) return;
+      analyser.getByteFrequencyData(freqData);
+      const avg = Math.round(freqData.reduce((a, b) => a + b, 0) / freqData.length);
+      setMeter("TAB AUDIO: " + "|".repeat(Math.min(18, Math.ceil(avg / 3))) + " (" + avg + ")", "#39ff14");
+    }, 220);
+  }
+
+  window.startWhisperTabSTT = async function () {
+    whisperActive = true;
+    if (audioCtx && audioCtx.state === "suspended") await audioCtx.resume();
+    const sttBadge = document.getElementById("sttStatus");
+    if (sttBadge) sttBadge.textContent = "WHISPER TAB";
+    await ensureWhisperLoaded();
+    if (!activeTabStream || !activeTabStream.active) {
+      setStatus("WHISPER READY // CLICK 'START SCREEN / TAB CAST' & SHARE TAB AUDIO", "#00f0ff");
+    } else {
+      setStatus("WHISPER TRANSCRIBING LIVE TAB AUDIO (4s CHUNKS)...", "#39ff14");
+    }
+  };
+
+  window.stopWhisperTabSTT = function () {
+    whisperActive = false;
+    pcmBuffer = [];
+    const sttBadge = document.getElementById("sttStatus");
+    if (sttBadge) sttBadge.textContent = "STOPPED";
+    setStatus("WHISPER TAB STT PAUSED", "#ffb000");
+  };
+
+  function initWhisperUI() {
+    setStatus("SOVEREIGN WHISPER TAB STT READY (ZERO MIC / ZERO CLOUD)", "#39ff14");
+    setMeter("TAB AUDIO: STANDBY", "#00f0ff");
+
+    if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && !navigator.mediaDevices._whisperHooked) {
+      navigator.mediaDevices._whisperHooked = true;
+      const origDisplay = navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices);
+      navigator.mediaDevices.getDisplayMedia = async function (constraints) {
+        const stream = await origDisplay(Object.assign({ video: true, audio: true }, constraints || {}));
+        attachTabAudioToWhisper(stream);
+        return stream;
+      };
+    }
+
+    const startBtn = Array.from(document.querySelectorAll("button"))
+      .find(b => /START LIVE TRANSCRIBE/i.test(b.textContent || ""));
+    if (startBtn && !document.getElementById("btn-whisper-tab-stt")) {
+      const wBtn = document.createElement("button");
+      wBtn.id = "btn-whisper-tab-stt";
+      wBtn.type = "button";
+      wBtn.textContent = "WHISPER TAB STT (OFFLINE)";
+      wBtn.style.cssText = "cursor:pointer;background:#0e2418;color:#39ff14;border:1px solid #39ff14;padding:6px 10px;font-family:inherit;font-size:11px;font-weight:bold;";
+      wBtn.onclick = () => window.startWhisperTabSTT();
+      startBtn.insertAdjacentElement("beforebegin", wBtn);
+
+      const stopBtn = Array.from(document.querySelectorAll("button"))
+        .find(b => /STOP STT/i.test(b.textContent || ""));
+      if (stopBtn) {
+        const origStop = stopBtn.onclick;
+        stopBtn.onclick = function () {
+          window.stopWhisperTabSTT();
+          if (typeof origStop === "function") origStop.apply(this, arguments);
+        };
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    window.addEventListener("DOMContentLoaded", initWhisperUI);
+  } else {
+    initWhisperUI();
+  }
+})();
+</script>
+<script id="norea-oembed-metadata-fetcher">
+(function () {
+  window.addEventListener("DOMContentLoaded", () => {
+    const ingestInput = Array.from(document.querySelectorAll("input"))
+      .find(inp => /TikTok|YouTube|Twitch/i.test(inp.placeholder || ""));
+    const postBtn = Array.from(document.querySelectorAll("button"))
+      .find(b => /POST TO WIRE/i.test(b.textContent || ""));
+    if (!ingestInput || !postBtn || postBtn.dataset.metaHooked) return;
+    postBtn.dataset.metaHooked = "1";
+
+    const origClick = postBtn.onclick;
+    postBtn.onclick = async function (e) {
+      const rawUrl = (ingestInput.value || "").trim();
+      if (typeof origClick === "function") origClick.call(this, e);
+      if (!/^https?:\/\//i.test(rawUrl)) return;
+
+      try {
+        const res = await fetch("https://noembed.com" + encodeURIComponent(rawUrl));
+        const data = await res.json();
+        if (data && data.title) {
+          const author = data.author_name ? ` — by ${data.author_name}` : "";
+          const summary = `[META] "${data.title}"${author}`;
+          if (typeof window.appendLog === "function") {
+            window.appendLog(summary);
+          } else {
+            const box = document.getElementById("transcriptBox");
+            if (box) box.textContent += (box.textContent ? "\n" : "") + `[${new Date().toLocaleTimeString()}] ${summary}`;
+          }
+        }
+      } catch (err) {
+        console.warn("Metadata lookup skipped:", err);
+      }
+    };
+  });
+})();
+</script>
 </body>
 </html>
+
+
+
+
+
+
+
+
 
 

@@ -49,6 +49,12 @@ navBar.innerHTML = `
   </div>
 `;
 
+// Hide older duplicate static top nav bars so REVX RING is the single clean header
+document.querySelectorAll('nav, header, div').forEach(el => {
+  if (el.id !== 'revx-global-webring-nav' && /NODE\s+\d+\/\d+/i.test(el.textContent || '')) {
+    el.style.display = 'none';
+  }
+});
 document.body.insertAdjacentElement('afterbegin', navBar);
 
 function jumpRing(dir) {
@@ -71,3 +77,5 @@ document.getElementById('wrPrev').onclick = () => jumpRing(-1);
 document.getElementById('wrNext').onclick = () => jumpRing(1);
 document.getElementById('wrRand').onclick = () => jumpRing('rand');
 })();
+
+

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -1344,5 +1344,32 @@ if (cv) {
 <script src="../assets/webring_nav.js"></script>
 <script src="./brat_satire_rpg.js"></script>
 <script src="/assets/technye_global_nav.js" defer></script>
+<script id="revx-hatcher-arcade-bridge">
+(function () {
+  function syncHatchedPetToArcade() {
+    const titleEl = Array.from(document.querySelectorAll('h1,h2,h3,strong,div'))
+      .find(el => /\/\/\s*".+"/.test(el.textContent || '') && el.textContent.length < 60);
+    const b44El = Array.from(document.querySelectorAll('input,textarea,code,div'))
+      .find(el => /^b44:/i.test((el.value || el.textContent || '').trim()));
+    if (!titleEl) return;
+    const rawName = titleEl.textContent.split('//')[0].trim();
+    const b44 = b44El ? (b44El.value || b44El.textContent).trim() : 'b44:r/REVX-RING-PET';
+    const party = JSON.parse(localStorage.getItem('revx_active_ring_party') || '[]');
+    if (!party.some(p => p.name === rawName)) {
+      party.unshift({ name: rawName, b44: b44, hp: 60, maxHp: 60, ts: Date.now() });
+      localStorage.setItem('revx_active_ring_party', JSON.stringify(party.slice(0, 4)));
+    }
+  }
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(syncHatchedPetToArcade, 500);
+    document.body.addEventListener('click', (e) => {
+      if (e.target && /HATCH|SUMMON|IMPORT|MINT/i.test(e.target.textContent || '')) {
+        setTimeout(syncHatchedPetToArcade, 150);
+      }
+    });
+  });
+})();
+</script>
 </body>
 </html>
+

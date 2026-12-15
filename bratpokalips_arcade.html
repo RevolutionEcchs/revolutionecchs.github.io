@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+﻿<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BRATPOKALIPS // HD-2D Pixel Arcade</title>
 <style>
 *{box-sizing:border-box;font-family:'Courier New',monospace}body{margin:0;background:#07080e;color:#fff;padding:10px}
@@ -132,4 +132,104 @@ function loop(){
 }loop();
 </script><script src="./assets/webring_nav.js"></script>
 <script src="/assets/technye_global_nav.js" defer></script>
+<style id="revx-arcade-readability-patch">
+  canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+  body.soft-landing-mode {
+    background: #181c24 !important;
+    color: #e6dfd3 !important;
+    filter: saturate(0.72) contrast(0.95);
+  }
+  #revx-unified-era-strip {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 8px; padding: 8px 12px; margin: 6px auto; max-width: 1120px;
+    background: #0d121d; border: 2px solid #00f0ff; color: #eae2d3;
+    font-family: "Courier New", monospace; font-size: 11px;
+  }
+  .revx-era-pill {
+    cursor: pointer; background: #161e31; color: #00f0ff; border: 1px solid #2b3a59;
+    padding: 3px 8px; font-family: inherit; font-size: 11px; font-weight: bold;
+  }
+  .revx-era-pill.active { background: #00f0ff; color: #090b12; }
+  #revx-party-roster-pill {
+    padding: 4px 8px; background: #141a29; border: 1px solid #39ff14; color: #39ff14;
+  }
+</style>
+<script id="revx-arcade-unified-runtime">
+(function () {
+  window.addEventListener('DOMContentLoaded', () => {
+    const canvas = document.querySelector('canvas');
+    if (!canvas || document.getElementById('revx-unified-era-strip')) return;
+
+    // 1. Prevent overlapping floating sprite text by wrapping canvas fillText with vertical lane spacing
+        const ctx = canvas.getContext('2d');
+    if (ctx && !ctx._revxTextSpaced) {
+      ctx._revxTextSpaced = true;
+      const origFillText = ctx.fillText.bind(ctx);
+      let frameLabels = [];
+      let lastFrameTime = 0;
+      ctx.fillText = function (text, x, y, maxWidth) {
+        const now = performance.now();
+        if (now - lastFrameTime > 12) { frameLabels = []; lastFrameTime = now; }
+        const str = String(text || '');
+        if (/\[\d+\/\d+\]|\[\d+\]/.test(str)) {
+          let adjustedY = y;
+          while (frameLabels.some(pt => Math.abs(pt.x - x) < 90 && Math.abs(pt.y - adjustedY) < 14)) {
+            adjustedY -= 15;
+          }
+          frameLabels.push({ x, y: adjustedY });
+          return maxWidth !== undefined ? origFillText(str, x, adjustedY, maxWidth) : origFillText(str, x, adjustedY);
+        }
+        return maxWidth !== undefined ? origFillText(str, x, y, maxWidth) : origFillText(str, x, y);
+      };
+    }
+
+    // 2. Load active Base44 Ring-Pet party from localStorage
+    const savedParty = JSON.parse(localStorage.getItem('revx_active_ring_party') || '[]');
+    const partyLabel = savedParty.length
+      ? savedParty.map((p, i) => `[${i + 1}] ${p.name}`).join(' • ')
+      : '[1] CHIBI-CRT • [2] SURYAL (HATCH MORE IN RING-PET)';
+
+    // 3. Insert 4-Era Timeline + Soft Landing Accessibility Bar right above the Arcade stage
+    const bar = document.createElement('div');
+    bar.id = 'revx-unified-era-strip';
+    bar.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
+        <strong style="color:#ffb000;margin-right:4px;">ERA LENS:</strong>
+        <button type="button" class="revx-era-pill" data-era="1996">1996 GEN ECCH</button>
+        <button type="button" class="revx-era-pill active" data-era="2012">2012 BRATPOKALIPS</button>
+        <button type="button" class="revx-era-pill" data-era="2026">2026 REV ECCHS</button>
+        <button type="button" class="revx-era-pill" data-era="2099">2099 RIBOFUNK</button>
+      </div>
+      <div id="revx-party-roster-pill">RING SQUAD: ${partyLabel}</div>
+      <button type="button" id="revx-soft-landing-btn" style="cursor:pointer;background:#161e31;color:#fff700;border:1px solid #ffb000;padding:3px 8px;font-family:inherit;font-size:11px;font-weight:bold;">SOFT LANDING: OFF</button>
+    `;
+    canvas.parentElement.insertAdjacentElement('beforebegin', bar);
+
+    // Wire Era buttons
+    bar.querySelectorAll('.revx-era-pill').forEach(btn => {
+      btn.onclick = () => {
+        bar.querySelectorAll('.revx-era-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const era = btn.dataset.era;
+        const accents = { '1996': '#ffb000', '2012': '#00f0ff', '2026': '#39ff14', '2099': '#ff2a85' };
+        bar.style.borderColor = accents[era] || '#00f0ff';
+      };
+    });
+
+    // Wire Soft Landing low-glare toggle (persists across pages)
+    const softBtn = document.getElementById('revx-soft-landing-btn');
+    function applySoftLanding(on) {
+      document.body.classList.toggle('soft-landing-mode', on);
+      softBtn.textContent = on ? 'SOFT LANDING: ON' : 'SOFT LANDING: OFF';
+      softBtn.style.background = on ? '#39ff14' : '#161e31';
+      softBtn.style.color = on ? '#090b12' : '#fff700';
+      localStorage.setItem('revx_soft_landing', on ? '1' : '0');
+    }
+    applySoftLanding(localStorage.getItem('revx_soft_landing') === '1');
+    softBtn.onclick = () => applySoftLanding(!document.body.classList.contains('soft-landing-mode'));
+  });
+})();
+</script>
 </body></html>
+
+
