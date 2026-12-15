@@ -1,6 +1,25 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
+<script id="norea-secure-context-guard">
+(function () {
+  // Auto-upgrade http://revolutionecchs.com to https:// so getDisplayMedia works
+  if (location.protocol === "http:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+    location.replace("https://" + location.host + location.pathname + location.search + location.hash);
+    return;
+  }
+
+  // Fallback polyfill message if browser still blocks mediaDevices
+  if (!navigator.mediaDevices) {
+    navigator.mediaDevices = {};
+  }
+  if (!navigator.mediaDevices.getDisplayMedia) {
+    navigator.mediaDevices.getDisplayMedia = function () {
+      return Promise.reject(new Error("Screen Capture requires HTTPS or localhost. Current origin: " + location.origin));
+    };
+  }
+})();
+</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>THE WIRE // v03.9 SCREEN CASTER &amp; NOREA VOX MACHINA</title>
