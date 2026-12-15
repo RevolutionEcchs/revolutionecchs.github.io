@@ -134,7 +134,33 @@
     </div>
     <div class="pal-grid" id="palGrid"></div>
 
-    <div class="box-title" style="margin-top:8px;">
+        <div class="box-title" style="margin-top:8px;">
+      <span>02B // PAPER-DOLL EQ &amp; CHIBI-CRT ITEM LOADOUT</span>
+      <span class="pill">SHEETSTAIN PAWN EQ</span>
+    </div>
+    <div class="row">
+      <label style="font-size:0.72rem;">HEAD:</label>
+      <select id="eqHead" onchange="updateEquipLoadout()">
+        <option value="none">NONE (BASE)</option>
+        <option value="visor">CYBER VISOR</option>
+        <option value="ears">CRT RABBIT EARS</option>
+        <option value="crown">HEYOKA CROWN</option>
+      </select>
+      <label style="font-size:0.72rem;">HAND/RELIC:</label>
+      <select id="eqHand" onchange="updateEquipLoadout()">
+        <option value="none">NONE</option>
+        <option value="saber">SKYWALKER PLASMA BLADE</option>
+        <option value="lantern">NOREA LANTERN</option>
+        <option value="tome">LOREMASTER TOME</option>
+      </select>
+      <label style="font-size:0.72rem;">CRT/BACK:</label>
+      <select id="eqBack" onchange="updateEquipLoadout()">
+        <option value="none">STANDARD</option>
+        <option value="jetpack">SUPER FX THRUSTERS</option>
+        <option value="cape">SHADOWDANCER CLOAK</option>
+      </select>
+    </div>
+<div class="box-title" style="margin-top:8px;">
       <span>03 // M.U.G.E.N. .DEF + .AIR MANIFEST &amp; EXPORTS</span>
       <div class="row" style="margin:0;">
         <button type="button" class="warn" onclick="downloadACT()">EXPORT .ACT (768B)</button>
@@ -472,6 +498,52 @@ document.getElementById("spriteCanvas").addEventListener("mousedown", (e) => {
   }
 });
 
+let equippedGear = { head: "none", hand: "none", back: "none" };
+function updateEquipLoadout() {
+  equippedGear.head = document.getElementById("eqHead").value;
+  equippedGear.hand = document.getElementById("eqHand").value;
+  equippedGear.back = document.getElementById("eqBack").value;
+}
+
+function drawPaperDollOverlays(ctx, ox, oy, scale, flipX) {
+  const put = (col, row, palIdx) => {
+    ctx.fillStyle = currentPal[palIdx] || "#ffffff";
+    const dc = flipX ? (47 - col) : col;
+    ctx.fillRect(ox + dc * scale, oy + row * scale, scale, scale);
+  };
+  // BACK / SHELL LAYER
+  if (equippedGear.back === "jetpack") {
+    for (let y = 26; y <= 38; y++) {
+      put(10, y, 14); put(11, y, 12); put(36, y, 14); put(37, y, 12);
+    }
+    put(10, 39, 6); put(11, 40, 15); put(36, 39, 6); put(37, 40, 15);
+  } else if (equippedGear.back === "cape") {
+    for (let y = 22; y <= 48; y++) {
+      put(12, y, 11); put(13, y, 12); put(34, y, 12); put(35, y, 11);
+    }
+  }
+  // HEAD LAYER
+  if (equippedGear.head === "visor") {
+    for (let x = 17; x <= 30; x++) { put(x, 12, 12); put(x, 13, 6); }
+    put(19, 12, 15);
+  } else if (equippedGear.head === "ears") {
+    for (let y = 2; y <= 8; y++) { put(18, y, 12); put(19, y, 6); put(28, y, 6); put(29, y, 12); }
+  } else if (equippedGear.head === "crown") {
+    for (let x = 18; x <= 29; x++) put(x, 7, 14);
+    put(18, 5, 14); put(23, 4, 12); put(24, 4, 12); put(29, 5, 14);
+  }
+  // HAND / RELIC LAYER
+  if (equippedGear.hand === "saber") {
+    for (let y = 32; y <= 35; y++) { put(37, y, 9); put(38, y, 1); }
+    for (let y = 12; y <= 31; y++) { put(37, y, 6); put(38, y, 15); }
+  } else if (equippedGear.hand === "lantern") {
+    for (let y = 34; y <= 40; y++) { put(36, y, 14); put(37, y, 6); put(38, y, 15); put(39, y, 14); }
+  } else if (equippedGear.hand === "tome") {
+    for (let y = 31; y <= 37; y++) {
+      for (let x = 35; x <= 40; x++) put(x, y, x === 37 ? 14 : 12);
+    }
+  }
+}
 function renderIndexedSprite(ctx, grid48x64, ox, oy, scale, flipX) {
   for (let r = 0; r < 64; r++) {
     for (let c = 0; c < 48; c++) {
@@ -915,7 +987,7 @@ function pushToArcade() {
   localStorage.setItem("revx_mugen_custom_fighter", JSON.stringify({
     key: currentCharKey,
     palette: currentPal,
-    pixels48x64: spritePixels,
+    pixels48x64: spritePixels, eq: equippedGear,
     ts: Date.now()
   }));
   const badge = document.getElementById("syncBadge");
@@ -931,4 +1003,5 @@ requestAnimationFrame(drawFrame);
 <script src="/assets/webring_nav.js" defer></script>
 </body>
 </html>
+
 

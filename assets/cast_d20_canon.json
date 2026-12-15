@@ -1,0 +1,32 @@
+﻿{
+  "version": "1.0-d20-canon",
+  "characters": {
+    "sundance": {
+      "name": "Sundance BeKinnie",
+      "system": "d20 Modern / Star Wars d20 Future",
+      "archetype": "Skywalker (Force User)",
+      "alignment_note": "There's no such thing as a gray Jedi, just like there's not a gray Sith. You're a Force user—a good one. Just don't let anyone catch you doing space wizard shit on Earth—we mostly nail the nice ones to trees.",
+      "default_eq": { "head": "none", "hand": "norea_lantern", "crt_mod": "none" }
+    },
+    "cachepenny": {
+      "name": "CachePenny",
+      "system": "D&D 3.5 OGL",
+      "archetype": "Bard / Shadowdancer / Loremaster",
+      "signature_traits": ["Shadow Jump", "Bardic Knowledge", "Secret Lore", "Heyoka Misdirection"],
+      "default_eq": { "head": "top_hat", "hand": "grimoire_tome", "crt_mod": "none" }
+    },
+    "doorthee": {
+      "name": "Doorthee",
+      "system": "d20 Future Synthetic",
+      "archetype": "Myopic Synthetic Pragmatist",
+      "canon_note": "Male-presenting most of the time; plays the statistical odds that humans are less likely to cheat or kill a towering male of the species.",
+      "default_eq": { "head": "thick_optics", "hand": "none", "crt_mod": "none" }
+    },
+    "chibicrt": {
+      "name": "Chibi-CRT",
+      "system": "Anthro-PC / ESP32-S3 Quipu Shell",
+      "archetype": "Modular Hardware Companion",
+      "default_eq": { "head": "rabbit_ears", "hand": "none", "crt_mod": "jetpack_boost" }
+    }
+  }
+}
