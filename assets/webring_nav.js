@@ -79,3 +79,4 @@ document.getElementById('wrRand').onclick = () => jumpRing('rand');
 })();
 
 
+
