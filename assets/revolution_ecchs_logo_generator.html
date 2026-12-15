@@ -810,44 +810,7 @@ document.addEventListener("DOMContentLoaded", hotReloadSiteGlyphs);
   });
 })();
 </script>
-<script id="meme-reel-verified-assets">
-(function () {
-  window.addEventListener("DOMContentLoaded", () => {
-    const reelBox = document.getElementById("site-meme-reel");
-    if (!reelBox) return;
-    const isSub = /\/assets\//i.test(location.pathname);
-    const base = isSub ? "./" : "./assets/";
-    const verified = [
-      "concepts_and_promo/alibi_for_a_penny.jpg",
-      "concepts_and_promo/antagony_skull.jpg",
-      "concepts_and_promo/CachePenny_Heyoka_Ringmaster.png",
-      "concepts_and_promo/coupfeathers.jpg",
-      "concepts_and_promo/spell_craft.jpg",
-      "concepts_and_promo/Sundance_BeKinnie_Lost_Angels_Operator.png",
-      "concepts_and_promo/the_first_society.jpg",
-      "ecch_multiverse/bratpokalips_16bit_sprite_atlas.png",
-      "ecch_multiverse/Bratpokalips.jpg",
-      "ecch_multiverse/gen_ecch_gold.jpg",
-      "ecch_multiverse/gen_ecch_pink.jpg",
-      "ecch_multiverse/rev_ecch.jpg",
-      "ecch_multiverse/revolution_ecchs.jpg",
-      "logos_and_merch/logo_gen_ecch_brush.png",
-      "logos_and_merch/logo_revelation_ecch_master.png",
-      "logos_and_merch/revolution_ecchs_bratpokalips_print.png",
-      "thunderbird_kryptonian/neon_kryptonian_thunderbird_emblem_final.jpg"
-    ];
-
-    // Replace any broken quicksnap images with verified site assets
-    const imgs = reelBox.querySelectorAll("img");
-    imgs.forEach((img, idx) => {
-      const pick = verified[idx % verified.length];
-      img.src = base + pick;
-      const label = img.parentElement?.querySelector("div");
-      if (label) label.textContent = pick.split("/").pop();
-    });
-  });
-})();
-</script>
 </body>
 </html>
+
 
