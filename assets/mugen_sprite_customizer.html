@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REVOLUTIONECCHS // 16-BIT SNES/GENESIS + SUPER FX M.U.G.E.N. LAB</title>
+  <title>REVOLUTIONECCHS // 16-BIT JRPG SPRITE LAB &amp; INTRO CUTSCENE</title>
   <style>
     :root {
       --bg: #080b14; --panel: #101626; --ink: #eae2d3;
@@ -19,10 +19,10 @@
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
       margin-bottom: 14px;
     }
-    h1 { margin: 0; font-size: 1.1rem; color: var(--gold); letter-spacing: 1px; }
-    .sub { font-size: 0.76rem; color: var(--cyan); }
+    h1 { margin: 0; font-size: 1.08rem; color: var(--gold); letter-spacing: 1px; }
+    .sub { font-size: 0.75rem; color: var(--cyan); }
     .layout {
-      display: grid; grid-template-columns: 420px 1fr; gap: 14px; max-width: 1280px; margin: 0 auto;
+      display: grid; grid-template-columns: 420px 1fr; gap: 14px; max-width: 1280px; margin: 0 auto 14px auto;
     }
     @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } }
     .box { border: 2px solid #2b3654; background: var(--panel); padding: 12px; }
@@ -37,8 +37,9 @@
     }
     canvas {
       image-rendering: pixelated; image-rendering: crisp-edges;
-      border: 1px solid #2b3654; cursor: crosshair;
+      border: 1px solid #2b3654;
     }
+    #spriteCanvas { cursor: crosshair; }
     .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
     button, select {
       background: #182036; color: var(--ink); border: 1px solid var(--cyan);
@@ -61,17 +62,27 @@
       width: 100%; height: 24px; border: none; background: none; cursor: pointer; padding: 0;
     }
     textarea {
-      width: 100%; height: 175px; background: #070910; color: var(--green);
+      width: 100%; height: 155px; background: #070910; color: var(--green);
       border: 1px solid #2b3654; padding: 8px; font-family: inherit; font-size: 0.74rem;
     }
     .pill { padding: 2px 6px; background: #1e2742; color: var(--gold); font-size: 0.7rem; border: 1px solid var(--gold); }
+    .cutscene-shell {
+      max-width: 1280px; margin: 0 auto; border: 2px solid var(--gold); background: #090d18; padding: 12px;
+    }
+    .jrpg-dialogue-box {
+      display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center;
+      background: linear-gradient(180deg, #101b38 0%, #090e1f 100%);
+      border: 3px double #eae2d3; padding: 10px 14px; margin-top: 10px; min-height: 112px;
+    }
+    .jrpg-speaker { color: var(--gold); font-weight: bold; font-size: 0.86rem; margin-bottom: 4px; letter-spacing: 1px; }
+    .jrpg-text { color: #ffffff; font-size: 0.88rem; line-height: 1.45; min-height: 44px; }
   </style>
 </head>
 <body>
 <header>
   <div>
-    <h1>16-BIT SNES/GENESIS (48×64) + SUPER FX / SVP M.U.G.E.N. LAB</h1>
-    <div class="sub">HIGH-DENSITY SHADED PIXEL ART + FLAT-SHADED SUPER FX POLYGON LAYER + .ACT / .AIR / .DEF</div>
+    <h1>16-BIT JRPG CHARACTER LAB + SUPER FX CUTSCENE ENGINE</h1>
+    <div class="sub">ANATOMICAL 48×64 JRPG HUMAN SPRITES • LIVE .ACT PALETTE LUT • INTERACTIVE INTRO SCENE</div>
   </div>
   <div class="row" style="margin:0;">
     <span class="pill" id="syncBadge">ARCADE BRIDGE: READY</span>
@@ -80,50 +91,51 @@
 </header>
 
 <div class="layout">
-  <!-- LEFT: 48x64 HIGH-DETAIL SPRITE + SUPER FX 3D POLYGON STAGE -->
+  <!-- LEFT: 48x64 JRPG HUMAN SPRITE EDITOR -->
   <div class="box">
     <div class="box-title">
-      <span>01 // 48×64 SHADED SPRITE + SUPER FX STAGE</span>
+      <span>01 // 48×64 JRPG CHARACTER SPRITE</span>
       <span id="frameReadout" style="color:var(--gold);">IDLE // 48×64</span>
     </div>
     <div class="row">
-      <label style="font-size:0.74rem;">FIGHTER:</label>
+      <label style="font-size:0.74rem;">CAST:</label>
       <select id="charSelect" onchange="loadPresetChar()">
-        <option value="sundance">SUNDANCE (LOST ANGELS OP // 48×64)</option>
-        <option value="cachepenny">CACHEPENNY (HEYOKA RINGMASTER // 48×64)</option>
-        <option value="chibicrt">CHIBI-CRT (SUPER FX MECH PET // 48×64)</option>
+        <option value="sundance">SUNDANCE BEKINNIE (JRPG HERO)</option>
+        <option value="cachepenny">CACHEPENNY (HEYOKA RINGMASTER)</option>
+        <option value="doorthee">DOORTHEE (STARSHIP APOTHECARY)</option>
+        <option value="chibicrt">CHIBI-CRT (ANTHRO-PC MASCOT)</option>
       </select>
-      <button type="button" id="sfxToggle" class="warn" onclick="toggleSuperFX()">SUPER FX 3D: ON</button>
+      <button type="button" id="sfxToggle" class="warn" onclick="toggleSuperFX()">SUPER FX: ON</button>
     </div>
     <div class="stage-wrap">
-      <canvas id="spriteCanvas" width="336" height="384"></canvas>
+      <canvas id="spriteCanvas" width="336" height="360"></canvas>
       <div class="row" style="margin:0;justify-content:center;">
-        <button type="button" onclick="setAnim('idle')">IDLE</button>
-        <button type="button" onclick="setAnim('walk')">RUN</button>
-        <button type="button" onclick="setAnim('attack')">BLAST (Clsn1)</button>
-        <button type="button" id="boxToggle" onclick="toggleHitboxes()">CLSN: ON</button>
+        <button type="button" onclick="setAnim('idle')">BREATHE</button>
+        <button type="button" onclick="setAnim('walk')">STRIDE</button>
+        <button type="button" onclick="setAnim('attack')">TECH-CAST</button>
+        <button type="button" id="boxToggle" onclick="toggleHitboxes()">CLSN: OFF</button>
         <button type="button" id="gridToggle" onclick="toggleGrid()">GRID: OFF</button>
       </div>
-      <div style="font-size:0.71rem;color:var(--cyan);">CLICK ANY PIXEL ON CANVAS TO PAINT WITH SELECTED .ACT SWATCH</div>
+      <div style="font-size:0.7rem;color:var(--cyan);">CLICK ANY PIXEL TO EDIT SPRITE • CHANGES REFLECT IN CUTSCENE BELOW</div>
     </div>
   </div>
 
-  <!-- RIGHT: 16-COLOR .ACT RAMP EDITOR + .DEF / .AIR EXPORTER -->
+  <!-- RIGHT: 16-COLOR .ACT PALETTE & M.U.G.E.N. MANIFEST -->
   <div class="box">
     <div class="box-title">
-      <span>02 // 16-COLOR .ACT SHADING RAMPS (CLICK SWATCH TO PAINT)</span>
+      <span>02 // 16-COLOR .ACT INDEXED SHADING RAMPS</span>
       <button type="button" onclick="snapGenesis9Bit()">SEGA GENESIS 9-BIT SNAP</button>
     </div>
     <div class="row">
       <button type="button" onclick="applyPalettePreset('lost_angels')">LOST ANGELS NEON</button>
       <button type="button" onclick="applyPalettePreset('echo_park')">ECHO PARK SUNSET</button>
       <button type="button" onclick="applyPalettePreset('circus')">MIDNIGHT CIRCUS</button>
-      <button type="button" onclick="applyPalettePreset('starfox_sfx')">SUPER FX CORNERIA</button>
+      <button type="button" onclick="applyPalettePreset('chrono_snes')">16-BIT JRPG WARM</button>
     </div>
     <div class="pal-grid" id="palGrid"></div>
 
     <div class="box-title" style="margin-top:8px;">
-      <span>03 // M.U.G.E.N. .DEF + .AIR MANIFEST &amp; BINARY EXPORTS</span>
+      <span>03 // M.U.G.E.N. .DEF + .AIR MANIFEST &amp; EXPORTS</span>
       <div class="row" style="margin:0;">
         <button type="button" class="warn" onclick="downloadACT()">EXPORT .ACT (768B)</button>
         <button type="button" class="primary" onclick="downloadSpritePNG()">EXPORT 48×64 PNG</button>
@@ -133,105 +145,230 @@
   </div>
 </div>
 
+<!-- BOTTOM: PLAYABLE 16-BIT JRPG OPENING CUTSCENE / INTRO PAGE -->
+<div class="cutscene-shell">
+  <div class="box-title">
+    <span>04 // 16-BIT JRPG OPENING CUTSCENE: "ECHO PARK // POINT OF BREAK"</span>
+    <div class="row" style="margin:0;">
+      <select id="sceneEraSelect" onchange="switchCutsceneChapter()">
+        <option value="2026">ACT I: 2026 ECHO PARK / LOST ANGELS</option>
+        <option value="2012">ACT II: 2012 POINT OF BREAK</option>
+        <option value="2099">ACT III: 2099 NOTHING WORKS</option>
+      </select>
+      <button type="button" class="primary" onclick="advanceCutscene()">NEXT LINE &gt;&gt;</button>
+      <button type="button" class="warn" onclick="restartCutscene()">REPLAY INTRO</button>
+    </div>
+  </div>
+  <canvas id="cutsceneCanvas" width="1240" height="270" style="width:100%;height:auto;display:block;"></canvas>
+  <div class="jrpg-dialogue-box">
+    <canvas id="portraitCanvas" width="84" height="84" style="border:2px solid var(--gold);background:#070a12;"></canvas>
+    <div>
+      <div class="jrpg-speaker" id="jrpgSpeaker">SUNDANCE BEKINNIE</div>
+      <div class="jrpg-text" id="jrpgDialogueText"></div>
+      <div style="font-size:0.7rem;color:var(--cyan);margin-top:4px;" id="jrpgPromptHint">[CLICK "NEXT LINE >>" OR PRESS ENTER TO ADVANCE SCENE]</div>
+    </div>
+  </div>
+</div>
+
 <script>
 const PALETTES = {
-  // Index 0: Transparent | 1-2: Dark Outline/Shadow | 3-5: Skin Ramp | 6-8: Cyan/Neon Ramp | 9-B: Coat/Armor Ramp | C-F: Gold/Magenta/White Highlights
+  // 0: Transparent | 1: Deep Ink Outline | 2: Dark Hair/Shadow | 3: Skin Highlight | 4: Skin Mid | 5: Skin Shadow
+  // 6: Bright Neon Cyan | 7: Mid Cyan | 8: Deep Teal | 9: Coat Highlight | A: Coat Mid | B: Coat Shadow
+  // C: Accent Magenta | D: Crimson | E: Gold Highlight | F: Pure White Specular
   lost_angels: [
-    "#000000","#0d101b","#1d243b","#f2c6a0","#c68b59","#7a4b2a","#7ef9ff","#00d4ff",
-    "#007799","#4a5878","#2e3852","#192033","#ff2a85","#9e1b24","#ffb000","#ffffff"
+    "#000000","#0b0d17","#1f2233","#f6cfa9","#cf9363","#875230","#8cfaff","#00d4ff",
+    "#007299","#56688f","#34415e","#1d2538","#ff2a85","#9e1b24","#ffb703","#ffffff"
   ],
   echo_park: [
-    "#000000","#18141c","#332b3d","#f5cba7","#ca8e5c","#7c4c29","#64dfdf","#2a9d8f",
-    "#1b5e55","#5c6b73","#3a4750","#222831","#e76f51","#9b2226","#f4a261","#fffcf2"
+    "#000000","#171219","#2f2636","#f7d4b2","#d19462","#85512d","#72efdd","#2a9d8f",
+    "#1b5e55","#6c757d","#495057","#2b3035","#f28482","#9b2226","#f6bd60","#fffcf2"
   ],
   circus: [
-    "#000000","#0c0714","#23123d","#f8edeb","#d8bbff","#6b2d5c","#ff70a6","#f15bb5",
-    "#9b5de5","#5a189a","#3c096c","#240046","#fee440","#fb8500","#00f5d4","#ffffff"
+    "#000000","#0e0817","#24133d","#fae8e0","#d8bbff","#6b2d5c","#ff758f","#f15bb5",
+    "#9b5de5","#6930c3","#481d8a","#270c52","#fee440","#fb8500","#00f5d4","#ffffff"
   ],
-  starfox_sfx: [
-    "#000000","#101820","#283848","#f0d0b0","#c09068","#785038","#80f0ff","#20a0e0",
-    "#105090","#d8e0e8","#90a0b0","#506070","#ff4060","#a01830","#ffe040","#ffffff"
+  chrono_snes: [
+    "#000000","#181010","#382420","#ffe0b8","#d89868","#905434","#80f0ff","#2898d8",
+    "#185088","#b84838","#882820","#501414","#58c868","#287838","#f8d048","#ffffff"
   ]
 };
 
-// Procedural high-density 48x64 shaded pixel-art generator (with multi-tone shading, specular highlights, and anti-aliased silhouettes)
-function buildHighRes48x64(type) {
+// Anatomical 48x64 16-bit JRPG Sprite Builder with 1px dark contour pass + sloped shoulders + human limbs
+function buildJrpgHuman48x64(type) {
   const W = 48, H = 64;
-  const grid = Array.from({ length: H }, () => Array(W).fill(0));
-  const fill = (x0, y0, w, h, c) => {
-    for (let y = y0; y < y0 + h; y++) {
-      for (let x = x0; x < x0 + w; x++) {
-        if (x >= 0 && x < W && y >= 0 && y < H) grid[y][x] = c;
-      }
-    }
+  const g = Array.from({ length: H }, () => Array(W).fill(0));
+  const span = (y, x0, x1, c) => {
+    if (y < 0 || y >= H) return;
+    for (let x = Math.max(0, x0); x <= Math.min(W - 1, x1); x++) g[y][x] = c;
   };
-  const px = (x, y, c) => { if (x >= 0 && x < W && y >= 0 && y < H) grid[y][x] = c; };
+  const px = (x, y, c) => { if (x >= 0 && x < W && y >= 0 && y < H) g[y][x] = c; };
 
   if (type === "sundance") {
-    // Flowing dark hair with specular sheen (indices 1, 2, 9)
-    fill(16, 4, 16, 4, 1); fill(14, 7, 20, 18, 1); fill(12, 12, 24, 22, 2);
-    fill(15, 6, 18, 3, 9); fill(13, 14, 3, 16, 1); fill(32, 14, 3, 16, 1);
-    // Shaded face & glasses (indices 3 highlight, 4 midtone, 5 shadow, 6 cyan lens)
-    fill(18, 9, 12, 11, 4); fill(18, 9, 10, 4, 3); fill(18, 17, 12, 3, 5);
-    fill(18, 12, 5, 3, 6); fill(25, 12, 5, 3, 6); px(19, 12, 15); px(26, 12, 15);
-    fill(22, 18, 4, 1, 5); // goatee/mouth detail
-    // Heavy Lost Angels armored trenchcoat + neon Thunderbird chest emblem
-    fill(11, 21, 26, 24, 10); fill(13, 21, 22, 22, 9);
-    fill(10, 22, 3, 22, 11); fill(35, 22, 3, 22, 11); // coat lapels/shadow
-    fill(18, 22, 12, 16, 2); // dark inner shirt
-    // Thunderbird emblem on chest (cyan 6/7 + magenta 12)
-    fill(20, 25, 8, 2, 6); fill(22, 27, 4, 4, 12); fill(19, 27, 2, 2, 7); fill(27, 27, 2, 2, 7);
-    // Utility belt + glowing cyan Lantern on hip (indices 14 gold, 6/7 cyan)
-    fill(14, 36, 20, 3, 5); fill(22, 36, 4, 3, 14);
-    fill(33, 35, 5, 8, 1); fill(34, 36, 3, 6, 6); px(35, 37, 15); // Cyan Norea Lantern!
-    // Left wrist cyberdeck + dual energy pistols
-    fill(8, 31, 5, 6, 1); fill(9, 32, 3, 4, 7);
-    fill(6, 36, 6, 4, 10); fill(5, 36, 4, 2, 6); // Left blaster
-    fill(36, 36, 6, 4, 10); fill(39, 36, 4, 2, 6); // Right blaster
-    // Armored pants, cyan knee pads & boots
-    fill(15, 44, 7, 12, 11); fill(26, 44, 7, 12, 11);
-    fill(16, 48, 5, 3, 7); fill(27, 48, 5, 3, 7); // Neon knee guards
-    fill(14, 56, 8, 6, 1); fill(26, 56, 8, 6, 1);
-    fill(14, 56, 7, 2, 9); fill(26, 56, 7, 2, 9);
+    // 1. Long flowing dark hair (back layer)
+    span(5, 20, 27, 2); span(6, 18, 29, 2); span(7, 17, 30, 2);
+    for (let y = 8; y <= 28; y++) {
+      const spread = Math.floor((y - 8) * 0.22);
+      span(y, 16 - spread, 31 + spread, 2);
+    }
+    // Hair highlight streaks
+    span(7, 19, 28, 9); span(8, 18, 21, 9); span(8, 26, 29, 9);
+
+    // 2. Sculpted JRPG Human Head, Chin, & Neck
+    span(9, 19, 28, 3); span(10, 18, 29, 3); span(11, 18, 29, 4);
+    span(12, 18, 29, 4); span(13, 18, 29, 4); span(14, 19, 28, 4);
+    span(15, 19, 28, 4); span(16, 20, 27, 4); span(17, 21, 26, 5);
+    span(18, 22, 25, 5); // tapered chin
+    // Glasses + expressive eyes
+    span(12, 19, 22, 6); span(12, 25, 28, 6);
+    span(13, 19, 22, 7); span(13, 25, 28, 7);
+    px(20, 12, 15); px(26, 12, 15); // specular catchlights
+    span(13, 23, 24, 1); // glasses bridge
+    span(16, 22, 25, 5); // goatee & mouth
+    // Neck
+    span(19, 22, 25, 5); span(20, 21, 26, 4);
+
+    // 3. Sloped JRPG Shoulders & Lost Angels Trenchcoat Torso
+    span(21, 17, 30, 10);
+    span(22, 15, 32, 10);
+    span(23, 14, 33, 10);
+    for (let y = 24; y <= 36; y++) {
+      span(y, 15, 32, 10);
+      span(y, 16, 18, 9);  // left lapel highlight
+      span(y, 29, 31, 11); // right coat shadow
+      span(y, 20, 27, 2);  // dark inner shirt
+    }
+    // Neon Thunderbird emblem on chest
+    span(25, 21, 26, 6); span(26, 20, 27, 7); span(27, 22, 25, 12); span(28, 23, 24, 14);
+
+    // 4. Utility Belt & Glowing Cyan Lantern on Hip
+    span(35, 16, 31, 5); span(36, 16, 31, 5);
+    span(35, 22, 25, 14); span(36, 22, 25, 14); // gold buckle
+    // Hip Lantern
+    span(35, 33, 36, 14); span(36, 32, 37, 6); span(37, 32, 37, 7); span(38, 32, 37, 6); span(39, 33, 36, 14);
+    px(34, 37, 15);
+
+    // 5. Articulated Arms & Hands (angled JRPG stance)
+    for (let y = 23; y <= 33; y++) {
+      const shift = Math.floor((y - 23) * 0.35);
+      span(y, 12 - shift, 15 - shift, 10); // left arm
+      span(y, 32 + shift, 35 + shift, 11); // right arm
+    }
+    span(29, 9, 12, 7); span(30, 9, 12, 6); // wrist cyberdeck
+    span(34, 9, 12, 4); span(35, 9, 12, 5);  // left hand
+    span(34, 35, 38, 4); span(35, 35, 38, 5); // right hand
+
+    // 6. Flowing Open Trenchcoat Tails + Separated Legs & Boots
+    for (let y = 37; y <= 47; y++) {
+      const flare = Math.floor((y - 37) * 0.25);
+      span(y, 14 - flare, 18, 11); // left coat tail
+      span(y, 29, 33 + flare, 11); // right coat tail
+    }
+    for (let y = 37; y <= 53; y++) {
+      span(y, 18, 22, 2); // left leg
+      span(y, 25, 29, 2); // right leg
+    }
+    // Neon cyan knee guards
+    span(45, 18, 22, 7); span(46, 19, 21, 6);
+    span(45, 25, 29, 7); span(46, 26, 28, 6);
+    // Boots with cuffs
+    for (let y = 54; y <= 59; y++) {
+      span(y, 16, 22, 11); span(y, 25, 31, 11);
+    }
+    span(54, 17, 22, 9); span(54, 25, 30, 9);
   } else if (type === "cachepenny") {
-    // Top hat with gold band & magenta plume (indices 1, 10, 12, 14)
-    fill(17, 2, 14, 9, 1); fill(19, 3, 10, 7, 10);
-    fill(17, 8, 14, 2, 14); fill(13, 10, 22, 2, 1);
-    // Flowing dark hair & porcelain Heyoka mask (indices 15 white, 3 cream, 1 slit eyes)
-    fill(14, 12, 20, 16, 1);
-    fill(18, 12, 12, 10, 15); fill(19, 13, 10, 8, 3);
-    fill(20, 15, 3, 2, 1); fill(25, 15, 3, 2, 1); // Mask eyes
-    // Ringmaster tailcoat with gold epaulets & cyan circuit cuffs
-    fill(11, 22, 26, 23, 9); fill(14, 22, 20, 21, 8);
-    fill(9, 22, 5, 4, 14); fill(34, 22, 5, 4, 14); // Gold shoulder epaulets
-    fill(20, 23, 8, 14, 10); // Ornate vest
-    fill(22, 25, 4, 10, 14); // Gold buttons
-    fill(9, 34, 4, 5, 6); fill(35, 34, 4, 5, 6); // Cyan rune cuffs
-    // Slacks & boots
-    fill(16, 45, 6, 12, 1); fill(26, 45, 6, 12, 1);
-    fill(15, 57, 7, 5, 2); fill(26, 57, 7, 5, 2);
+    // Top hat with sloped crown & wide brim
+    span(3, 19, 28, 10); span(4, 18, 29, 10); span(5, 18, 29, 9);
+    span(6, 18, 29, 10); span(7, 18, 29, 10);
+    span(8, 18, 29, 14); // gold band
+    span(9, 14, 33, 10); span(10, 15, 32, 11); // brim
+    // Flowing dark hair & porcelain Heyoka mask
+    for (let y = 11; y <= 26; y++) span(y, 16, 31, 2);
+    span(11, 19, 28, 15); span(12, 18, 29, 15); span(13, 18, 29, 3);
+    span(14, 18, 29, 3); span(15, 19, 28, 3); span(16, 20, 27, 3); span(17, 21, 26, 4);
+    span(13, 20, 22, 1); span(13, 25, 27, 1); // mask eye slits
+    span(19, 22, 25, 4);
+    // Ringmaster tailcoat with gold epaulets
+    span(20, 17, 30, 10); span(21, 14, 33, 10); span(22, 13, 34, 10);
+    span(21, 12, 16, 14); span(21, 31, 35, 14); // gold epaulets
+    for (let y = 23; y <= 36; y++) {
+      span(y, 16, 31, 10); span(y, 20, 27, 12); // magenta/purple vest
+      if (y % 3 === 0) span(y, 23, 24, 14); // gold buttons
+    }
+    for (let y = 23; y <= 34; y++) {
+      const shift = Math.floor((y - 23) * 0.3);
+      span(y, 12 - shift, 15 - shift, 10);
+      span(y, 32 + shift, 35 + shift, 11);
+    }
+    span(33, 9, 12, 6); span(33, 35, 38, 6); // cyan rune cuffs
+    span(35, 9, 12, 15); span(35, 35, 38, 15); // gloved hands
+    for (let y = 37; y <= 48; y++) { span(y, 15, 18, 11); span(y, 29, 32, 11); }
+    for (let y = 37; y <= 55; y++) { span(y, 18, 22, 2); span(y, 25, 29, 2); }
+    for (let y = 56; y <= 59; y++) { span(y, 16, 22, 10); span(y, 25, 31, 10); }
+  } else if (type === "doorthee") {
+    // Doorthee (Starship No Limits Apothecary — JRPG healer/alchemist silhouette)
+    span(6, 19, 28, 14); span(7, 17, 30, 14); span(8, 16, 31, 14);
+    for (let y = 9; y <= 24; y++) { span(y, 15, 17, 14); span(y, 30, 32, 14); }
+    span(9, 19, 28, 3); span(10, 18, 29, 3); span(11, 18, 29, 4);
+    span(12, 18, 29, 4); span(13, 18, 29, 4); span(14, 19, 28, 4);
+    span(15, 20, 27, 4); span(16, 21, 26, 5);
+    span(12, 20, 21, 6); span(12, 26, 27, 6); px(20, 12, 15); px(26, 12, 15);
+    span(18, 22, 25, 4);
+    // Alchemist tunic & herbal satchel
+    span(20, 17, 30, 7); span(21, 15, 32, 7);
+    for (let y = 22; y <= 37; y++) { span(y, 16, 31, 7); span(y, 17, 19, 6); }
+    for (let y = 22; y <= 34; y++) { span(y, 18 + Math.floor((y-22)*0.8), 20 + Math.floor((y-22)*0.8), 5); } // cross-strap
+    for (let y = 22; y <= 33; y++) { span(y, 12, 15, 4); span(y, 32, 35, 4); }
+    span(32, 33, 37, 12); span(33, 33, 37, 6); // glowing potion flask
+    for (let y = 38; y <= 44; y++) span(y, 15 - (y-38), 32 + (y-38), 10);
+    for (let y = 45; y <= 55; y++) { span(y, 19, 22, 4); span(y, 25, 28, 4); }
+    for (let y = 56; y <= 59; y++) { span(y, 17, 22, 5); span(y, 25, 30, 5); }
   } else {
-    // Chibi-CRT Super FX Mech Companion (48x64)
-    fill(14, 10, 4, 6, 10); fill(30, 10, 4, 6, 10); // Cat-ear antennas
-    fill(15, 11, 2, 4, 12); fill(31, 11, 2, 4, 12);
-    fill(11, 15, 26, 22, 9); fill(13, 16, 22, 20, 15); // CRT Monitor head
-    fill(15, 18, 18, 15, 1); // Dark phosphor screen
-    fill(18, 22, 3, 4, 6); fill(27, 22, 3, 4, 6); // Glowing cyan eyes
-    fill(21, 28, 6, 2, 12); // Cat mouth
-    // Super FX Jetpack & Mech Chassis
-    fill(14, 37, 20, 14, 10); fill(17, 39, 14, 10, 7);
-    fill(10, 39, 4, 10, 14); fill(34, 39, 4, 10, 14); // Thrusters
-    fill(16, 51, 6, 8, 2); fill(26, 51, 6, 8, 2);
+    // Chibi-CRT Anthro-PC companion
+    span(12, 15, 17, 10); span(13, 14, 18, 12);
+    span(12, 30, 32, 10); span(13, 29, 33, 12);
+    for (let y = 15; y <= 34; y++) span(y, 13, 34, 9);
+    for (let y = 16; y <= 33; y++) span(y, 14, 33, 15);
+    for (let y = 18; y <= 31; y++) span(y, 16, 31, 2);
+    span(22, 19, 21, 6); span(23, 19, 21, 6);
+    span(22, 26, 28, 6); span(23, 26, 28, 6);
+    span(27, 22, 25, 12);
+    for (let y = 35; y <= 48; y++) span(y, 16, 31, 10);
+    span(38, 19, 28, 6);
+    for (let y = 37; y <= 46; y++) { span(y, 12, 15, 9); span(y, 32, 35, 9); }
+    for (let y = 49; y <= 57; y++) { span(y, 17, 21, 2); span(y, 26, 30, 2); }
   }
-  return grid;
+
+  // Automatic 1px dark contour outline pass (gives crisp 16-bit SNES/Genesis sprite separation)
+  const out = g.map(row => [...row]);
+  const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (g[y][x] !== 0) continue;
+      for (const [dy, dx] of dirs) {
+        const ny = y + dy, nx = x + dx;
+        if (ny >= 0 && ny < H && nx >= 0 && nx < W && g[ny][nx] !== 0 && g[ny][nx] !== 1) {
+          out[y][x] = 1;
+          break;
+        }
+      }
+    }
+  }
+  return out;
 }
+
+const CAST_SPRITES = {
+  sundance: buildJrpgHuman48x64("sundance"),
+  cachepenny: buildJrpgHuman48x64("cachepenny"),
+  doorthee: buildJrpgHuman48x64("doorthee"),
+  chibicrt: buildJrpgHuman48x64("chibicrt")
+};
 
 let currentPal = [...PALETTES.lost_angels];
 let selectedSwatch = 6;
 let currentCharKey = "sundance";
-let spritePixels = buildHighRes48x64("sundance");
+let spritePixels = CAST_SPRITES.sundance;
 let currentAnim = "idle";
-let showHitboxes = true;
+let showHitboxes = false;
 let showSuperFX = true;
 let showGrid = false;
 let tick = 0;
@@ -273,7 +410,7 @@ function snapGenesis9Bit() {
 
 function loadPresetChar() {
   currentCharKey = document.getElementById("charSelect").value;
-  spritePixels = buildHighRes48x64(currentCharKey);
+  spritePixels = CAST_SPRITES[currentCharKey];
   updateMugenManifest();
 }
 
@@ -284,18 +421,17 @@ function toggleHitboxes() {
 }
 function toggleSuperFX() {
   showSuperFX = !showSuperFX;
-  document.getElementById("sfxToggle").textContent = showSuperFX ? "SUPER FX 3D: ON" : "SUPER FX 3D: OFF";
+  document.getElementById("sfxToggle").textContent = showSuperFX ? "SUPER FX: ON" : "SUPER FX: OFF";
 }
 function toggleGrid() {
   showGrid = !showGrid;
   document.getElementById("gridToggle").textContent = showGrid ? "GRID: ON" : "GRID: OFF";
 }
 
-// Direct pixel painting on the 48x64 sprite canvas
 document.getElementById("spriteCanvas").addEventListener("mousedown", (e) => {
   const rect = e.target.getBoundingClientRect();
   const scale = 5;
-  const offsetX = 48, offsetY = 32;
+  const offsetX = 48, offsetY = 20;
   const gx = Math.floor((e.clientX - rect.left - offsetX) / scale);
   const gy = Math.floor((e.clientY - rect.top - offsetY) / scale);
   if (gx >= 0 && gx < 48 && gy >= 0 && gy < 64) {
@@ -303,14 +439,24 @@ document.getElementById("spriteCanvas").addEventListener("mousedown", (e) => {
   }
 });
 
-// Super FX / SVP Flat-Shaded 3D Polygon Backdrop (Star Fox / Virtua Racing style)
+function renderIndexedSprite(ctx, grid48x64, ox, oy, scale, flipX) {
+  for (let r = 0; r < 64; r++) {
+    for (let c = 0; c < 48; c++) {
+      const idx = grid48x64[r][c];
+      if (idx === 0) continue;
+      ctx.fillStyle = currentPal[idx] || "#ffffff";
+      const drawCol = flipX ? (47 - c) : c;
+      ctx.fillRect(ox + drawCol * scale, oy + r * scale, scale, scale);
+    }
+  }
+}
+
 function drawSuperFXLayer(ctx, w, h, t) {
-  // Perspective grid floor
   ctx.fillStyle = "#060914";
   ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = "rgba(0, 240, 255, 0.22)";
+  ctx.strokeStyle = "rgba(0, 240, 255, 0.2)";
   ctx.lineWidth = 1;
-  const horizon = 230;
+  const horizon = 215;
   for (let i = -6; i <= 6; i++) {
     ctx.beginPath();
     ctx.moveTo(w / 2 + i * 18, horizon);
@@ -324,16 +470,15 @@ function drawSuperFXLayer(ctx, w, h, t) {
     ctx.lineTo(w, y);
     ctx.stroke();
   }
-
-  // Rotating Super FX flat-shaded polyhedron (Norea Lantern / Arwing crystal)
-  const cx = 272, cy = 78, rad = 34;
+  // Rotating Super FX Norea Lantern Crystal
+  const cx = 278, cy = 68, rad = 28;
   const a = t * 0.03;
   const pts = [
-    [cx + Math.cos(a) * rad, cy - 10],
-    [cx + Math.cos(a + 2.1) * rad, cy + 12],
-    [cx + Math.cos(a + 4.2) * rad, cy + 12],
-    [cx, cy - 36],
-    [cx, cy + 36]
+    [cx + Math.cos(a) * rad, cy - 8],
+    [cx + Math.cos(a + 2.1) * rad, cy + 10],
+    [cx + Math.cos(a + 4.2) * rad, cy + 10],
+    [cx, cy - 32],
+    [cx, cy + 32]
   ];
   const tri = (p1, p2, p3, fillCol) => {
     ctx.beginPath();
@@ -342,9 +487,166 @@ function drawSuperFXLayer(ctx, w, h, t) {
     ctx.fillStyle = fillCol; ctx.fill();
     ctx.strokeStyle = "#00f0ff"; ctx.stroke();
   };
-  tri(pts[3], pts[0], pts[1], "rgba(0, 240, 255, 0.28)");
-  tri(pts[3], pts[1], pts[2], "rgba(255, 42, 133, 0.28)");
-  tri(pts[4], pts[0], pts[1], "rgba(255, 176, 0, 0.24)");
+  tri(pts[3], pts[0], pts[1], "rgba(0, 240, 255, 0.25)");
+  tri(pts[3], pts[1], pts[2], "rgba(255, 42, 133, 0.25)");
+  tri(pts[4], pts[0], pts[1], "rgba(255, 176, 0, 0.22)");
+}
+
+// ============================================================================
+// 16-BIT JRPG OPENING CUTSCENE ENGINE
+// ============================================================================
+const CUTSCENE_SCRIPTS = {
+  "2026": [
+    { speaker: "SUNDANCE BEKINNIE", cast: "sundance", text: "Echo Park's neon is flickering on a 16-bit refresh rate tonight. Something just cracked open the Point of Break ledger behind Sheetstain Print & Pawn." },
+    { speaker: "CACHEPENNY", cast: "cachepenny", text: "Keep your receipt and keep the joke, Sundance. The static shadows from 2012 are leaking through the webring—and they brought a VHS Gremlin squad." },
+    { speaker: "CHIBI-CRT", cast: "chibicrt", text: "[BEEP-CHIRP!] Norea Lantern sync at 98%! Base44 Quipu seed locked. Ready to drop into 2.5D Arcade combat on your command!" },
+    { speaker: "DOORTHEE", cast: "doorthee", text: "I packed two apothecary tonics and a fresh .ACT palette ramp. Step through the pawnshop door whenever you're ready to roll." }
+  ],
+  "2012": [
+    { speaker: "CACHEPENNY", cast: "cachepenny", text: "December 2012—Point of Break. Every analog tape deck in Lost Angels just started broadcasting the 2099 jar-world timeline." },
+    { speaker: "SUNDANCE BEKINNIE", cast: "sundance", text: "If the timeline splits here, we anchor the First Society lorebook in local memory so no central server can ever wipe it." }
+  ],
+  "2099": [
+    { speaker: "SUNDANCE BEKINNIE", cast: "sundance", text: "2099: Nothing works—except our 16-bit local nodes and the Norea Lanterns we built back in 2026." },
+    { speaker: "CHIBI-CRT", cast: "chibicrt", text: "[STATIC PURR] Earth-in-a-jar containment stable. Initiating Re-Reality 101 reboot sequence!" }
+  ]
+};
+
+let sceneEra = "2026";
+let sceneLineIdx = 0;
+let typedChars = 0;
+
+function switchCutsceneChapter() {
+  sceneEra = document.getElementById("sceneEraSelect").value;
+  sceneLineIdx = 0;
+  typedChars = 0;
+}
+
+function advanceCutscene() {
+  const lines = CUTSCENE_SCRIPTS[sceneEra];
+  const fullText = lines[sceneLineIdx].text;
+  if (typedChars < fullText.length) {
+    typedChars = fullText.length;
+    return;
+  }
+  sceneLineIdx = (sceneLineIdx + 1) % lines.length;
+  typedChars = 0;
+}
+
+function restartCutscene() {
+  sceneLineIdx = 0;
+  typedChars = 0;
+}
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && document.activeElement.tagName !== "TEXTAREA") {
+    advanceCutscene();
+  }
+});
+
+function renderCutscene(t) {
+  const c = document.getElementById("cutsceneCanvas");
+  const ctx = c.getContext("2d");
+  const W = c.width, H = c.height;
+
+  // Night sky gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, sceneEra === "2099" ? "#1e0b24" : "#070b1a");
+  grad.addColorStop(1, "#121b33");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Distant LA skyline / Hollywood hills silhouette
+  ctx.fillStyle = "#0b1021";
+  for (let i = 0; i < 18; i++) {
+    const bh = 55 + ((i * 37) % 85);
+    ctx.fillRect(i * 72, 195 - bh, 66, bh);
+  }
+
+  // Neon signs (ECHO PARK / SHEETSTAIN / BRATPOKALIPS)
+  ctx.font = "bold 14px Courier New";
+  ctx.strokeStyle = "#00f0ff"; ctx.strokeRect(48, 36, 175, 44);
+  ctx.fillStyle = "#00f0ff"; ctx.fillText("ECHO PARK", 88, 54);
+  ctx.fillStyle = "#ffb000"; ctx.fillText("RECORD STORE", 76, 72);
+
+  ctx.strokeStyle = "#ff2a85"; ctx.strokeRect(980, 32, 210, 48);
+  ctx.fillStyle = "#ff2a85"; ctx.fillText("SHEETSTAIN", 1035, 52);
+  ctx.fillStyle = "#39ff14"; ctx.fillText("PRINT & PAWN", 1026, 70);
+
+  // Super FX Earth-in-a-Jar / Norea Beacon in center sky
+  const jx = W / 2, jy = 66;
+  ctx.strokeStyle = "#00f0ff"; ctx.lineWidth = 2;
+  ctx.strokeRect(jx - 26, jy - 28, 52, 56);
+  ctx.fillStyle = "rgba(0, 240, 255, 0.14)";
+  ctx.fillRect(jx - 26, jy - 28, 52, 56);
+  ctx.beginPath(); ctx.arc(jx, jy + 2, 16, 0, Math.PI * 2);
+  ctx.fillStyle = "#2a9d8f"; ctx.fill();
+  ctx.strokeStyle = "#39ff14"; ctx.stroke();
+
+  // Rainy cobblestone street
+  ctx.fillStyle = "#0a0d16";
+  ctx.fillRect(0, 195, W, 75);
+  ctx.strokeStyle = "rgba(0, 240, 255, 0.25)";
+  for (let y = 205; y < 270; y += 16) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+
+  // Diagonal 16-bit rain streaks
+  ctx.strokeStyle = "rgba(140, 250, 255, 0.25)";
+  for (let i = 0; i < 45; i++) {
+    const rx = ((i * 97 + t * 5) % (W + 40)) - 20;
+    const ry = ((i * 53 + t * 9) % 260);
+    ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 6, ry + 14); ctx.stroke();
+  }
+
+  // Render JRPG Party Cast standing on the street using live .ACT palette!
+  const lines = CUTSCENE_SCRIPTS[sceneEra];
+  const activeLine = lines[sceneLineIdx];
+  const bob = Math.floor(t / 16) % 2 * 2;
+
+  const castOrder = [
+    { key: "doorthee", x: 320, flip: false },
+    { key: "sundance", x: 455, flip: false },
+    { key: "chibicrt", x: 615, flip: true },
+    { key: "cachepenny", x: 750, flip: true }
+  ];
+
+  castOrder.forEach(member => {
+    const isSpeaking = member.key === activeLine.cast;
+    const yOff = isSpeaking ? -4 - bob : 0;
+    // Ground shadow
+    ctx.fillStyle = "rgba(0,0,0,0.55)";
+    ctx.beginPath(); ctx.ellipse(member.x + 60, 232, 34, 8, 0, 0, Math.PI * 2); ctx.fill();
+    // Active speaker indicator arrow
+    if (isSpeaking) {
+      ctx.fillStyle = "#ffb000";
+      ctx.beginPath();
+      ctx.moveTo(member.x + 60, 56 + yOff);
+      ctx.lineTo(member.x + 52, 44 + yOff);
+      ctx.lineTo(member.x + 68, 44 + yOff);
+      ctx.closePath(); ctx.fill();
+    }
+    renderIndexedSprite(ctx, CAST_SPRITES[member.key], member.x, 62 + yOff, 2.6, member.flip);
+  });
+
+  // Update typewriter dialogue box & zoomed-in JRPG character portrait
+  if (typedChars < activeLine.text.length && t % 2 === 0) typedChars++;
+  document.getElementById("jrpgSpeaker").textContent = activeLine.speaker;
+  document.getElementById("jrpgDialogueText").textContent = activeLine.text.slice(0, typedChars);
+
+  const pCanvas = document.getElementById("portraitCanvas");
+  const pCtx = pCanvas.getContext("2d");
+  pCtx.clearRect(0, 0, 84, 84);
+  // Render zoomed head & shoulders crop (rows 2..28, cols 10..38) into portrait frame
+  const pGrid = CAST_SPRITES[activeLine.cast];
+  for (let r = 2; r < 30; r++) {
+    for (let col = 10; col < 38; col++) {
+      const idx = pGrid[r][col];
+      if (idx === 0) continue;
+      pCtx.fillStyle = currentPal[idx] || "#ffffff";
+      pCtx.fillRect((col - 10) * 3, (r - 2) * 3, 3, 3);
+    }
+  }
 }
 
 function drawFrame() {
@@ -357,30 +659,22 @@ function drawFrame() {
   }
 
   const scale = 5;
-  const phase = Math.floor(tick / 12) % 2;
-  const bobY = currentAnim === "idle" ? phase * 3 : currentAnim === "walk" ? -phase * 5 : 0;
-  const lungeX = currentAnim === "attack" && phase === 1 ? 14 : 0;
+  const phase = Math.floor(tick / 14) % 2;
+  const bobY = currentAnim === "idle" ? phase * 2 : currentAnim === "walk" ? -phase * 4 : 0;
+  const lungeX = currentAnim === "attack" && phase === 1 ? 12 : 0;
 
-  document.getElementById("frameReadout").textContent = `${currentAnim.toUpperCase()} // 48×64 (16-COLOR)`;
+  document.getElementById("frameReadout").textContent = `${currentAnim.toUpperCase()} // JRPG 48×64`;
 
   const offsetX = 48 + lungeX;
-  const offsetY = 32 + bobY;
+  const offsetY = 20 + bobY;
 
-  for (let r = 0; r < 64; r++) {
-    for (let c = 0; c < 48; c++) {
-      const idx = spritePixels[r][c];
-      if (idx === 0) continue;
-      ctx.fillStyle = currentPal[idx] || "#ffffff";
-      ctx.fillRect(offsetX + c * scale, offsetY + r * scale, scale, scale);
-    }
-  }
+  renderIndexedSprite(ctx, spritePixels, offsetX, offsetY, scale, false);
 
-  // Super FX laser bolt during ATTACK animation
   if (currentAnim === "attack" && phase === 1) {
     ctx.fillStyle = currentPal[6] || "#00f0ff";
-    ctx.fillRect(offsetX + 215, offsetY + 176, 64, 8);
+    ctx.fillRect(offsetX + 205, offsetY + 165, 68, 8);
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(offsetX + 220, offsetY + 178, 54, 4);
+    ctx.fillRect(offsetX + 210, offsetY + 167, 56, 4);
   }
 
   if (showGrid) {
@@ -400,19 +694,20 @@ function drawFrame() {
     if (currentAnim === "attack") {
       ctx.strokeStyle = "#ff2a85";
       ctx.fillStyle = "rgba(255, 42, 133, 0.20)";
-      ctx.fillRect(offsetX + 185, offsetY + 155, 95, 48);
-      ctx.strokeRect(offsetX + 185, offsetY + 155, 95, 48);
+      ctx.fillRect(offsetX + 185, offsetY + 150, 95, 44);
+      ctx.strokeRect(offsetX + 185, offsetY + 150, 95, 44);
     }
   }
 
+  renderCutscene(tick);
   tick++;
   requestAnimationFrame(drawFrame);
 }
 
 function updateMugenManifest() {
   const manifest = `[Info]
-name = "${currentCharKey}_16bit_sfx"
-displayname = "${currentCharKey.toUpperCase()} (48x64)"
+name = "${currentCharKey}_jrpg_16bit"
+displayname = "${currentCharKey.toUpperCase()} (JRPG 48x64)"
 versiondate = 12,15,2026
 mugenversion = 1.1
 author = "Sheetstain Multimedia // RevolutionEcchs"
@@ -422,15 +717,15 @@ pal.defaults = 1,2,3,4
 cmd = ${currentCharKey}.cmd
 cns = ${currentCharKey}.cns
 st  = ${currentCharKey}.cns
-sprite = ${currentCharKey}_48x64.sff
+sprite = ${currentCharKey}_jrpg48x64.sff
 anim   = ${currentCharKey}.air
 pal1   = ${currentCharKey}_custom.act
 
 [Begin Action ${currentAnim === "attack" ? 200 : currentAnim === "walk" ? 20 : 0}]
 Clsn2Default: 1
  Clsn2[0] = -26, -118, 26, 0
-${currentAnim === "attack" ? "Clsn1: 1\n Clsn1[0] = 26, -68, 84, -44\n" : ""}0,0, 0,0, 6
-0,1, 0,-2, 6`;
+${currentAnim === "attack" ? "Clsn1: 1\n Clsn1[0] = 26, -68, 84, -44\n" : ""}0,0, 0,0, 7
+0,1, 0,-2, 7`;
   document.getElementById("mugenCodeOut").value = manifest;
 }
 
@@ -444,7 +739,7 @@ function downloadACT() {
   }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
-  a.download = `${currentCharKey}_48x64.act`;
+  a.download = `${currentCharKey}_jrpg48x64.act`;
   a.click();
 }
 
@@ -462,7 +757,7 @@ function downloadSpritePNG() {
   }
   const a = document.createElement("a");
   a.href = off.toDataURL("image/png");
-  a.download = `${currentCharKey}_48x64_native.png`;
+  a.download = `${currentCharKey}_jrpg48x64.png`;
   a.click();
 }
 
@@ -474,7 +769,7 @@ function pushToArcade() {
     ts: Date.now()
   }));
   const badge = document.getElementById("syncBadge");
-  badge.textContent = "SYNCED 48×64 -> ARCADE!";
+  badge.textContent = "SYNCED JRPG 48×64 -> ARCADE!";
   badge.style.color = "#39ff14";
   badge.style.borderColor = "#39ff14";
 }
