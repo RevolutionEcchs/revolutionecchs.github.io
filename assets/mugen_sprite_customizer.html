@@ -86,9 +86,9 @@
   </div>
   <div class="row" style="margin:0;">
     <select id="renderStyleSelect" onchange="setRenderEngineStyle()">
-      <option value="parappa">STYLE: PARAPPA 2.5D PAPER</option>
-      <option value="silvergun">STYLE: RADIANT SILVERGUN</option>
-      <option value="sunset">STYLE: SUNSET RIDERS ARCADE</option>
+      <option value="habitable_25d">WORLD: 2.5D DIORAMA (PARAPPA + SUNSET)</option>
+      <option value="silvergun_atmos">WORLD: SATURN VDP2 ATMOSPHERIC</option>
+      <option value="sunset_dusk">WORLD: GOLDEN HOUR / NEON DUSK</option>
     </select>
     <span class="pill" id="syncBadge">ARCADE BRIDGE: READY</span>
     <button type="button" class="primary" onclick="pushToArcade()">SYNC TO 2.5D ARCADE</button>
@@ -631,20 +631,20 @@ const CUTSCENE_SCRIPTS = {
   ]
 };
 
-let renderEngineStyle = "parappa";
+let renderEngineStyle = "habitable_25d";
 let paperFlipAngle = 0;
 
 function setRenderEngineStyle() {
   renderEngineStyle = document.getElementById("renderStyleSelect").value;
-  paperFlipAngle = Math.PI; // Trigger a 2.5D paper-cutout spin when switching styles!
+  paperFlipAngle = Math.PI;
 }
 
-// PaRappa white paper-cutout border + Sunset Riders thick arcade ink pass
+// Crisp 2.5D paper-cutout + arcade ink outline (no rhythm HUD)
 function drawStylizedSprite(ctx, grid48x64, ox, oy, scale, flipX, isSpeaking) {
-  if (renderEngineStyle === "parappa") {
-    // 1. Crisp white cardboard cutout backing (PaRappa the Rapper style)
-    ctx.fillStyle = "#ffffff";
-    const pad = Math.max(2, Math.round(scale * 0.85));
+  if (renderEngineStyle === "habitable_25d") {
+    // Subtle white paper-theater cutout rim so characters pop off 2.5D buildings
+    ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+    const pad = Math.max(1.5, scale * 0.65);
     for (let r = 0; r < 64; r++) {
       for (let c = 0; c < 48; c++) {
         if (grid48x64[r][c] === 0) continue;
@@ -652,10 +652,10 @@ function drawStylizedSprite(ctx, grid48x64, ox, oy, scale, flipX, isSpeaking) {
         ctx.fillRect(ox + dc * scale - pad, oy + r * scale - pad, scale + pad * 2, scale + pad * 2);
       }
     }
-  } else if (renderEngineStyle === "sunset") {
-    // Sunset Riders bold Konami dark-ink + warm rim silhouette
+  } else {
+    // Sunset Riders / Saturn bold dark ink silhouette
     ctx.fillStyle = "#08060c";
-    const pad = Math.max(2, Math.round(scale * 0.7));
+    const pad = Math.max(1.5, scale * 0.65);
     for (let r = 0; r < 64; r++) {
       for (let c = 0; c < 48; c++) {
         if (grid48x64[r][c] === 0) continue;
@@ -665,71 +665,177 @@ function drawStylizedSprite(ctx, grid48x64, ox, oy, scale, flipX, isSpeaking) {
     }
   }
 
-  // 2. Render core indexed sprite + EQ overlays
-  renderIndexedSprite(ctx, grid48x64, ox, oy, scale, flipX);
-
-  // 3. Radiant Silvergun Saturn VDP1 Lock-On Reticle over active speaker
-  if (renderEngineStyle === "silvergun" && isSpeaking) {
-    const cx = ox + 24 * scale;
-    const cy = oy + 28 * scale;
-    const rad = 26 * (scale * 0.42) + Math.sin(tick * 0.2) * 4;
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(tick * 0.04);
-    ctx.strokeStyle = "#39ff14";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-rad, -rad, rad * 2, rad * 2);
-    ctx.rotate(Math.PI / 4);
-    ctx.strokeStyle = "#00f0ff";
-    ctx.strokeRect(-rad * 0.85, -rad * 0.85, rad * 1.7, rad * 1.7);
-    ctx.restore();
-    ctx.font = "bold 10px Courier New";
-    ctx.fillStyle = "#39ff14";
-    ctx.fillText("LOCK // LVL.33", ox + 4, oy - 6);
+  // Wet-sidewalk puddle reflection beneath character
+  ctx.save();
+  ctx.globalAlpha = 0.16;
+  const sprH = 64 * scale;
+  for (let r = 0; r < 64; r += 3) {
+    const ripple = Math.sin((r + tick * 0.35) * 0.4) * 2;
+    for (let c = 0; c < 48; c++) {
+      const idx = grid48x64[r][c];
+      if (idx === 0) continue;
+      ctx.fillStyle = currentPal[idx] || "#00f0ff";
+      const dc = flipX ? (47 - c) : c;
+      ctx.fillRect(ox + dc * scale + ripple, oy + sprH * 1.94 - r * scale * 0.42, scale, scale);
+    }
   }
+  ctx.restore();
+
+  renderIndexedSprite(ctx, grid48x64, ox, oy, scale, flipX);
 }
 
-// PaRappa Rhythm Beat Bar + Radiant Silvergun VDP2 Geometric Horizon
-function drawStyleHudOverlay(ctx, W, H, t) {
-  if (renderEngineStyle === "parappa") {
-    // Top-center PaRappa Rhythm Meter ("U RAPPIN' COOL!")
-    const beat = (t % 32) / 32;
-    ctx.fillStyle = "rgba(10, 14, 28, 0.88)";
-    ctx.fillRect(W / 2 - 170, 10, 340, 26);
-    ctx.strokeStyle = "#ffb000";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(W / 2 - 170, 10, 340, 26);
-    ctx.font = "bold 12px Courier New";
-    ctx.fillStyle = beat < 0.25 ? "#39ff14" : "#ffb000";
-    ctx.fillText(beat < 0.25 ? "★ U RAPPIN' COOL!! ★" : "BEAT SYNC // [O] [X] [▲] [■]", W / 2 - 156, 27);
-    // Bouncing beat cursor
-    ctx.fillStyle = "#ff2a85";
-    ctx.fillRect(W / 2 - 164 + beat * 320, 31, 10, 4);
-  } else if (renderEngineStyle === "silvergun") {
-    // Radiant Silvergun rotating Saturn VDP2 wireframe polyhedron in background
-    const cx = W / 2, cy = 110, r = 68;
-    ctx.save();
-    ctx.strokeStyle = "rgba(255, 42, 133, 0.35)";
-    ctx.lineWidth = 2;
-    for (let k = 0; k < 3; k++) {
-      ctx.beginPath();
-      for (let i = 0; i <= 6; i++) {
-        const a = (i / 6) * Math.PI * 2 + t * 0.02 * (k % 2 === 0 ? 1 : -1);
-        const px = cx + Math.cos(a) * (r - k * 14);
-        const py = cy + Math.sin(a) * (r - k * 14) * 0.55;
-        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      }
-      ctx.stroke();
-    }
-    ctx.restore();
-  } else if (renderEngineStyle === "sunset") {
-    // Sunset Riders warm western-neon gradient band
-    const sunGrad = ctx.createLinearGradient(0, 110, 0, 195);
-    sunGrad.addColorStop(0, "rgba(255, 176, 0, 0.0)");
-    sunGrad.addColorStop(1, "rgba(255, 42, 133, 0.28)");
-    ctx.fillStyle = sunGrad;
-    ctx.fillRect(0, 110, W, 85);
+// Habitable 2.5D Echo Park / Lost Angels Street Architecture & Environmental Storytelling
+function drawHabitable25DEnvironment(ctx, W, H, t) {
+  const isDusk = renderEngineStyle === "sunset_dusk";
+  const isSaturn = renderEngineStyle === "silvergun_atmos";
+
+  // 1. Multi-stop atmospheric sky
+  const sky = ctx.createLinearGradient(0, 0, 0, 195);
+  if (isDusk) {
+    sky.addColorStop(0, "#1c1033");
+    sky.addColorStop(0.55, "#7a2848");
+    sky.addColorStop(1, "#e07a38");
+  } else if (isSaturn) {
+    sky.addColorStop(0, "#050917");
+    sky.addColorStop(0.6, "#0f1e3d");
+    sky.addColorStop(1, "#1b3a5c");
+  } else {
+    sky.addColorStop(0, "#080c1c");
+    sky.addColorStop(0.65, "#141f3d");
+    sky.addColorStop(1, "#23294a");
   }
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, 195);
+
+  // 2. Distant Hollywood / Silver Lake Hills silhouette
+  ctx.fillStyle = isDusk ? "#2a122b" : "#0b1124";
+  ctx.beginPath();
+  ctx.moveTo(0, 195);
+  for (let x = 0; x <= W; x += 60) {
+    const hillY = 128 + Math.sin(x * 0.008) * 24 + Math.cos(x * 0.021) * 12;
+    ctx.lineTo(x, hillY);
+  }
+  ctx.lineTo(W, 195);
+  ctx.closePath();
+  ctx.fill();
+
+  // 3. Mid-ground LA apartment blocks with warm lived-in lit windows
+  for (let i = 0; i < 16; i++) {
+    const bx = i * 80;
+    const bh = 62 + ((i * 41) % 72);
+    const by = 195 - bh;
+    ctx.fillStyle = isDusk ? "#1b0e24" : "#0d1429";
+    ctx.fillRect(bx, by, 72, bh);
+    // Lit apartment windows
+    for (let wy = by + 10; wy < 180; wy += 16) {
+      for (let wx = bx + 10; wx < bx + 60; wx += 16) {
+        if (((i + wx + wy) % 5) === 0) {
+          ctx.fillStyle = ((i + wy) % 2 === 0) ? "rgba(255, 204, 102, 0.55)" : "rgba(0, 240, 255, 0.32)";
+          ctx.fillRect(wx, wy, 7, 9);
+        }
+      }
+    }
+  }
+
+  // 4. LEFT 2.5D STOREFRONT: ECHO PARK RECORD STORE (Angled depth wall + warm window)
+  ctx.fillStyle = "#19223c";
+  ctx.fillRect(18, 42, 210, 153);
+  // 2.5D extruded side wall (PaRappa cardboard theater depth)
+  ctx.fillStyle = "#0e1426";
+  ctx.beginPath();
+  ctx.moveTo(228, 42); ctx.lineTo(254, 56); ctx.lineTo(254, 195); ctx.lineTo(228, 195);
+  ctx.closePath(); ctx.fill();
+  // Awning stripes
+  for (let s = 0; s < 7; s++) {
+    ctx.fillStyle = s % 2 === 0 ? "#00d4ff" : "#10182b";
+    ctx.fillRect(18 + s * 30, 86, 30, 14);
+  }
+  // Glowing record shop display window with vinyl sleeves
+  ctx.fillStyle = "rgba(255, 190, 90, 0.24)";
+  ctx.fillRect(34, 108, 118, 66);
+  ctx.strokeStyle = "#ffb000"; ctx.lineWidth = 2;
+  ctx.strokeRect(34, 108, 118, 66);
+  for (let v = 0; v < 4; v++) {
+    ctx.fillStyle = v % 2 === 0 ? "#ff2a85" : "#00f0ff";
+    ctx.fillRect(44 + v * 26, 124, 18, 18);
+  }
+  // Shop door
+  ctx.fillStyle = "#0b0f1c";
+  ctx.fillRect(166, 112, 44, 83);
+  ctx.strokeStyle = "#00f0ff"; ctx.strokeRect(166, 112, 44, 83);
+  // Neon Sign
+  ctx.fillStyle = "#090d1a"; ctx.fillRect(36, 48, 174, 32);
+  ctx.strokeStyle = "#00f0ff"; ctx.strokeRect(36, 48, 174, 32);
+  ctx.font = "bold 13px Courier New";
+  ctx.fillStyle = "#00f0ff"; ctx.fillText("ECHO PARK", 78, 62);
+  ctx.fillStyle = "#ffb000"; ctx.fillText("VINYL & TAPES", 64, 75);
+
+  // 5. RIGHT 2.5D STOREFRONT: SHEETSTAIN PRINT & PAWN (Angled depth wall + barred pawn window)
+  ctx.fillStyle = "#221933";
+  ctx.fillRect(995, 36, 225, 159);
+  ctx.fillStyle = "#120d1c";
+  ctx.beginPath();
+  ctx.moveTo(995, 36); ctx.lineTo(968, 52); ctx.lineTo(968, 195); ctx.lineTo(995, 195);
+  ctx.closePath(); ctx.fill();
+  // Pawnshop warm interior glow & security bars
+  ctx.fillStyle = "rgba(57, 255, 20, 0.16)";
+  ctx.fillRect(1070, 104, 130, 68);
+  ctx.strokeStyle = "#ff2a85"; ctx.strokeRect(1070, 104, 130, 68);
+  for (let bar = 1084; bar < 1196; bar += 16) {
+    ctx.beginPath(); ctx.moveTo(bar, 104); ctx.lineTo(bar, 172); ctx.stroke();
+  }
+  // Pawnshop door
+  ctx.fillStyle = "#0d0a14";
+  ctx.fillRect(1012, 110, 44, 85);
+  ctx.strokeStyle = "#39ff14"; ctx.strokeRect(1012, 110, 44, 85);
+  // Swinging hanging neon sign
+  const signSwing = Math.sin(t * 0.04) * 2;
+  ctx.fillStyle = "#090d1a"; ctx.fillRect(1012 + signSwing, 44, 192, 38);
+  ctx.strokeStyle = "#ff2a85"; ctx.strokeRect(1012 + signSwing, 44, 192, 38);
+  ctx.fillStyle = "#ff2a85"; ctx.fillText("SHEETSTAIN", 1062 + signSwing, 60);
+  ctx.fillStyle = "#39ff14"; ctx.fillText("PRINT & PAWN", 1054 + signSwing, 74);
+
+  // 6. CENTER STREET PROPS: Norea Beacon Kiosk, Milk Crates & Streetlamp
+  // Streetlamp casting warm light cone
+  ctx.fillStyle = "#2b3654";
+  ctx.fillRect(272, 62, 6, 133);
+  ctx.fillStyle = "#ffb000";
+  ctx.fillRect(266, 56, 18, 8);
+  const lampCone = ctx.createLinearGradient(0, 64, 0, 210);
+  lampCone.addColorStop(0, "rgba(255, 185, 60, 0.22)");
+  lampCone.addColorStop(1, "rgba(255, 185, 60, 0.0)");
+  ctx.fillStyle = lampCone;
+  ctx.beginPath();
+  ctx.moveTo(266, 64); ctx.lineTo(284, 64); ctx.lineTo(340, 210); ctx.lineTo(210, 210);
+  ctx.closePath(); ctx.fill();
+
+  // Super FX Earth-in-a-Jar / Norea Beacon Pedestal
+  const jx = W / 2, jy = 144;
+  ctx.fillStyle = "#182238";
+  ctx.fillRect(jx - 18, jy + 22, 36, 29);
+  ctx.strokeStyle = "#00f0ff"; ctx.lineWidth = 2;
+  ctx.strokeRect(jx - 22, jy - 24, 44, 46);
+  ctx.fillStyle = "rgba(0, 240, 255, 0.16)";
+  ctx.fillRect(jx - 22, jy - 24, 44, 46);
+  ctx.beginPath(); ctx.arc(jx, jy, 13, 0, Math.PI * 2);
+  ctx.fillStyle = "#2a9d8f"; ctx.fill();
+  ctx.strokeStyle = "#39ff14"; ctx.stroke();
+
+  // 7. Curbside Sidewalk + Wet Asphalt Street
+  ctx.fillStyle = "#1c2236";
+  ctx.fillRect(0, 192, W, 12); // raised concrete curb
+  ctx.fillStyle = "#0b0f19";
+  ctx.fillRect(0, 204, W, 66);
+
+  // Drifting windblown zine flyer along the sidewalk
+  const flyerX = (t * 1.4) % (W + 60) - 30;
+  const flyerY = 216 + Math.sin(t * 0.08) * 6;
+  ctx.save();
+  ctx.translate(flyerX, flyerY);
+  ctx.rotate(Math.sin(t * 0.1) * 0.4);
+  ctx.fillStyle = "#eae2d3";
+  ctx.fillRect(-6, -4, 12, 8);
+  ctx.restore();
 }
 let chipAudioEnabled = true;
 let audioCtx = null;
@@ -1005,7 +1111,7 @@ function renderCutscene(t) {
     // Draw sprite anchored at feet for authentic 16-bit squash/stretch
     ctx.save();
     ctx.translate(footX, footY + yHop);
-    const paperSpinX = (renderEngineStyle === "parappa" && isSpeaking && paperFlipAngle > 0.05) ? Math.cos(paperFlipAngle) : 1; ctx.scale(sx * paperSpinX, sy);
+    ctx.scale(sx, sy);
     drawStylizedSprite(ctx, CAST_SPRITES[member.key], -sprW / 2, -sprH, member.scale, member.flip, isSpeaking);
     ctx.restore();
 
@@ -1175,6 +1281,7 @@ requestAnimationFrame(drawFrame);
 <script src="/assets/webring_nav.js" defer></script>
 </body>
 </html>
+
 
 
 
