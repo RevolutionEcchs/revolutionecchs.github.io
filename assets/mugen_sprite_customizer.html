@@ -82,7 +82,7 @@
 <header>
   <div>
     <h1>16-BIT JRPG CHARACTER LAB + SUPER FX CUTSCENE ENGINE</h1>
-    <div class="sub">ANATOMICAL 48×64 JRPG HUMAN SPRITES • LIVE .ACT PALETTE LUT • INTERACTIVE INTRO SCENE</div>
+    <div class="sub">HD-2D RIM-LIT SPRITES • WET-ASPHALT REFLECTIONS • ZERO-BYTE WEBAUDIO JRPG VOICE SYNTH</div>
   </div>
   <div class="row" style="margin:0;">
     <span class="pill" id="syncBadge">ARCADE BRIDGE: READY</span>
@@ -185,6 +185,7 @@
       <button type="button" onclick="triggerManualEmote('?')">EMOTE ?</button>
       <button type="button" onclick="triggerManualEmote('GLINT')">LENS GLINT</button>
       <button type="button" onclick="triggerManualEmote('HOP')">SQUASH HOP</button>
+      <button type="button" id="audioToggleBtn" onclick="toggleChipAudio()">CHIP SFX: ON</button>
       <button type="button" class="warn" onclick="toggleManualGuide()">16-BIT MANUAL</button>
       <button type="button" class="primary" onclick="advanceCutscene()">NEXT LINE &gt;&gt;</button>
       <button type="button" onclick="restartCutscene()">REPLAY</button>
@@ -625,6 +626,71 @@ const CUTSCENE_SCRIPTS = {
   ]
 };
 
+let chipAudioEnabled = true;
+let audioCtx = null;
+
+function toggleChipAudio() {
+  chipAudioEnabled = !chipAudioEnabled;
+  document.getElementById("audioToggleBtn").textContent = chipAudioEnabled ? "CHIP SFX: ON" : "CHIP SFX: OFF";
+}
+
+function playJrpgVoiceBlip(castKey) {
+  if (!chipAudioEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    // Distinct 16-bit voice pitch per character (Doorthee deep bass, Sundance mid, CachePenny bright, Chibi-CRT chiptune)
+    const freqs = { doorthee: 135, sundance: 240, cachepenny: 310, chibicrt: 520 };
+    osc.type = castKey === "chibicrt" ? "square" : "triangle";
+    osc.frequency.setValueAtTime((freqs[castKey] || 240) + (Math.random() * 24 - 12), audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.045);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.045);
+  } catch (e) {}
+}
+
+// HD-2D Wet-Asphalt Mirror Reflection + Cyan/Magenta Rim-Light Pass
+function renderHd2dSpriteWithReflection(ctx, grid48x64, ox, oy, scale, flipX, isSpeaking) {
+  const sprH = 64 * scale;
+  // 1. Inverted wet-street puddle reflection (subtle 18% alpha ripple underneath feet)
+  ctx.save();
+  ctx.globalAlpha = 0.18;
+  for (let r = 0; r < 64; r += 2) {
+    const waveOffset = Math.sin((r + tick * 0.4) * 0.35) * 2;
+    for (let c = 0; c < 48; c++) {
+      const idx = grid48x64[r][c];
+      if (idx === 0) continue;
+      ctx.fillStyle = currentPal[idx] || "#00f0ff";
+      const dc = flipX ? (47 - c) : c;
+      ctx.fillRect(ox + dc * scale + waveOffset, oy + sprH * 1.92 - r * scale * 0.45, scale, scale);
+    }
+  }
+  ctx.restore();
+
+  // 2. Main crisp sprite pass
+  renderIndexedSprite(ctx, grid48x64, ox, oy, scale, flipX);
+
+  // 3. HD-2D Rim-Light edge highlight on active speaker
+  if (isSpeaking) {
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = "#8cfaff";
+    for (let r = 2; r < 62; r++) {
+      for (let c = 1; c < 47; c++) {
+        if (grid48x64[r][c] !== 0 && grid48x64[r][c - 1] === 0) {
+          const dc = flipX ? (47 - c) : c;
+          ctx.fillRect(ox + dc * scale, oy + r * scale, Math.max(1, scale * 0.45), scale);
+        }
+      }
+    }
+    ctx.restore();
+  }
+}
 let sceneEra = "2026";
 let sceneLineIdx = 0;
 let typedChars = 0;
@@ -834,7 +900,7 @@ function renderCutscene(t) {
     ctx.save();
     ctx.translate(footX, footY + yHop);
     ctx.scale(sx, sy);
-    renderIndexedSprite(ctx, CAST_SPRITES[member.key], -sprW / 2, -sprH, member.scale, member.flip);
+    renderHd2dSpriteWithReflection(ctx, CAST_SPRITES[member.key], -sprW / 2, -sprH, member.scale, member.flip, isSpeaking);
     ctx.restore();
 
     // Draw comic emote balloon or Doorthee's glasses glint!
@@ -848,7 +914,7 @@ function renderCutscene(t) {
   ctx.restore();
 
   // Typewriter dialogue update + lip-sync mouth flap in the portrait box
-  if (typedChars < activeLine.text.length && t % 2 === 0) typedChars++;
+  if (typedChars < activeLine.text.length && t % 2 === 0) { typedChars++; if (typedChars % 3 === 0) playJrpgVoiceBlip(activeLine.cast); }
   document.getElementById("jrpgSpeaker").textContent = activeLine.speaker;
   document.getElementById("jrpgDialogueText").textContent = activeLine.text.slice(0, typedChars);
 
@@ -1003,5 +1069,6 @@ requestAnimationFrame(drawFrame);
 <script src="/assets/webring_nav.js" defer></script>
 </body>
 </html>
+
 
 
