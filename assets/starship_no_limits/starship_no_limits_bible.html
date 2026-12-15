@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" data-theme="zine">
 <head>
   <meta charset="UTF-8" />
@@ -287,7 +287,7 @@
               `).join("")}
             </div>
             <div style="border:2px solid currentColor; overflow:hidden;">
-              <img src="./${sc.img}" alt="${sc.title}" style="display:block; width:100%; height:auto;" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='./assets/starship_no_limits/${sc.img}';}" />
+              <img src="./${sc.img}" alt="${sc.title}" style="display:block; width:100%; height:auto;" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='./${sc.img}';}" />
               <div style="padding:5px 8px; font-size:0.72rem; font-weight:700; border-top:1px solid currentColor;">${sc.img}</div>
             </div>
           </div>
@@ -296,10 +296,12 @@
     }
     renderPlates(); renderCrew(); loadLogs(); renderScript();
   </script>
-<script src="../assets/webring_nav.js"></script>
+<script src="../webring_nav.js"></script>
 <script src="/assets/technye_global_nav.js" defer></script>
 </body>
 </html>
+
+
 
 
 

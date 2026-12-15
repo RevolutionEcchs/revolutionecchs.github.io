@@ -1,8 +1,17 @@
-(function(){
+﻿(function(){
 if (document.getElementById('revx-global-webring-nav')) return;
 
-const isSubdir = /\/assets\//i.test(window.location.pathname);
-const p = isSubdir ? '../' : './';
+// Compute exact relative prefix to site root regardless of folder depth (root, /assets/, or /assets/sub/)
+const path = window.location.pathname;
+const assetsMatch = path.match(/\/assets\/(.*)$/i);
+let p = './';
+if (assetsMatch) {
+  const subParts = assetsMatch[1].split('/').filter(Boolean);
+  // 1 part (e.g. gallery.html) -> '../' ; 2 parts (e.g. starship_no_limits/bible.html) -> '../../'
+  p = '../'.repeat(Math.max(1, subParts.length));
+} else if (/\/live_node\//i.test(path)) {
+  p = '../';
+}
 
 const navBar = document.createElement('nav');
 navBar.id = 'revx-global-webring-nav';
@@ -14,18 +23,18 @@ navBar.style.cssText = [
 ].join('');
 
 const links = [
-  ['GATEWAY', p + 'index.html'],
-  ['THE WIRE', p + 'live_node/index.html'],
-  ['VAULT & ROSTER', p + 'assets/gallery.html'],
-  ['SNL ZINE', p + 'starship_no_limits_bible.html'],
-  ['2.5D ARCADE', p + 'assets/bratpokalips_arcade.html'],
-  ['RING-PET HABITAT', p + 'assets/bratpokalips_ring_pet_prototype.html'],
-  ['SIGIL MAKER', p + 'revolution_ecchs_logo_generator.html'],
-  ['FEED BOARD', p + 'assets/feed_transcription_board.html']
+  ['GATEWAY', 'index.html'],
+  ['RING HUB', 'ring_hub.html'],
+  ['CORE CORPS', 'core_corps_page.html'],
+  ['THE WIRE', 'assets/feed_transcription_board.html'],
+  ['2.5D ARCADE', 'assets/bratpokalips_arcade.html'],
+  ['SNL ZINE', 'assets/starship_no_limits/starship_no_limits_bible.html'],
+  ['VAULT & ROSTER', 'assets/gallery.html'],
+  ['SIGIL MAKER', 'revolution_ecchs_logo_generator.html']
 ];
 
-const linkHtml = links.map(([label, href]) =>
-  `<a href="${href}" style="color:#39ff14;text-decoration:none;padding:2px 6px;border:1px solid #2b354f;font-weight:bold;">${label}</a>`
+const linkHtml = links.map(([label, rel]) =>
+  `<a href="${p + rel}" style="color:#39ff14;text-decoration:none;padding:2px 6px;border:1px solid #2b354f;font-weight:bold;">${label}</a>`
 ).join('');
 
 navBar.innerHTML = `
@@ -42,38 +51,20 @@ navBar.innerHTML = `
 
 document.body.insertAdjacentElement('afterbegin', navBar);
 
-// Wire WebRing traversal using webring.json + local ring nodes
-const fallbackRing = [
-  'https://revolutionecchs.com',
-  'https://revolutionecchs.com',
-  'https://revolutionecchs.com',
-  'https://revolutionecchs.com',
-  'https://revolutionecchs.com',
-  'https://revolutionecchs.com'
-];
-
-async function jumpRing(dir) {
-  let nodes = fallbackRing.slice();
-  try {
-    const res = await fetch(p + 'webring.json');
-    if (res.ok) {
-      const data = await res.json();
-      const urls = (data.members || data.nodes || data.sites || [])
-        .map(m => typeof m === 'string' ? m : (m.url || m.href))
-        .filter(Boolean);
-      if (urls.length) nodes = Array.from(new Set(nodes.concat(urls)));
-    }
-  } catch (_) {}
-  const cur = window.location.href.replace(/\/index\.html$/, '/');
-  let idx = nodes.findIndex(u => cur.startsWith(u.replace(/\/index\.html$/, '/')));
+function jumpRing(dir) {
+  const cleanPath = window.location.pathname.replace(/^\//, '').toLowerCase();
+  let idx = links.findIndex(([, rel]) => cleanPath.endsWith(rel.toLowerCase()));
+  if (idx < 0 && (cleanPath === '' || cleanPath.endsWith('/'))) idx = 0;
   if (idx < 0) idx = 0;
+
+  let nextIdx;
   if (dir === 'rand') {
-    const next = nodes[Math.floor(Math.random() * nodes.length)];
-    window.location.href = next;
+    nextIdx = Math.floor(Math.random() * links.length);
+    if (nextIdx === idx && links.length > 1) nextIdx = (idx + 1) % links.length;
   } else {
-    const nextIdx = (idx + dir + nodes.length) % nodes.length;
-    window.location.href = nodes[nextIdx];
+    nextIdx = (idx + dir + links.length) % links.length;
   }
+  window.location.href = p + links[nextIdx][1];
 }
 
 document.getElementById('wrPrev').onclick = () => jumpRing(-1);
