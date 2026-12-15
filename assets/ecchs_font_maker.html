@@ -1,0 +1,899 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>REVOLUTION ECCHS // FONT & GLYPH STUDIO</title>
+<style>
+  :root { --bg:#0b0d10; --panel:#14181f; --ink:#f4f1ea; --pink:#ff1e7a; --yellow:#ffe600; --cyan:#00f0ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:'Courier New',monospace; padding:16px; }
+  header { display:flex; justify-content:space-between; align-items:center; border:2px solid var(--ink); padding:10px 14px; margin-bottom:14px; background:var(--panel); }
+  h1 { margin:0; font-size:15px; letter-spacing:1px; color:var(--yellow); }
+  .grid { display:grid; grid-template-columns:380px 1fr; gap:14px; }
+  .card { border:2px solid var(--ink); background:var(--panel); padding:12px; margin-bottom:12px; }
+  .card h2 { margin:0 0 10px 0; font-size:12px; color:var(--cyan); text-transform:uppercase; border-bottom:1px solid #333; padding-bottom:4px; }
+  label { display:block; font-size:11px; margin:8px 0 4px; color:#bbb; }
+  input[type="text"], select { width:100%; background:#090b0e; color:var(--ink); border:1px solid #555; padding:7px; font-family:inherit; font-size:13px; }
+  .btn-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  button { background:#1f2630; color:var(--ink); border:1px solid var(--ink); padding:7px 10px; font-family:inherit; font-size:11px; font-weight:bold; cursor:pointer; }
+  button:hover { background:var(--pink); color:#fff; }
+  button.primary { background:var(--yellow); color:#000; }
+  canvas { width:100%; height:auto; display:block; border:2px solid var(--ink); background-image:linear-gradient(45deg,#1a1e26 25%,transparent 25%),linear-gradient(-45deg,#1a1e26 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#1a1e26 75%),linear-gradient(-45deg,transparent 75%,#1a1e26 75%); background-size:20px 20px; background-position:0 0,0 10px,10px -10px,-10px 0; }
+  .log-box { max-height:140px; overflow-y:auto; font-size:11px; background:#090b0e; border:1px solid #444; padding:8px; margin-top:8px; line-height:1.45; }
+  .badge { display:inline-block; padding:2px 6px; font-size:10px; background:#222; border:1px solid var(--cyan); color:var(--cyan); }
+</style>
+<style id="ecchs-master-theme-lock">
+/* Solid explicit backgrounds & borders on ALL buttons and selects so text is NEVER invisible */
+button, .btn, [role="button"] {
+  background-color: #18181b !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid #52525b !important;
+  opacity: 1 !important;
+}
+button.active, .lens-btn.active, .filter-btn.active {
+  background-color: #ffe600 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border: 2px solid #000000 !important;
+  font-weight: bold !important;
+}
+select, input[type="text"], textarea {
+  background-color: #ffffff !important;
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  border: 1px solid #111111 !important;
+}
+/* Keep top nav bar crisp */
+nav, .global-nav, #global-nav { background-color: #0b0d12 !important; }
+nav a, .global-nav a, #global-nav a { color: #39ff14 !important; -webkit-text-fill-color: #39ff14 !important; }
+nav a.active, .global-nav a.active, #global-nav a.active { background-color: #ff2a85 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+/* Clean daylight READER mode */
+[data-lens*="reader" i], [data-theme*="reader" i], [class*="reader" i] {
+  background-color: #f8f9fa !important;
+  color: #111111 !important;
+}
+[data-lens*="reader" i] header, [class*="reader" i] header,
+[data-lens*="reader" i] .hero, [class*="reader" i] .hero {
+  background-color: #ffffff !important;
+  color: #111111 !important;
+}
+[data-lens*="reader" i] header *, [class*="reader" i] header *,
+[data-lens*="reader" i] .hero *, [class*="reader" i] .hero * {
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+}
+</style>
+<script id="ecchs-auto-contrast-js">
+window.addEventListener("DOMContentLoaded", () => {
+  // Remove the bottom LingoJam cipher cross-reference card cleanly in Logo Lab
+  document.querySelectorAll("section, div, fieldset, article").forEach(el => {
+    const h = el.querySelector("h2, h3, .panel-title, strong");
+    if (h && /LINGOJAM 1:1 LETTER-FOR-LETTER/i.test(h.textContent)) {
+      el.remove();
+    }
+  });
+});
+</script>
+</head>
+<body>
+<header>
+  <h1>REVOLUTION ECCHS // FONT MAKER, 1:1 CIPHER &amp; CITATION LAB</h1>
+  <span class="badge" id="font-count">LOADED CIPHER FONTS: 0</span>
+</header>
+
+<div class="grid">
+  <div>
+    <div class="card">
+      <h2>1. Brand Era &amp; Cipher Engine</h2>
+      <label>TEXT INPUT (TYPE HERE TO UPDATE LIVE)</label>
+      <input type="text" id="txt-main" value="REVOLUTION ECCHS">
+
+      <label>STYLE / SCRIPT ENGINE</label>
+      <select id="sel-engine">
+        <optgroup label="5 Brand Era Wordmark Engines">
+          <option value="ERA_BRAT">1996 -BRATPOKALIPS- (Hot-Pink Zine Brush)</option>
+          <option value="ERA_GEN_POP">Gen ECCH (Halftone Yellow/Pink 3D Pop)</option>
+          <option value="ERA_GEN_PUNK">GEN ECCH (Shredded Punk + Anarchy Stars)</option>
+          <option value="ERA_REV_2099">2099 REVELATION ECCH (Cracked Gold Occult)</option>
+          <option value="ERA_REV_SLASH" selected>REVOLUTION ECCHS (Yellow Anarchy Slash)</option>
+        </optgroup>
+        <optgroup label="1:1 Fanta-Sci-Fi Cipher Fonts" id="cipher-group"></optgroup>
+      </select>
+
+      <div class="btn-row">
+        <button type="button" id="btn-preset-text">LOAD MATCHING SAMPLE TEXT</button>
+        <button type="button" id="btn-rihannsu">ROLL RIHANNSU (1996)</button>
+        <button type="button" id="btn-export-png" class="primary">EXPORT PNG</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Live Feed Dictation &amp; Citation</h2>
+      <label>SOURCE / FEED URL OR TAG</label>
+      <input type="text" id="cite-source" value="https://youtube.com">
+      <div class="btn-row">
+        <button type="button" id="btn-rec-start">START DICTATION</button>
+        <button type="button" id="btn-rec-stop">STOP</button>
+        <button type="button" id="btn-cite-save">STAMP CITATION</button>
+        <button type="button" id="btn-cite-export">EXPORT JSON</button>
+      </div>
+      <div class="log-box" id="cite-log">Ready. Click START DICTATION for mic transcription, or type text above and click STAMP CITATION.</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>Live Glyph &amp; Wordmark Canvas (960x460)</h2>
+      <canvas id="studio-canvas" width="960" height="460"></canvas>
+    </div>
+
+    <div class="card">
+      <h2>3. What Goes Where // File &amp; Keymap Inspector</h2>
+      <div class="log-box" id="where-log"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const INSTALLED_FONTS = [{"name":"aurebeshtranslate-regular","file":"aurebeshtranslate-regular.otf","format":"opentype"},{"name":"aurebeshtranslate-regular","file":"aurebeshtranslate-regular.ttf","format":"truetype"},{"name":"botw-hylian","file":"botw-hylian.ttf","format":"truetype"},{"name":"klingon font","file":"klingon font.ttf","format":"truetype"},{"name":"Kryptonian","file":"Kryptonian.ttf","format":"truetype"},{"name":"Kryptonian7-Plgd","file":"Kryptonian7-Plgd.otf","format":"opentype"},{"name":"romulan-regular-3_ufonts.com","file":"romulan-regular-3_ufonts.com.ttf","format":"truetype"},{"name":"Vulcan Script","file":"Vulcan Script.ttf","format":"truetype"}];
+const citations = [];
+let recognition = null;
+
+function mulberry32(seed) {
+  return function() {
+    let t = seed += 0x6D2B79F5;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+// Register @font-face dynamically for every .ttf/.otf in D:\RevolutionEcchs\assets\fonts\
+(function registerFonts() {
+  const style = document.createElement('style');
+  const group = document.getElementById('cipher-group');
+  const whereLog = document.getElementById('where-log');
+
+  if (INSTALLED_FONTS.length === 0) {
+    whereLog.innerHTML = '<b>No .ttf/.otf files found in D:\\RevolutionEcchs\\assets\\fonts\\ yet.</b><br>Drop your font files (Aurebesh, Kryptonian 7, Romulan, Vulcan, BOTW Hylian, klingon font.ttf) into <code>D:\\RevolutionEcchs\\assets\\fonts\\</code> and refresh.';
+  } else {
+    whereLog.innerHTML = '<b>Folder:</b> <code>D:\\RevolutionEcchs\\assets\\fonts\\</code><br>' +
+      INSTALLED_FONTS.map(f => &bull; <b></b> &rarr; loaded as <code></code>).join('<br>');
+  }
+
+  INSTALLED_FONTS.forEach((f, idx) => {
+    const fam = 'CipherFont_' + idx;
+    f.family = fam;
+    const isAurebesh = /aurebesh/i.test(f.name);
+    style.textContent += @font-face{font-family:'';src:url('./fonts/') format('');font-display:block;}\n;
+    const opt = document.createElement('option');
+    opt.value = fam;
+    opt.dataset.rawname = f.name;
+    opt.textContent = 1:1 CIPHER //  ();
+    group.appendChild(opt);
+  });
+  document.head.appendChild(style);
+  document.getElementById('font-count').textContent = LOADED CIPHER FONTS: ;
+})();
+
+// Klingon kaiserzharkhan ASCII phonetic mapper
+function mapKlingonKaiser(str) {
+  let s = (str || '').replace(/tlh/gi,'z').replace(/ch/gi,'c').replace(/gh/gi,'g').replace(/ng/gi,'f');
+  return Array.from(s).map(ch => ch === 'Q' ? 'k' : (ch === "'" ? '.' : ch.toLowerCase())).join('');
+}
+
+// Diane Duane 1996 Rihannsu syllable roller
+function rollRihannsu() {
+  const R = ["H'","Ae","D'","W","U","N'","R'","O","V","Ll"];
+  const V = ["ae","i'","a","e","u'","ea","ei","iu","ie","ai","au","ah","ao","oa","oi","iy","ou","aa"];
+  const C = ["s","ll","r","m","k","t","h","rr","v","mn","kh","d","hv","fv","th","lh","dr","nn","tr","dh"];
+  let out = R[Math.floor(Math.random()*R.length)];
+  for (let i = 0; i < 3; i++) {
+    out += V[Math.floor(Math.random()*V.length)] + C[Math.floor(Math.random()*C.length)];
+  }
+  return out;
+}
+
+function drawAnarchyO(ctx, cx, cy, r, color) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = Math.max(3, r * 0.16);
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.88, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx - r * 0.72, cy + r * 0.95);
+  ctx.lineTo(cx + r * 0.05, cy - r * 1.05);
+  ctx.lineTo(cx + r * 0.75, cy + r * 0.95);
+  ctx.moveTo(cx - r * 0.95, cy + r * 0.22);
+  ctx.lineTo(cx + r * 0.98, cy + r * 0.08);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawPentagramO(ctx, cx, cy, r) {
+  ctx.save();
+  const drawStar = (stroke, lw) => {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.92, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.74, 0, Math.PI * 2);
+    ctx.stroke();
+    const pts = [];
+    for (let i = 0; i < 5; i++) {
+      const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+      pts.push([cx + Math.cos(ang) * r * 0.95, cy + Math.sin(ang) * r * 0.95]);
+    }
+    const order = [0, 2, 4, 1, 3, 0];
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < order.length; i++) ctx.lineTo(pts[order[i]][0], pts[order[i]][1]);
+    ctx.stroke();
+  };
+  drawStar('#000000', Math.max(5, r * 0.22));
+  drawStar('#f5c842', Math.max(2.5, r * 0.11));
+  ctx.restore();
+}
+
+function drawMiniStar(ctx, cx, cy, r) {
+  ctx.save();
+  ctx.strokeStyle = '#000000';
+  ctx.lineWidth = 2.2;
+  const pts = [];
+  for (let i = 0; i < 5; i++) {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+    pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+  }
+  const order = [0, 2, 4, 1, 3, 0];
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < order.length; i++) ctx.lineTo(pts[order[i]][0], pts[order[i]][1]);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function withGlyphLayer(w, h, drawMaskFn, shadeFn) {
+  const off = document.createElement('canvas');
+  off.width = w; off.height = h;
+  const octx = off.getContext('2d');
+  drawMaskFn(octx);
+  octx.globalCompositeOperation = 'source-atop';
+  shadeFn(octx);
+  octx.globalCompositeOperation = 'source-over';
+  return off;
+}
+
+function renderBratpokalips(ctx, w, h, rawText) {
+  const rng = mulberry32(1996);
+  const label = (rawText || 'BRATPOKALIPS').replace(/^-+|-+$/g, '').trim().toUpperCase();
+  const layer = withGlyphLayer(w, h, (c) => {
+    c.save();
+    c.translate(w / 2, h / 2 + 10);
+    c.transform(1, -0.09, -0.24, 1, 0, 0);
+    c.font = "900 italic 86px Impact, 'Arial Black', sans-serif";
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    const rawW = c.measureText(label).width;
+    const scale = rawW > w * 0.68 ? (w * 0.68) / rawW : 1;
+    c.scale(scale, scale);
+    c.fillStyle = '#ff007f';
+    c.fillText(label, 0, 0);
+
+    const half = (rawW / 2) + 26;
+    [-1, 1].forEach(dir => {
+      c.beginPath();
+      c.moveTo(dir * half, -8);
+      c.lineTo(dir * (half + 74), -14);
+      c.lineTo(dir * (half + 60), 6);
+      c.lineTo(dir * (half - 4), 8);
+      c.closePath();
+      c.fill();
+    });
+    c.restore();
+  }, (c) => {
+    c.globalCompositeOperation = 'destination-out';
+    c.strokeStyle = 'rgba(0,0,0,0.85)';
+    for (let i = 0; i < 240; i++) {
+      const x = rng() * w;
+      const y = h * 0.25 + rng() * (h * 0.5);
+      const len = 18 + rng() * 55;
+      c.lineWidth = 0.8 + rng() * 1.9;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x + len, y - len * 0.28);
+      c.stroke();
+    }
+  });
+  ctx.drawImage(layer, 0, 0);
+}
+
+function renderGenEcchPop(ctx, w, h, rawText) {
+  const parts = (rawText || 'Gen ECCH').trim().split(/\s+/);
+  const topWord = parts.length > 1 ? parts[0] : 'Gen';
+  const botWord = parts.length > 1 ? parts.slice(1).join(' ').toUpperCase() : parts[0].toUpperCase();
+
+  const drawPopWord = (text, fontSpec, x, y, depth) => {
+    ctx.save();
+    ctx.font = fontSpec;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let d = depth; d >= 1; d--) {
+      ctx.fillStyle = d > depth - 3 ? '#000000' : '#ff1e7a';
+      ctx.fillText(text, x + d * 0.7, y + d);
+    }
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 14;
+    ctx.strokeStyle = '#000000';
+    ctx.strokeText(text, x, y);
+    ctx.restore();
+
+    const fillLayer = withGlyphLayer(w, h, (c) => {
+      c.font = fontSpec;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillStyle = '#ffe600';
+      c.fillText(text, x, y);
+    }, (c) => {
+      const g = c.createLinearGradient(0, y - 65, 0, y + 65);
+      g.addColorStop(0, '#fff200');
+      g.addColorStop(0.55, '#ffae00');
+      g.addColorStop(1, '#ff5e00');
+      c.fillStyle = g;
+      c.fillRect(0, 0, w, h);
+      c.fillStyle = 'rgba(255, 30, 122, 0.28)';
+      for (let gx = 0; gx < w; gx += 7) {
+        for (let gy = 0; gy < h; gy += 7) {
+          c.beginPath();
+          c.arc(gx + ((gy / 7) % 2) * 3.5, gy, 1.8, 0, Math.PI * 2);
+          c.fill();
+        }
+      }
+    });
+    ctx.drawImage(fillLayer, 0, 0);
+  };
+
+  drawPopWord(botWord, "900 144px Impact, 'Arial Black', sans-serif", w * 0.53, h * 0.62, 14);
+  drawPopWord(topWord, "italic 900 92px Georgia, 'Brush Script MT', serif", w * 0.28, h * 0.31, 10);
+}
+
+function renderGenEcchPunk(ctx, w, h, rawText) {
+  const rng = mulberry32(2012);
+  const parts = (rawText || 'GEN ECCH').trim().toUpperCase().split(/\s+/);
+  const topWord = parts.length > 1 ? parts[0] : 'GEN';
+  const botWord = parts.length > 1 ? parts.slice(1).join(' ') : parts[0];
+
+  const drawShredWord = (text, fontSpec, x, y, fillCol, starHints) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.transform(1, -0.06, -0.16, 1, 0, 0);
+    ctx.font = fontSpec;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 14;
+    ctx.strokeStyle = '#00f0ff';
+    ctx.strokeText(text, 4, 3);
+    ctx.lineWidth = 12;
+    ctx.strokeStyle = '#000000';
+    ctx.strokeText(text, 0, 0);
+    ctx.fillStyle = fillCol;
+    ctx.fillText(text, 0, 0);
+
+    ctx.strokeStyle = '#000000';
+    for (let i = 0; i < 42; i++) {
+      const sx = (rng() - 0.5) * 440;
+      const sy = (rng() - 0.5) * 110;
+      ctx.lineWidth = 1 + rng() * 2;
+      ctx.beginPath();
+      c.moveTo(sx, sy);
+      c.lineTo(sx + (rng() - 0.5) * 24, sy + (rng() - 0.5) * 28);
+      ctx.stroke();
+    }
+    ctx.fillStyle = fillCol;
+    for (let i = 0; i < 28; i++) {
+      const dx = (rng() - 0.5) * 480;
+      const dy = (rng() - 0.5) * 135;
+      ctx.beginPath();
+      ctx.arc(dx, dy, 1.2 + rng() * 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (starHints) {
+      drawMiniStar(ctx, -155, 8, 15);
+      drawMiniStar(ctx, 145, 6, 15);
+    }
+    ctx.restore();
+  };
+
+  drawShredWord(botWord, "900 140px Impact, 'Arial Black', sans-serif", w * 0.54, h * 0.63, '#ff1e7a', true);
+  drawShredWord(topWord, "900 92px Impact, 'Arial Black', sans-serif", w * 0.27, h * 0.30, '#ffe600', false);
+}
+
+function renderRevelation2099(ctx, w, h, rawText) {
+  const rng = mulberry32(2099);
+  const parts = (rawText || 'REVELATION ECCH').trim().toUpperCase().split(/\s+/);
+  const topWord = parts.length > 1 ? parts[0] : 'REVELATION';
+  const botWord = parts.length > 1 ? parts.slice(1).join(' ') : 'ECCH';
+
+  const topFont = "900 84px Georgia, 'Times New Roman', serif";
+  const topY = h * 0.31;
+  ctx.save();
+  ctx.font = topFont;
+  ctx.textBaseline = 'middle';
+  const chars = Array.from(topWord);
+  const widths = chars.map(ch => ctx.measureText(ch).width + 3);
+  const totalW = widths.reduce((a, b) => a + b, 0);
+  let curX = (w - totalW) / 2;
+
+  chars.forEach((ch, idx) => {
+    const cw = widths[idx];
+    const cx = curX + cw / 2;
+    if (ch === 'O') {
+      drawPentagramO(ctx, cx, topY, 36);
+    } else {
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = '#00f0ff';
+      ctx.strokeText(ch, cx - 2, topY + 2);
+      ctx.strokeStyle = '#ff1e7a';
+      ctx.strokeText(ch, cx + 2, topY + 2);
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = '#000000';
+      ctx.strokeText(ch, cx, topY);
+      const g = ctx.createLinearGradient(0, topY - 40, 0, topY + 40);
+      g.addColorStop(0, '#ffe97d');
+      g.addColorStop(0.5, '#d49b27');
+      g.addColorStop(1, '#8c5a08');
+      ctx.fillStyle = g;
+      ctx.fillText(ch, cx, topY);
+    }
+    curX += cw;
+  });
+  ctx.restore();
+
+  const botFont = "900 152px Georgia, 'Times New Roman', serif";
+  const botY = h * 0.66;
+  ctx.save();
+  ctx.font = botFont;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = 14;
+  ctx.strokeStyle = '#00f0ff';
+  ctx.strokeText(botWord, w / 2 - 3, botY + 3);
+  ctx.strokeStyle = '#ff1e7a';
+  ctx.strokeText(botWord, w / 2 + 3, botY + 3);
+  ctx.lineWidth = 11;
+  ctx.strokeStyle = '#000000';
+  ctx.strokeText(botWord, w / 2, botY);
+  ctx.restore();
+
+  const goldLayer = withGlyphLayer(w, h, (c) => {
+    c.font = botFont;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillStyle = '#ffd54f';
+    c.fillText(botWord, w / 2, botY);
+  }, (c) => {
+    const g = c.createLinearGradient(0, botY - 70, 0, botY + 70);
+    g.addColorStop(0, '#fff099');
+    g.addColorStop(0.45, '#e0a92b');
+    g.addColorStop(1, '#7a4b05');
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, h);
+
+    c.strokeStyle = '#140c02';
+    for (let i = 0; i < 36; i++) {
+      let cx = w * 0.22 + rng() * (w * 0.56);
+      let cy = botY - 65 + rng() * 130;
+      c.lineWidth = 1.2 + rng() * 1.8;
+      c.beginPath();
+      c.moveTo(cx, cy);
+      for (let s = 0; s < 5; s++) {
+        cx += (rng() - 0.5) * 34;
+        cy += (rng() - 0.3) * 28;
+        c.lineTo(cx, cy);
+      }
+      c.stroke();
+    }
+  });
+  ctx.drawImage(goldLayer, 0, 0);
+}
+
+function renderRevolutionSlash(ctx, w, h, rawText) {
+  const rng = mulberry32(1979);
+  const up = (rawText || 'REVOLUTION ECCHS').trim().toUpperCase();
+  const layer = withGlyphLayer(w, h, (c) => {
+    c.save();
+    c.translate(w / 2, h / 2 + 8);
+    c.transform(1, -0.07, -0.25, 1, 0, 0);
+    c.font = "900 italic 80px Impact, 'Arial Black', sans-serif";
+    c.textBaseline = 'middle';
+
+    const chars = Array.from(up);
+    const widths = chars.map(ch => c.measureText(ch).width + 2);
+    const totalW = widths.reduce((a, b) => a + b, 0);
+    const scale = totalW > w * 0.86 ? (w * 0.86) / totalW : 1;
+    c.scale(scale, scale);
+
+    let curX = -totalW / 2;
+    let replacedFirstO = false;
+    chars.forEach((ch, idx) => {
+      const cw = widths[idx];
+      const cx = curX + cw / 2;
+      if (ch === 'O' && !replacedFirstO) {
+        replacedFirstO = true;
+        drawAnarchyO(c, cx, 2, 30, '#f5e600');
+      } else {
+        c.textAlign = 'center';
+        c.fillStyle = '#f5e600';
+        c.fillText(ch, cx, 0);
+      }
+      curX += cw;
+    });
+    c.restore();
+  }, (c) => {
+    c.globalCompositeOperation = 'destination-out';
+    c.strokeStyle = 'rgba(0,0,0,0.9)';
+    for (let i = 0; i < 260; i++) {
+      const x = rng() * w;
+      const y = h * 0.28 + rng() * (h * 0.44);
+      const len = 22 + rng() * 64;
+      c.lineWidth = 0.7 + rng() * 1.8;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x + len, y - len * 0.32);
+      c.stroke();
+    }
+  });
+  ctx.drawImage(layer, 0, 0);
+}
+
+async function drawCanvas() {
+  const canvas = document.getElementById('studio-canvas');
+  const ctx = canvas.getContext('2d');
+  const sel = document.getElementById('sel-engine');
+  const mode = sel.value;
+  const rawName = (sel.options[sel.selectedIndex]?.dataset?.rawname || '').toLowerCase();
+  let text = document.getElementById('txt-main').value || '';
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (mode.startsWith('CipherFont_')) {
+    if (document.fonts) await document.fonts.load(72px '');
+    if (rawName.includes('klingon')) text = mapKlingonKaiser(text);
+    else if (!rawName.includes('vulcan') && !rawName.includes('hylian')) text = text.toUpperCase();
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 76px '', sans-serif;
+    const mw = ctx.measureText(text).width;
+    if (mw > canvas.width * 0.88 && mw > 0) {
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      const s = (canvas.width * 0.88) / mw;
+      ctx.scale(s, s);
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = '#000';
+      ctx.strokeText(text, 0, 0);
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillText(text, 0, 0);
+    } else {
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = '#000';
+      ctx.strokeText(text, canvas.width / 2, canvas.height / 2);
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+    }
+    ctx.restore();
+    return;
+  }
+
+  if (mode === 'ERA_BRAT')     return renderBratpokalips(ctx, canvas.width, canvas.height, text);
+  if (mode === 'ERA_GEN_POP')  return renderGenEcchPop(ctx, canvas.width, canvas.height, text);
+  if (mode === 'ERA_GEN_PUNK') return renderGenEcchPunk(ctx, canvas.width, canvas.height, text);
+  if (mode === 'ERA_REV_2099') return renderRevelation2099(ctx, canvas.width, canvas.height, text);
+  return renderRevolutionSlash(ctx, canvas.width, canvas.height, text);
+}
+
+// Wire all interactive controls cleanly
+document.getElementById('txt-main').addEventListener('input', drawCanvas);
+document.getElementById('sel-engine').addEventListener('change', drawCanvas);
+
+document.getElementById('btn-preset-text').addEventListener('click', () => {
+  const mode = document.getElementById('sel-engine').value;
+  const samples = {
+    ERA_BRAT: 'BRATPOKALIPS',
+    ERA_GEN_POP: 'Gen ECCH',
+    ERA_GEN_PUNK: 'GEN ECCH',
+    ERA_REV_2099: 'REVELATION ECCH',
+    ERA_REV_SLASH: 'REVOLUTION ECCHS'
+  };
+  document.getElementById('txt-main').value = samples[mode] || 'CANUPE PEJE TOHANL CATA';
+  drawCanvas();
+});
+
+document.getElementById('btn-rihannsu').addEventListener('click', () => {
+  document.getElementById('txt-main').value = rollRihannsu();
+  drawCanvas();
+});
+
+document.getElementById('btn-export-png').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.download = 'ecchs_glyph_stamp.png';
+  a.href = document.getElementById('studio-canvas').toDataURL('image/png');
+  a.click();
+});
+
+document.getElementById('btn-rec-start').addEventListener('click', () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    document.getElementById('cite-log').textContent = 'Browser SpeechRecognition API not supported here—type text above and click STAMP CITATION.';
+    return;
+  }
+  recognition = new SR();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.onresult = (e) => {
+    const transcript = Array.from(e.results).map(r => r[0].transcript).join('');
+    document.getElementById('txt-main').value = transcript;
+    drawCanvas();
+  };
+  recognition.start();
+  document.getElementById('cite-log').textContent = 'LISTENING // Speak into mic to transcribe & render live...';
+});
+
+document.getElementById('btn-rec-stop').addEventListener('click', () => {
+  if (recognition) recognition.stop();
+  document.getElementById('cite-log').textContent = 'STOPPED // Dictation paused.';
+});
+
+document.getElementById('btn-cite-save').addEventListener('click', () => {
+  const entry = {
+    timestamp: new Date().toISOString(),
+    source: document.getElementById('cite-source').value,
+    engine: document.getElementById('sel-engine').options[document.getElementById('sel-engine').selectedIndex].text,
+    text: document.getElementById('txt-main').value
+  };
+  citations.push(entry);
+  document.getElementById('cite-log').innerHTML = citations.map(c =>
+    <div>[] <b></b> (): </div>
+  ).reverse().join('');
+});
+
+document.getElementById('btn-cite-export').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(citations, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.download = 'ecchs_feed_citations.json';
+  a.href = URL.createObjectURL(blob);
+  a.click();
+});
+
+drawCanvas();
+</script>
+<!-- TECHNYE FONT LIBRARY TTF UPLOAD & LIVE REGISTRY -->
+<style id="technye-font-library-style">
+  #technye-font-library-dock {
+    margin: 14px 0;
+    padding: 12px 14px;
+    background: #14171d;
+    border: 1px solid #2e3440;
+    border-radius: 6px;
+    color: #eceff4;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  #technye-font-library-dock h3 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    letter-spacing: 0.05em;
+    color: #ebcb8b;
+    text-transform: uppercase;
+  }
+  #technye-font-library-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  #ttfUploadInput {
+    background: #1e222a;
+    color: #d8dee9;
+    padding: 6px;
+    border: 1px solid #4c566a;
+    border-radius: 4px;
+  }
+  #fontLibraryGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+  }
+  .technye-font-card {
+    background: #1c2028;
+    border: 1px solid #3b4252;
+    border-radius: 5px;
+    padding: 10px;
+  }
+  .technye-font-card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #88c0d0;
+    margin-bottom: 4px;
+  }
+  .technye-font-preview {
+    font-size: 24px;
+    padding: 6px 0;
+    color: #ffffff;
+    word-break: break-word;
+  }
+  .technye-font-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+    font-size: 12px;
+  }
+  .technye-font-actions button,
+  .technye-font-actions a {
+    background: #2e3440;
+    color: #eceff4;
+    border: 1px solid #4c566a;
+    padding: 4px 8px;
+    border-radius: 4px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .technye-font-actions button:hover,
+  .technye-font-actions a:hover {
+    background: #434c5e;
+  }
+</style>
+
+<div id="technye-font-library-dock">
+  <h3>Generated &amp; Uploaded TrueType Font Library</h3>
+  <div id="technye-font-library-controls">
+    <label for="ttfUploadInput"><strong>Load .TTF / .OTF / .WOFF2:</strong></label>
+    <input type="file" id="ttfUploadInput" accept=".ttf,.otf,.woff2" multiple />
+    <span id="fontLibraryStatus" style="font-size:12px; color:#a3be8c;"></span>
+  </div>
+  <div id="fontLibraryGrid"></div>
+</div>
+
+<script id="technye-font-library-script">
+(function () {
+  window.technyeFontRegistry = window.technyeFontRegistry || [];
+
+  window.registerFontInLibrary = async function (fontName, arrayBuffer, fileName, persistToServer = true) {
+    const safeFamily = 'TechFont_' + fontName.replace(/[^a-zA-Z0-9_-]/g, '_');
+    const fontFace = new FontFace(safeFamily, arrayBuffer);
+    await fontFace.load();
+    document.fonts.add(fontFace);
+
+    const blob = new Blob([arrayBuffer], { type: 'font/ttf' });
+    const blobUrl = URL.createObjectURL(blob);
+    const entry = { name: fontName, family: safeFamily, fileName: fileName || (fontName + '.ttf'), url: blobUrl };
+
+    const existingIdx = window.technyeFontRegistry.findIndex(f => f.fileName === entry.fileName);
+    if (existingIdx >= 0) {
+      window.technyeFontRegistry[existingIdx] = entry;
+    } else {
+      window.technyeFontRegistry.push(entry);
+    }
+
+    renderFontLibraryGrid();
+    syncFontDropdowns(entry);
+
+    const statusEl = document.getElementById('fontLibraryStatus');
+    if (statusEl) statusEl.textContent = 'Loaded: ' + entry.fileName;
+
+    if (persistToServer) {
+      try {
+        const formData = new FormData();
+        formData.append('font_file', blob, entry.fileName);
+        formData.append('font_name', entry.name);
+        await fetch('/api/upload-font', { method: 'POST', body: formData });
+      } catch (err) {
+        console.info('Font registered in active browser session:', entry.fileName);
+      }
+    }
+    return entry;
+  };
+
+  function syncFontDropdowns(entry) {
+    document.querySelectorAll('select').forEach(sel => {
+      const hasFontLikeOption = Array.from(sel.options).some(o =>
+        /krypton|vulcan|romulan|klingon|aurebesh|ecch|font|sans|mono/i.test(o.text)
+      );
+      if (hasFontLikeOption && !Array.from(sel.options).some(o => o.value === entry.family)) {
+        const opt = document.createElement('option');
+        opt.value = entry.family;
+        opt.textContent = entry.name + ' (Library TTF)';
+        sel.appendChild(opt);
+      }
+    });
+  }
+
+  function renderFontLibraryGrid() {
+    const grid = document.getElementById('fontLibraryGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    window.technyeFontRegistry.forEach(entry => {
+      const card = document.createElement('div');
+      card.className = 'technye-font-card';
+      card.innerHTML = `
+        <div class="technye-font-card-title">${entry.name}</div>
+        <div class="technye-font-preview" style="font-family: '${entry.family}', sans-serif;">
+          REVOLUTION ECCHS 0123
+        </div>
+        <div class="technye-font-actions">
+          <button type="button" data-family="${entry.family}">Apply to Preview</button>
+          <a href="${entry.url}" download="${entry.fileName}">Download .TTF</a>
+        </div>
+      `;
+      card.querySelector('button').addEventListener('click', () => {
+        const preview = document.querySelector('#preview-render, canvas, .preview-box');
+        if (preview && preview.style) {
+          preview.style.fontFamily = `'${entry.family}', sans-serif`;
+        }
+        document.querySelectorAll('select').forEach(sel => {
+          if (Array.from(sel.options).some(o => o.value === entry.family)) {
+            sel.value = entry.family;
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        });
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  // Handle manual .ttf / .otf file uploads
+  const uploadInput = document.getElementById('ttfUploadInput');
+  if (uploadInput) {
+    uploadInput.addEventListener('change', async (e) => {
+      for (const file of e.target.files) {
+        const buffer = await file.arrayBuffer();
+        const cleanName = file.name.replace(/\.(ttf|otf|woff2)$/i, '');
+        await window.registerFontInLibrary(cleanName, buffer, file.name, true);
+      }
+    });
+  }
+
+  // Auto-hook opentype.js Font.prototype.download so generated TTFs also enter the library
+  window.addEventListener('load', async () => {
+    if (window.opentype && window.opentype.Font && window.opentype.Font.prototype.download) {
+      const origDownload = window.opentype.Font.prototype.download;
+      window.opentype.Font.prototype.download = function (fileName) {
+        try {
+          const buf = this.toArrayBuffer();
+          const name = (fileName || this.names?.fontFamily?.en || 'Generated_ECCH_Font').replace(/\.ttf$/i, '');
+          window.registerFontInLibrary(name, buf, name + '.ttf', true);
+        } catch (err) {
+          console.warn('Auto-register on opentype download skipped:', err);
+        }
+        return origDownload.apply(this, arguments);
+      };
+    }
+
+    // Load any persisted fonts from assets/fonts/fonts_manifest.json if present
+    try {
+      const res = await fetch('/assets/fonts/fonts_manifest.json', { cache: 'no-store' });
+      if (res.ok) {
+        const manifest = await res.json();
+        for (const item of manifest) {
+          const fontRes = await fetch(item.url);
+          if (fontRes.ok) {
+            const buf = await fontRes.arrayBuffer();
+            await window.registerFontInLibrary(item.name, buf, item.fileName, false);
+          }
+        }
+      }
+    } catch (_) {}
+  });
+})();
+</script>
+</body>
+</html>
+
+

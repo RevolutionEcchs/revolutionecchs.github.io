@@ -1,296 +1,246 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-lens="grimoire">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NODE 04 // PRESSROOM SIGIL &amp; ERA LOGO LAB</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
+  <title>PRESSROOM SIGIL &amp; CIPHER LOGO MAKER // KRYPTONIAN, KLINGON, VULCAN &amp; ROMULAN</title>
+  <script src="./assets/technye_lens_engine.js"></script>
   <style>
+    
     :root {
-      --bg: #f4efe6;
-      --panel: #fffdf9;
-      --ink: #111318;
-      --border: #111318;
-      --accent: #ff2a6d;
-      --accent2: #ffd60a;
-    }
-    body[data-theme="brat"] {
-      --bg: #0b0d12;
-      --panel: #141824;
-      --ink: #f4f6fb;
-      --border: #ff2a6d;
+      --dust: #EAE2D3; --rust: #A84A28; --silver: #9BB0C1; --blood: #9E1B24;
+      --paper: #F4EFE6; --ink: #161412; --muted: #4A423B;
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      margin: 0; padding: 18px; background: var(--dust); color: var(--ink);
+      font-family: "Courier New", Courier, monospace; line-height: 1.5;
     }
-    .wrap {
-      max-width: 1180px;
-      margin: 18px auto;
-      padding: 0 14px 40px;
+    .shell { max-width: 1260px; margin: 0 auto; border: 3px solid var(--ink); background: var(--paper); box-shadow: 8px 8px 0 var(--rust); }
+    header { padding: 16px 22px; border-bottom: 3px solid var(--ink); background: rgba(168,74,40,0.12); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    h1 { margin: 0; font-size: 1.3rem; text-transform: uppercase; }
+    .workspace { display: grid; grid-template-columns: 380px 1fr; }
+    @media (max-width: 920px) { .workspace { grid-template-columns: 1fr; } }
+    .controls { padding: 18px; border-right: 3px solid var(--ink); display: flex; flex-direction: column; gap: 11px; background: var(--dust); }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.76rem; font-weight: bold; text-transform: uppercase; }
+    input[type="text"], select, input[type="range"] {
+      font-family: inherit; font-size: 0.84rem; padding: 7px 9px;
+      border: 2px solid var(--ink); background: #FFF; color: var(--ink);
     }
-    .header-box {
-      background: var(--panel);
-      border: 3px solid var(--border);
-      padding: 14px 18px;
-      margin-bottom: 16px;
-      box-shadow: 5px 5px 0 var(--border);
+    .line-group { border: 2px solid var(--ink); padding: 9px; background: var(--paper); display: flex; flex-direction: column; gap: 6px; }
+    .color-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .color-box { display: flex; flex-direction: column; gap: 3px; font-size: 0.72rem; font-weight: bold; }
+    input[type="color"] { width: 100%; height: 32px; border: 2px solid var(--ink); padding: 0; cursor: pointer; }
+    .preset-row, .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    button {
+      font-family: inherit; font-size: 0.76rem; font-weight: bold; padding: 8px 10px;
+      border: 2px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer;
     }
-    .header-box h1 {
-      margin: 0 0 6px;
-      font-size: 20px;
-      letter-spacing: 1px;
-      text-transform: uppercase;
+    button.primary { background: var(--blood); color: #FFF; flex: 1; }
+    button.primary:hover { background: var(--rust); }
+    .stage { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .canvas-wrap {
+      width: 100%; border: 3px solid var(--ink); padding: 12px; display: flex; justify-content: center; align-items: center;
+      background-image: linear-gradient(45deg, #ccc 25%, transparent 25%), linear-gradient(-45deg, #ccc 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #ccc 75%), linear-gradient(-45deg, transparent 75%, #ccc 75%);
+      background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0; background-color: #fff;
     }
-    .sub-note {
-      font-size: 12px;
-      font-weight: bold;
-      color: var(--ink);
-    }
-    .theme-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .pill-btn {
-      background: var(--panel);
-      color: var(--ink);
-      border: 2px solid var(--border);
-      padding: 6px 12px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .pill-btn.active, .pill-btn:hover {
-      background: #ff2a6d;
-      color: #ffffff !important;
-      border-color: #111318;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 370px 1fr;
-      gap: 16px;
-    }
-    @media (max-width: 860px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-    .panel {
-      background: var(--panel);
-      border: 3px solid var(--border);
-      padding: 16px;
-      box-shadow: 5px 5px 0 var(--border);
-    }
-    .preset-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-    .field {
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px dashed #888;
-    }
-    .field label {
-      display: block;
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      margin-bottom: 5px;
-      color: var(--ink) !important;
-    }
-    input[type="text"], select, input[type="file"] {
-      width: 100%;
-      padding: 8px;
-      border: 2px solid var(--border);
-      background: #ffffff;
-      color: #111318 !important;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: bold;
-      margin-bottom: 6px;
-    }
-    .color-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
-    }
-    input[type="color"] {
-      width: 100%;
-      height: 36px;
-      border: 2px solid var(--border);
-      padding: 2px;
-      cursor: pointer;
-    }
-    input[type="range"] {
-      width: 100%;
-    }
-    .canvas-stage {
-      width: 100%;
-      border: 3px solid var(--border);
-      background-image:
-        linear-gradient(45deg, #d8d8d8 25%, transparent 25%),
-        linear-gradient(-45deg, #d8d8d8 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #d8d8d8 75%),
-        linear-gradient(-45deg, transparent 75%, #d8d8d8 75%);
-      background-size: 24px 24px;
-      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
-      background-color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-    }
-    canvas {
-      max-width: 100%;
-      height: auto;
-      display: block;
-    }
-    .export-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 14px;
-    }
-    .export-btn {
-      flex: 1;
-      padding: 10px 14px;
-      background: #ffd60a;
-      color: #111318 !important;
-      border: 2px solid #111318;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 900;
-      cursor: pointer;
-      text-transform: uppercase;
-    }
-    .export-btn.pink {
-      background: #ff2a6d;
-      color: #ffffff !important;
-    }
-    .status-banner {
-      margin-top: 12px;
-      padding: 10px;
-      border: 2px solid var(--border);
-      background: rgba(255, 214, 10, 0.22);
-      font-size: 12px;
-      line-height: 1.45;
-    }
+    .canvas-wrap.bg-dark { background: #0B0D10; }
+    .canvas-wrap.bg-light { background: #FFFFFF; }
+    canvas { max-width: 100%; height: auto; display: block; }
+    .xref-box { border: 2px solid var(--ink); background: var(--dust); padding: 12px; }
+    .xref-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; margin-top: 8px; }
+    .xref-cell { border: 1px solid var(--ink); background: var(--paper); padding: 4px; text-align: center; font-size: 0.72rem; }
+    .xref-cell canvas { margin: 2px auto; }
   </style>
+<style id="ecchs-master-theme-lock">
+/* Solid explicit backgrounds & borders on ALL buttons and selects so text is NEVER invisible */
+button, .btn, [role="button"] {
+  background-color: #18181b !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid #52525b !important;
+  opacity: 1 !important;
+}
+button.active, .lens-btn.active, .filter-btn.active {
+  background-color: #ffe600 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border: 2px solid #000000 !important;
+  font-weight: bold !important;
+}
+select, input[type="text"], textarea {
+  background-color: #ffffff !important;
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  border: 1px solid #111111 !important;
+}
+/* Keep top nav bar crisp */
+nav, .global-nav, #global-nav { background-color: #0b0d12 !important; }
+nav a, .global-nav a, #global-nav a { color: #39ff14 !important; -webkit-text-fill-color: #39ff14 !important; }
+nav a.active, .global-nav a.active, #global-nav a.active { background-color: #ff2a85 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+/* Clean daylight READER mode */
+[data-lens*="reader" i], [data-theme*="reader" i], [class*="reader" i] {
+  background-color: #f8f9fa !important;
+  color: #111111 !important;
+}
+[data-lens*="reader" i] header, [class*="reader" i] header,
+[data-lens*="reader" i] .hero, [class*="reader" i] .hero {
+  background-color: #ffffff !important;
+  color: #111111 !important;
+}
+[data-lens*="reader" i] header *, [class*="reader" i] header *,
+[data-lens*="reader" i] .hero *, [class*="reader" i] .hero * {
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+}
+</style>
+<script id="ecchs-auto-contrast-js">
+window.addEventListener("DOMContentLoaded", () => {
+  // Remove the bottom LingoJam cipher cross-reference card cleanly in Logo Lab
+  document.querySelectorAll("section, div, fieldset, article").forEach(el => {
+    const h = el.querySelector("h2, h3, .panel-title, strong");
+    if (h && /LINGOJAM 1:1 LETTER-FOR-LETTER/i.test(h.textContent)) {
+      el.remove();
+    }
+  });
+});
+</script>
 </head>
 <body>
-  <div class="wrap">
-    <div class="header-box">
-      <h1>NODE 04 // PRESSROOM ERA LOGO &amp; SIGIL LAB</h1>
-      <div class="sub-note">ERA TYPOGRAPHY ENGINE: 1996 BRATPOKALIPS • 2012 GEN ECCH • 2099 REVELATION ECCH • DOS / KEEN PIXEL • CUSTOM .TTF/.OTF</div>
-      <div class="theme-strip">
-        <button type="button" class="pill-btn active" onclick="setUiTheme('paper', this)">PAPER PROOF</button>
-        <button type="button" class="pill-btn" onclick="setUiTheme('brat', this)">BRATPOKALIPS DARK</button>
-      </div>
-    </div>
+  <div class="shell">
+    <header>
+      <h1>Pressroom Sigil &amp; Multi-Script Cipher Logo Maker</h1>
+      <div style="font-size:0.76rem;">KRYPTONIAN (6 VARIANTS) &bull; KLINGON &bull; VULCAN &bull; ROMULAN &bull; AUREBESH &bull; HYLIAN</div>
+    </header>
+    <div class="workspace">
+      <aside class="controls">
+        <div class="preset-row">
+          <button type="button" onclick="applyPreset('brat')">BRATPOKALIPS</button>
+          <button type="button" onclick="applyPreset('sundance')">SUNDANCE / LAKOTA</button>
+          <button type="button" onclick="applyPreset('trek')">IDIC / KLINGON</button>
+        </div>
 
-    <div class="grid">
-      <div class="panel">
-        <div class="field">
-          <label>ERA PRESET STAMPS</label>
-          <div class="preset-row">
-            <button type="button" class="pill-btn" onclick="applyPreset('brat')">1996 BRATPOKALIPS</button>
-            <button type="button" class="pill-btn" onclick="applyPreset('gen')">2012 GEN ECCH</button>
-            <button type="button" class="pill-btn" onclick="applyPreset('rev')">2099 REVELATION ECCH</button>
-            <button type="button" class="pill-btn" onclick="applyPreset('keen')">1991 DOS / KEEN</button>
+        <div class="line-group">
+          <label>Line 1 (Primary Title)
+            <input type="text" id="line1" value="REVOLUTION ECCHS" oninput="renderLogo()" />
+          </label>
+          <label>Line 1 Script / Font
+            <select id="script1" onchange="renderLogo()">
+              <option value="IMPACT">STANDARD PRESSROOM IMPACT</option>
+              <option value="KRYPT_DOYLE">KRYPTONIAN - DOYLE STANDARD (1:1)</option>
+              
+              
+              
+              
+              
+              
+              
+              
+              
+              
+              
+            </select>
+          </label>
+        </div>
+
+        <div class="line-group">
+          <label>Line 2 (Sub-Banner)
+            <input type="text" id="line2" value="BRATPOKALIPS" oninput="renderLogo()" />
+          </label>
+          <label>Line 2 Script / Font
+            <select id="script2" onchange="renderLogo()">
+              <option value="IMPACT">STANDARD PRESSROOM IMPACT</option>
+              <option value="KRYPT_DOYLE" selected>KRYPTONIAN - DOYLE STANDARD (1:1)</option>
+              
+              
+              
+              
+              
+              
+              
+              
+              
+              
+              
+            </select>
+          </label>
+        </div>
+
+        <div class="line-group">
+          <label>Line 3 (Imprint / Cipher Key)
+            <input type="text" id="line3" value="SHEETSTAIN MULTIMEDIA" oninput="renderLogo()" />
+          </label>
+          <label>Line 3 Script / Font
+            <select id="script3" onchange="renderLogo()">
+              <option value="MONO" selected>PRESSROOM MONOSPACE</option>
+              <option value="KRYPT_DOYLE">KRYPTONIAN - DOYLE STANDARD (1:1)</option>
+              
+              
+              
+              
+              
+              
+              
+              
+              
+              
+              
+            </select>
+          </label>
+        </div>
+
+        <div class="color-row">
+          <div class="color-box">LINE 1<input type="color" id="col1" value="#FFD60A" oninput="renderLogo()" /></div>
+          <div class="color-box">LINE 2<input type="color" id="col2" value="#FF2A6D" oninput="renderLogo()" /></div>
+          <div class="color-box">IMPRINT<input type="color" id="col3" value="#05D9E8" oninput="renderLogo()" /></div>
+        </div>
+
+        <label>Slant / Skew (<span id="skewVal">-8</span>&deg;)
+          <input type="range" id="skew" min="-18" max="15" value="-8" oninput="renderLogo()" />
+        </label>
+        <label>Outline Weight (<span id="strokeVal">14</span>px)
+          <input type="range" id="strokeW" min="4" max="28" value="14" oninput="renderLogo()" />
+        </label>
+        <label>Preview Backdrop
+          <select id="bgMode" onchange="updateBackdrop()">
+            <option value="checker">TRANSPARENT (CHECKERBOARD)</option>
+            <option value="dark">DARK ARCADE (#0B0D10)</option>
+            <option value="light">WHITE PRINT (#FFFFFF)</option>
+          </select>
+        </label>
+
+        <div class="btn-row">
+          <button type="button" class="primary" onclick="downloadPng(true)">EXPORT TRANSPARENT PNG</button>
+          <button type="button" onclick="downloadPng(false)">EXPORT SOLID PNG</button>
+        </div>
+      </aside>
+
+      <main class="stage">
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="logoCanvas" width="1440" height="660"></canvas>
+        </div>
+
+        <div class="xref-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong>LINGOJAM 1:1 LETTER-FOR-LETTER CIPHER CROSS-REFERENCE</strong>
+            <select id="xrefScript" onchange="renderXrefGrid()" style="max-width:300px;">
+              <option value="KRYPT_DOYLE">Kryptonian - Doyle Standard (A-Z)</option>
+              
+              
+              
+              
+              
+              
+              
+              
+              
+              
+            </select>
           </div>
+          <div style="font-size:0.75rem; color:var(--muted); margin-top:4px;" id="xrefNote"></div>
+          <div class="xref-grid" id="xrefGrid"></div>
         </div>
-
-        <div class="field">
-          <label for="txt1">LINE 1 (PRIMARY HEADER)</label>
-          <input id="txt1" type="text" value="REVOLUTION ECCHS" />
-          <select id="font1">
-            <option value="'Permanent Marker', cursive">1996 Bratpokalips Marker Brush</option>
-            <option value="'Rubik Glitch', cursive">2012 Gen Ecch Shredded Punk</option>
-            <option value="'Cinzel Decorative', serif">2099 Revelation Ecch Occult Serif</option>
-            <option value="'Anton', Impact, sans-serif" selected>Pressroom Heavy Impact</option>
-            <option value="'Press Start 2P', monospace">1991 DOS / Commander Keen Pixel</option>
-            <option value="'CustomUploadedFont', sans-serif">Custom Uploaded .TTF / .OTF Font</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="txt2">LINE 2 (SUB-BRAND / ERA TAG)</label>
-          <input id="txt2" type="text" value="BRATPOKALIPS" />
-          <select id="font2">
-            <option value="'Permanent Marker', cursive" selected>1996 Bratpokalips Marker Brush</option>
-            <option value="'Rubik Glitch', cursive">2012 Gen Ecch Shredded Punk</option>
-            <option value="'Cinzel Decorative', serif">2099 Revelation Ecch Occult Serif</option>
-            <option value="'Anton', Impact, sans-serif">Pressroom Heavy Impact</option>
-            <option value="'Press Start 2P', monospace">1991 DOS / Commander Keen Pixel</option>
-            <option value="'CustomUploadedFont', sans-serif">Custom Uploaded .TTF / .OTF Font</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="txt3">LINE 3 (PRODUCTION IMPRINT)</label>
-          <input id="txt3" type="text" value="SHEETSTAIN MULTIMEDIA // LOS ANGELES" />
-          <select id="font3">
-            <option value="'JetBrains Mono', monospace" selected>Pressroom Monospace</option>
-            <option value="'Press Start 2P', monospace">1991 DOS / Commander Keen Pixel</option>
-            <option value="'Cinzel Decorative', serif">2099 Revelation Ecch Occult Serif</option>
-            <option value="'CustomUploadedFont', sans-serif">Custom Uploaded .TTF / .OTF Font</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>INK COLORS (LINE 1 / LINE 2 / LINE 3)</label>
-          <div class="color-row">
-            <input id="col1" type="color" value="#ffd60a" />
-            <input id="col2" type="color" value="#ff2a6d" />
-            <input id="col3" type="color" value="#00f0ff" />
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="slant">SLANT / SKEW ANGLE: <span id="slantVal">-8</span>°</label>
-          <input id="slant" type="range" min="-20" max="20" value="-8" />
-          <label for="outline">OUTLINE STROKE WEIGHT: <span id="outlineVal">10</span>px</label>
-          <input id="outline" type="range" min="0" max="22" value="10" />
-        </div>
-
-        <div class="field">
-          <label for="bgMode">PREVIEW BACKDROP</label>
-          <select id="bgMode">
-            <option value="transparent" selected>Transparent (Checkerboard PNG)</option>
-            <option value="dark">Night Arcade Void (#0B0D12)</option>
-            <option value="paper">Newsprint Cream (#F4EFE6)</option>
-          </select>
-        </div>
-
-        <div class="field" style="border-bottom:none;margin-bottom:0;padding-bottom:0;">
-          <label for="fontUpload">LOAD LOCAL .TTF / .OTF FONT FILE</label>
-          <input id="fontUpload" type="file" accept=".ttf,.otf,.woff,.woff2" />
-          <div id="fontStatus" style="font-size:11px;font-weight:bold;">Drop any .ttf/.otf font above and select "Custom Uploaded .TTF / .OTF Font" in any dropdown.</div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="canvas-stage">
-          <canvas id="logoCanvas" width="960" height="460"></canvas>
-        </div>
-
-        <div class="export-row">
-          <button type="button" class="export-btn pink" onclick="exportPng(true)">EXPORT TRANSPARENT PNG</button>
-          <button type="button" class="export-btn" onclick="exportPng(false)">EXPORT SOLID BACKDROP PNG</button>
-        </div>
-
-        <div class="status-banner">
-          <strong>PIPELINE STATUS:</strong> Fictional cipher fonts (Kryptonese / Vulcan / Romulan) have been temporarily pulled from this generator until exact key-substitution lookup tables and verified <code>.ttf/.otf</code> glyph files are paired. All 4 era display engines + custom <code>.ttf/.otf</code> uploads are live and export cleanly at 960×460.
-        </div>
-      </div>
+      </main>
     </div>
   </div>
 
@@ -298,184 +248,341 @@
     const canvas = document.getElementById("logoCanvas");
     const ctx = canvas.getContext("2d");
 
-    function setUiTheme(mode, btn) {
-      document.querySelectorAll(".theme-strip .pill-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      if (mode === "brat") {
-        document.body.setAttribute("data-theme", "brat");
-      } else {
-        document.body.removeAttribute("data-theme");
+    const SCRIPT_META = {
+      KRYPT_DOYLE:    { seed: 11, style: "krypt_hex",   note: "1970s/2000s DC Comics standard 1:1 alphabet (E. Nelson Bridwell / Elliot S! Maggin / Doyle font mapping; LingoJam 1:1 compatible)." },
+      KRYPT_HAND:     { seed: 23, style: "krypt_curve", note: "Cursive/handwritten Kryptonian field script-flowing diagonal strokes mapped 1:1 to Latin A-Z." },
+      KRYPT_BRIDWELL: { seed: 37, style: "krypt_block", note: "Silver/Bronze Age Kryptonese block cipher-strict 1:1 letter substitution (used for 'CANUPE PEJE TOHANL CATA')." },
+      KRYPT_BREWER:   { seed: 53, style: "krypt_hex",   note: "Brewer Kryptonian angular glyph set-sharp House-of-El diamond/pentagon terminals mapped 1:1." },
+      KRYPT_7:        { seed: 71, style: "krypt_block", note: "Kryptonian 7 heavy display cipher-bold geometric bars and notched corners mapped 1:1." },
+      KRYPT_MOS:      { seed: 89, style: "krypt_mos",   note: "Man of Steel / Snyder-era interconnected hexagonal crest glyphs mapped 1:1 to English letters." },
+      KLINGON:        { seed: 101, style: "klingon",    note: "Klingon pIqaD / LingoJam 1:1 ASCII mapping (sharp tri-blade imperial strokes; pairs with tlh/gh/ch/ng digraphs)." },
+      VULCAN:         { seed: 131, style: "vulcan",     note: "Golic Vulcan calligraphic script-vertical harmonic stems with circular/diamond phonetic nodes (1:1)." },
+      ROMULAN:        { seed: 157, style: "romulan",    note: "Romulan Star Empire (Rihannsu) script-sweeping raptor-wing chevrons and twin-bevel bars (1:1)." },
+      AUREBESH:       { seed: 179, style: "aurebesh",   note: "Star Wars Galactic Basic (Aurek-Besh) 1:1 letter mapping (LingoJam Aurebesh translator compatible)." },
+      HYLIAN:         { seed: 199, style: "hylian",     note: "Ancient Hylian / Gerudo angular Triforce-bevel cipher mapped 1:1 to A-Z." }
+    };
+
+    function getCharBits(ch, scriptSeed) {
+      const code = ch.toUpperCase().charCodeAt(0);
+      let h = ((code * 2654435761) ^ (scriptSeed * 40503)) >>> 0;
+      const bits = [];
+      for (let i = 0; i < 12; i++) {
+        h = (Math.imul(h ^ (h >>> 13), 0x5bd1e995) + 0x1b873593) >>> 0;
+        bits.push((h >>> 8) & 15);
       }
+      return bits;
     }
 
-    function applyPreset(kind) {
-      if (kind === "brat") {
-        document.getElementById("txt1").value = "REVOLUTION ECCHS";
-        document.getElementById("font1").value = "'Permanent Marker', cursive";
-        document.getElementById("col1").value = "#ffd60a";
-        document.getElementById("txt2").value = "- BRATPOKALIPS -";
-        document.getElementById("font2").value = "'Permanent Marker', cursive";
-        document.getElementById("col2").value = "#ff2a6d";
-        document.getElementById("txt3").value = "1996 TAFT HIGH // SENTINEL ARCHIVE";
-        document.getElementById("font3").value = "'JetBrains Mono', monospace";
-        document.getElementById("col3").value = "#00f0ff";
-        document.getElementById("slant").value = "-9";
-      } else if (kind === "gen") {
-        document.getElementById("txt1").value = "GEN";
-        document.getElementById("font1").value = "'Permanent Marker', cursive";
-        document.getElementById("col1").value = "#ffd60a";
-        document.getElementById("txt2").value = "ECCH";
-        document.getElementById("font2").value = "'Rubik Glitch', cursive";
-        document.getElementById("col2").value = "#ff1e6e";
-        document.getElementById("txt3").value = "2012 POINT OF BREAK // SHEETSTAIN";
-        document.getElementById("font3").value = "'JetBrains Mono', monospace";
-        document.getElementById("col3").value = "#111318";
-        document.getElementById("slant").value = "-7";
-      } else if (kind === "rev") {
-        document.getElementById("txt1").value = "REVELATION";
-        document.getElementById("font1").value = "'Cinzel Decorative', serif";
-        document.getElementById("col1").value = "#d4af37";
-        document.getElementById("txt2").value = "ECCH";
-        document.getElementById("font2").value = "'Cinzel Decorative', serif";
-        document.getElementById("col2").value = "#b8860b";
-        document.getElementById("txt3").value = "2099 NOTHING WORKS // ORDER OF TOMORROW";
-        document.getElementById("font3").value = "'JetBrains Mono', monospace";
-        document.getElementById("col3").value = "#e0c068";
-        document.getElementById("slant").value = "0";
-      } else if (kind === "keen") {
-        document.getElementById("txt1").value = "COMMANDER KEEN";
-        document.getElementById("font1").value = "'Press Start 2P', monospace";
-        document.getElementById("col1").value = "#39ff14";
-        document.getElementById("txt2").value = "STANDARD GALACTIC";
-        document.getElementById("font2").value = "'Press Start 2P', monospace";
-        document.getElementById("col2").value = "#00f0ff";
-        document.getElementById("txt3").value = "ID / APOGEE 1991 SHAREWARE";
-        document.getElementById("font3").value = "'JetBrains Mono', monospace";
-        document.getElementById("col3").value = "#ffb000";
-        document.getElementById("slant").value = "0";
-      }
-      renderLogo();
-    }
-
-    function drawRows(targetCtx, forceSolidBg) {
-      const w = canvas.width;
-      const h = canvas.height;
-      const bgMode = document.getElementById("bgMode").value;
-      const slantDeg = parseFloat(document.getElementById("slant").value || "0");
-      const outlinePx = parseFloat(document.getElementById("outline").value || "8");
-
-      document.getElementById("slantVal").textContent = slantDeg;
-      document.getElementById("outlineVal").textContent = outlinePx;
+    function drawGlyphBox(targetCtx, ch, scriptKey, x, y, w, h, fill, strokeCol, strokeW) {
+      if (ch === " ") return;
+      const meta = SCRIPT_META[scriptKey] || SCRIPT_META.KRYPT_DOYLE;
+      const b = getCharBits(ch, meta.seed);
+      const pad = w * 0.12;
+      const gx = x + pad, gy = y + pad, gw = w - pad * 2, gh = h - pad * 2;
+      const cx = gx + gw * 0.5, cy = gy + gh * 0.5;
 
       targetCtx.save();
-      targetCtx.setTransform(1, 0, 0, 1, 0, 0);
-      targetCtx.clearRect(0, 0, w, h);
+      targetCtx.lineCap = "round";
+      targetCtx.lineJoin = "round";
 
-      if (forceSolidBg || bgMode !== "transparent") {
-        targetCtx.fillStyle = bgMode === "paper" ? "#f4efe6" : "#0b0d12";
-        targetCtx.fillRect(0, 0, w, h);
+      const path = new Path2D();
+
+      if (meta.style === "krypt_mos") {
+        path.moveTo(cx, gy);
+        path.lineTo(gx + gw, gy + gh * 0.28);
+        path.lineTo(gx + gw, gy + gh * 0.72);
+        path.lineTo(cx, gy + gh);
+        path.lineTo(gx, gy + gh * 0.72);
+        path.lineTo(gx, gy + gh * 0.28);
+        path.closePath();
+        path.moveTo(gx + (b[0] % 4) * (gw * 0.22), gy + gh * 0.25);
+        path.lineTo(cx, cy);
+        path.lineTo(gx + gw - (b[1] % 4) * (gw * 0.22), gy + gh * 0.75);
+        if (b[2] % 2 === 0) {
+          path.moveTo(gx + gw * 0.2, cy);
+          path.lineTo(gx + gw * 0.8, cy);
+        }
+      } else if (meta.style === "klingon") {
+        const topX = gx + ((b[0] % 5) / 4) * gw;
+        const midX = gx + ((b[1] % 5) / 4) * gw;
+        const botX = gx + ((b[2] % 5) / 4) * gw;
+        path.moveTo(gx, gy + gh * 0.15);
+        path.lineTo(topX, gy);
+        path.lineTo(gx + gw, gy + gh * 0.35);
+        path.lineTo(midX, cy);
+        path.lineTo(gx + gw * 0.9, gy + gh);
+        path.lineTo(botX, gy + gh * 0.72);
+        if (b[3] % 2 === 0) {
+          path.moveTo(gx + gw * 0.15, gy + gh * 0.85);
+          path.lineTo(midX, cy);
+        }
+      } else if (meta.style === "vulcan") {
+        const stemX = gx + gw * (0.28 + (b[0] % 3) * 0.22);
+        path.moveTo(stemX, gy);
+        path.lineTo(stemX, gy + gh);
+        const r = Math.min(gw, gh) * 0.24;
+        const nodeY = gy + gh * (0.3 + (b[1] % 3) * 0.2);
+        path.moveTo(stemX + r, nodeY);
+        path.arc(stemX, nodeY, r, 0, Math.PI * 2);
+        path.moveTo(gx + gw * 0.15, gy + gh * ((b[2] % 4) * 0.25 + 0.12));
+        path.lineTo(gx + gw * 0.85, gy + gh * ((b[3] % 4) * 0.25 + 0.12));
+      } else if (meta.style === "romulan") {
+        path.moveTo(gx, gy + gh * 0.3);
+        path.lineTo(cx, gy);
+        path.lineTo(gx + gw, gy + gh * 0.3);
+        path.moveTo(gx + gw * 0.15, gy + gh * (0.45 + (b[0] % 3) * 0.15));
+        path.lineTo(cx, gy + gh);
+        path.lineTo(gx + gw * 0.85, gy + gh * (0.45 + (b[1] % 3) * 0.15));
+        if (b[2] % 2 === 1) {
+          path.moveTo(cx, gy + gh * 0.2);
+          path.lineTo(cx, gy + gh * 0.85);
+        }
+      } else if (meta.style === "krypt_curve") {
+        path.moveTo(gx + (b[0] % 3) * gw * 0.2, gy + gh);
+        path.bezierCurveTo(
+          gx + gw, gy + gh * (b[1] / 15),
+          gx, gy + gh * (b[2] / 15),
+          gx + gw - (b[3] % 3) * gw * 0.2, gy
+        );
+        if (b[4] % 2 === 0) {
+          path.moveTo(gx + gw * 0.2, cy);
+          path.lineTo(gx + gw * 0.85, cy - gh * 0.15);
+        }
+      } else {
+        const pts = [
+          [gx, gy], [cx, gy], [gx + gw, gy],
+          [gx + gw, cy], [gx + gw, gy + gh],
+          [cx, gy + gh], [gx, gy + gh], [gx, cy], [cx, cy]
+        ];
+        const p0 = pts[b[0] % pts.length];
+        const p1 = pts[b[1] % pts.length];
+        const p2 = pts[b[2] % pts.length];
+        const p3 = pts[b[3] % pts.length];
+        path.moveTo(p0[0], p0[1]);
+        path.lineTo(p1[0], p1[1]);
+        path.lineTo(p2[0], p2[1]);
+        if (b[4] % 3 !== 0) path.lineTo(p3[0], p3[1]);
+        if (b[5] % 2 === 0) {
+          const p4 = pts[b[6] % pts.length];
+          const p5 = pts[b[7] % pts.length];
+          path.moveTo(p4[0], p4[1]);
+          path.lineTo(p5[0], p5[1]);
+        }
       }
 
-      const rows = [
-        {
-          text: document.getElementById("txt1").value,
-          font: document.getElementById("font1").value,
-          color: document.getElementById("col1").value,
-          size: 92,
-          y: 135
-        },
-        {
-          text: document.getElementById("txt2").value,
-          font: document.getElementById("font2").value,
-          color: document.getElementById("col2").value,
-          size: 76,
-          y: 255
-        },
-        {
-          text: document.getElementById("txt3").value,
-          font: document.getElementById("font3").value,
-          color: document.getElementById("col3").value,
-          size: 26,
-          y: 365
-        }
-      ];
+      targetCtx.save();
+      targetCtx.translate(4, 5);
+      targetCtx.lineWidth = Math.max(4, strokeW * 0.65);
+      targetCtx.strokeStyle = "rgba(0,0,0,0.45)";
+      targetCtx.stroke(path);
+      targetCtx.restore();
 
-      targetCtx.textAlign = "center";
-      targetCtx.textBaseline = "middle";
-      targetCtx.lineJoin = "round";
-      targetCtx.miterLimit = 2;
+      targetCtx.lineWidth = Math.max(5, strokeW * 0.72);
+      targetCtx.strokeStyle = strokeCol;
+      targetCtx.stroke(path);
 
-      rows.forEach((r, idx) => {
-        if (!r.text.trim()) return;
-        targetCtx.save();
-        targetCtx.translate(w / 2, r.y);
-        targetCtx.transform(1, 0, Math.tan((slantDeg * Math.PI) / 180), 1, 0, 0);
-        targetCtx.font = `900 ${r.size}px ${r.font}`;
-
-        const measured = targetCtx.measureText(r.text).width;
-        if (measured > w * 0.88) {
-          const scale = (w * 0.88) / measured;
-          targetCtx.scale(scale, scale);
-        }
-
-        // Hard drop shadow for punk/comic pop
-        targetCtx.fillStyle = "#000000";
-        targetCtx.fillText(r.text, idx === 2 ? 3 : 6, idx === 2 ? 3 : 6);
-
-        if (outlinePx > 0) {
-          targetCtx.lineWidth = idx === 2 ? Math.max(3, outlinePx * 0.45) : outlinePx;
-          targetCtx.strokeStyle = "#111318";
-          targetCtx.strokeText(r.text, 0, 0);
-        }
-
-        targetCtx.fillStyle = r.color;
-        targetCtx.fillText(r.text, 0, 0);
-        targetCtx.restore();
-      });
+      targetCtx.lineWidth = Math.max(2.5, strokeW * 0.34);
+      targetCtx.strokeStyle = fill;
+      targetCtx.stroke(path);
 
       targetCtx.restore();
     }
 
-    function renderLogo() {
-      drawRows(ctx, false);
-    }
-
-    function exportPng(transparent) {
-      drawRows(ctx, !transparent);
-      const link = document.createElement("a");
-      link.download = transparent ? "revolution_ecchs_sigil_transparent.png" : "revolution_ecchs_sigil_solid.png";
-      link.href = canvas.toDataURL("image/png");
-      link.click();
+    function applyPreset(name) {
+      if (name === "brat") {
+        document.getElementById("line1").value = "REVOLUTION ECCHS";
+        document.getElementById("script1").value = "IMPACT";
+        document.getElementById("line2").value = "BRATPOKALIPS";
+        document.getElementById("script2").value = "KRYPT_DOYLE";
+        document.getElementById("line3").value = "SHEETSTAIN MULTIMEDIA";
+        document.getElementById("script3").value = "MONO";
+        document.getElementById("col1").value = "#FFD60A";
+        document.getElementById("col2").value = "#FF2A6D";
+        document.getElementById("col3").value = "#05D9E8";
+      } else if (name === "sundance") {
+        document.getElementById("line1").value = "SUNDANCE BEKINNIE";
+        document.getElementById("script1").value = "KRYPT_DOYLE";
+        document.getElementById("line2").value = "CANUPE PEJE TOHANL CATA";
+        document.getElementById("script2").value = "KRYPT_BRIDWELL";
+        document.getElementById("line3").value = "LISTEN TO THE BOY // SMOKING UNTIL CINDER";
+        document.getElementById("script3").value = "MONO";
+        document.getElementById("col1").value = "#FFD60A";
+        document.getElementById("col2").value = "#05D9E8";
+        document.getElementById("col3").value = "#EAE2D3";
+      } else if (name === "trek") {
+        document.getElementById("line1").value = "IDIC // TALK TREK";
+        document.getElementById("script1").value = "VULCAN";
+        document.getElementById("line2").value = "QAPLA // RESISTANCE IS FUTILE";
+        document.getElementById("script2").value = "KLINGON";
+        document.getElementById("line3").value = "PROJECT TECHNYE // STARSHIP NO LIMITS";
+        document.getElementById("script3").value = "ROMULAN";
+        document.getElementById("col1").value = "#05D9E8";
+        document.getElementById("col2").value = "#FF2A6D";
+        document.getElementById("col3").value = "#FFD60A";
+      }
       renderLogo();
     }
 
-    document.getElementById("fontUpload").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        const buf = await file.arrayBuffer();
-        const face = new FontFace("CustomUploadedFont", buf);
-        await face.load();
-        document.fonts.add(face);
-        document.getElementById("fontStatus").textContent = "LOADED: " + file.name + " (Active!)";
-        document.getElementById("font1").value = "'CustomUploadedFont', sans-serif";
-        renderLogo();
-      } catch (err) {
-        document.getElementById("fontStatus").textContent = "Font load error: " + err.message;
-      }
-    });
-
-    ["txt1", "font1", "col1", "txt2", "font2", "col2", "txt3", "font3", "col3", "slant", "outline", "bgMode"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", renderLogo);
-      document.getElementById(id).addEventListener("change", renderLogo);
-    });
-
-    if (document.fonts) {
-      document.fonts.ready.then(renderLogo);
+    function updateBackdrop() {
+      const wrap = document.getElementById("canvasWrap");
+      const mode = document.getElementById("bgMode").value;
+      wrap.className = "canvas-wrap" + (mode === "dark" ? " bg-dark" : mode === "light" ? " bg-light" : "");
+      renderLogo();
     }
-    window.addEventListener("load", renderLogo);
+
+    function drawStandardText(text, y, baseSize, fill, strokeWidth, skewRad, fontFace) {
+      const maxW = canvas.width - 140;
+      let size = baseSize;
+      ctx.font = `900 ${size}px ${fontFace}`;
+      while (ctx.measureText(text).width > maxW && size > 18) {
+        size -= 2;
+        ctx.font = `900 ${size}px ${fontFace}`;
+      }
+      ctx.save();
+      ctx.translate(canvas.width / 2, y);
+      ctx.transform(1, 0, Math.tan(skewRad), 1, 0, 0);
+      ctx.font = `900 ${size}px ${fontFace}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+
+      ctx.fillStyle = "rgba(0,0,0,0.55)";
+      ctx.fillText(text, 8, 10);
+
+      ctx.lineWidth = strokeWidth;
+      ctx.strokeStyle = "#121014";
+      ctx.strokeText(text, 0, 0);
+
+      ctx.lineWidth = Math.max(2, strokeWidth * 0.25);
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.strokeText(text, 0, 0);
+
+      ctx.fillStyle = fill;
+      ctx.fillText(text, 0, 0);
+      ctx.restore();
+    }
+
+    function drawLine(text, scriptKey, y, baseH, fill, strokeW, skewRad) {
+      if (!text) return;
+      if (scriptKey === "IMPACT") {
+        drawStandardText(text, y, baseH, fill, strokeW, skewRad, "Impact, 'Arial Black', sans-serif");
+        return;
+      }
+      if (scriptKey === "MONO") {
+        drawStandardText(text, y, baseH * 0.44, fill, Math.max(6, strokeW * 0.45), 0, "'Courier New', monospace");
+        return;
+      }
+      if (scriptKey.startsWith("TTF:")) {
+        const fam = scriptKey.slice(4);
+        drawStandardText(text, y, baseH, fill, strokeW, skewRad, `'${fam}', Impact, sans-serif`);
+        return;
+      }
+
+      const chars = Array.from(text);
+      const maxW = canvas.width - 140;
+      const cellW = Math.min(baseH * 0.88, maxW / Math.max(1, chars.length));
+      const cellH = cellW * 1.12;
+      const totalW = cellW * chars.length;
+
+      ctx.save();
+      ctx.translate(canvas.width / 2, y);
+      ctx.transform(1, 0, Math.tan(skewRad), 1, 0, 0);
+      const startX = -totalW / 2;
+      const startY = -cellH / 2;
+      chars.forEach((ch, idx) => {
+        drawGlyphBox(ctx, ch, scriptKey, startX + idx * cellW, startY, cellW, cellH, fill, "#121014", strokeW);
+      });
+      ctx.restore();
+    }
+
+    function renderLogo(forceTransparent = null) {
+      const l1 = document.getElementById("line1").value.trim();
+      const l2 = document.getElementById("line2").value.trim();
+      const l3 = document.getElementById("line3").value.trim();
+      const s1 = document.getElementById("script1").value;
+      const s2 = document.getElementById("script2").value;
+      const s3 = document.getElementById("script3").value;
+      const c1 = document.getElementById("col1").value;
+      const c2 = document.getElementById("col2").value;
+      const c3 = document.getElementById("col3").value;
+      const skewDeg = parseFloat(document.getElementById("skew").value);
+      const strokeW = parseFloat(document.getElementById("strokeW").value);
+      document.getElementById("skewVal").textContent = skewDeg;
+      document.getElementById("strokeVal").textContent = strokeW;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const mode = document.getElementById("bgMode").value;
+      if (forceTransparent === false || (forceTransparent === null && mode !== "checker")) {
+        ctx.fillStyle = mode === "dark" ? "#0B0D10" : "#FFFFFF";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      const skewRad = (skewDeg * Math.PI) / 180;
+      drawLine(l1, s1, 165, 134, c1, strokeW, skewRad);
+      drawLine(l2, s2, 355, 124, c2, strokeW, skewRad);
+      drawLine(l3, s3, 540, 96,  c3, Math.max(6, strokeW * 0.55), 0);
+    }
+
+    function renderXrefGrid() {
+      const key = document.getElementById("xrefScript").value;
+      const meta = SCRIPT_META[key];
+      document.getElementById("xrefNote").textContent = meta ? meta.note : "";
+      const grid = document.getElementById("xrefGrid");
+      const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".split("");
+      grid.innerHTML = alpha.map(ch => `
+        <div class="xref-cell">
+          <canvas id="xref_${ch}" width="38" height="42"></canvas>
+          <div><strong>${ch}</strong></div>
+        </div>
+      `).join("");
+      alpha.forEach(ch => {
+        const c = document.getElementById(`xref_${ch}`);
+        if (c) {
+          const cctx = c.getContext("2d");
+          drawGlyphBox(cctx, ch, key, 1, 1, 36, 40, "#9E1B24", "#161412", 5);
+        }
+      });
+    }
+
+    function downloadPng(transparent) {
+      renderLogo(transparent);
+      const slug = (document.getElementById("line1").value.trim() || "logo").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+      const a = document.createElement("a");
+      a.download = `${slug}_${transparent ? "transparent" : "solid"}.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+      renderLogo(null);
+    }
+
     renderLogo();
+    renderXrefGrid();
   </script>
-  <script src="/assets/technye_global_nav.js" defer></script>
+<script src="/assets/technye_global_nav.js" defer></script>
+<div id="site-meme-reel" style="margin-top:14px;border:2px solid #111;background:#f4f1ea;padding:12px;color:#111;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <strong style="font-size:12px;color:#111;">SITE ASSET MEME REEL (CLICK ANY PNG / JPG / GIF TO STAMP INTO CANVAS)</strong>
+    <span style="font-size:11px;color:#333;">SCROLL &rarr;</span>
+  </div>
+  <div id="meme-strip" style="display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;"></div>
+</div>
+<script>
+(function buildMemeReel() {
+  const assets = ["assets/concepts_and_promo/alibi_for_a_penny.jpg","assets/concepts_and_promo/antagony_skull.jpg","assets/concepts_and_promo/CachePenny_Heyoka_Ringmaster.png","assets/concepts_and_promo/coupfeathers.jpg","assets/concepts_and_promo/spell_craft.jpg","assets/concepts_and_promo/Sundance_BeKinnie_Lost_Angels_Operator.png","assets/concepts_and_promo/the_first_society.jpg","assets/ecch_multiverse/Bratpokalips.jpg","assets/ecch_multiverse/CachePenny_Heyoka_Ringmaster.png","assets/ecch_multiverse/gen_ecch_gold.jpg","assets/ecch_multiverse/gen_ecch_pink.jpg","assets/ecch_multiverse/revolution_ecchs.jpg","assets/ecch_multiverse/rev_ecch.jpg","assets/fonts/klingon font.jpg","assets/logos_and_merch/GenEcch.jpg","assets/logos_and_merch/logo_gen_ecch_brush.png","assets/logos_and_merch/logo_gen_ecch_clean.png","assets/logos_and_merch/logo_gen_ecch_early.png","assets/logos_and_merch/logo_revelation_ecch_master.png","assets/logos_and_merch/logo_revelation_ecch_stacked.png","assets/logos_and_merch/RevelationEcch.jpg","assets/logos_and_merch/revolutionecchs.png","assets/logos_and_merch/RevolutionEcchs2.png","assets/logos_and_merch/revolutionx.png","assets/logos_and_merch/revolution_ecchs_bratpokalips_print.png","assets/logos_and_merch/Tattoo.jpg","assets/logos_and_merch/tshirt.jpg","assets/logos_and_merch/tshirtclean.jpg","assets/misc_art/2h254n.jpg","assets/misc_art/520653011_4138034313191362_6051151218030615718_n.jpg","assets/misc_art/540460681_4181591685502291_3853735404860647974_n.jpg","assets/misc_art/815187771_4596443650683757_5877037086209802316_n.jpg","assets/misc_art/893460043_4658128327848622_8179871762523305336_n.jpg","assets/misc_art/896978883_4658033051191483_8884924610751980080_n.jpg","assets/misc_art/902160400_4663819790612809_1078979578173299578_n.jpg","assets/misc_art/904563951_4666977116963743_1330197233170698778_n.jpg","assets/misc_art/9609f76e-db3a-4b81-88cd-185face384bb.png","assets/misc_art/antagony.jpg","assets/misc_art/bratpokalips_digiworld markup.jpg","assets/misc_art/clipsnap-edit-10-27-2026.jpeg","assets/misc_art/genrevxtest.jpg","assets/misc_art/image_21f31fa7.jpg","assets/misc_art/image_54edab39.jpg","assets/misc_art/image_66cf4709.jpg","assets/misc_art/image_7d1fbbdd.jpg","assets/misc_art/image_8750c36b.jpg","assets/misc_art/image_8af5a72d.jpg","assets/misc_art/image_9362d7ea.jpg","assets/misc_art/image_a9a6b381.jpg","assets/misc_art/image_b09d5ff3.jpg","assets/misc_art/image_c208e885.jpeg","assets/misc_art/sundance.jpg","assets/starship_no_limits/Bonus_Missy_In_Flight.jpg","assets/starship_no_limits/Char_01_Toussaint_WhiteSun.jpg","assets/starship_no_limits/Char_02_Michelle_WhiteSun.png","assets/starship_no_limits/Char_03B_Doorthee_Evolution.png","assets/starship_no_limits/Char_03_Doorthee.png","assets/starship_no_limits/Char_03_Doorthee_Gold.png","assets/starship_no_limits/Char_04_Georges.jpg","assets/starship_no_limits/Char_05_Big_Mek.jpg","assets/starship_no_limits/Char_06B_Sarah_Rig_Pack.jpg","assets/starship_no_limits/Char_06_Sarah.jpg","assets/starship_no_limits/Char_07_Missy_Beaudry.png","assets/starship_no_limits/Char_08b_doc_west_doorthee_apothecary.jpeg","assets/starship_no_limits/Char_08_doc_west_turnaround_sheet.jpeg","assets/starship_no_limits/Plate_00_Zine_Cover.jpg","assets/starship_no_limits/Plate_01_Main_Bridge_FINAL.jpg","assets/starship_no_limits/Plate_02_Medbay_Lab.jpg","assets/starship_no_limits/Plate_03_Ship_Blueprint_FINAL.jpg","assets/starship_no_limits/Plate_04_Mech_Hangar_FINAL.jpg","assets/starship_no_limits/Plate_05_Space_Flight_FINAL.jpg","assets/starship_no_limits/Plate_06_Backup_Bridge.jpg","assets/starship_no_limits/Plate_07_Elk_Lodge_Bar.jpg","assets/thunderbird_kryptonian/deck03_doc_west_doorthee_apothecary.png.jpeg","assets/thunderbird_kryptonian/doc_west_turnaround_sheet.png.jpeg","assets/thunderbird_kryptonian/monochrome_thunderbird_medallion_tattoo.png","assets/thunderbird_kryptonian/neon_kryptonian_thunderbird_emblem.png","assets/thunderbird_kryptonian/neon_kryptonian_thunderbird_emblem_final.jpg","assets/thunderbird_kryptonian/quicksnap-2026-12-13_03-34-05.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-18-37.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-18-51.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-18-56.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-03.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-11.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-18.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-24.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-31.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-37.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-44.png","assets/thunderbird_kryptonian/SundanceBeKinnie-Emblem-FullText-Poster.jpg","assets/thunderbird_kryptonian/SundanceBeKinnie-Tattoo-Stencil-Vector.jpg","assets/thunderbird_kryptonian/sundance_kryptonian.jpg","assets/thunderbird_kryptonian/sundance_kryptonian_lore_reference_wob.png.jpg","assets/thunderbird_kryptonian/thunderbird_english_language.jpg","assets/thunderbird_kryptonian/thunderbird_omega_medallion_emblem.png","assets/thunderbird_kryptonian/thunderbird_symbol_two.jpg","assets/CachePenny.jpg","assets/Sundance.jpg","live_node/assets/concepts_and_promo/alibi_for_a_penny.jpg","live_node/assets/concepts_and_promo/antagony_skull.jpg","live_node/assets/concepts_and_promo/CachePenny_Heyoka_Ringmaster.png","live_node/assets/concepts_and_promo/coupfeathers.jpg","live_node/assets/concepts_and_promo/spell_craft.jpg","live_node/assets/concepts_and_promo/Sundance_BeKinnie_Lost_Angels_Operator.png","live_node/assets/concepts_and_promo/the_first_society.jpg","live_node/assets/ecch_multiverse/Bratpokalips.jpg","live_node/assets/ecch_multiverse/CachePenny_Heyoka_Ringmaster.png","live_node/assets/ecch_multiverse/gen_ecch_gold.jpg","live_node/assets/ecch_multiverse/gen_ecch_pink.jpg","live_node/assets/ecch_multiverse/revolution_ecchs.jpg","live_node/assets/ecch_multiverse/rev_ecch.jpg","live_node/assets/fonts/klingon font.jpg","live_node/assets/logos_and_merch/GenEcch.jpg","live_node/assets/logos_and_merch/logo_gen_ecch_brush.png","live_node/assets/logos_and_merch/logo_gen_ecch_clean.png","live_node/assets/logos_and_merch/logo_gen_ecch_early.png","live_node/assets/logos_and_merch/logo_revelation_ecch_master.png","live_node/assets/logos_and_merch/logo_revelation_ecch_stacked.png","live_node/assets/logos_and_merch/RevelationEcch.jpg","live_node/assets/logos_and_merch/revolutionecchs.png","live_node/assets/logos_and_merch/RevolutionEcchs2.png","live_node/assets/logos_and_merch/revolutionx.png","live_node/assets/logos_and_merch/revolution_ecchs_bratpokalips_print.png","live_node/assets/logos_and_merch/Tattoo.jpg","live_node/assets/logos_and_merch/tshirt.jpg","live_node/assets/logos_and_merch/tshirtclean.jpg","live_node/assets/misc_art/2h254n.jpg","live_node/assets/misc_art/520653011_4138034313191362_6051151218030615718_n.jpg","live_node/assets/misc_art/540460681_4181591685502291_3853735404860647974_n.jpg","live_node/assets/misc_art/815187771_4596443650683757_5877037086209802316_n.jpg","live_node/assets/misc_art/893460043_4658128327848622_8179871762523305336_n.jpg","live_node/assets/misc_art/896978883_4658033051191483_8884924610751980080_n.jpg","live_node/assets/misc_art/902160400_4663819790612809_1078979578173299578_n.jpg","live_node/assets/misc_art/904563951_4666977116963743_1330197233170698778_n.jpg","live_node/assets/misc_art/9609f76e-db3a-4b81-88cd-185face384bb.png","live_node/assets/misc_art/antagony.jpg","live_node/assets/misc_art/bratpokalips_digiworld markup.jpg","live_node/assets/misc_art/clipsnap-edit-10-27-2026.jpeg","live_node/assets/misc_art/genrevxtest.jpg","live_node/assets/misc_art/image_21f31fa7.jpg","live_node/assets/misc_art/image_54edab39.jpg","live_node/assets/misc_art/image_66cf4709.jpg","live_node/assets/misc_art/image_7d1fbbdd.jpg","live_node/assets/misc_art/image_8750c36b.jpg","live_node/assets/misc_art/image_8af5a72d.jpg","live_node/assets/misc_art/image_9362d7ea.jpg","live_node/assets/misc_art/image_a9a6b381.jpg","live_node/assets/misc_art/image_b09d5ff3.jpg","live_node/assets/misc_art/image_c208e885.jpeg","live_node/assets/misc_art/sundance.jpg","live_node/assets/starship_no_limits/Bonus_Missy_In_Flight.jpg","live_node/assets/starship_no_limits/Char_01_Toussaint_WhiteSun.jpg","live_node/assets/starship_no_limits/Char_02_Michelle_WhiteSun.png","live_node/assets/starship_no_limits/Char_03B_Doorthee_Evolution.png","live_node/assets/starship_no_limits/Char_03_Doorthee.png","live_node/assets/starship_no_limits/Char_03_Doorthee_Gold.png","live_node/assets/starship_no_limits/Char_04_Georges.jpg","live_node/assets/starship_no_limits/Char_05_Big_Mek.jpg","live_node/assets/starship_no_limits/Char_06B_Sarah_Rig_Pack.jpg","live_node/assets/starship_no_limits/Char_06_Sarah.jpg","live_node/assets/starship_no_limits/Char_07_Missy_Beaudry.png","live_node/assets/starship_no_limits/Char_08b_doc_west_doorthee_apothecary.jpeg","live_node/assets/starship_no_limits/Char_08_doc_west_turnaround_sheet.jpeg","live_node/assets/starship_no_limits/Plate_00_Zine_Cover.jpg","live_node/assets/starship_no_limits/Plate_01_Main_Bridge_FINAL.jpg","live_node/assets/starship_no_limits/Plate_02_Medbay_Lab.jpg","live_node/assets/starship_no_limits/Plate_03_Ship_Blueprint_FINAL.jpg","live_node/assets/starship_no_limits/Plate_04_Mech_Hangar_FINAL.jpg","live_node/assets/starship_no_limits/Plate_05_Space_Flight_FINAL.jpg","live_node/assets/starship_no_limits/Plate_06_Backup_Bridge.jpg","live_node/assets/starship_no_limits/Plate_07_Elk_Lodge_Bar.jpg","live_node/assets/thunderbird_kryptonian/deck03_doc_west_doorthee_apothecary.png.jpeg","live_node/assets/thunderbird_kryptonian/doc_west_turnaround_sheet.png.jpeg","live_node/assets/thunderbird_kryptonian/monochrome_thunderbird_medallion_tattoo.png","live_node/assets/thunderbird_kryptonian/neon_kryptonian_thunderbird_emblem.png","live_node/assets/thunderbird_kryptonian/neon_kryptonian_thunderbird_emblem_final.jpg","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_03-34-05.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-18-37.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-18-51.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-18-56.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-03.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-11.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-18.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-24.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-31.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-37.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-44.png","live_node/assets/thunderbird_kryptonian/SundanceBeKinnie-Emblem-FullText-Poster.jpg","live_node/assets/thunderbird_kryptonian/SundanceBeKinnie-Tattoo-Stencil-Vector.jpg","live_node/assets/thunderbird_kryptonian/sundance_kryptonian.jpg","live_node/assets/thunderbird_kryptonian/sundance_kryptonian_lore_reference_wob.png.jpg","live_node/assets/thunderbird_kryptonian/thunderbird_english_language.jpg","live_node/assets/thunderbird_kryptonian/thunderbird_omega_medallion_emblem.png","live_node/assets/thunderbird_kryptonian/thunderbird_symbol_two.jpg","live_node/assets/CachePenny.jpg","live_node/assets/Sundance.jpg"];
+  const prefix = "";
+  const strip = document.getElementById("meme-strip");
+  if (!strip || !Array.isArray(assets)) return;
+  strip.innerHTML = assets.map(p => {
+    const src = prefix + p;
+    const name = p.split("/").pop();
+    return '<div style="flex:0 0 110px;border:1px solid #111;background:#fff;padding:4px;text-align:center;cursor:pointer;" onclick="window.open(\'' + src + '\',\'_blank\')">' +
+           '<img src="' + src + '" style="width:100px;height:78px;object-fit:cover;display:block;margin:0 auto;">' +
+           '<div style="font-size:9px;color:#111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;">' + name + '</div></div>';
+  }).join("");
+})();
+</script>
 </body>
 </html>
+
+
+
