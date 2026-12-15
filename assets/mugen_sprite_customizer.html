@@ -102,7 +102,7 @@
       <select id="charSelect" onchange="loadPresetChar()">
         <option value="sundance">SUNDANCE BEKINNIE (JRPG HERO)</option>
         <option value="cachepenny">CACHEPENNY (HEYOKA RINGMASTER)</option>
-        <option value="doorthee">DOORTHEE (STARSHIP APOTHECARY)</option>
+        <option value="doorthee">DOORTHEE (MYOPIC SYNTHETIC GIANT)</option>
         <option value="chibicrt">CHIBI-CRT (ANTHRO-PC MASCOT)</option>
       </select>
       <button type="button" id="sfxToggle" class="warn" onclick="toggleSuperFX()">SUPER FX: ON</button>
@@ -155,9 +155,21 @@
         <option value="2012">ACT II: 2012 POINT OF BREAK</option>
         <option value="2099">ACT III: 2099 NOTHING WORKS</option>
       </select>
+      <button type="button" onclick="triggerManualEmote('!')">EMOTE !</button>
+      <button type="button" onclick="triggerManualEmote('?')">EMOTE ?</button>
+      <button type="button" onclick="triggerManualEmote('GLINT')">LENS GLINT</button>
+      <button type="button" onclick="triggerManualEmote('HOP')">SQUASH HOP</button>
+      <button type="button" class="warn" onclick="toggleManualGuide()">16-BIT MANUAL</button>
       <button type="button" class="primary" onclick="advanceCutscene()">NEXT LINE &gt;&gt;</button>
-      <button type="button" class="warn" onclick="restartCutscene()">REPLAY INTRO</button>
+      <button type="button" onclick="restartCutscene()">REPLAY</button>
     </div>
+  </div>
+  <div id="animatorManualBox" style="display:none;background:#0c1224;border:1px dashed var(--cyan);padding:10px;margin-bottom:10px;font-size:0.76rem;line-height:1.5;">
+    <strong style="color:var(--gold);">16-BIT CARTOON SPRITE ANIMATOR'S FIELD MANUAL (SNES / GENESIS TRICKS):</strong><br/>
+    • <strong>Squash &amp; Stretch (Pivot-at-Feet):</strong> Scaling X wide (1.22×) and Y short (0.80×) for 6 frames before a hop creates tactile rubber-hose weight.<br/>
+    • <strong>Lens Glint / Specular Cross-Flash:</strong> Drawing a 4-point white star over Doorthee's thick glasses sells deadpan synthetic calculation in 12 frames.<br/>
+    • <strong>Balloon Emotes (! / ? / Sweat / Sparks):</strong> Floating 16×16 comic bubbles above the active speaker's crown signal emotion instantly at 240p.<br/>
+    • <strong>Lip-Sync &amp; Camera Shake:</strong> Alternating 2 mouth pixels while text prints + 4px screen jitter on punchlines gives <em>EarthBound / Super Mario RPG</em> energy.
   </div>
   <canvas id="cutsceneCanvas" width="1240" height="270" style="width:100%;height:auto;display:block;"></canvas>
   <div class="jrpg-dialogue-box">
@@ -305,23 +317,44 @@ function buildJrpgHuman48x64(type) {
     for (let y = 37; y <= 55; y++) { span(y, 18, 22, 2); span(y, 25, 29, 2); }
     for (let y = 56; y <= 59; y++) { span(y, 16, 22, 10); span(y, 25, 31, 10); }
   } else if (type === "doorthee") {
-    // Doorthee (Starship No Limits Apothecary — JRPG healer/alchemist silhouette)
-    span(6, 19, 28, 14); span(7, 17, 30, 14); span(8, 16, 31, 14);
-    for (let y = 9; y <= 24; y++) { span(y, 15, 17, 14); span(y, 30, 32, 14); }
-    span(9, 19, 28, 3); span(10, 18, 29, 3); span(11, 18, 29, 4);
-    span(12, 18, 29, 4); span(13, 18, 29, 4); span(14, 19, 28, 4);
-    span(15, 20, 27, 4); span(16, 21, 26, 5);
-    span(12, 20, 21, 6); span(12, 26, 27, 6); px(20, 12, 15); px(26, 12, 15);
-    span(18, 22, 25, 4);
-    // Alchemist tunic & herbal satchel
-    span(20, 17, 30, 7); span(21, 15, 32, 7);
-    for (let y = 22; y <= 37; y++) { span(y, 16, 31, 7); span(y, 17, 19, 6); }
-    for (let y = 22; y <= 34; y++) { span(y, 18 + Math.floor((y-22)*0.8), 20 + Math.floor((y-22)*0.8), 5); } // cross-strap
-    for (let y = 22; y <= 33; y++) { span(y, 12, 15, 4); span(y, 32, 35, 4); }
-    span(32, 33, 37, 12); span(33, 33, 37, 6); // glowing potion flask
-    for (let y = 38; y <= 44; y++) span(y, 15 - (y-38), 32 + (y-38), 10);
-    for (let y = 45; y <= 55; y++) { span(y, 19, 22, 4); span(y, 25, 28, 4); }
-    for (let y = 56; y <= 59; y++) { span(y, 17, 22, 5); span(y, 25, 30, 5); }
+    // Doorthee: Towering male-presenting synthetic pragmatist ("nihilistic myopic giant")
+    // Cropped synthetic utilitarian hair & high brow (rows 2..6)
+    span(2, 18, 29, 2); span(3, 17, 30, 2); span(4, 17, 30, 9);
+    // Angular synthetic jaw & pale matte-alloy skin (rows 5..15)
+    for (let y = 5; y <= 13; y++) span(y, 17, 30, 3);
+    span(14, 18, 29, 4); span(15, 20, 27, 5);
+    // Thick, heavy-rimmed myopic corrective lenses (rows 8..11)
+    span(8, 18, 22, 1); span(8, 25, 29, 1);
+    span(9, 18, 22, 6); span(9, 25, 29, 6);
+    span(10, 18, 22, 15); span(10, 25, 29, 15); // thick glass reflection
+    span(9, 23, 24, 1); // heavy bridge
+    span(13, 21, 26, 2); // deadpan straight mouth
+    // Thick neck & broad synthetic shoulders (rows 16..20)
+    span(16, 20, 27, 4); span(17, 15, 32, 10); span(18, 12, 35, 10); span(19, 11, 36, 9);
+    // Heavy industrial synthetic coat & modular chest seam (rows 20..39)
+    for (let y = 20; y <= 39; y++) {
+      span(y, 13, 34, 10);
+      span(y, 14, 16, 9);  // left highlight
+      span(y, 31, 33, 11); // right shadow
+      span(y, 21, 26, 2);  // dark undershirt
+    }
+    span(24, 22, 25, 7); span(25, 22, 25, 8); // synthetic sternum core LED
+    span(36, 13, 34, 14); // heavy utility belt
+    // Massive long arms & large synthetic hands (rows 20..38)
+    for (let y = 20; y <= 35; y++) {
+      span(y, 9, 12, 10); span(y, 35, 38, 11);
+    }
+    span(36, 9, 12, 4); span(37, 9, 12, 5);
+    span(36, 35, 38, 4); span(37, 35, 38, 5);
+    // Long towering legs & heavy boots reaching row 62 (taller than the rest of the cast!)
+    for (let y = 40; y <= 56; y++) {
+      span(y, 15, 21, 11); span(y, 26, 32, 11);
+      span(y, 16, 17, 9);  span(y, 27, 28, 9);
+    }
+    for (let y = 57; y <= 62; y++) {
+      span(y, 14, 21, 2); span(y, 26, 33, 2);
+    }
+    span(57, 14, 21, 14); span(57, 26, 33, 14); // metal boot caps
   } else {
     // Chibi-CRT Anthro-PC companion
     span(12, 15, 17, 10); span(13, 14, 18, 12);
@@ -497,29 +530,53 @@ function drawSuperFXLayer(ctx, w, h, t) {
 // ============================================================================
 const CUTSCENE_SCRIPTS = {
   "2026": [
-    { speaker: "SUNDANCE BEKINNIE", cast: "sundance", text: "Echo Park's neon is flickering on a 16-bit refresh rate tonight. Something just cracked open the Point of Break ledger behind Sheetstain Print & Pawn." },
-    { speaker: "CACHEPENNY", cast: "cachepenny", text: "Keep your receipt and keep the joke, Sundance. The static shadows from 2012 are leaking through the webring—and they brought a VHS Gremlin squad." },
-    { speaker: "CHIBI-CRT", cast: "chibicrt", text: "[BEEP-CHIRP!] Norea Lantern sync at 98%! Base44 Quipu seed locked. Ready to drop into 2.5D Arcade combat on your command!" },
-    { speaker: "DOORTHEE", cast: "doorthee", text: "I packed two apothecary tonics and a fresh .ACT palette ramp. Step through the pawnshop door whenever you're ready to roll." }
+    { speaker: "SUNDANCE BEKINNIE", cast: "sundance", emote: "!", anim: "HOP", shake: 6,
+      text: "Echo Park's neon is running on a 16-bit refresh rate tonight! Something just cracked open the Point of Break ledger behind Sheetstain Print & Pawn!" },
+    { speaker: "DOORTHEE (SYNTHETIC)", cast: "doorthee", emote: "GLINT", anim: "GLINT", shake: 0,
+      text: "*Pushes up thick glasses* Statistically, humans shoot fewer 7-foot male synthetics than anything else. Still—I can barely see past the curb without these optics, and the timeline looks broken." },
+    { speaker: "CACHEPENNY", cast: "cachepenny", emote: "?", anim: "HOP", shake: 4,
+      text: "Keep your receipt and keep the joke, big guy! The static shadows from 2012 are leaking through the webring—and they brought a VHS Gremlin squad." },
+    { speaker: "CHIBI-CRT", cast: "chibicrt", emote: "SPARK", anim: "SQUASH", shake: 8,
+      text: "[BEEP-CHIRP!!] Norea Lantern sync at 98%! Base44 Quipu seed locked—ready to squash-stretch straight into 2.5D Arcade combat!" }
   ],
   "2012": [
-    { speaker: "CACHEPENNY", cast: "cachepenny", text: "December 2012—Point of Break. Every analog tape deck in Lost Angels just started broadcasting the 2099 jar-world timeline." },
-    { speaker: "SUNDANCE BEKINNIE", cast: "sundance", text: "If the timeline splits here, we anchor the First Society lorebook in local memory so no central server can ever wipe it." }
+    { speaker: "CACHEPENNY", cast: "cachepenny", emote: "!", anim: "HOP", shake: 6,
+      text: "December 2012—Point of Break! Every analog tape deck in Lost Angels just started broadcasting the 2099 jar-world timeline!" },
+    { speaker: "DOORTHEE (SYNTHETIC)", cast: "doorthee", emote: "SWEAT", anim: "GLINT", shake: 0,
+      text: "*Squints at cassette deck* Pointless entropy. If you insist on saving the First Society lorebook, burn it onto local static nodes before the cloud rots." }
   ],
   "2099": [
-    { speaker: "SUNDANCE BEKINNIE", cast: "sundance", text: "2099: Nothing works—except our 16-bit local nodes and the Norea Lanterns we built back in 2026." },
-    { speaker: "CHIBI-CRT", cast: "chibicrt", text: "[STATIC PURR] Earth-in-a-jar containment stable. Initiating Re-Reality 101 reboot sequence!" }
+    { speaker: "SUNDANCE BEKINNIE", cast: "sundance", emote: "!", anim: "HOP", shake: 5,
+      text: "2099: Nothing works—except our 16-bit local nodes and the Norea Lanterns we built back in 2026!" },
+    { speaker: "DOORTHEE (SYNTHETIC)", cast: "doorthee", emote: "GLINT", anim: "GLINT", shake: 0,
+      text: "*Adjusts cracked spectacles* Told you the odds favored rugged 16-bit hardware. Earth-in-a-jar containment is holding... barely." }
   ]
 };
 
 let sceneEra = "2026";
 let sceneLineIdx = 0;
 let typedChars = 0;
+let emoteTimer = 45;
+let manualEmoteOverride = null;
+let screenShakeTimer = 8;
+
+function toggleManualGuide() {
+  const el = document.getElementById("animatorManualBox");
+  el.style.display = el.style.display === "none" ? "block" : "none";
+}
+
+function triggerManualEmote(code) {
+  manualEmoteOverride = code;
+  emoteTimer = 50;
+  if (code === "HOP") screenShakeTimer = 8;
+}
 
 function switchCutsceneChapter() {
   sceneEra = document.getElementById("sceneEraSelect").value;
   sceneLineIdx = 0;
   typedChars = 0;
+  emoteTimer = 45;
+  manualEmoteOverride = null;
 }
 
 function advanceCutscene() {
@@ -531,11 +588,16 @@ function advanceCutscene() {
   }
   sceneLineIdx = (sceneLineIdx + 1) % lines.length;
   typedChars = 0;
+  emoteTimer = 50;
+  manualEmoteOverride = null;
+  screenShakeTimer = CUTSCENE_SCRIPTS[sceneEra][sceneLineIdx].shake || 0;
 }
 
 function restartCutscene() {
   sceneLineIdx = 0;
   typedChars = 0;
+  emoteTimer = 50;
+  manualEmoteOverride = null;
 }
 
 window.addEventListener("keydown", (e) => {
@@ -544,32 +606,89 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
+// Classic 16-bit cartoon comic balloon & lens glint renderer
+function draw16BitEmoteFX(ctx, cx, cy, kind, t) {
+  if (kind === "GLINT") {
+    // 4-point anime/JRPG lens flash across Doorthee's glasses!
+    const pulse = Math.sin((t % 24) / 24 * Math.PI);
+    const arm = 10 + pulse * 14;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cx - arm, cy + 34); ctx.lineTo(cx + arm, cy + 34);
+    ctx.moveTo(cx, cy + 34 - arm); ctx.lineTo(cx, cy + 34 + arm);
+    ctx.stroke();
+    ctx.fillStyle = "#8cfaff";
+    ctx.fillRect(cx - 3, cy + 31, 6, 6);
+    return;
+  }
+
+  // White pixel comic bubble with dark outline above character head
+  const bx = cx - 18, by = cy - 36 - Math.abs(Math.sin(t * 0.25)) * 4;
+  ctx.fillStyle = "#ffffff";
+  ctx.strokeStyle = "#0b0d17";
+  ctx.lineWidth = 3;
+  ctx.fillRect(bx, by, 36, 26);
+  ctx.strokeRect(bx, by, 36, 26);
+  // Speech pointer
+  ctx.fillRect(cx - 4, by + 26, 8, 5);
+
+  ctx.font = "bold 18px Courier New";
+  ctx.textAlign = "center";
+  if (kind === "!") {
+    ctx.fillStyle = "#ff2a85";
+    ctx.fillText("!!", cx, by + 19);
+  } else if (kind === "?") {
+    ctx.fillStyle = "#007299";
+    ctx.fillText("??", cx, by + 19);
+  } else if (kind === "SWEAT") {
+    ctx.fillStyle = "#00d4ff";
+    ctx.fillText(";;", cx, by + 19);
+  } else {
+    ctx.fillStyle = "#ffb000";
+    ctx.fillText("**", cx, by + 19);
+  }
+  ctx.textAlign = "left";
+}
+
 function renderCutscene(t) {
   const c = document.getElementById("cutsceneCanvas");
   const ctx = c.getContext("2d");
   const W = c.width, H = c.height;
 
-  // Night sky gradient
+  ctx.save();
+  if (screenShakeTimer > 0) {
+    const sx = (Math.random() - 0.5) * 8;
+    const sy = (Math.random() - 0.5) * 6;
+    ctx.translate(sx, sy);
+    screenShakeTimer--;
+  }
+
+  // Garish/vibrant 16-bit synthwave night sky
   const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, sceneEra === "2099" ? "#1e0b24" : "#070b1a");
-  grad.addColorStop(1, "#121b33");
+  grad.addColorStop(0, sceneEra === "2099" ? "#26092e" : "#080d24");
+  grad.addColorStop(1, "#162242");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
-  // Distant LA skyline / Hollywood hills silhouette
-  ctx.fillStyle = "#0b1021";
+  // Distant LA skyline silhouette
+  ctx.fillStyle = "#0a0f22";
   for (let i = 0; i < 18; i++) {
     const bh = 55 + ((i * 37) % 85);
     ctx.fillRect(i * 72, 195 - bh, 66, bh);
   }
 
-  // Neon signs (ECHO PARK / SHEETSTAIN / BRATPOKALIPS)
+  // Flashing 16-bit neon signs
+  const neonBlink = Math.floor(t / 18) % 2 === 0;
   ctx.font = "bold 14px Courier New";
-  ctx.strokeStyle = "#00f0ff"; ctx.strokeRect(48, 36, 175, 44);
+  ctx.strokeStyle = neonBlink ? "#00f0ff" : "#ff2a85";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(48, 36, 175, 44);
   ctx.fillStyle = "#00f0ff"; ctx.fillText("ECHO PARK", 88, 54);
   ctx.fillStyle = "#ffb000"; ctx.fillText("RECORD STORE", 76, 72);
 
-  ctx.strokeStyle = "#ff2a85"; ctx.strokeRect(980, 32, 210, 48);
+  ctx.strokeStyle = neonBlink ? "#ff2a85" : "#39ff14";
+  ctx.strokeRect(980, 32, 210, 48);
   ctx.fillStyle = "#ff2a85"; ctx.fillText("SHEETSTAIN", 1035, 52);
   ctx.fillStyle = "#39ff14"; ctx.fillText("PRINT & PAWN", 1026, 70);
 
@@ -577,16 +696,16 @@ function renderCutscene(t) {
   const jx = W / 2, jy = 66;
   ctx.strokeStyle = "#00f0ff"; ctx.lineWidth = 2;
   ctx.strokeRect(jx - 26, jy - 28, 52, 56);
-  ctx.fillStyle = "rgba(0, 240, 255, 0.14)";
+  ctx.fillStyle = "rgba(0, 240, 255, 0.16)";
   ctx.fillRect(jx - 26, jy - 28, 52, 56);
   ctx.beginPath(); ctx.arc(jx, jy + 2, 16, 0, Math.PI * 2);
   ctx.fillStyle = "#2a9d8f"; ctx.fill();
   ctx.strokeStyle = "#39ff14"; ctx.stroke();
 
-  // Rainy cobblestone street
+  // Rainy neon street
   ctx.fillStyle = "#0a0d16";
   ctx.fillRect(0, 195, W, 75);
-  ctx.strokeStyle = "rgba(0, 240, 255, 0.25)";
+  ctx.strokeStyle = "rgba(0, 240, 255, 0.28)";
   for (let y = 205; y < 270; y += 16) {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
   }
@@ -599,37 +718,64 @@ function renderCutscene(t) {
     ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 6, ry + 14); ctx.stroke();
   }
 
-  // Render JRPG Party Cast standing on the street using live .ACT palette!
   const lines = CUTSCENE_SCRIPTS[sceneEra];
   const activeLine = lines[sceneLineIdx];
-  const bob = Math.floor(t / 16) % 2 * 2;
+  const isTalking = typedChars < activeLine.text.length;
 
+  // Notice Doorthee has scale 3.15 (towering synthetic giant!) vs 2.6 for Sundance/CachePenny
   const castOrder = [
-    { key: "doorthee", x: 320, flip: false },
-    { key: "sundance", x: 455, flip: false },
-    { key: "chibicrt", x: 615, flip: true },
-    { key: "cachepenny", x: 750, flip: true }
+    { key: "doorthee", x: 305, scale: 3.15, baseY: 32, flip: false },
+    { key: "sundance", x: 465, scale: 2.60, baseY: 64, flip: false },
+    { key: "chibicrt", x: 620, scale: 2.45, baseY: 72, flip: true },
+    { key: "cachepenny", x: 755, scale: 2.65, baseY: 61, flip: true }
   ];
 
   castOrder.forEach(member => {
     const isSpeaking = member.key === activeLine.cast;
-    const yOff = isSpeaking ? -4 - bob : 0;
-    // Ground shadow
-    ctx.fillStyle = "rgba(0,0,0,0.55)";
-    ctx.beginPath(); ctx.ellipse(member.x + 60, 232, 34, 8, 0, 0, Math.PI * 2); ctx.fill();
-    // Active speaker indicator arrow
-    if (isSpeaking) {
-      ctx.fillStyle = "#ffb000";
-      ctx.beginPath();
-      ctx.moveTo(member.x + 60, 56 + yOff);
-      ctx.lineTo(member.x + 52, 44 + yOff);
-      ctx.lineTo(member.x + 68, 44 + yOff);
-      ctx.closePath(); ctx.fill();
+    let sx = 1, sy = 1, yHop = 0;
+
+    // Classic 16-bit Squash & Stretch animation when speaking or hopping!
+    if (isSpeaking && (emoteTimer > 0 || isTalking)) {
+      const wave = Math.sin(t * 0.35);
+      if (activeLine.anim === "HOP" || activeLine.anim === "SQUASH" || manualEmoteOverride === "HOP") {
+        sx = 1 - wave * 0.14;
+        sy = 1 + wave * 0.16;
+        yHop = -Math.max(0, wave) * 14;
+      } else {
+        // Subtle rhythmic breathing/nodding
+        sy = 1 + Math.sin(t * 0.2) * 0.04;
+      }
     }
-    renderIndexedSprite(ctx, CAST_SPRITES[member.key], member.x, 62 + yOff, 2.6, member.flip);
+
+    const sprW = 48 * member.scale;
+    const sprH = 64 * member.scale;
+    const footX = member.x + sprW / 2;
+    const footY = member.baseY + sprH;
+
+    // Ground shadow
+    ctx.fillStyle = "rgba(0,0,0,0.6)";
+    ctx.beginPath();
+    ctx.ellipse(footX, footY - 4, (sprW * 0.34) * sx, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Draw sprite anchored at feet for authentic 16-bit squash/stretch
+    ctx.save();
+    ctx.translate(footX, footY + yHop);
+    ctx.scale(sx, sy);
+    renderIndexedSprite(ctx, CAST_SPRITES[member.key], -sprW / 2, -sprH, member.scale, member.flip);
+    ctx.restore();
+
+    // Draw comic emote balloon or Doorthee's glasses glint!
+    if (isSpeaking && emoteTimer > 0) {
+      const activeEmote = manualEmoteOverride || activeLine.emote;
+      draw16BitEmoteFX(ctx, footX, member.baseY + yHop, activeEmote, t);
+    }
   });
 
-  // Update typewriter dialogue box & zoomed-in JRPG character portrait
+  if (emoteTimer > 0) emoteTimer--;
+  ctx.restore();
+
+  // Typewriter dialogue update + lip-sync mouth flap in the portrait box
   if (typedChars < activeLine.text.length && t % 2 === 0) typedChars++;
   document.getElementById("jrpgSpeaker").textContent = activeLine.speaker;
   document.getElementById("jrpgDialogueText").textContent = activeLine.text.slice(0, typedChars);
@@ -637,7 +783,6 @@ function renderCutscene(t) {
   const pCanvas = document.getElementById("portraitCanvas");
   const pCtx = pCanvas.getContext("2d");
   pCtx.clearRect(0, 0, 84, 84);
-  // Render zoomed head & shoulders crop (rows 2..28, cols 10..38) into portrait frame
   const pGrid = CAST_SPRITES[activeLine.cast];
   for (let r = 2; r < 30; r++) {
     for (let col = 10; col < 38; col++) {
@@ -646,6 +791,11 @@ function renderCutscene(t) {
       pCtx.fillStyle = currentPal[idx] || "#ffffff";
       pCtx.fillRect((col - 10) * 3, (r - 2) * 3, 3, 3);
     }
+  }
+  // Animated 16-bit mouth-flap while dialogue is typing!
+  if (isTalking && Math.floor(t / 5) % 2 === 0) {
+    pCtx.fillStyle = "#ff2a85";
+    pCtx.fillRect(36, 42, 12, 6);
   }
 }
 
@@ -781,3 +931,4 @@ requestAnimationFrame(drawFrame);
 <script src="/assets/webring_nav.js" defer></script>
 </body>
 </html>
+
