@@ -75,6 +75,32 @@
   @media (max-width: 640px) { .mbox { grid-template-columns: 1fr; } }
 </style>
 <link rel="stylesheet" href="technye_skins.css">
+<script>
+function buildTarotSvgFallback(card) {
+  const id = String(card.id || card.num || "00").padStart(2, "0");
+  const name = (card.name || card.title || "Queued Plate").replace(/[<>&"]/g, "");
+  const suit = (card.suit || card.family || "Major").toUpperCase();
+  const promptTxt = (card.prompt || card.note || "Queued for risograph plate render.").replace(/[<>&"]/g, "").slice(0, 120);
+  const hue = suit.includes("LANTERN") ? "#f59e0b"
+            : suit.includes("VESSEL")  ? "#38bdf8"
+            : suit.includes("ANTENNA") ? "#a855f7"
+            : suit.includes("CHIP")    ? "#4ade80"
+            : "#ff2a85";
+  const svg = `<svg xmlns="http://w3.org" viewBox="0 0 240 360" width="100%" height="100%">
+    <rect width="240" height="360" fill="#0b0f17"/>
+    <rect x="10" y="10" width="220" height="340" fill="none" stroke="${hue}" stroke-width="2" stroke-dasharray="6 4"/>
+    <polygon points="120,42 174,132 120,222 66,132" fill="none" stroke="${hue}" stroke-width="2"/>
+    <circle cx="120" cy="132" r="34" fill="none" stroke="#eae2d3" stroke-width="1.5"/>
+    <text x="120" y="138" fill="${hue}" font-family="Consolas,monospace" font-size="22" font-weight="bold" text-anchor="middle">${id}</text>
+    <text x="120" y="30" fill="#eae2d3" font-family="Consolas,monospace" font-size="10" text-anchor="middle">${suit}</text>
+    <text x="120" y="252" fill="#ffffff" font-family="Consolas,monospace" font-size="11" font-weight="bold" text-anchor="middle">${name.slice(0, 26)}</text>
+    <foreignObject x="20" y="264" width="200" height="76">
+      <div xmlns="http://w3.org" style="color:#9bb0c1;font-family:Consolas,monospace;font-size:9px;line-height:1.3;text-align:center;">${promptTxt}</div>
+    </foreignObject>
+  </svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+</script>
 </head>
 <body>
 
@@ -279,7 +305,7 @@ function openModal(idx) {
   const c = DECK[idx];
   document.getElementById("mArt").innerHTML = `<div class="art-box" style="margin:0;">
     ${c.present
-      ? `<img src="assets/cards/${c.file}" alt="${c.title}" onerror="this.outerHTML='<div class=q-placeholder><strong>${c.file}</strong>assets/cards/${c.file}</div>'">`
+      ? `<img src="assets/cards/${c.file}" alt="${c.title}" onerror="this.onerror=null;this.src=buildTarotSvgFallback({id:this.alt,name:this.alt});">`
       : `<div class="q-placeholder"><strong>${c.file}</strong>QUEUED FOR RENDER<br>Stamp: ${c.stamp}</div>`}
   </div>`;
   document.getElementById("mTitle").textContent = `${c.num} — ${c.title}`;
@@ -314,8 +340,8 @@ function renderGrid() {
         <div class="ctop"><span>#${c.num} &bull; ${c.family.toUpperCase()}</span><span class="${c.present ? "badge-ok" : "badge-q"}">${c.present ? "PRESENT" : "QUEUED"}</span></div>
         <div class="art-box">
           ${c.present
-            ? `<img src="assets/cards/${c.file}" alt="${c.title}" loading="lazy" onerror="this.outerHTML='<div class=q-placeholder><strong>${c.file}</strong>assets/cards/${c.file}</div>'">`
-            : `<div class="q-placeholder"><strong>${c.file}</strong>QUEUED FOR RENDER<br>${c.stamp}</div>`}
+            ? `<img src="assets/cards/${c.file}" alt="${c.title}" loading="lazy" onerror="this.onerror=null;this.src=buildTarotSvgFallback({id:this.alt,name:this.alt});">`
+            : `<img src="${buildTarotSvgFallback({id:c.num,name:c.title,suit:c.suit,prompt:c.note})}" alt="${c.title}">`}
         </div>
         <div class="ctitle">${c.title}</div>
         <div class="csub">${c.trad}</div>
@@ -331,6 +357,7 @@ renderGrid();
 <script src="technye_shell.js"></script>
 </body>
 </html>
+
 
 
 

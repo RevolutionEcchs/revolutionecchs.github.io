@@ -1,0 +1,61 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-skin="clay">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TikTok Archive &amp; Live DOM Harvester // Project Technye</title>
+  <link rel="stylesheet" href="technye_skins.css">
+</head>
+<body>
+  <main style="max-width:1100px;margin:1rem auto;padding:1rem;border:2px solid var(--border);background:var(--surface);">
+    <h1 style="margin-top:0;font-family:var(--font-ui);color:var(--accent);">TIKTOK ARCHIVE &amp; LIVE DOM HARVESTER</h1>
+    <p style="font-size:0.9rem;">Because TikTok blocks headless scrapers behind bot walls, use either the <strong>One-Click Browser Console Harvester</strong> while viewing your profile/likes/favorites in Chrome, or drop any TikTok export JSON/URL list into <code>D:\TikTok_Archive\</code> and run <code>py D:\TikTok_Archive\tiktok_archive_harvester.py</code>.</p>
+
+    <section style="padding:0.85rem;border:1px solid var(--accent);background:var(--surface-2);margin-bottom:1rem;">
+      <h2 style="margin-top:0;font-size:0.95rem;font-family:var(--font-ui);">1. LIVE BROWSER DOM HARVESTER SNIPPET (RUN IN TIKTOK DEVTOOLS CONSOLE)</h2>
+      <p style="font-size:0.8rem;">Open your TikTok Likes, Favorites, or Profile tab, scroll down to load videos, press <strong>F12 &rarr; Console</strong>, and paste this snippet to copy every video URL + caption as clean JSON:</p>
+      <textarea id="ttSnippet" readonly style="width:100%;height:115px;font-family:var(--font-ui);font-size:0.76rem;padding:0.5rem;">(() => {
+  const seen = new Map();
+  document.querySelectorAll('a[href*="/video/"], a[href*="/photo/"]').forEach(a => {
+    const url = a.href.split('?')[0];
+    const id = (url.match(/\/(?:video|photo)\/(\d+)/) || [])[1] || url;
+    const card = a.closest('[data-e2e], div') || a.parentElement;
+    const caption = (card?.innerText || a.title || '').replace(/\s+/g, ' ').trim().slice(0, 240);
+    if (!seen.has(id)) seen.set(id, { id, url, caption, date: new Date().toISOString(), bucket: 'dom_harvest' });
+  });
+  const out = JSON.stringify([...seen.values()], null, 2);
+  copy(out);
+  console.log('[TECHNYE] Copied ' + seen.size + ' TikTok records to clipboard!');
+})();</textarea>
+      <button type="button" class="eggdrop-btn eggdrop-btn-accent" style="margin-top:0.45rem;" onclick="navigator.clipboard.writeText(document.getElementById('ttSnippet').value);alert('Console harvester copied to clipboard!');">COPY CONSOLE HARVESTER</button>
+    </section>
+
+    <section style="padding:0.85rem;border:1px solid var(--border);background:var(--surface-2);">
+      <h2 style="margin-top:0;font-size:0.95rem;font-family:var(--font-ui);">2. INDEXED ARCHIVE VIEWER (<code>tiktok_archive_index.json</code>)</h2>
+      <div id="ttStats" style="font-family:var(--font-ui);font-size:0.8rem;margin-bottom:0.5rem;">Loading archive index...</div>
+      <div id="ttList" style="display:grid;gap:0.5rem;"></div>
+    </section>
+  </main>
+  <script>
+    fetch("tiktok_archive_index.json")
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        const stats = document.getElementById("ttStats");
+        const list  = document.getElementById("ttList");
+        if (!data || !data.records) {
+          stats.textContent = "Run py D:\\TikTok_Archive\\tiktok_archive_harvester.py once to sync your 63+ records into live_node.";
+          return;
+        }
+        stats.textContent = `TOTAL ARCHIVED VIDEOS: ${data.count} | LAST UPDATED: ${data.updated_at}`;
+        list.innerHTML = data.records.slice(0, 50).map(r => `
+          <div style="padding:0.55rem;border:1px solid var(--border);background:var(--bg);font-size:0.82rem;">
+            <strong style="color:var(--accent);">#${r.id}</strong> [${r.bucket || "archive"}] &mdash;
+            <a href="${r.url}" target="_blank" rel="noopener">${r.url}</a>
+            <div style="margin-top:0.25rem;color:var(--ink-muted);">${(r.caption || "(No caption captured)").replace(/</g, "&lt;")}</div>
+          </div>
+        `).join("");
+      });
+  </script>
+  <script src="technye_shell.js"></script>
+</body>
+</html>
