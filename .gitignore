@@ -13,3 +13,7 @@ assets/fonts/fonts-main (1).zip
 # Heavy print PDFs hosted via GitHub Releases
 *.pdf
 _print_releases/
+
+__pycache__/
+*.pyc
+

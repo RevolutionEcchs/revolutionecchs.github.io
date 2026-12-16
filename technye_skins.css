@@ -1,0 +1,339 @@
+﻿/* PROJECT TECHNYE // UNIFIED 9-SKIN ENGINE & LOCKED EGGDROP SHELL */
+:root,
+[data-skin="clay"] {
+  --bg: #efe5dc;
+  --surface: #faf4ee;
+  --surface-2: #e3d2c3;
+  --ink: #1f1612;
+  --ink-muted: #5c4338;
+  --accent: #a84a28;
+  --accent-2: #7c2d12;
+  --border: #9c7a69;
+  --radius: 2px;
+  --shadow: 0 2px 4px rgba(60,30,15,0.12);
+  --font-ui: "Consolas", "Courier New", monospace;
+  --font-body: "Georgia", "Times New Roman", serif;
+  --bg-pattern: none;
+}
+
+[data-skin="microfiche"] {
+  --bg: #061526;
+  --surface: #0b223d;
+  --surface-2: #102e52;
+  --ink: #e0f2fe;
+  --ink-muted: #7dd3fc;
+  --accent: #38bdf8;
+  --accent-2: #facc15;
+  --border: #0284c7;
+  --radius: 0px;
+  --shadow: 0 0 0 1px #0284c7;
+  --font-ui: "Consolas", monospace;
+  --font-body: "Consolas", monospace;
+  --bg-pattern: linear-gradient(rgba(56,189,248,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(56,189,248,0.05) 1px, transparent 1px);
+}
+
+[data-skin="zine-print"] {
+  --bg: #faf6ed;
+  --surface: #fffdf8;
+  --surface-2: #efe9da;
+  --ink: #111111;
+  --ink-muted: #3f3f46;
+  --accent: #111111;
+  --accent-2: #991b1b;
+  --border: #111111;
+  --radius: 0px;
+  --shadow: 3px 3px 0 #111111;
+  --font-ui: "Courier New", monospace;
+  --font-body: "Georgia", serif;
+  --bg-pattern: none;
+}
+
+[data-skin="colorblind"] {
+  --bg: #0b132b;
+  --surface: #1c2541;
+  --surface-2: #283559;
+  --ink: #ffffff;
+  --ink-muted: #cbd5e1;
+  --accent: #e69f00;   /* Okabe-Ito Amber */
+  --accent-2: #56b4e9; /* Okabe-Ito Sky Blue */
+  --border: #e69f00;
+  --radius: 4px;
+  --shadow: 0 0 0 2px #56b4e9;
+  --font-ui: "Verdana", "Consolas", sans-serif;
+  --font-body: "Verdana", sans-serif;
+  --bg-pattern: none;
+}
+
+[data-skin="cascade"] {
+  --bg: #020804;
+  --surface: #051409;
+  --surface-2: #092410;
+  --ink: #39ff14;
+  --ink-muted: #16a34a;
+  --accent: #39ff14;
+  --accent-2: #bbf7d0;
+  --border: #15803d;
+  --radius: 0px;
+  --shadow: 0 0 12px rgba(57,255,20,0.18);
+  --font-ui: "Consolas", monospace;
+  --font-body: "Consolas", monospace;
+  --bg-pattern: repeating-linear-gradient(0deg, rgba(57,255,20,0.04) 0px, rgba(57,255,20,0.04) 1px, transparent 1px, transparent 3px);
+}
+
+[data-skin="vector-night"] {
+  --bg: #03060d;
+  --surface: #07101f;
+  --surface-2: #0c1b33;
+  --ink: #e0f7fa;
+  --ink-muted: #67e8f9;
+  --accent: #00f0ff;
+  --accent-2: #ff9e00;
+  --border: #00f0ff;
+  --radius: 0px;
+  --shadow: 0 0 14px rgba(0,240,255,0.22);
+  --font-ui: "Consolas", monospace;
+  --font-body: "Consolas", monospace;
+  --bg-pattern: linear-gradient(rgba(0,240,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(0,240,255,0.06) 1px, transparent 1px);
+}
+
+[data-skin="moss-wizard"] {
+  --bg: #0d160f;
+  --surface: #152418;
+  --surface-2: #1f3323;
+  --ink: #ecfccb;
+  --ink-muted: #a3e635;
+  --accent: #84cc16;
+  --accent-2: #d97706;
+  --border: #4d7c0f;
+  --radius: 6px;
+  --shadow: 0 3px 10px rgba(0,0,0,0.45);
+  --font-ui: "Consolas", monospace;
+  --font-body: "Georgia", serif;
+  --bg-pattern: radial-gradient(rgba(132,204,22,0.08) 1px, transparent 1px);
+}
+
+[data-skin="soft-landing"] {
+  --bg: #1c1917;
+  --surface: #292524;
+  --surface-2: #36312f;
+  --ink: #e7e5e4;
+  --ink-muted: #a8a29e;
+  --accent: #86efac;
+  --accent-2: #fcd34d;
+  --border: #57534e;
+  --radius: 8px;
+  --shadow: 0 2px 8px rgba(0,0,0,0.25);
+  --font-ui: "Segoe UI", "Verdana", sans-serif;
+  --font-body: "Georgia", serif;
+  --bg-pattern: none;
+}
+
+[data-skin="bratpokalips"] {
+  --bg: #14030e;
+  --surface: #240619;
+  --surface-2: #360925;
+  --ink: #fff0f8;
+  --ink-muted: #f9a8d4;
+  --accent: #ff1e8a;
+  --accent-2: #ccff00;
+  --border: #ff1e8a;
+  --radius: 0px;
+  --shadow: 4px 4px 0 #ccff00;
+  --font-ui: "Consolas", monospace;
+  --font-body: "Consolas", monospace;
+  --bg-pattern: repeating-linear-gradient(45deg, rgba(255,30,138,0.09) 0px, rgba(255,30,138,0.09) 8px, rgba(204,255,0,0.05) 8px, rgba(204,255,0,0.05) 16px);
+}
+
+/* GLOBAL SURFACE & TYPOGRAPHY BINDING */
+html, body {
+  background-color: var(--bg) !important;
+  background-image: var(--bg-pattern) !important;
+  background-size: 24px 24px;
+  color: var(--ink) !important;
+  font-family: var(--font-body);
+  margin: 0;
+  padding: 0;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+[data-skin="zine-print"] img {
+  filter: grayscale(100%) contrast(125%);
+  border: 2px solid #111111;
+}
+
+[data-skin="bratpokalips"] .eggdrop-badge {
+  transform: rotate(-1.5deg);
+  background: #ccff00 !important;
+  color: #14030e !important;
+}
+
+/* LOCKED EGGDROP TOP RAIL — IDENTICAL COORDINATES ACROSS ALL 9 SKINS */
+#eggdrop-locked-rail {
+  position: sticky;
+  top: 0;
+  z-index: 9999;
+  background: var(--surface);
+  color: var(--ink);
+  border-bottom: 2px solid var(--accent);
+  box-shadow: var(--shadow);
+  font-family: var(--font-ui);
+  padding: 0.45rem 0.75rem;
+}
+
+.eggdrop-row {
+  max-width: 1220px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.eggdrop-nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.eggdrop-nav-links a {
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.24rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: bold;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.eggdrop-nav-links a:hover,
+.eggdrop-nav-links a.active-node {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+}
+
+.eggdrop-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.eggdrop-select, .eggdrop-btn {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: bold;
+  padding: 0.25rem 0.55rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--accent);
+  background: var(--surface-2);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.eggdrop-btn-accent {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.eggdrop-btn-alt {
+  background: var(--accent-2);
+  color: var(--bg);
+  border-color: var(--accent-2);
+}
+
+/* DUAL WYSIWYG + RAW HTML ZINE COMPOSER & MESH COMMUNICATOR */
+#technye-zine-mesh-studio {
+  max-width: 1220px;
+  margin: 1rem auto;
+  padding: 0.9rem;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  font-family: var(--font-ui);
+}
+
+.studio-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 0.9rem;
+}
+
+@media (max-width: 860px) {
+  .studio-grid { grid-template-columns: 1fr; }
+}
+
+.studio-pane {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.7rem;
+}
+
+.wysiwyg-canvas {
+  min-height: 150px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px dashed var(--accent);
+  padding: 0.65rem;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  outline: none;
+}
+
+.html-source-box {
+  width: 100%;
+  min-height: 150px;
+  box-sizing: border-box;
+  background: var(--bg);
+  color: var(--accent);
+  border: 1px solid var(--accent-2);
+  padding: 0.65rem;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+}
+
+.mesh-feed-log {
+  max-height: 165px;
+  overflow-y: auto;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 0.5rem;
+  font-size: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+
+/* === UNIVERSAL INNER CARD & PANEL SKIN OVERRIDES === */
+body main, body section, body article, body aside, body footer,
+body .card, body .panel, body .box, body .tile, body .spoke-card,
+body [style*="background:#0"], body [style*="background: #0"],
+body [style*="background:#1"], body [style*="background: #1"],
+body [style*="background-color:#0"], body [style*="background-color: #0"] {
+  background-color: var(--surface) !important;
+  color: var(--ink) !important;
+  border-color: var(--border) !important;
+}
+
+body input, body textarea, body select {
+  background-color: var(--bg) !important;
+  color: var(--ink) !important;
+  border-color: var(--border) !important;
+}
+
+body a {
+  color: var(--accent) !important;
+}
+#eggdrop-locked-rail a {
+  color: var(--ink) !important;
+}
+#eggdrop-locked-rail a.active-node,
+#eggdrop-locked-rail a:hover {
+  color: var(--bg) !important;
+}

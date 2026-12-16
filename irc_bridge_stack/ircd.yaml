@@ -1,0 +1,35 @@
+﻿network:
+  name: RevolutionEcchsRing
+
+server:
+  name: revolutionecchs.com
+  listeners:
+    ":6667": {}
+    ":8097":
+      websocket: true
+      proxy: false
+  motd: |
+    ============================================================
+      TECHNYE // REVOLUTIONECCHS IRC & BBS TOWN SQUARE
+      Channels: #town-square | #norea-mesh | #mc-bridge | #door-games
+      Rule: Integration != Ownership. Keep bridge traffic clean.
+    ============================================================
+
+datastore:
+  path: /ircd/data/ircd.db
+
+accounts:
+  registration:
+    enabled: true
+    allow-before-connect: true
+
+channels:
+  default-modes: "+nt"
+  registration:
+    enabled: true
+
+history:
+  enabled: true
+  channel-length: 250
+  autoreplay-on-join: 40
+

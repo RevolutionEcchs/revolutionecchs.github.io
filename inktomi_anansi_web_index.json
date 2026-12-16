@@ -1,0 +1,48 @@
+{
+  "generated_at": "2026-12-16T08:42:12.810282Z",
+  "count": 4,
+  "works": [
+    {
+      "id": "pith-0001",
+      "title": "00 ANANSI PITH MANIFEST",
+      "author": "RevolutionEcchs Local Node",
+      "category": "literature",
+      "paragraphs": [
+        "﻿TITLE: ANANSI PITH // FIELD ARCHIVE MANIFEST",
+        "Every plain-text (.txt), Markdown (.md), or JSON file placed inside D:\\RevolutionEcchs\\pith is automatically indexed by spell_loom_server.py into inktomi_anansi_web_index.json.",
+        "This allows the Everyday Grimoire & Inktomi-Anansi Library Desk to search your full corpus both locally via http://127.0.0.1:8787 and statically on revolutionecchs.com."
+      ]
+    },
+    {
+      "id": "pith-0002",
+      "title": "01 DRIFT CONVOY ORRERY",
+      "author": "Chrono-Couriers of the Drowned Spire Convoy",
+      "category": "canon_manifesto",
+      "paragraphs": [
+        "﻿TITLE: DRIFT CONVOY ORRERY — CHARTER OF THE NOMADIC RAFT",
+        "The Orrery of Worlds is not a corporate mall or a rented goggle-slop simulation. It is a drifting archipelago of self-hosted rafts, local disk archives, and hand-carried mailbags.",
+        "Every node operates on the principle of Integration != Ownership: bring your own electricity, keep plain-text backups, and carry primary sources across dead zones."
+      ]
+    },
+    {
+      "id": "pith-0003",
+      "title": "02 UNBOUND PRIMER NOREA",
+      "author": "Project Technye Field Desk",
+      "category": "primer_manual",
+      "paragraphs": [
+        "﻿TITLE: THE UNBOUND PRIMER — NOREA THE CHANGING GIRL",
+        "An Unbound Primer belongs to whoever opens it, repairs it, and teaches another neighbor how it works. Norea shifts optical lenses—from Red Clay and Microfiche Mines to Zine-Print and Soft Landing—so any pair of eyes can read without strain."
+      ]
+    },
+    {
+      "id": "pith-0004",
+      "title": "03 QUIPU LEDGER HYGIENE",
+      "author": "Everyday Grimoire Archive",
+      "category": "survival_craft",
+      "paragraphs": [
+        "﻿TITLE: QUIPU LEDGER & ANALOG HYGIENE",
+        "When networks stutter, knot your inventory and water-purification counts on cord or staple-bound zine sheets. Verify every claim against primary definitions, etymology roots, and peer-reviewed records before repeating it."
+      ]
+    }
+  ]
+}

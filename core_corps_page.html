@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
@@ -200,6 +200,7 @@ window.addEventListener("DOMContentLoaded", () => {
   });
 });
 </script>
+<link rel="stylesheet" href="technye_skins.css">
 </head>
 <body class="theme-grimoire">
 <div class="shell">
@@ -228,7 +229,7 @@ window.addEventListener("DOMContentLoaded", () => {
       <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
         <div>
           <span class="tag" id="viewRoleBadge">CREATOR &amp; ZINE NODE</span>
-          <h1 class="hero-title" id="viewTitle">RevolutionEcchs // Central Raft</h1>
+          <h1 class="hero-title" id="viewTitle">RevolutionEcchs // Orrery of Worlds</h1>
           <p class="hero-sub" id="viewTagline">The world ended in the 90s. Nobody bothered to tell anybody. Make something. Make a copy. Make it yours.</p>
         </div>
         <button class="btn-primary" onclick="downloadSelfClone()">â¬‡ CLONE THIS PAGE (.HTML)</button>
@@ -300,7 +301,7 @@ window.addEventListener("DOMContentLoaded", () => {
         <div class="card">
           <h2><span>2. Add a Ring Link (Webring / Neighbor Node)</span> <span class="tag">JSON PORTABLE</span></h2>
           <label>Neighbor Node Name</label>
-          <input type="text" id="ringName" placeholder="e.g., Starship No Limits Zine" />
+          <input type="text" id="ringName" placeholder="e.g., Star-Rig Drift Zine" />
           <label>URL or Local Path</label>
           <input type="text" id="ringUrl" placeholder="https://... or ./starship_no_limits_bible.html" />
           <label>Ring Type</label>
@@ -345,7 +346,7 @@ window.addEventListener("DOMContentLoaded", () => {
   "role": "CREATOR & ZINE RING NODE",
   "title": "RevolutionEcchs // Core Corps Page",
   "tagline": "Rings, not forks. Some become chainmail, some become Corps, and some stay in hobbit pockets. Make something. Make a copy. Make it yours.",
-  "rings": ["Invisible College", "Starship No Limits", "Bratpokalips", "Everyday Grimoire"],
+  "rings": ["Invisible College", "Star-Rig Drift", "Bratpokalips", "The Unbound Primer"],
   "posts": [
     {
       "title": "Why Rings Instead of Forks?",
@@ -354,7 +355,7 @@ window.addEventListener("DOMContentLoaded", () => {
       "body": "A fork splits a tree; a ring links independent homes together without surrendering ownership. Join a Creator Ring, an Exchange Ring, or a neighborhood raft-and carry your own JSON manifest wherever you go."
     },
     {
-      "title": "Starship No Limits - Issue #01 Zine Drop",
+      "title": "Star-Rig Drift - Issue #01 Zine Drop",
       "date": "2026-12-13",
       "tag": "PRESSROOM",
       "body": "Four-deck silver-titanium cross-section and Scene 04 ('Four Decks Before Drop') are archived in the Pressroom. Click the Workshop tab above to clone this page and launch your own ring node."
@@ -365,7 +366,7 @@ window.addEventListener("DOMContentLoaded", () => {
     { "author": "Doorthee", "time": "03:41", "text": "Swapped to Port-Negotiator head. Bandwidth nominal at 256 bytes." }
   ],
   "neighbors": [
-    { "name": "Starship No Limits Bible", "url": "./starship_no_limits_bible.html", "type": "Project Ring" },
+    { "name": "Star-Rig Drift Bible", "url": "./starship_no_limits_bible.html", "type": "Project Ring" },
     { "name": "Bratpokalips Arcade", "url": "./bratpokalips_arcade.html", "type": "Exchange Ring" },
     { "name": "Pressroom Sigil Maker", "url": "./revolution_ecchs_logo_generator.html", "type": "Creator Ring" }
   ]
@@ -568,7 +569,14 @@ window.addEventListener("DOMContentLoaded", () => {
   }).join("");
 })();
 </script>
+<script src="technye_ws_bus.js"></script>
+<script src="technye_shell.js"></script>
 </body>
 </html>
+
+
+
+
+
 
 

@@ -13,13 +13,14 @@
   .firewall{background:#18181b;border:1px dashed #f59e0b;border-radius:8px;padding:14px;font-size:13px;}
   a.btn{display:inline-block;background:#ef4444;color:#fff;padding:6px 12px;border-radius:5px;text-decoration:none;font-weight:700;font-size:12px;margin:6px 6px 0 0;}
 </style>
+<link rel="stylesheet" href="technye_skins.css">
 </head>
 <body>
 <nav style="background:#0d1017;border:1px solid #334155;border-radius:6px;padding:8px 12px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;font-family:Consolas,monospace;font-size:11px;">
   <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
     <span style="color:#94a3b8;font-weight:800;">TECHNYE RING:</span>
-    <a href="index.html" style="background:#1e293b;color:#f8fafc;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #475569;">CENTRAL RAFT</a>
-    <a href="grimoire_desk.html" style="background:#14532d;color:#bbf7d0;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #22c55e;">EVERYDAY GRIMOIRE &amp; MAGICKS</a>
+    <a href="index.html" style="background:#1e293b;color:#f8fafc;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #475569;">ORRERY OF WORLDS</a>
+    <a href="grimoire_desk.html" style="background:#14532d;color:#bbf7d0;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #22c55e;">THE UNBOUND PRIMER &amp; MAGICKS</a>
     <a href="genre_almanac.html" style="background:#3b0764;color:#e9d5ff;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #a855f7;">GENRE &amp; FANDOM ALMANAC</a>
     <a href="ecch_lore_base.html" style="background:#7f1d1d;color:#fecaca;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #ef4444;">REVOLUTIONECCHS LORE</a>
     <a href="minecraft_pack_shelf.html" style="background:#1e3a8a;color:#bfdbfe;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #3b82f6;">MINECRAFT PACK SHELF</a>
@@ -42,7 +43,7 @@
   <strong style="color:#fde047;">SECTION 7 ERRATA FIREWALL (PROVENANCE RULE):</strong> Real historical anchors (1903 Wardenclyffe, Alexander Graham Bell Visible Speech, 1993 VGL) are locked in documented history; speculative fiction (<em>Reckless Youth</em>, <em>INTRAQUIESCENCE</em>, <em>SHADE</em>, and Silurian margin notes) remains strictly labeled as creative canon.
   <div style="margin-top:8px;">
     <a class="btn" href="tarot.html">OPEN 78-CARD TAROT BIBLE</a>
-    <a class="btn" href="starship_no_limits_bible.html">STARSHIP NO LIMITS ZINE</a>
+    <a class="btn" href="starship_no_limits_bible.html">STAR-RIG DRIFT ZINE</a>
     <a class="btn" href="first_society_character_creator.html">FIRST SOCIETY CHARACTER CREATOR</a>
   </div>
 </div>
@@ -53,7 +54,6 @@
   </div>
   <div id="loreGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;font-size:12.5px;">Loading lorebook JSONs...</div>
 </div>
-<script src="technye_nav.js"></script>
 <script>
 (async function(){
   const grid = document.getElementById("loreGrid");
@@ -90,5 +90,12 @@
   filterInput.addEventListener("input", e => render(e.target.value));
 })();
 </script>
+<script src="technye_ws_bus.js"></script>
+<script src="grimoire_plate_hydrator.js"></script>
+<script src="technye_shell.js"></script>
 </body></html>
+
+
+
+
 

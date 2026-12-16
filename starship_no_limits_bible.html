@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STARSHIP NO LIMITS // ISSUE #0 ZINE & CREW DOSSIER</title>
+  <title>STAR-RIG DRIFT // ISSUE #0 ZINE & CREW DOSSIER</title>
   <style>
     :root {
       --dust: #EAE2D3; --rust: #A84A28; --silver: #9BB0C1; --blood: #9E1B24;
@@ -128,13 +128,14 @@ window.addEventListener("DOMContentLoaded", () => {
   });
 });
 </script>
+<link rel="stylesheet" href="technye_skins.css">
 </head>
 <body>
   <div class="container">
     <header>
       <div>
         <span class="masthead-tag">THE INVISIBLE COLLEGE // EVERYDAY GRIMOIRE ARCHIVE — ISSUE #0</span>
-        <h1>Starship No Limits // Production &amp; Crew Zine</h1>
+        <h1>Star-Rig Drift // Production &amp; Crew Zine</h1>
         <div class="subhead">Project Technye • Sheetstain Multimedia • RevolutionEcchs: Bratpokalips</div>
       </div>
       <div style="text-align:right; font-size:0.82rem;">
@@ -197,7 +198,7 @@ window.addEventListener("DOMContentLoaded", () => {
       { id: "PLATE 02", title: "Sleep-Net & Medbay Lab", zone: "Deck 02 • Midship Port", fileBase: "Plate_02_Medbay_Lab", spec: "Houses the translucent bio-gel neural cradle where Doc West and Doorthee run background camera-bot logs into Georges's wiped mind, flanked by two recharging spherical camera-bots.", heyoka: "\"You cannot download a soul out of a security camera, no matter how pretty the blue jelly looks! Memory is the scar tissue left over where the joke landed.\"" },
       { id: "PLATE 03", title: "3-View Corvette Blueprint", zone: "Exterior Orthographic CAD", fileBase: "Plate_03_Ship_Blueprint_FINAL", spec: "42-meter privateer corvette turnaround (Top, Side Profile, 3/4 Isometric) cobbled from nine alien technologies: twin outrigger Altrusian warp nacelles, dorsal dropship bay, four gimbaled ventral nozzles, and crimson privateer livery.", heyoka: "\"Nine different species argued over these blueprints, and not one asked permission from the FedConFed! She isn't a warship—she's a grammatical error flying at warp speed.\"" },
       { id: "PLATE 04", title: "Mech & Cryo Cargo Hangar", zone: "Deck 01 • Aft Core Airlock", fileBase: "Plate_04_Mech_Hangar_FINAL", spec: "Primary boarding bay and forcefield airlock. Port gantries lock down two Paiute-built bipedal combat mechs with external rocker-table pilot rigs, facing frosted FedConFed cryogenic stasis pods.", heyoka: "\"They put sleeping kids in freezer boxes and labeled the manifest 'munitions.' Kick open the latches and let the Paiute mechs stomp until the rivets rattle!\"" },
-      { id: "PLATE 05", title: "Deep-Space Hero Flight Shot", zone: "Exterior • Hyperspace Vector", fileBase: "Plate_05_Space_Flight_FINAL", spec: "Starship No Limits banking past a ringed gas giant at full Altrusian burn while Michelle's dorsal holographic broadcast antenna mast unfolds to bounce pirate info-tainment across hyperspace.", heyoka: "\"Do you know what makes tyrants itch worse than a plasma cannon? A pirate radio signal bouncing off seven hyperspace relays that they can't turn off!\"" },
+      { id: "PLATE 05", title: "Deep-Space Hero Flight Shot", zone: "Exterior • Hyperspace Vector", fileBase: "Plate_05_Space_Flight_FINAL", spec: "Star-Rig Drift banking past a ringed gas giant at full Altrusian burn while Michelle's dorsal holographic broadcast antenna mast unfolds to bounce pirate info-tainment across hyperspace.", heyoka: "\"Do you know what makes tyrants itch worse than a plasma cannon? A pirate radio signal bouncing off seven hyperspace relays that they can't turn off!\"" },
       { id: "PLATE 06", title: "Auxiliary Backup Bridge", zone: "Deck 02 • Midship Starboard", fileBase: "Plate_06_Backup_Bridge", spec: "EMP-hardened 100-year-old analog fallback helm packed with oxidized copper cabling, physical toggle switches, green-phosphor CRT radar scopes, duct-taped seams, and Mother May Eye's legacy brass housing.", heyoka: "\"Never throw away the ugly copper wires! When the fancy holographic glass goes dark, survival smells like warm solder, burnt coffee, and a brass camera lens that refuses to blink.\"" },
       { id: "PLATE 07", title: "Three Horned Elk's Lodge", zone: "Zone 1 • Frontier Port", fileBase: "Plate_07_Elk_Lodge_Bar", spec: "Rowdy frontier spaceport dive bar built from salvaged starship bulkheads and rough-hewn timber. Beneath a neon three-horned elk skull, Missy Beaudry pours electric-blue punch while the crew recruits Big Mek and Sarah.", heyoka: "\"Every proper revolution starts in a smoky wooden tavern under a three-horned elk skull—never in a senate chamber!\"" }
     ];
@@ -269,13 +270,13 @@ window.addEventListener("DOMContentLoaded", () => {
     }
     document.getElementById("bbsInput").addEventListener("input", e => { document.getElementById("charCount").textContent = `${e.target.value.length} / 256 chars`; });
     function exportArchive() {
-      const bundle = { project: "Starship No Limits // Issue #0", exportedAt: new Date().toISOString(), plates: PLATES, crew: CREW, logs: JSON.parse(localStorage.getItem("snl_bbs_logs") || "null") || DEFAULT_LOGS };
+      const bundle = { project: "Star-Rig Drift // Issue #0", exportedAt: new Date().toISOString(), plates: PLATES, crew: CREW, logs: JSON.parse(localStorage.getItem("snl_bbs_logs") || "null") || DEFAULT_LOGS };
       const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "starship_no_limits_bible_archive.json"; a.click();
     }
         const SCENES = [
       { id: "scene-01", num: "SCENE 01", title: "Dead Drop in the Slip-Stream", img: "starship_no_limits/starship_no_limits/Plate_00_Zine_Cover.jpg", panels: [
-        { head: "PANEL 1 — WIDE SPLASH (SILVER + BLOOD)", dir: "Starship No Limits drifts silent with Altrusian nacelles cold inside the icy shadow of a shattered mining buoy, silver-titanium armor scarred with oxide rust.", sfx: "[SFX: HULL CREAKING IN DEEP VACUUM — GROAN-TICK]", lines: ["TOUSSAINT (CAPTION): \"They call the outer rim empty because none of their FedConFed tollbooths reach out here. That's fine by us.\""] },
+        { head: "PANEL 1 — WIDE SPLASH (SILVER + BLOOD)", dir: "Star-Rig Drift drifts silent with Altrusian nacelles cold inside the icy shadow of a shattered mining buoy, silver-titanium armor scarred with oxide rust.", sfx: "[SFX: HULL CREAKING IN DEEP VACUUM — GROAN-TICK]", lines: ["TOUSSAINT (CAPTION): \"They call the outer rim empty because none of their FedConFed tollbooths reach out here. That's fine by us.\""] },
         { head: "PANEL 2 — DECK 03 FORWARD BRIDGE", dir: "Bathed in crimson instrument glow, Toussaint leans into the zero-G gimbal ring while Michelle WhiteSun verifies an encrypted data-brick on the Nest/NervCenter console.", lines: ["MICHELLE: \"Dead-drop buoy is wiped, Toussaint. The FedConFed port ledger is inside our buffer—triple-encrypted with corporate black-ICE.\"", "TOUSSAINT: \"Hold steady in this rock shadow until Georges and Doc West crack the outer shell.\""] },
         { head: "PANEL 3 — DECK 02 SLEEP-NET & MEDBAY LAB", dir: "Doc West adjusts his multi-lens ocular loupe over the translucent blue bio-gel neural cradle while Doorthee monitors the spherical camera-bot logs.", sfx: "[SFX: DATA BUFFER CRACKLING LIKE STATIC — KZZZT-POP]", lines: ["DOC WEST: \"Tell Georges to wear his neural dampener before he jacks into that ledger.\"", "DOORTHE: \"Warning logged, Doctor. Probability of Georges ignoring safety protocols: ninety-eight point four percent.\""] }
       ]},
@@ -297,7 +298,7 @@ window.addEventListener("DOMContentLoaded", () => {
         { head: "PANEL 2 — HARBOR CLERK PODIUM", dir: "Doorthee steps forward while Sarah slides an ink-warm copy of 9th Wonders! #04 across the harbor clerk's desk.", lines: ["DOORTHE: \"Our manifest lists four hundred pounds of non-proprietary agricultural manuals.\"", "SARAH: \"Page seven shows how to bypass the water-meter throttling firmware on your dock pumps. Keep the issue—free of charge.\""] }
       ]},
       { id: "scene-06", num: "SCENE 06", title: "The Tollbooth Scan", img: "Char_08b_doc_west_doorthee_apothecary.jpeg", panels: [
-        { head: "PANEL 1 — HIGH ORBIT AMBUSH", dir: "FedConFed Customs Cutter Audit-Seven paints Starship No Limits with a deep-cargo bioscanner.", sfx: "[SFX: LOW SUB-BASS RADAR SWEEP — THRUM-THUMP]", lines: ["MICHELLE: \"Customs cutter Audit-Seven just painted our hull with a deep-cargo transponder.\"", "TOUSSAINT: \"We're data privateers—we hide in plain sight.\""] },
+        { head: "PANEL 1 — HIGH ORBIT AMBUSH", dir: "FedConFed Customs Cutter Audit-Seven paints Star-Rig Drift with a deep-cargo bioscanner.", sfx: "[SFX: LOW SUB-BASS RADAR SWEEP — THRUM-THUMP]", lines: ["MICHELLE: \"Customs cutter Audit-Seven just painted our hull with a deep-cargo transponder.\"", "TOUSSAINT: \"We're data privateers—we hide in plain sight.\""] },
         { head: "PANEL 2 — APOTHECARY BIO-HARMONIC SPOOF", dir: "Doc West cradles the stasis cylinder holding his translucent blue-silver axolotl while Sarah patches her risograph drum into the dorsal broadcast mast.", sfx: "[SFX: GLASS STASIS HUM & CARRIER WAVE LOCK]", lines: ["DOC WEST: \"Customs bioscanner will flag the cryo pods in twelve seconds unless we give 'em a louder bio-harmonic.\"", "SARAH: \"Pipe my risograph carrier wave straight through Doc's specimen harmonic and out the dorsal mast!\""] },
         { head: "PANEL 3 — CLEARANCE VERIFIED", dir: "The Customs Officer blinks at a flooded telemetry readout scrolling mango-grafting diagrams and waves them past.", lines: ["CUSTOMS OFFICER: \"Clearance verified, freighter No Limits. Enjoy your... turnip manuals and aquarium moss.\"", "TOUSSAINT: \"Equivalent exchange, officer. Punch it.\""] }
       ]},
@@ -310,12 +311,12 @@ window.addEventListener("DOMContentLoaded", () => {
         { head: "PANEL 2 — LODGE BOOTH RECON", dir: "Doc West bandages a miner's sprained wrist while Georges logs unmapped canyon coordinates from elder asteroid pilots.", lines: ["ELDER PILOT: \"Take the unmapped cinder-rift—corporate dreadnoughts are too wide to follow you through.\"", "GEORGES: \"Got every coordinate logged! Michelle's going to love this shortcut.\""] }
       ]},
       { id: "scene-09", num: "SCENE 09", title: "The Cinder-Rift Run", img: "Bonus_Missy_In_Flight.jpg", panels: [
-        { head: "PANEL 1 — ZERO-G RAZOR THREAD", dir: "Crimson collision strobes flash as Toussaint and Missy bank Starship No Limits ninety degrees on edge through spinning basalt asteroids.", sfx: "[SFX: VENTRAL NOZZLE BURSTS & GRAVEL HULL SCRAPE — KRRSHHH!]", lines: ["MISSY: \"Clearance on port nacelle is four meters—Big Mek, keep those outriggers balanced!\"", "MICHELLE: \"Blockade perimeter cleared! Corporate interceptors just lost lock in the iron dust.\""] },
+        { head: "PANEL 1 — ZERO-G RAZOR THREAD", dir: "Crimson collision strobes flash as Toussaint and Missy bank Star-Rig Drift ninety degrees on edge through spinning basalt asteroids.", sfx: "[SFX: VENTRAL NOZZLE BURSTS & GRAVEL HULL SCRAPE — KRRSHHH!]", lines: ["MISSY: \"Clearance on port nacelle is four meters—Big Mek, keep those outriggers balanced!\"", "MICHELLE: \"Blockade perimeter cleared! Corporate interceptors just lost lock in the iron dust.\""] },
         { head: "PANEL 2 — AFT ENGINEERING", dir: "Sparks cascade across the oxide-rust engine bay as Big Mek braces the main stabilizer bar.", lines: ["BIG MEK: \"Nine alien bulkheads held together with zero weld cracks!\""] }
       ]},
       { id: "scene-10", num: "SCENE 10", title: "Potlatch on the Rim (Issue #01 Finale)", img: "starship_no_limits/starship_no_limits/Plate_00_Zine_Cover.jpg", panels: [
         { head: "PANEL 1 — SHIPBOARD POTLATCH", dir: "All crew members, Mother May Eye, and the rescued stasis kids share sliced mangoes and fresh copies of 9th Wonders! #05.", lines: ["MOTHER MAY EYE: \"Ledger opened, water pumps running at the Lodge, and every belly full. That's how a potlatch balances the books.\"", "DOC WEST: \"Even my little axolotl agrees—pulse rate's back to a steady forty beats a minute.\""] },
-        { head: "PANEL 2 — WIDE OUTRO SPLASH", dir: "Starship No Limits arcs toward a sunlit binary star on the outer rim, leaving a silver-and-crimson ion trail.", lines: ["TOUSSAINT (CAPTION): \"Let the corporations hoard their tollbooths. Out here, there are no limits. — END OF ISSUE #01.\""] }
+        { head: "PANEL 2 — WIDE OUTRO SPLASH", dir: "Star-Rig Drift arcs toward a sunlit binary star on the outer rim, leaving a silver-and-crimson ion trail.", lines: ["TOUSSAINT (CAPTION): \"Let the corporations hoard their tollbooths. Out here, there are no limits. — END OF ISSUE #01.\""] }
       ]}
     ];
 
@@ -350,8 +351,15 @@ window.addEventListener("DOMContentLoaded", () => {
     renderPlates(); renderCrew(); loadLogs(); renderScript();
   </script>
 <script src="/assets/technye_global_nav.js" defer></script>
+<script src="technye_ws_bus.js"></script>
+<script src="technye_shell.js"></script>
 </body>
 </html>
+
+
+
+
+
 
 
 

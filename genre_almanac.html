@@ -1,84 +1,609 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fifth Estate Genre &amp; Fandom Almanac // Invisible College</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STOCHASTIC ALMANAC &amp; DIVINATION ENGINE // REVOLUTIONECCHS</title>
 <style>
-  body{background:#140f1d;color:#f3e8ff;font-family:Georgia,serif;max-width:1050px;margin:0 auto;padding:18px;line-height:1.6;}
-  .hdr{background:#1f1630;border:2px solid #a855f7;border-radius:8px;padding:18px;margin-bottom:16px;}
-  .hdr h1{margin:0;font-family:Consolas,monospace;font-size:20px;color:#d8b4fe;}
-  .hdr p{margin:4px 0 0;font-family:Consolas,monospace;font-size:12px;color:#c084fc;}
-  .post{background:#1f1630;border:1px solid #3b285c;border-radius:8px;padding:16px;margin-bottom:14px;}
-  .post h2{margin:0 0 6px;font-size:18px;color:#fde047;font-family:system-ui,sans-serif;}
-  .meta{font-family:Consolas,monospace;font-size:11px;color:#a78bfa;margin-bottom:8px;}
-  table{width:100%;border-collapse:collapse;font-family:Consolas,monospace;font-size:12px;margin-top:10px;}
-  th,td{border:1px solid #3b285c;padding:7px;text-align:left;} th{background:#2d1f47;color:#fde047;}
+  :root {
+    --bg: #06080c;
+    --panel: #0d131c;
+    --card: #090e15;
+    --border: #263346;
+    --cyan: #00f5d4;
+    --green: #4ade80;
+    --yellow: #facc15;
+    --magenta: #ff2a85;
+    --dust: #eae2d3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: #e2e8f0;
+    font-family: 'Consolas', 'Courier New', monospace;
+  }
+  .wrap {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 1.25rem 1rem 3.5rem 1rem;
+  }
+
+  /* CIV VI POOR RICHARD EPIGRAPH BANNER */
+  .civ-epigraph {
+    background: linear-gradient(135deg, #161209 0%, #0b0f17 100%);
+    border: 2px solid var(--yellow);
+    padding: 1.35rem 1.5rem;
+    margin-bottom: 1.15rem;
+    position: relative;
+  }
+  .civ-kicker {
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    color: var(--cyan);
+    margin-bottom: 0.45rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .civ-quote {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.12rem, 2.3vw, 1.48rem);
+    font-style: italic;
+    color: var(--dust);
+    line-height: 1.5;
+    margin: 0 0 0.5rem 0;
+  }
+  .civ-cite {
+    font-size: 0.82rem;
+    color: var(--yellow);
+    font-weight: bold;
+  }
+
+  /* LIVE ASTRONOMICAL & TZOLKIN STRIP */
+  .astro-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1.15rem;
+  }
+  @media (max-width: 900px) { .astro-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 540px) { .astro-grid { grid-template-columns: 1fr; } }
+
+  .astro-tile {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 0.9rem;
+  }
+  .astro-label { font-size: 0.7rem; color: var(--cyan); letter-spacing: 1px; margin-bottom: 0.3rem; }
+  .astro-val { font-size: 1.05rem; font-weight: bold; color: var(--yellow); margin-bottom: 0.25rem; }
+  .astro-sub { font-size: 0.78rem; color: #cbd5e1; line-height: 1.4; }
+
+  /* 6-ENGINE DIVINATION & ALMANAC WORKSPACE */
+  .oracle-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+  @media (max-width: 880px) { .oracle-grid { grid-template-columns: 1fr; } }
+
+  .oracle-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .oracle-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 1px solid #1e293b;
+    padding-bottom: 0.55rem;
+    margin-bottom: 0.75rem;
+  }
+  .oracle-title { color: var(--green); font-weight: bold; font-size: 0.95rem; }
+  .btn {
+    background: var(--yellow);
+    color: #06080c;
+    border: none;
+    padding: 0.45rem 0.75rem;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 0.74rem;
+    cursor: pointer;
+  }
+  .btn-cyan { background: var(--cyan); color: #06080c; }
+  .btn-ghost { background: #090e15; border: 1px solid var(--cyan); color: var(--cyan); }
+  .oracle-out {
+    background: var(--card);
+    border: 1px dashed #334155;
+    padding: 0.85rem;
+    font-size: 0.84rem;
+    line-height: 1.58;
+    min-height: 145px;
+    color: #e2e8f0;
+  }
+  .hex-glyph {
+    font-size: 2.4rem;
+    line-height: 1;
+    color: var(--yellow);
+    float: left;
+    margin-right: 0.85rem;
+  }
+  .star-canvas-wrap {
+    text-align: center;
+    background: #04060a;
+    border: 1px solid #1e293b;
+    padding: 0.5rem;
+    margin-bottom: 0.65rem;
+  }
 </style>
+<link rel="stylesheet" href="technye_skins.css">
 </head>
 <body>
-<nav style="background:#0d1017;border:1px solid #334155;border-radius:6px;padding:8px 12px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;font-family:Consolas,monospace;font-size:11px;">
-  <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-    <span style="color:#94a3b8;font-weight:800;">TECHNYE RING:</span>
-    <a href="index.html" style="background:#1e293b;color:#f8fafc;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #475569;">CENTRAL RAFT</a>
-    <a href="grimoire_desk.html" style="background:#14532d;color:#bbf7d0;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #22c55e;">EVERYDAY GRIMOIRE &amp; MAGICKS</a>
-    <a href="genre_almanac.html" style="background:#3b0764;color:#e9d5ff;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #a855f7;">GENRE &amp; FANDOM ALMANAC</a>
-    <a href="ecch_lore_base.html" style="background:#7f1d1d;color:#fecaca;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #ef4444;">REVOLUTIONECCHS LORE</a>
-    <a href="minecraft_pack_shelf.html" style="background:#1e3a8a;color:#bfdbfe;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #3b82f6;">MINECRAFT PACK SHELF</a>
-    <a href="sheetstain_multimedia.html" style="background:#78350f;color:#fde68a;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #f59e0b;">SHEETSTAIN MULTIMEDIA</a>
-    <a href="tarot.html" style="background:#312e81;color:#c7d2fe;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #818cf8;">78-CARD TAROT</a>
-  </div>
-  <span style="color:#64748b;">BOUNDARY: INTEGRATION &ne; OWNERSHIP</span>
-</nav>
-<div class="hdr">
-  <h1>THE FIFTH ESTATE GENRE &amp; FANDOM ALMANAC</h1>
-  <p>&ldquo;Write like you&rsquo;re running out of time and pay attention to almanacs.&rdquo; &bull; Chronological Dispatches &amp; Public Domain Index</p>
+
+<div class="wrap">
+  <!-- CIV VI POOR RICHARD'S ALMANACK EPIGRAPH -->
+  <section class="civ-epigraph">
+    <div class="civ-kicker">
+      <span>POOR RICHARD'S ALMANACK // STOCHASTIC EPIGRAPH ENGINE</span>
+      <div style="display:flex;gap:0.45rem;">
+        <button class="btn btn-ghost" type="button" onclick="speakEpigraph()">READ QUOTE ALOUD</button>
+        <button class="btn" type="button" onclick="nextEpigraph()">NEW CIV VI QUOTE</button>
+      </div>
+    </div>
+    <blockquote class="civ-quote" id="civQuote"></blockquote>
+    <div class="civ-cite" id="civCite"></div>
+  </section>
+
+  <!-- LIVE TZOLKIN, 13-SIGN AGRARIAN HOROSCOPE, LUNAR & DAILY FIELD ADVICE -->
+  <section class="astro-grid">
+    <div class="astro-tile">
+      <div class="astro-label">MAYAN TZOLK'IN COUNT</div>
+      <div class="astro-val" id="tzolkinVal">--</div>
+      <div class="astro-sub" id="tzolkinSub">260-day Sacred Round alignment</div>
+    </div>
+    <div class="astro-tile">
+      <div class="astro-label">13-SIGN AGRARIAN HOUSE</div>
+      <div class="astro-val" id="zodiacVal">--</div>
+      <div class="astro-sub" id="zodiacSub">True sidereal seasonal station</div>
+    </div>
+    <div class="astro-tile">
+      <div class="astro-label">LUNAR &amp; TIDAL PHASE</div>
+      <div class="astro-val" id="moonVal">--</div>
+      <div class="astro-sub" id="moonSub">Planting &amp; catchment window</div>
+    </div>
+    <div class="astro-tile">
+      <div class="astro-label">DAILY FIELD ADVICE</div>
+      <div class="astro-val" id="adviceTitle">--</div>
+      <div class="astro-sub" id="adviceBody">--</div>
+    </div>
+  </section>
+
+  <!-- 4 INTERACTIVE STOCHASTIC ENGINES -->
+  <section class="oracle-grid">
+    <!-- 1. I CHING 64-HEXAGRAM BINARY CASTER -->
+    <div class="oracle-box">
+      <div class="oracle-head">
+        <span class="oracle-title">01 // I CHING 64-HEXAGRAM BINARY CASTER</span>
+        <button class="btn btn-cyan" type="button" onclick="castIChing()">CAST 6 LINES</button>
+      </div>
+      <div class="oracle-out" id="ichingOut"></div>
+    </div>
+
+    <!-- 2. 78-CARD BRATPOKALIPS TAROT DRAW -->
+    <div class="oracle-box">
+      <div class="oracle-head">
+        <span class="oracle-title">02 // BRATPOKALIPS 78-CARD TAROT ORACLE</span>
+        <div style="display:flex;gap:0.4rem;">
+          <button class="btn" type="button" onclick="drawTarot(1)">1-CARD</button>
+          <button class="btn btn-ghost" type="button" onclick="drawTarot(3)">3-CARD SPREAD</button>
+        </div>
+      </div>
+      <div class="oracle-out" id="tarotOut"></div>
+    </div>
+
+    <!-- 3. STICHOMANCY (ANANSI PITH BIBLIOMANCY) -->
+    <div class="oracle-box">
+      <div class="oracle-head">
+        <span class="oracle-title">03 // STICHOMANCY (ANANSI PITH CORPUS ORACLE)</span>
+        <button class="btn btn-cyan" type="button" onclick="castStichomancy()">OPEN RANDOM PASSAGE</button>
+      </div>
+      <div class="oracle-out" id="stichoOut"></div>
+    </div>
+
+    <!-- 4. STAR CHART & 13-SIGN HOROSCOPE WHEEL -->
+    <div class="oracle-box">
+      <div class="oracle-head">
+        <span class="oracle-title">04 // SIDEREAL STAR CHART &amp; HOROSCOPE</span>
+        <button class="btn btn-ghost" type="button" onclick="drawStarChart()">REFRESH SKY</button>
+      </div>
+      <div class="star-canvas-wrap">
+        <canvas id="starCanvas" width="460" height="175" style="max-width:100%;height:auto;"></canvas>
+      </div>
+      <div class="oracle-out" id="horoscopeOut" style="min-height:85px;"></div>
+    </div>
+  </section>
 </div>
-<div class="post">
-  <div class="meta">DISPATCH #003 &bull; 2026-12-15 &bull; TAGS: APA-L, ZINES, SECRET ORIGINS OF FANDOM</div>
-  <h2>Secret Origins of Fandom &amp; Genre in America</h2>
-  <p>Before corporate algorithms flattened fan culture into engagement metrics, grassroots science fiction and underground zine circuits operated through amateur press associations (APA-L), mimeographed letterzines, and local convention hallways. This almanac preserves bibliographic records, convention histories (Westercon, LosCon, WSFS), and pre-1931 public-domain source texts without unauthorized redistribution of copyrighted scans.</p>
-</div>
-<div class="post">
-  <div class="meta">CORPUS REGISTRY &bull; U.S. PUBLIC DOMAIN CUTOFF: PRE-1931 WORKS</div>
-  <h2>Verified Public-Domain Ingestion Shelf (Offline TTS &amp; Study Ready)</h2>
-  <table>
-    <tr><th>Author / Lineage</th><th>Verified Pre-1931 Works</th><th>Clean Repository Endpoints</th></tr>
-    <tr><td>L. Frank Baum &amp; R. P. Thompson</td><td>23 Oz novels (1900&ndash;1929)</td><td>Project Gutenberg, Standard Ebooks</td></tr>
-    <tr><td>Charles Fort</td><td>Book of the Damned (1919), New Lands (1923)</td><td>Sacred-Texts, Wikisource, Gutenberg</td></tr>
-    <tr><td>Robert W. Chambers &amp; A. Bierce</td><td>The King in Yellow (1895), Carcosa (1886)</td><td>Standard Ebooks, Gutenberg #8492</td></tr>
-    <tr><td>Mary Shelley &amp; Jane Loudon</td><td>Frankenstein (1818/1831), The Mummy! (1827)</td><td>Standard Ebooks, Gutenberg #27042</td></tr>
-    <tr><td>H. P. Lovecraft</td><td>Pre-1931 tales (Dagon, Call of Cthulhu, Dunwich)</td><td>Wikisource, Gutenberg Australia</td></tr>
-  </table>
-</div>
-<div id="hydratedDispatches" class="post">
-  <div class="meta">CHRONOLOGICAL FEED &bull; HYDRATED FROM JSON ARCHIVE</div>
-  <h2>Live Dispatches &amp; Fandom Index Notes</h2>
-  <div id="dispatchStream" style="font-family:system-ui,sans-serif;font-size:13px;">Loading chronological dispatches...</div>
-</div>
-<script src="technye_nav.js"></script>
+
 <script>
-(async function(){
-  const box = document.getElementById("dispatchStream");
-  let posts = [];
-  for (const file of ["revolutionecchs-posts.json", "sheetstain_feed_archive.json"]) {
-    try {
-      const r = await fetch(file);
-      if(!r.ok) continue;
-      const d = await r.json();
-      const arr = Array.isArray(d) ? d : (d.posts || d.items || d.feed || []);
-      arr.forEach(p => posts.push({
-        title: p.title || p.handle || p.author || "Dispatch",
-        date: p.date || p.timestamp || p.created_at || "Chronological Entry",
-        text: p.text || p.content || p.body || p.summary || ""
-      }));
-    } catch(e){}
+  // =========================================================================
+  // 1. CIV VI-STYLE POOR RICHARD'S ALMANACK EPIGRAPHS
+  // =========================================================================
+  const POOR_RICHARD_QUOTES = [
+    { q: "If you would know the value of money, go and try to borrow some; for he that goes a-borrowing goes a-sorrowing.", y: "1758 — Way to Wealth" },
+    { q: "Three may keep a secret, if two of them are dead.", y: "1735 — Poor Richard's Almanack" },
+    { q: "When the well's dry, we know the worth of water.", y: "1746 — Poor Richard's Almanack" },
+    { q: "Hunger never saw bad bread.", y: "1733 — Poor Richard's Almanack" },
+    { q: "An investment in knowledge always pays the best interest.", y: "1750 — Poor Richard's Almanack" },
+    { q: "Glass, China, and Reputation are easily crack'd, and never well mended.", y: "1750 — Poor Richard's Almanack" },
+    { q: "Well done is better than well said.", y: "1737 — Poor Richard's Almanack" },
+    { q: "Energy and persistence conquer all things.", y: "1752 — Poor Richard's Almanack" },
+    { q: "He that lies down with Dogs, shall rise up with Fleas.", y: "1733 — Poor Richard's Almanack" },
+    { q: "Lost time is never found again.", y: "1748 — Poor Richard's Almanack" },
+    { q: "By failing to prepare, you are preparing to fail.", y: "1749 — Poor Richard's Almanack" },
+    { q: "Genius without education is like silver in the mine.", y: "1750 — Poor Richard's Almanack" },
+    { q: "Keep thy shop, and thy shop will keep thee.", y: "1735 — Poor Richard's Almanack" },
+    { q: "A small leak will sink a great ship.", y: "1744 — Poor Richard's Almanack" },
+    { q: "Fish and visitors stink in three days.", y: "1736 — Poor Richard's Almanack" },
+    { q: "Diligence is the mother of good luck.", y: "1736 — Poor Richard's Almanack" }
+  ];
+
+  let currentEpigraphIdx = Math.floor(Math.random() * POOR_RICHARD_QUOTES.length);
+
+  function renderEpigraph() {
+    const item = POOR_RICHARD_QUOTES[currentEpigraphIdx];
+    document.getElementById("civQuote").textContent = `"${item.q}"`;
+    document.getElementById("civCite").textContent = `— BENJAMIN FRANKLIN, POOR RICHARD'S ALMANACK (${item.y})`;
   }
-  box.innerHTML = posts.length ? posts.slice(0, 12).map(p => `
-    <div style="border-top:1px dashed #3b285c;padding:10px 0;">
-      <div style="font-family:Consolas,monospace;font-size:11px;color:#c084fc;">${p.date} &bull; ${p.title}</div>
-      <p style="margin:4px 0 0;color:#f3e8ff;">${p.text}</p>
-    </div>`).join("") : "<p>No external JSON dispatches loaded yet.</p>";
-})();
+
+  function nextEpigraph() {
+    currentEpigraphIdx = (currentEpigraphIdx + 1) % POOR_RICHARD_QUOTES.length;
+    renderEpigraph();
+  }
+
+  function speakEpigraph() {
+    const item = POOR_RICHARD_QUOTES[currentEpigraphIdx];
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(`${item.q} — Poor Richard's Almanack, ${item.y}`));
+    }
+  }
+
+  // =========================================================================
+  // 2. LIVE TZOLK'IN, 13-SIGN AGRARIAN ZODIAC, MOON PHASE & DAILY ADVICE
+  // =========================================================================
+  const TZOLKIN_SIGNS = [
+    "Imix (Crocodile / Primordial Waters)", "Ik' (Wind / Breath & Signal)", "Ak'b'al (Night / Hearth Sanctuary)",
+    "K'an (Seed / Sprouting Abundance)", "Chikchan (Serpent / Life Force)", "Kimi (Transformer / Compost & Renewal)",
+    "Manik' (Deer / Handcraft & Tools)", "Lamat (Star / Harmonic Beacon)", "Muluk (Water / Rain Catchment)",
+    "Ok (Dog / Loyal Companion)", "Chuwen (Monkey / Weaver & Trickster)", "Eb' (Road / Pilgrim Path)",
+    "B'en (Reed / Pillar of Home)", "Ix (Jaguar / Earth Wisdom)", "Men (Eagle / High Vision)",
+    "K'ib' (Owl / Ancestral Memory)", "Kab'an (Earth / Tectonic Pulse)", "Etz'nab' (Flint / Razor Truth)",
+    "Kawak (Storm / Cleansing Thunder)", "Ajaw (Sun / Sovereign Light)"
+  ];
+
+  const THIRTEEN_HOUSES = [
+    { name: "Ophiuchus (Serpent Bearer)", range: "Nov 30 – Dec 17", note: "Root-cellar audit, seed saving, and deep archival repair." },
+    { name: "Sagittarius (Archer)", range: "Dec 18 – Jan 18", note: "Long-range trajectory planning and winter solstice lamp-keeping." },
+    { name: "Capricornus (Sea-Goat)", range: "Jan 19 – Feb 15", note: "Structural reinforcement, tool sharpening, and ledger balancing." },
+    { name: "Aquarius (Water Bearer)", range: "Feb 16 – Mar 11", note: "Cistern flushing, filter media check, and mesh relay testing." },
+    { name: "Pisces (Fishes)", range: "Mar 12 – Apr 18", note: "Cold-frame germination and spring runoff routing." },
+    { name: "Aries (Ram)", range: "Apr 19 – May 13", note: "Breaking ground, direct action, and solar array angle tilt." },
+    { name: "Taurus (Bull)", range: "May 14 – Jun 19", note: "Mulching beds, battery bank equalization, and steady craft." },
+    { name: "Gemini (Twins)", range: "Jun 20 – Jul 20", note: "Cross-pollination, zine printing, and neighborly exchange." },
+    { name: "Cancer (Crab)", range: "Jul 21 – Aug 09", note: "Shade-cloth rigging, water conservation, and shelter cooling." },
+    { name: "Leo (Lion)", range: "Aug 10 – Sep 15", note: "Peak solar harvest, drying herbs, and community gathering." },
+    { name: "Virgo (Maiden)", range: "Sep 16 – Oct 30", note: "Threshing, canning, #2 HDPE sorting, and inventory." },
+    { name: "Libra (Scales)", range: "Oct 31 – Nov 22", note: "Equitable trade, contract review, and weatherproofing." },
+    { name: "Scorpius (Scorpion)", range: "Nov 23 – Nov 29", note: "Compost turning, pruning deadwood, and deep focus." }
+  ];
+
+  const DAILY_TIPS = [
+    { t: "CHECK YOUR SEALS & GASKETS", b: "Inspect one P-trap slip nut, window weatherstrip, or gravity-filter spigot today before a small drip becomes a flood." },
+    { t: "TOP OFF YOUR RESERVE CELLS", b: "Cycle your portable power bank and emergency lantern batteries so every backup node sits above 80% charge." },
+    { t: "PUT IT IN WRITING", b: "Any verbal promise from a landlord, utility, or agency only counts once logged in a dated email or certified letter." },
+    { t: "FILTER & ROTATE WATER", b: "Flush sediment from your drinking-water vessel and refill reserve jugs with fresh filtered water." },
+    { t: "OFFLINE BACKUP PASS", b: "Copy your updated Grimoire shelf and working JSON files onto a physical USB flash drive today." }
+  ];
+
+  function computeAlmanacToday() {
+    const now = new Date();
+    // Anchor: Dec 21, 2012 = 4 Ajaw (tone index 3, sign index 19)
+    const anchor = Date.UTC(2012, 11, 21);
+    const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const diffDays = Math.floor((todayUtc - anchor) / 86400000);
+
+    const tone = (((3 + diffDays) % 13) + 13) % 13 + 1;
+    const signIdx = (((19 + diffDays) % 20) + 20) % 20;
+    document.getElementById("tzolkinVal").textContent = `${tone} ${TZOLKIN_SIGNS[signIdx].split(" ")[0].toUpperCase()}`;
+    document.getElementById("tzolkinSub").textContent = TZOLKIN_SIGNS[signIdx];
+
+    // 13-Sign Sidereal House approximation
+    const m = now.getMonth() + 1;
+    const d = now.getDate();
+    const md = m * 100 + d;
+    let house = THIRTEEN_HOUSES[0];
+    if (md >= 1218 || md <= 118) house = THIRTEEN_HOUSES[1];
+    else if (md <= 215) house = THIRTEEN_HOUSES[2];
+    else if (md <= 311) house = THIRTEEN_HOUSES[3];
+    else if (md <= 418) house = THIRTEEN_HOUSES[4];
+    else if (md <= 513) house = THIRTEEN_HOUSES[5];
+    else if (md <= 619) house = THIRTEEN_HOUSES[6];
+    else if (md <= 720) house = THIRTEEN_HOUSES[7];
+    else if (md <= 809) house = THIRTEEN_HOUSES[8];
+    else if (md <= 915) house = THIRTEEN_HOUSES[9];
+    else if (md <= 1030) house = THIRTEEN_HOUSES[10];
+    else if (md <= 1122) house = THIRTEEN_HOUSES[11];
+    else if (md <= 1129) house = THIRTEEN_HOUSES[12];
+
+    document.getElementById("zodiacVal").textContent = house.name.toUpperCase();
+    document.getElementById("zodiacSub").textContent = `${house.range} • ${house.note}`;
+    document.getElementById("horoscopeOut").innerHTML = `<strong>13-SIGN HOROSCOPE (${house.name.toUpperCase()}):</strong> ${house.note} Pair today's ${tone} ${TZOLKIN_SIGNS[signIdx].split(" ")[0]} energy with patient, tangible craft.`;
+
+    // Lunar synodic phase (29.53058867 days from Jan 6, 2000 New Moon)
+    const knownNew = Date.UTC(2000, 0, 6, 18, 14, 0);
+    const synodic = 29.53058867;
+    const age = (((now.getTime() - knownNew) / 86400000) % synodic + synodic) % synodic;
+    let phaseName = "NEW MOON";
+    let phaseTip = "Sow leafy greens, set intentions, and conserve battery reserves.";
+    if (age < 1.8) { phaseName = "NEW MOON"; }
+    else if (age < 7.4) { phaseName = "WAXING CRESCENT"; phaseTip = "Above-ground planting window; initiate new builds."; }
+    else if (age < 9.2) { phaseName = "FIRST QUARTER"; phaseTip = "High sap rise; graft, wire, and test circuits."; }
+    else if (age < 14.8) { phaseName = "WAXING GIBBOUS"; phaseTip = "Peak nutrient uptake; harvest fruiting crops."; }
+    else if (age < 16.6) { phaseName = "FULL MOON"; phaseTip = "Maximum illumination; harvest medicinal herbs and audit night visibility."; }
+    else if (age < 22.1) { phaseName = "WANING GIBBOUS"; phaseTip = "Root-crop planting, pruning, and composting."; }
+    else if (age < 23.9) { phaseName = "LAST QUARTER"; phaseTip = "Weeding, clearing deadwood, and closing open tickets."; }
+    else { phaseName = "WANING CRESCENT"; phaseTip = "Rest, mend tools, and distill notes before the dark moon."; }
+
+    document.getElementById("moonVal").textContent = `${phaseName} (DAY ${Math.floor(age)})`;
+    document.getElementById("moonSub").textContent = phaseTip;
+
+    const tip = DAILY_TIPS[Math.abs(diffDays) % DAILY_TIPS.length];
+    document.getElementById("adviceTitle").textContent = tip.t;
+    document.getElementById("adviceBody").textContent = tip.b;
+  }
+
+  // =========================================================================
+  // 3. I CHING 64-HEXAGRAM BINARY CASTER
+  // =========================================================================
+  const TRIGRAMS = [
+    { bits: "111", name: "Ch'ien (Heaven / Creative)" },
+    { bits: "011", name: "Tui (Lake / Joyous)" },
+    { bits: "101", name: "Li (Fire / Clinging)" },
+    { bits: "001", name: "Chen (Thunder / Arousing)" },
+    { bits: "110", name: "Sun (Wind / Gentle)" },
+    { bits: "010", name: "K'an (Water / Abysmal)" },
+    { bits: "100", name: "Ken (Mountain / Keeping Still)" },
+    { bits: "000", name: "K'un (Earth / Receptive)" }
+  ];
+
+  // King Wen lookup by bottom-to-top 6-bit string
+  const KING_WEN = {
+    "111111":[1,"THE CREATIVE","Pure yang initiative; act with clear principle and untiring persistence."],
+    "000000":[2,"THE RECEPTIVE","Yielding strength; support what is already growing rather than forcing."],
+    "100010":[3,"DIFFICULTY AT THE BEGINNING","Early chaos before order; organize helpers and secure foundations first."],
+    "010001":[4,"YOUTHFUL FOLLY","Seek primary sources and test assumptions patiently."],
+    "111010":[5,"WAITING (NOURISHMENT)","Prepare supplies calmly while clouds gather; timing is on your side."],
+    "010111":[6,"CONFLICT","Document every fact carefully; avoid reckless escalation halfway."],
+    "010000":[7,"THE ARMY","Disciplined organization and clear chain of responsibility bring order."],
+    "000010":[8,"HOLDING TOGETHER","Mutual aid and voluntary alliance around a shared center."],
+    "111011":[9,"THE TAMING POWER OF THE SMALL","Steady, modest adjustments succeed where brute force stalls."],
+    "110111":[10,"TREADING (CONDUCT)","Step carefully with composure even when walking behind a tiger."],
+    "111000":[11,"PEACE","Heaven and earth in dialogue; open communication and shared abundance."],
+    "000111":[12,"STANDSTILL","When institutions clog, withdraw into self-reliance and guard your inner spark."],
+    "101111":[13,"FELLOWSHIP","Community built on open principles rather than narrow gatekeeping."],
+    "111101":[14,"POSSESSION IN GREAT MEASURE","Stewardship of abundant light and resources for the common good."],
+    "001000":[15,"MODESTY","Leveling extremes; quiet competence outlasts loud boasting."],
+    "000100":[16,"ENTHUSIASM","Mobilize collective rhythm and momentum with clear preparation."],
+    "100110":[17,"FOLLOWING","Adapt cleanly to the true current of events without stubborn ego."],
+    "011001":[18,"WORK ON WHAT HAS BEEN SPOILED","Inspect inherited decay, repair broken wiring, and renew the foundation."],
+    "110000":[19,"APPROACH","Rising tide of opportunity; teach and build while the window is open."],
+    "000011":[20,"CONTEMPLATION","Step back to the high tower and inspect the whole pattern before acting."],
+    "100101":[21,"BITING THROUGH","Cut cleanly through an obstruction with decisive, transparent action."],
+    "101001":[22,"GRACE","Refining form and craft without mistaking ornament for substance."],
+    "000001":[23,"SPLITTING APART","Let obsolete structures shed naturally while protecting the living seed."],
+    "100000":[24,"RETURN (THE TURNING POINT)","One spark of light returns at the solstice; nurture the new cycle gently."],
+    "100111":[25,"INNOCENCE (THE UNEXPECTED)","Act without ulterior manipulation; stay grounded in immediate reality."],
+    "111001":[26,"THE TAMING POWER OF THE GREAT","Accumulate deep reserves of knowledge and energy before release."],
+    "100001":[27,"PROVIDING NOURISHMENT","Watch what you feed your mind, your body, and your community."],
+    "011110":[28,"PREPONDERANCE OF THE GREAT","The ridgepole is under heavy load; reinforce the center or relocate cleanly."],
+    "010010":[29,"THE ABYSMAL (WATER)","Flow through repeated hazards by keeping your sincerity and momentum unbroken."],
+    "101101":[30,"THE CLINGING (FIRE)","Clarity depends on what fuels the flame; tend your lamp carefully."],
+    "001110":[31,"INFLUENCE (WOOING)","Open receptivity draws genuine resonance without coercion."],
+    "011100":[32,"DURATION","Enduring rhythm; stay steady on your chosen course through changing weather."],
+    "001111":[33,"RETREAT","Strategic withdrawal preserves strength before an advancing tide."],
+    "111100":[34,"THE POWER OF THE GREAT","True strength stays aligned with justice rather than mere force."],
+    "000101":[35,"PROGRESS","The sun rises over the earth; clarity spreads naturally."],
+    "101000":[36,"DARKENING OF THE LIGHT","Shield your inner lantern when surrounded by hostility or noise."],
+    "101011":[37,"THE FAMILY (THE CLAN)","Order begins at the home hearth with clear words and steady care."],
+    "110101":[38,"OPPOSITION","When perspectives diverge, attend to small practical tasks first."],
+    "001010":[39,"OBSTRUCTION","Pause before a steep canyon, consult allies, and turn inward to refine tools."],
+    "010100":[40,"DELIVERANCE","Tension breaks like a spring thunderstorm; forgive, reset, and move swiftly."],
+    "110001":[41,"DECAY / DECREASE","Simplify excess clutter to strengthen essential roots."],
+    "100011":[42,"INCREASE","Pour surplus energy into projects that benefit the whole community."],
+    "111110":[43,"BREAK-THROUGH","Speak truth plainly and resolutely without resorting to blind rage."],
+    "011111":[44,"COMING TO MEET","Recognize a sudden, potent intrusion early and set clear boundaries."],
+    "000110":[45,"GATHERING TOGETHER","Convene the circle, pool resources, and prepare for unexpected demands."],
+    "011000":[46,"PUSHING UPWARD","Steady, step-by-step growth like timber rising from good soil."],
+    "010110":[47,"OPPRESSION (EXHAUSTION)","Words carry little weight in a drought; let quiet endurance prove your character."],
+    "011010":[48,"THE WELL","The town may move, but the well remains; keep the rope intact and the water clean."],
+    "101110":[49,"REVOLUTION (MOLTING)","Shed outworn forms only when the seasonal timing is unmistakably ripe."],
+    "011101":[50,"THE CAULDRON","Transform raw ingredients into shared nourishment through clean vessel craft."],
+    "100100":[51,"THE AROUSING (THUNDER)","Sudden shock clears stale air; keep hold of your ladle and composure."],
+    "001001":[52,"KEEPING STILL (MOUNTAIN)","Still the mind and spine until noise passes without pulling you off center."],
+    "001011":[53,"DEVELOPMENT (GRADUAL PROGRESS)","Wild geese advance step by step from shore to high plateau."],
+    "110100":[54,"THE MARRYING MAIDEN","Understand structural limits in an asymmetric arrangement and guard long-term integrity."],
+    "101100":[55,"ABUNDANCE","Peak noon brightness; act decisively while illumination is at full strength."],
+    "001101":[56,"THE WANDERER","Travel light, stay courteous, and keep your records and gear compact."],
+    "011011":[57,"THE GENTLE (WIND)","Persistent, subtle penetration achieves what frontal assault cannot."],
+    "110110":[58,"THE JOYOUS (LAKE)","Shared learning and open dialogue refresh everyone at the table."],
+    "010011":[59,"DISPERSION","Dissolve rigid walls and stagnant pools so life flows freely again."],
+    "110010":[60,"LIMITATION","Healthy boundaries and sustainable budgets prevent burnout."],
+    "110011":[61,"INNER TRUTH","Sincerity reaches across wide distances when empty ego steps aside."],
+    "001100":[62,"PREPONDERANCE OF THE SMALL","Fly low and attend to fine details rather than grandstanding."],
+    "101010":[63,"AFTER COMPLETION","Order is achieved, yet vigilance prevents slow unraveling at the edges."],
+    "010101":[64,"BEFORE COMPLETION","Almost across the river—keep your tail dry until the final step lands."]
+  };
+
+  function castIChing() {
+    let bits = "";
+    let linesDesc = [];
+    for (let i = 0; i < 6; i++) {
+      // 3-coin cast (sum 6, 7, 8, 9)
+      const c1 = Math.random() < 0.5 ? 2 : 3;
+      const c2 = Math.random() < 0.5 ? 2 : 3;
+      const c3 = Math.random() < 0.5 ? 2 : 3;
+      const sum = c1 + c2 + c3;
+      const isYang = (sum === 7 || sum === 9);
+      const isMoving = (sum === 6 || sum === 9);
+      bits += isYang ? "1" : "0";
+      linesDesc.push(`L${i+1}:${isYang ? "—" : "- -"}${isMoving ? "*" : ""}`);
+    }
+    const entry = KING_WEN[bits] || [1, "THE CREATIVE", "Act with clarity and persistence."];
+    const kwNum = entry[0];
+    // Unicode I Ching Hexagrams start at U+4DC0 in King Wen sequence!
+    const glyph = String.fromCodePoint(0x4DC0 + (kwNum - 1));
+    const lower = TRIGRAMS.find(t => t.bits === bits.slice(0, 3))?.name || "";
+    const upper = TRIGRAMS.find(t => t.bits === bits.slice(3, 6))?.name || "";
+
+    document.getElementById("ichingOut").innerHTML = `
+      <div class="hex-glyph">${glyph}</div>
+      <div>
+        <strong style="color:#facc15;">HEXAGRAM ${kwNum} // ${entry[1]}</strong><br>
+        <span style="font-size:0.75rem;color:#00f5d4;">BINARY: ${bits} &bull; LOWER: ${lower} &bull; UPPER: ${upper}</span><br>
+        <p style="margin:0.45rem 0 0.3rem 0;">${entry[2]}</p>
+        <span style="font-size:0.72rem;color:#94a3b8;">CAST LINES (* = moving): ${linesDesc.join(" | ")}</span>
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // 4. 78-CARD BRATPOKALIPS TAROT DRAW
+  // =========================================================================
+  const MAJORS_LIST = [
+    "00 - THE ZERO / UNBOUND WEAVER", "01 - THE ARTIFICER / SPARK", "02 - THE ARCHIVIST / VEIL",
+    "03 - THE CULTIVATOR / GROVE", "04 - THE ARCHITECT / GRID", "05 - THE HIEROPHANT / PROTOCOL",
+    "06 - THE BINARY / CONVERGENCE", "07 - THE VECTOR / CARRIAGE", "08 - THE EQUILIBRIUM / TENSILE",
+    "09 - THE LANTERN BEARER / HERMIT", "10 - THE STOLEN LOOM / WHEEL", "11 - THE LEDGER / JUSTICE",
+    "12 - THE SUSPENDED NODE / HEYOKA", "13 - THE COMPOST / MOLT", "14 - THE ALCHEMIST / TEMPERANCE",
+    "15 - THE CAPTIVE PORTAL / CHAIN", "16 - THE OVERLOAD / SPIRE", "17 - THE SIGNAL STAR / BEACON",
+    "18 - THE DREAM-CORRIDOR / MOON", "19 - THE MICROGRID / SUN", "20 - THE AWAKENING / BROADCAST",
+    "21 - THE UNIFIED RING / WORLD"
+  ];
+  const SUITS_LIST = ["LANTERNS", "VESSELS", "ANTENNAE", "CHIPS"];
+  const RANKS_LIST = ["ACE","TWO","THREE","FOUR","FIVE","SIX","SEVEN","EIGHT","NINE","TEN","INITIATE","COURIER","WEAVER","SOVEREIGN"];
+
+  const DECK_78 = [...MAJORS_LIST];
+  SUITS_LIST.forEach(s => RANKS_LIST.forEach(r => DECK_78.push(`${r} OF ${s}`)));
+
+  function drawTarot(count) {
+    const pool = DECK_78.map((name, idx) => ({ idx, name }));
+    const picks = [];
+    for (let i = 0; i < count; i++) {
+      const r = Math.floor(Math.random() * pool.length);
+      const card = pool.splice(r, 1)[0];
+      const rev = Math.random() < 0.3;
+      picks.push(`<strong>[${String(card.idx).padStart(2, "0")}] ${card.name}</strong>${rev ? " <span style='color:#ff2a85;'>(REVERSED)</span>" : ""}`);
+    }
+    const labels = count === 3 ? ["SIGNAL / PAST", "ACTION / PRESENT", "HORIZON / OUTCOME"] : ["DAILY DRAW"];
+    document.getElementById("tarotOut").innerHTML = picks.map((p, i) => `<div style="margin-bottom:0.4rem;"><span style="color:#00f5d4;font-size:0.74rem;">${labels[i]}:</span> ${p}</div>`).join("") +
+      `<div style="margin-top:0.5rem;"><a href="tarot.html" style="color:#facc15;font-size:0.76rem;">OPEN FULL 78-CARD VIEWER &rarr;</a></div>`;
+  }
+
+  // =========================================================================
+  // 5. STICHOMANCY (ANANSI PITH BIBLIOMANCY ORACLE)
+  // =========================================================================
+  let stichoCorpus = [
+    { src: "The Unbound Primer // Ch. 0.0", text: "You are running on your own electricity. Verify your exit path, steady your breath, and refuse to rent out your nervous system to manufactured panic." },
+    { src: "Anansi Pith // Quipu Accounting", text: "A knotted cord carried in a pocket outlives a thousand cloud databases when the grid flickers." },
+    { src: "Poor Richard's Almanack // 1746", text: "When the well's dry, we know the worth of water—catch the rain before the drought arrives." },
+    { src: "Fundamental Magick // Field Axiom", text: "Every tool you can repair with your own hands is a permanent expansion of your liberty." }
+  ];
+
+  async function loadAnansiForStichomancy() {
+    try {
+      const res = await fetch("inktomi_anansi_web_index.json", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        const works = data.works || data.results || [];
+        works.forEach(w => {
+          (w.paragraphs || []).forEach(p => {
+            if (p.length > 35) stichoCorpus.push({ src: w.title || "Anansi Pith", text: p });
+          });
+        });
+      }
+    } catch (_) {}
+  }
+
+  function castStichomancy() {
+    const pick = stichoCorpus[Math.floor(Math.random() * stichoCorpus.length)];
+    document.getElementById("stichoOut").innerHTML = `
+      <div style="color:#00f5d4;font-size:0.74rem;margin-bottom:0.35rem;">SOURCE: ${pick.src}</div>
+      <div style="font-family:Georgia,serif;font-style:italic;font-size:0.95rem;color:#eae2d3;">"${pick.text}"</div>
+    `;
+  }
+
+  // =========================================================================
+  // 6. SIDEREAL STAR CHART CANVAS
+  // =========================================================================
+  function drawStarChart() {
+    const cvs = document.getElementById("starCanvas");
+    const ctx = cvs.getContext("2d");
+    const w = cvs.width, h = cvs.height;
+    ctx.fillStyle = "#04060a";
+    ctx.fillRect(0, 0, w, h);
+
+    // Horizon & meridian rings
+    ctx.strokeStyle = "#1e293b";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, 74, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(w / 2 - 95, h / 2);
+    ctx.lineTo(w / 2 + 95, h / 2);
+    ctx.moveTo(w / 2, h / 2 - 82);
+    ctx.lineTo(w / 2, h / 2 + 82);
+    ctx.stroke();
+
+    // Deterministic date-seeded starfield + ecliptic constellation arc
+    const daySeed = Math.floor(Date.now() / 86400000);
+    for (let i = 0; i < 65; i++) {
+      const sx = ((daySeed * 37 + i * 73) % (w - 20)) + 10;
+      const sy = ((daySeed * 53 + i * 41) % (h - 20)) + 10;
+      ctx.fillStyle = i % 7 === 0 ? "#00f5d4" : (i % 5 === 0 ? "#facc15" : "#94a3b8");
+      ctx.fillRect(sx, sy, i % 9 === 0 ? 2 : 1.5, i % 9 === 0 ? 2 : 1.5);
+    }
+
+    // Ecliptic path
+    ctx.strokeStyle = "#facc15";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2 + 25, 85, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "#4ade80";
+    ctx.font = "11px Consolas, monospace";
+    ctx.fillText("ECLIPTIC ZENITH // " + new Date().toDateString().toUpperCase(), 12, 16);
+  }
+
+  // Boot all engines on page load
+  renderEpigraph();
+  computeAlmanacToday();
+  castIChing();
+  drawTarot(1);
+  loadAnansiForStichomancy().then(castStichomancy);
+  drawStarChart();
 </script>
-</body></html>
+<script src="technye_ws_bus.js"></script>
+<script src="technye_shell.js"></script>
+</body>
+</html>
+
 

@@ -1,101 +1,905 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Everyday Grimoire &amp; Heyoka Fundamental Magicks // Technye</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EVERYDAY GRIMOIRE &amp; INKTOMI-ANANSI LIBRARY // REVOLUTIONECCHS</title>
 <style>
-  body{background:#121417;color:#ece8df;font-family:system-ui,-apple-system,sans-serif;max-width:1100px;margin:0 auto;padding:18px;line-height:1.5;}
-  .hdr{background:#191d22;border:2px solid #22c55e;border-radius:8px;padding:16px;margin-bottom:16px;}
-  .hdr h1{margin:0;font-size:20px;color:#4ade80;} .hdr p{margin:4px 0 0;font-family:Consolas,monospace;font-size:12px;color:#9ca3af;}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px;margin-bottom:16px;}
-  .card{background:#191d22;border:1px solid #2e3540;border-radius:8px;padding:14px;}
-  .card h2{margin:0 0 8px;font-size:15px;color:#fde047;border-bottom:1px dashed #374151;padding-bottom:5px;}
-  .tag{display:inline-block;font-family:Consolas,monospace;font-size:10px;padding:2px 6px;border-radius:3px;font-weight:700;margin-right:4px;}
-  .t-src{background:#065f46;color:#d1fae5;} .t-mach{background:#1e40af;color:#dbeafe;} .t-hum{background:#92400e;color:#fef3c7;} .t-ed{background:#6b21a8;color:#f3e8ff;}
-  textarea,input{width:100%;background:#0d0f12;color:#f3f4f6;border:1px solid #374151;border-radius:5px;padding:8px;margin:6px 0;font-family:Consolas,monospace;font-size:12px;}
-  button{background:#22c55e;color:#052e16;border:none;padding:7px 12px;border-radius:5px;font-weight:800;cursor:pointer;font-size:12px;margin-right:6px;}
-  button.sec{background:#334155;color:#f8fafc;}
-  .entry{background:#0f1115;border-left:3px solid #22c55e;padding:8px 10px;margin-top:8px;font-size:12px;}
+  :root {
+    --bg: #07090d;
+    --chassis: #131820;
+    --panel: #08120e;
+    --border: #283548;
+    --green: #4ade80;
+    --cyan: #00f5d4;
+    --yellow: #facc15;
+    --magenta: #ff2a85;
+    --dust: #eae2d3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: #e2e8f0;
+    font-family: 'Consolas', 'Courier New', monospace;
+  }
+  .deck-shell {
+    max-width: 1260px;
+    margin: 1rem auto 3rem auto;
+    padding: 0 1rem;
+  }
+  .chassis-frame {
+    background: var(--chassis);
+    border: 2px solid #334155;
+    border-radius: 12px;
+    padding: 1.1rem;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.85);
+  }
+  .top-hardware-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid #2a3444;
+    margin-bottom: 1rem;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+  }
+  .hw-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .hw-btn {
+    background: #0d131c;
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    padding: 0.4rem 0.7rem;
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .hw-btn.yellow { background: var(--yellow); border-color: var(--yellow); color: #07090d; }
+  .hw-btn.green { background: var(--green); border-color: var(--green); color: #07090d; }
+  .hw-btn.magenta { border-color: var(--magenta); color: var(--magenta); }
+
+  .crt-hero {
+    background: radial-gradient(circle at center, #0a2419 0%, #050f0b 100%);
+    border: 2px solid #1e3a2f;
+    border-radius: 8px;
+    padding: 1.25rem;
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+  .crt-kicker { font-size: 0.74rem; color: var(--cyan); letter-spacing: 2px; margin-bottom: 0.3rem; }
+  .crt-title { margin: 0; font-size: clamp(1.5rem, 3.6vw, 2.4rem); color: var(--yellow); letter-spacing: 2px; }
+  .crt-sub { margin: 0.45rem auto 0 auto; font-size: 0.84rem; color: var(--green); }
+  .crt-motto { margin-top: 0.35rem; font-size: 0.76rem; color: var(--dust); font-style: italic; }
+
+  /* UNIFIED DESK MODE SWITCHER */
+  .desk-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+  }
+  @media (max-width: 780px) { .desk-tabs { grid-template-columns: 1fr 1fr; } }
+  .desk-tab {
+    background: #0a1118;
+    border: 1px solid var(--border);
+    color: #cbd5e1;
+    padding: 0.65rem 0.5rem;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: bold;
+    cursor: pointer;
+    text-align: center;
+  }
+  .desk-tab.active {
+    background: #0d241a;
+    border: 2px solid var(--yellow);
+    color: var(--yellow);
+  }
+
+  .search-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 0.55rem;
+    margin-bottom: 0.8rem;
+  }
+  @media (max-width: 720px) { .search-row { grid-template-columns: 1fr; } }
+  .search-row input {
+    background: #06120c;
+    border: 1px solid var(--green);
+    color: var(--green);
+    padding: 0.6rem 0.85rem;
+    font-family: inherit;
+    font-size: 0.88rem;
+  }
+
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+  }
+  .pill {
+    background: #091811;
+    border: 1px solid #22543d;
+    color: var(--green);
+    padding: 0.38rem 0.65rem;
+    font-family: inherit;
+    font-size: 0.73rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .pill.active, .pill:hover { background: var(--green); color: #050d09; }
+
+  .grimoire-grid {
+    display: grid;
+    grid-template-columns: 390px 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+  @media (max-width: 940px) { .grimoire-grid { grid-template-columns: 1fr; } }
+
+  .chapter-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    max-height: 74vh;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+  }
+  .entry-card {
+    background: #07140e;
+    border: 1px solid #1f4232;
+    padding: 0.8rem;
+    cursor: pointer;
+  }
+  .entry-card:hover { border-color: var(--yellow); background: #0b1f16; }
+  .entry-card.selected { border: 2px solid var(--yellow); background: #0d241a; }
+  .entry-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.25rem;
+  }
+  .entry-badge { font-size: 0.68rem; color: var(--cyan); font-weight: bold; }
+  .entry-code { font-size: 0.82rem; color: var(--yellow); font-weight: bold; margin-bottom: 0.25rem; }
+  .entry-brief { font-size: 0.78rem; color: #cbd5e1; line-height: 1.42; }
+
+  .reader-pane {
+    background: #06110c;
+    border: 2px solid var(--cyan);
+    padding: 1.35rem 1.5rem;
+    min-height: 540px;
+  }
+  .reader-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    border-bottom: 1px solid #1e3a2f;
+    padding-bottom: 0.65rem;
+    margin-bottom: 1rem;
+    font-size: 0.75rem;
+    color: var(--cyan);
+  }
+  .reader-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+  }
+  .reader-title { margin: 0 0 0.4rem 0; color: var(--yellow); font-size: 1.32rem; line-height: 1.35; }
+  .reader-sub { font-size: 0.8rem; color: var(--green); margin-bottom: 1rem; }
+  .reader-body { font-size: 0.92rem; line-height: 1.72; color: #e2e8f0; }
+  .reader-body h3 {
+    color: var(--green);
+    font-size: 1rem;
+    margin: 1.2rem 0 0.45rem 0;
+    border-left: 3px solid var(--green);
+    padding-left: 0.55rem;
+  }
+  .reader-body ul { padding-left: 1.25rem; margin: 0.4rem 0 0.9rem 0; }
+  .reader-body li { margin-bottom: 0.4rem; }
+  .protocol-box {
+    background: #0a1d15;
+    border: 1px dashed var(--yellow);
+    padding: 0.85rem 1rem;
+    margin: 1rem 0;
+    font-size: 0.84rem;
+    color: var(--dust);
+  }
+
+  .composer-drawer {
+    display: none;
+    background: #0a131c;
+    border: 1px solid var(--magenta);
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+  .composer-drawer input, .composer-drawer select, .composer-drawer textarea {
+    width: 100%;
+    background: #05080d;
+    border: 1px solid #334155;
+    color: #fff;
+    padding: 0.5rem;
+    font-family: inherit;
+    margin-bottom: 0.6rem;
+  }
 </style>
+<link rel="stylesheet" href="technye_skins.css">
 </head>
 <body>
-<nav style="background:#0d1017;border:1px solid #334155;border-radius:6px;padding:8px 12px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;font-family:Consolas,monospace;font-size:11px;">
-  <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-    <span style="color:#94a3b8;font-weight:800;">TECHNYE RING:</span>
-    <a href="index.html" style="background:#1e293b;color:#f8fafc;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #475569;">CENTRAL RAFT</a>
-    <a href="grimoire_desk.html" style="background:#14532d;color:#bbf7d0;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #22c55e;">EVERYDAY GRIMOIRE &amp; MAGICKS</a>
-    <a href="genre_almanac.html" style="background:#3b0764;color:#e9d5ff;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #a855f7;">GENRE &amp; FANDOM ALMANAC</a>
-    <a href="ecch_lore_base.html" style="background:#7f1d1d;color:#fecaca;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #ef4444;">REVOLUTIONECCHS LORE</a>
-    <a href="minecraft_pack_shelf.html" style="background:#1e3a8a;color:#bfdbfe;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #3b82f6;">MINECRAFT PACK SHELF</a>
-    <a href="sheetstain_multimedia.html" style="background:#78350f;color:#fde68a;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #f59e0b;">SHEETSTAIN MULTIMEDIA</a>
-    <a href="tarot.html" style="background:#312e81;color:#c7d2fe;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #818cf8;">78-CARD TAROT</a>
+
+<div class="deck-shell">
+  <div class="chassis-frame">
+    <div class="top-hardware-bar">
+      <span>REVOLUTIONECCHS // EVERYDAY GRIMOIRE + INKTOMI-ANANSI LIBRARY DESK</span>
+      <div class="hw-actions">
+        <span id="loomStatus" style="color:var(--yellow);align-self:center;">SPELL LOOM: STATIC + LOCAL</span>
+        <label class="hw-btn" style="cursor:pointer;">
+          IMPORT .JSON / .TXT
+          <input type="file" accept=".json,.txt" style="display:none" onchange="importCorpusFile(event)">
+        </label>
+        <button class="hw-btn yellow" type="button" onclick="toggleComposer()">+ WRITE ENTRY</button>
+        <button class="hw-btn green" type="button" onclick="exportOnHandLibrary()">EXPORT MY SHELF (.JSON)</button>
+      </div>
+    </div>
+
+    <div class="crt-hero">
+      <div class="crt-kicker">REVOLUTIONECCHS // PRACTICAL WETWARE, ANANSI PITH &amp; MUTUAL AID</div>
+      <h1 class="crt-title">YOUR OWN ELECTRICITY</h1>
+      <div class="crt-sub">EVERYDAY GRIMOIRE OF FUNDAMENTAL MAGICK &amp; EMBEDDED INKTOMI-ANANSI LIBRARY</div>
+      <div class="crt-motto">"CANUPE PEJE TOHANL CATA — Smoking Until Cinder. Keep your chapters, primary works, and reference keys on hand."</div>
+    </div>
+
+    <!-- 4-WAY UNIFIED DESK TABS -->
+    <div class="desk-tabs">
+      <button class="desk-tab active" id="tab-all" onclick="switchDeskMode('all', this)">ALL RECORDS (GRIMOIRE + ANANSI)</button>
+      <button class="desk-tab" id="tab-grimoire" onclick="switchDeskMode('grimoire', this)">EVERYDAY GRIMOIRE CHAPTERS</button>
+      <button class="desk-tab" id="tab-anansi" onclick="switchDeskMode('anansi', this)">INKTOMI-ANANSI LIBRARY &amp; PITH</button>
+      <button class="desk-tab" id="tab-shelf" onclick="switchDeskMode('shelf', this)">MY ON-HAND SHELF (<span id="shelfCount">0</span>)</button>
+    </div>
+
+    <!-- OPTIONAL ADD ENTRY DRAWER -->
+    <div id="composerDrawer" class="composer-drawer">
+      <div style="color:var(--magenta);font-weight:bold;margin-bottom:0.5rem;">ADD CHAPTER OR LIBRARY RECORD TO ON-HAND DESK</div>
+      <input type="text" id="newCode" placeholder="Title / Chapter Header (e.g., CHAPTER 5.1 // GREY-WATER REED BED)">
+      <select id="newSec">
+        <option value="boot">GRIMOIRE: 0.0–0.2 BOOT &amp; ELECTRICITY</option>
+        <option value="wetware">GRIMOIRE: SEC I WETWARE &amp; 21+ SENSES</option>
+        <option value="nubeuro">GRIMOIRE: SEC II NUBEUROCRACY &amp; FOIA</option>
+        <option value="hardware">GRIMOIRE: SEC III #2 HDPE &amp; HARDWARE</option>
+        <option value="quipu">GRIMOIRE: SEC IV QUIPU &amp; MUTUAL AID</option>
+        <option value="literature">ANANSI PITH: PRIMARY LITERATURE &amp; LORE</option>
+        <option value="dictionary">ANANSI REF: DICTIONARY &amp; PRONUNCIATION</option>
+        <option value="thesaurus">ANANSI REF: THESAURUS &amp; LEXICON</option>
+        <option value="legal">ANANSI REF: BASIC LEGAL SCIENCE</option>
+      </select>
+      <input type="text" id="newAuthor" placeholder="Author / Source (e.g., The Unbound Primer Field Edition)">
+      <textarea id="newBody" rows="5" placeholder="Full multi-paragraph text, protocols, or reference definitions..."></textarea>
+      <button class="hw-btn yellow" type="button" onclick="saveNewRecord()">SAVE &amp; PIN TO ON-HAND SHELF</button>
+    </div>
+
+    <div class="search-row">
+      <input type="text" id="searchInput" placeholder="Search Grimoire chapters, Anansi Pith works, authors, dictionary, thesaurus, or legal science..." oninput="renderIndex()">
+      <button class="hw-btn yellow" type="button" onclick="querySpellLoom()">LIVE SEARCH</button>
+      <button class="hw-btn" type="button" onclick="randomRecord()">RANDOM ENTRY</button>
+    </div>
+
+    <div class="filter-pills">
+      <button class="pill active" onclick="setSubFilter('all', this)">ALL TOPICS</button>
+      <button class="pill" onclick="setSubFilter('boot', this)">0.0 BOOT</button>
+      <button class="pill" onclick="setSubFilter('wetware', this)">21+ SENSES</button>
+      <button class="pill" onclick="setSubFilter('nubeuro', this)">FOIA &amp; NUBEUROCRACY</button>
+      <button class="pill" onclick="setSubFilter('hardware', this)">#2 HDPE &amp; P-TRAP</button>
+      <button class="pill" onclick="setSubFilter('quipu', this)">QUIPU &amp; MESH</button>
+      <button class="pill" onclick="setSubFilter('literature', this)">ANANSI PITH WORKS</button>
+      <button class="pill" onclick="setSubFilter('dictionary', this)">DICTIONARY</button>
+      <button class="pill" onclick="setSubFilter('thesaurus', this)">THESAURUS</button>
+      <button class="pill" onclick="setSubFilter('legal', this)">LEGAL SCIENCE</button>
+    </div>
+
+    <div class="grimoire-grid">
+      <div class="chapter-list" id="chapterIndex"></div>
+      <article class="reader-pane" id="chapterReader"></article>
+    </div>
   </div>
-  <span style="color:#64748b;">BOUNDARY: INTEGRATION &ne; OWNERSHIP</span>
-</nav>
-<div class="hdr">
-  <h1>EVERYDAY GRIMOIRE &amp; HEYOKA FUNDAMENTAL MAGICKS</h1>
-  <p>Parent: Project Technye &bull; Local-First Field Notebook, Provenance Desk &amp; Re-Reality 101 Compendium</p>
 </div>
-<div class="grid">
-  <div class="card">
-    <h2>1. Provenance-Layered Field Capture</h2>
-    <p style="font-size:12px;color:#9ca3af;">Rule: Keep raw source, machine transcription, human edits, and editorial adaptations strictly separated.</p>
-    <input id="capTitle" placeholder="Record title or citation ID..." />
-    <select id="capLayer" style="width:100%;background:#0d0f12;color:#fff;border:1px solid #374151;padding:6px;border-radius:5px;">
-      <option value="SOURCE">SOURCE (Primary / Verbatim)</option>
-      <option value="TRANSCRIPT — MACHINE">TRANSCRIPT — MACHINE (STT / OCR)</option>
-      <option value="TRANSCRIPT — HUMAN-CORRECTED">TRANSCRIPT — HUMAN-CORRECTED</option>
-      <option value="EDITORIAL ADAPTATION">EDITORIAL ADAPTATION (Vox Machina / Commentary)</option>
-    </select>
-    <textarea id="capBody" rows="3" placeholder="Enter field note, excerpt, or citation metadata..."></textarea>
-    <button onclick="saveRecord()">SAVE TO LOCAL ARCHIVE</button>
-    <button class="sec" onclick="exportJson()">EXPORT JSON</button>
-    <div id="archiveList"></div>
-  </div>
-  <div class="card">
-    <h2>2. Re-Reality 101 &amp; Applied Syllabus (Vol. I)</h2>
-    <ul style="font-size:12.5px;padding-left:18px;">
-      <li><strong>0.0–0.2 Preamble &amp; Warning Protocols:</strong> Cognitive hygiene, Mercerism loop detection, and anti-cult guardrails.</li>
-      <li><strong>0x00–0x05 Archetypal Router:</strong> Practical symbolic navigation without supernatural authority claims.</li>
-      <li><strong>1.0–1.3A Syllabus &amp; Quorum Charter:</strong> Horizontal consent governance, Potlatch accounting, and equivalent exchange.</li>
-      <li><strong>2.1 Queued Next:</strong> <em>The Thermodynamic Balance Sheet (The Scotty Constant)</em> — watt-hour and caloric math for field rigs.</li>
-    </ul>
-  </div>
-  <div class="card">
-    <h2>3. Lantern of Norea Field Companion</h2>
-    <p style="font-size:12.5px;">Hardware track status: <span class="tag t-hum">BENCH PROTOTYPE</span></p>
-    <ul style="font-size:12px;padding-left:18px;color:#cbd5e1;">
-      <li>Offline IndexedDB / JSON vault sync via removable SD &amp; USB media.</li>
-      <li>ESP32-S3 + SX1262 LoRa receive/relay packet terminal (&lt;220-byte frames).</li>
-      <li>Strict separation between receive-only monitoring and licensed/unlicensed RF bands.</li>
-    </ul>
-  </div>
-</div>
+
 <script>
-const KEY = "technye_grimoire_records_v1";
-function getRecs(){ try{ return JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){ return []; } }
-function saveRecord(){
-  const title = document.getElementById("capTitle").value.trim() || "Untitled Note";
-  const layer = document.getElementById("capLayer").value;
-  const body  = document.getElementById("capBody").value.trim();
-  if(!body) return;
-  const recs = getRecs();
-  recs.unshift({ id: "EG-" + Date.now(), title, layer, body, ts: new Date().toISOString() });
-  localStorage.setItem(KEY, JSON.stringify(recs));
-  document.getElementById("capTitle").value = ""; document.getElementById("capBody").value = "";
-  renderRecs();
-}
-function exportJson(){
-  const blob = new Blob([JSON.stringify(getRecs(), null, 2)], {type:"application/json"});
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "everyday_grimoire_export.json"; a.click();
-}
-function renderRecs(){
-  document.getElementById("archiveList").innerHTML = getRecs().slice(0,5).map(r =>
-    <div class="entry"><strong></strong> <span class="tag t-src"></span><br><span style="color:#9ca3af;font-size:10px;"></span><p style="margin:4px 0 0;"></p></div>
-  ).join("");
-}
-renderRecs();
+  const SPELL_LOOM_URL = "http://127.0.0.1:8787";
+
+  const CORE_RECORDS = [
+    {
+      id: "gr-00",
+      deck: "grimoire",
+      sec: "boot",
+      code: "CHAPTER 0.0 // THE FIRST LAW: RUNNING ON YOUR OWN ELECTRICITY",
+      author: "The Unbound Primer • Field Edition v0.4",
+      brief: "Why Fundamental Magick starts with nervous-system sovereignty, physical shelter, and zero-rent tools.",
+      body: `
+        <p>In the RevolutionEcchs canon, <strong>Fundamental Magick</strong> is not stage illusion or paywalled mysticism. It is the practical craft of keeping human wetware, shelter, water, and community ledgers operational without surrendering sovereignty to predatory middlemen.</p>
+        <h3>Core Principle: Cortical Sovereignty</h3>
+        <p>Algorithmic feeds, predatory debt collectors, and manufactured emergencies operate as denial-of-service attacks against your prefrontal cortex. When cortisol spikes, your sensory bandwidth collapses into tunnel vision.</p>
+        <div class="protocol-box">
+          <strong>FIELD PROTOCOL 0.0 (90-SECOND RESET):</strong><br>
+          1. Inhale through the nose for 4 seconds.<br>
+          2. Hold gently for 7 seconds to engage vagal brake tone.<br>
+          3. Exhale audibly for 8 seconds.<br>
+          4. Name three physical objects in your immediate room and verify your actual exit path. Remind any intrusive narrative: <em>"You are running on my electricity."</em>
+        </div>
+      `
+    },
+    {
+      id: "gr-01",
+      deck: "grimoire",
+      sec: "wetware",
+      code: "CHAPTER 1.1 // WETWARE CALIBRATION & THE 21+ HUMAN SENSES",
+      author: "The Unbound Primer • Wetware Diagnostics",
+      brief: "Mapping proprioception, vestibular balance, interoception, and barometric sensitivity in daily diagnostics.",
+      body: `
+        <p>Conventional schooling teaches five senses so you remain dependent on external gauges. In reality, human wetware continuously polls over <strong>21 distinct sensory channels</strong>.</p>
+        <ul>
+          <li><strong>Interoception:</strong> Internal organ state, blood-sugar drop, hydration debt, and early inflammatory heat before fever peaks.</li>
+          <li><strong>Proprioception &amp; Kinesthesia:</strong> Joint-angle awareness that lets a mechanic torque a bolt blind inside an engine bay or P-trap cabinet.</li>
+          <li><strong>Thermoception &amp; Barometric Sensitivity:</strong> Detecting air-pressure drops and radiant heat leaks around uninsulated window frames.</li>
+          <li><strong>Chronoception:</strong> Internal rhythm tracking used to pace off-grid shifts without staring at a glowing screen.</li>
+        </ul>
+      `
+    },
+    {
+      id: "gr-02",
+      deck: "grimoire",
+      sec: "nubeuro",
+      code: "CHAPTER 2.1 // NUBEUROCRACY JUDO: PAPER TRAILS, FOIA & NOTARY SEALS",
+      author: "The Unbound Primer • Civic Defense",
+      brief: "How to convert bureaucratic stalling into timestamped, enforceable administrative records.",
+      body: `
+        <p><strong>NuBeurocracy</strong> hides institutional accountability behind endless web portals and lost phone tickets. Fundamental Magick answers digital fog with hard, timestamped paper.</p>
+        <ul>
+          <li><strong>Never Argue on Unrecorded Voice Lines:</strong> Every demand, repair request, or benefit dispute goes in writing with a dated PDF and delivery receipt.</li>
+          <li><strong>Cite Statutory Clocks:</strong> Under FOIA and state public-records acts, agencies face strict business-day clocks once a request is logged in writing.</li>
+          <li><strong>Maintain a Local Ledger:</strong> Keep an offline binder and local JSON mirror of every case number, agent ID, and delivery confirmation.</li>
+        </ul>
+      `
+    },
+    {
+      id: "gr-03",
+      deck: "grimoire",
+      sec: "hardware",
+      code: "CHAPTER 3.1 // KITCHEN-BENCH #2 HDPE REMELTING & P-TRAP REPAIR",
+      author: "The Unbound Primer • Bench Craft",
+      brief: "Turning discarded #2 HDPE jugs into machinable plastic blocks, plus emergency under-sink P-trap diagnostics.",
+      body: `
+        <p>High-Density Polyethylene (<strong>#2 HDPE</strong>—milk jugs, detergent bottles, bottle caps) melts cleanly at <strong>130°C–150°C (266°F–302°F)</strong> without releasing chlorine fumes when kept below its smoke point.</p>
+        <div class="protocol-box">
+          <strong>PLUMBING P-TRAP FIELD CHECK:</strong><br>
+          1. Place a dry towel underneath and run hot water for 30 seconds to pinpoint the exact dripping slip-joint nut.<br>
+          2. Unscrew by hand and verify the beveled washer (flat side faces the nut; tapered side seats into the pipe hub).<br>
+          3. Wipe away grit, reseat squarely, and hand-tighten plus one quarter-turn.
+        </div>
+      `
+    },
+    {
+      id: "gr-04",
+      deck: "grimoire",
+      sec: "quipu",
+      code: "CHAPTER 4.1 // QUIPU LEDGERS, MESH PACKS & MUTUAL AID EXCHANGE",
+      author: "The Unbound Primer • Community Logistics",
+      brief: "Tracking community tool libraries, LoRa relays, and zero-middleman trade using physical cords and offline JSON.",
+      body: `
+        <p>Whether recorded on knotted Andean <strong>Quipu cords</strong> or signed offline <code>.json</code> manifests carried between nodes on a USB drive, resilient communities never rely on a single cloud server to remember shared tools or mutual aid.</p>
+      `
+    },
+    {
+      id: "an-01",
+      deck: "anansi",
+      sec: "literature",
+      code: "ANANSI PITH // PURE STORY & PRIMARY SOURCE ARCHIVE",
+      author: "Inktomi-Anansi Indexer • Pith Layer",
+      brief: "Unfiltered primary texts, classic speculative fiction, and historical listserv digests stripped of commentary.",
+      body: `
+        <p>The <strong>Anansi Pith</strong> folder holds pure, primary-source text—public-domain speculative fiction, historical esoteric manuscripts, and early net digests—so readers engage the original words directly rather than secondary summaries.</p>
+        <div class="protocol-box">
+          <strong>HOW TO KEEP YOUR LIBRARY ON HAND:</strong> Click <strong>PIN TO MY SHELF</strong> on any chapter or imported book below. Your personal shelf is saved in your browser's local storage and exports anytime via <strong>EXPORT MY SHELF (.JSON)</strong>.
+        </div>
+      `
+    },
+    {
+      id: "an-02",
+      deck: "anansi",
+      sec: "dictionary",
+      code: "DICTIONARY & PRONUNCIATION // HEYOKA (hey-OH-kah)",
+      author: "Anansi Language & Pronunciation Key",
+      brief: "Lakota: heyókȟa — Sacred contrarian and mirror-bearer who tests rigid systems through reversal and humor.",
+      body: `
+        <p><strong>Pronunciation:</strong> <code>hey-OH-kah</code> (Lakota: <em>heyókȟa</em>)</p>
+        <p><strong>Definition:</strong> A sacred contrarian in Lakota tradition who acts, speaks, and moves in reverse to expose rigid assumptions, break collective trance states, and restore humility.</p>
+      `
+    },
+    {
+      id: "an-03",
+      deck: "anansi",
+      sec: "thesaurus",
+      code: "THESAURUS CLUSTER // SOVEREIGNTY, FEDERATION & LOCAL-FIRST",
+      author: "Anansi Semantic Lexicon",
+      brief: "Related terms: Self-determination, bare-metal, mutual aid, non-custodial, port-forwarding, open-source.",
+      body: `
+        <p><strong>Primary Anchors:</strong> Self-determination, local-first, federation, mutual aid, non-custodial, bare-metal, open-source, flat-file portability.</p>
+        <p><strong>Contrast Terms:</strong> Walled garden, rent-seeking SaaS, telemetry lock-in, algorithmic feed-choke, captive portal.</p>
+      `
+    },
+    {
+      id: "an-04",
+      deck: "anansi",
+      sec: "legal",
+      code: "LEGAL SCIENCE // ADMINISTRATIVE RECORD & STATUTORY NOTICE",
+      author: "Anansi Basic Legal Science Reference",
+      brief: "Preserving written administrative records, statutory response clocks, and proof of delivery.",
+      body: `
+        <p><strong>Core Rule:</strong> In administrative and statutory disputes, facts not entered into the written record effectively do not exist on review.</p>
+        <p><strong>Action Protocol:</strong> Always follow up verbal conversations with a dated written summary requesting placement in the permanent case file, and retain proof of delivery.</p>
+      `
+    }
+  ];
+
+  let customRecords = JSON.parse(localStorage.getItem("technye_custom_grimoire_v2") || "[]");
+  let pinnedIds = JSON.parse(localStorage.getItem("technye_onhand_shelf") || '["gr-00","an-01"]');
+  let loadedExternal = [];
+  let deskMode = "all";
+  let subFilter = "all";
+  let activeId = CORE_RECORDS[0].id;
+
+  function getAllRecords() {
+    return [...customRecords, ...loadedExternal, ...CORE_RECORDS];
+  }
+
+  function updateShelfCounter() {
+    document.getElementById("shelfCount").textContent = pinnedIds.length;
+  }
+
+  function togglePin(id) {
+    if (pinnedIds.includes(id)) {
+      pinnedIds = pinnedIds.filter(x => x !== id);
+    } else {
+      pinnedIds.push(id);
+    }
+    localStorage.setItem("technye_onhand_shelf", JSON.stringify(pinnedIds));
+    updateShelfCounter();
+    openRecord(id, true);
+  }
+
+  function switchDeskMode(mode, btn) {
+    deskMode = mode;
+    document.querySelectorAll(".desk-tab").forEach(t => t.classList.remove("active"));
+    btn.classList.add("active");
+    renderIndex();
+  }
+
+  function setSubFilter(sec, btn) {
+    subFilter = sec;
+    document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    renderIndex();
+  }
+
+  function renderIndex() {
+    updateShelfCounter();
+    const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+    const list = getAllRecords().filter(rec => {
+      if (deskMode === "grimoire" && rec.deck !== "grimoire") return false;
+      if (deskMode === "anansi" && rec.deck !== "anansi") return false;
+      if (deskMode === "shelf" && !pinnedIds.includes(rec.id)) return false;
+      if (subFilter !== "all" && rec.sec !== subFilter) return false;
+      if (!q) return true;
+      return (rec.code + " " + rec.author + " " + rec.brief + " " + rec.body).toLowerCase().includes(q);
+    });
+
+    const box = document.getElementById("chapterIndex");
+    if (!list.length) {
+      box.innerHTML = `<div class="entry-card"><div class="entry-code">NO RECORDS IN THIS VIEW</div><div class="entry-brief">Switch tabs above, clear your search filter, or click + WRITE ENTRY / IMPORT .JSON.</div></div>`;
+      return;
+    }
+
+    if (!list.some(r => r.id === activeId)) {
+      activeId = list[0].id;
+    }
+
+    box.innerHTML = list.map(rec => {
+      const isPinned = pinnedIds.includes(rec.id);
+      return `
+        <div class="entry-card ${rec.id === activeId ? "selected" : ""}" onclick="openRecord('${rec.id}')">
+          <div class="entry-top">
+            <span class="entry-badge">${rec.deck.toUpperCase()} &bull; ${rec.sec.toUpperCase()}</span>
+            <span style="font-size:0.7rem;color:${isPinned ? "#facc15" : "#64748b"};">${isPinned ? "[ON SHELF]" : ""}</span>
+          </div>
+          <div class="entry-code">${rec.code}</div>
+          <div class="entry-brief">${rec.brief}</div>
+        </div>
+      `;
+    }).join("");
+
+    openRecord(activeId, false);
+  }
+
+  function openRecord(id, rerenderList = true) {
+    activeId = id;
+    const rec = getAllRecords().find(r => r.id === id) || getAllRecords()[0];
+    const isPinned = pinnedIds.includes(rec.id);
+    const reader = document.getElementById("chapterReader");
+    reader.innerHTML = `
+      <div class="reader-meta">
+        <span>DECK: ${rec.deck.toUpperCase()} // SECTION: ${rec.sec.toUpperCase()}</span>
+        <span>OFFLINE-READY &bull; LOCAL LIBRARY VAULT</span>
+      </div>
+      <div class="reader-actions">
+        <button class="hw-btn ${isPinned ? "yellow" : ""}" type="button" onclick="togglePin('${rec.id}')">
+          ${isPinned ? "PINNED ON MY SHELF (REMOVE)" : "+ PIN TO MY ON-HAND SHELF"}
+        </button>
+        <button class="hw-btn" type="button" onclick="speakRecord('${rec.id}')">TTS READ ALOUD</button>
+        <button class="hw-btn" type="button" onclick="beamRecord('${rec.id}')">BEAM TO BBS / LANTERN</button>
+        <button class="hw-btn" type="button" onclick="window.print()">PRINT SHEET</button>
+      </div>
+      <h2 class="reader-title">${rec.code}</h2>
+      <div class="reader-sub">SOURCE: ${rec.author}</div>
+      <div class="reader-body">${rec.body}</div>
+    `;
+    if (rerenderList) renderIndex();
+  }
+
+  async function hydrateFromLocalFiles() {
+    const st = document.getElementById("loomStatus");
+    for (const file of ["inktomi_anansi_web_index.json", "fundamental_magicks_lorebook.json"]) {
+      try {
+        const res = await fetch(file, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          const arr = Array.isArray(data) ? data : (data.works || data.entries || data.results || []);
+          arr.forEach((it, idx) => {
+            const rawText = it.text || it.body || it.content || it.description || "";
+            const paras = Array.isArray(it.paragraphs)
+              ? it.paragraphs
+              : String(rawText).split(/\n\s*\n/).filter(Boolean);
+            loadedExternal.push({
+              id: it.id || `${file}-${idx}`,
+              deck: file.includes("lorebook") ? "grimoire" : "anansi",
+              sec: (it.category || "literature").toLowerCase(),
+              code: it.title || it.code || `ARCHIVE RECORD #${idx + 1}`,
+              author: it.author || file,
+              brief: (paras[0] || "Imported archive record.").slice(0, 130),
+              body: paras.map(p => `<p>${p}</p>`).join("") || "<p>(No body text)</p>"
+            });
+          });
+        }
+      } catch (_) {}
+    }
+
+    try {
+      const h = await fetch(`${SPELL_LOOM_URL}/health`, { signal: AbortSignal.timeout(1000) });
+      if (h.ok) {
+        st.textContent = "SPELL LOOM :8787 + ANANSI ONLINE";
+        st.style.color = "#4ade80";
+      }
+    } catch (_) {}
+
+    renderIndex();
+  }
+
+  async function querySpellLoom() {
+    const q = (document.getElementById("searchInput").value || "").trim();
+    if (q) {
+      try {
+        const res = await fetch(`${SPELL_LOOM_URL}/search?q=${encodeURIComponent(q)}`, { signal: AbortSignal.timeout(1400) });
+        if (res.ok) {
+          const data = await res.json();
+          const hits = data.results || data.hits || [];
+          hits.forEach((h, i) => {
+            loadedExternal.unshift({
+              id: `loom-${Date.now()}-${i}`,
+              deck: "anansi",
+              sec: "literature",
+              code: h.title || `SPELL LOOM HIT #${i + 1}`,
+              author: h.author || "Spell Loom :8787",
+              brief: String(h.text || h.snippet || "").slice(0, 130),
+              body: `<p>${String(h.text || h.snippet || "")}</p>`
+            });
+          });
+        }
+      } catch (_) {}
+    }
+    renderIndex();
+  }
+
+  function speakRecord(id) {
+    const rec = getAllRecords().find(r => r.id === id);
+    if (!rec) return;
+    const plain = rec.code + ". " + rec.body.replace(/<[^>]+>/g, " ");
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(plain));
+    }
+  }
+
+  function beamRecord(id) {
+    const rec = getAllRecords().find(r => r.id === id);
+    if (!rec) return;
+    if (window.TechnyeBus) {
+      window.TechnyeBus.send("GRIMOIRE_ANANSI_SHARE", { title: rec.code, brief: rec.brief }, "#town-square");
+      alert("Beamed entry to BBS / WebSocket Bus (#town-square).");
+    }
+  }
+
+  function randomRecord() {
+    const all = getAllRecords();
+    const pick = all[Math.floor(Math.random() * all.length)];
+    deskMode = "all";
+    subFilter = "all";
+    openRecord(pick.id, true);
+  }
+
+  function toggleComposer() {
+    const d = document.getElementById("composerDrawer");
+    d.style.display = d.style.display === "block" ? "none" : "block";
+  }
+
+  function saveNewRecord() {
+    const code = document.getElementById("newCode").value.trim();
+    const sec = document.getElementById("newSec").value;
+    const author = document.getElementById("newAuthor").value.trim() || "Personal Field Note";
+    const rawBody = document.getElementById("newBody").value.trim();
+    if (!code || !rawBody) return;
+
+    const deck = ["boot", "wetware", "nubeuro", "hardware", "quipu"].includes(sec) ? "grimoire" : "anansi";
+    const entry = {
+      id: "user-" + Date.now().toString(36),
+      deck,
+      sec,
+      code,
+      author,
+      brief: rawBody.slice(0, 125),
+      body: rawBody.split(/\n+/).map(p => `<p>${p}</p>`).join("")
+    };
+    customRecords.unshift(entry);
+    localStorage.setItem("technye_custom_grimoire_v2", JSON.stringify(customRecords));
+    if (!pinnedIds.includes(entry.id)) {
+      pinnedIds.unshift(entry.id);
+      localStorage.setItem("technye_onhand_shelf", JSON.stringify(pinnedIds));
+    }
+    document.getElementById("newCode").value = "";
+    document.getElementById("newBody").value = "";
+    toggleComposer();
+    openRecord(entry.id, true);
+  }
+
+  function importCorpusFile(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        const arr = Array.isArray(parsed) ? parsed : (parsed.works || parsed.entries || [parsed]);
+        arr.forEach((it, idx) => {
+          const id = "imp-" + Date.now().toString(36) + "-" + idx;
+          const text = it.text || it.body || it.content || "";
+          customRecords.unshift({
+            id,
+            deck: "anansi",
+            sec: (it.category || "literature").toLowerCase(),
+            code: it.title || it.code || file.name,
+            author: it.author || file.name,
+            brief: String(text).slice(0, 125),
+            body: String(text).split(/\n\s*\n/).map(p => `<p>${p}</p>`).join("")
+          });
+          pinnedIds.unshift(id);
+        });
+      } catch (_) {
+        const id = "imp-" + Date.now().toString(36);
+        const txt = String(e.target.result);
+        customRecords.unshift({
+          id,
+          deck: "anansi",
+          sec: "literature",
+          code: file.name,
+          author: "Imported Local Text",
+          brief: txt.slice(0, 125),
+          body: txt.split(/\n\s*\n/).map(p => `<p>${p}</p>`).join("")
+        });
+        pinnedIds.unshift(id);
+      }
+      localStorage.setItem("technye_custom_grimoire_v2", JSON.stringify(customRecords));
+      localStorage.setItem("technye_onhand_shelf", JSON.stringify(pinnedIds));
+      renderIndex();
+    };
+    reader.readAsText(file);
+  }
+
+  function exportOnHandLibrary() {
+    const shelfItems = getAllRecords().filter(r => pinnedIds.includes(r.id));
+    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), count: shelfItems.length, shelf: shelfItems }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "my_everyday_grimoire_library.json";
+    a.click();
+  }
+
+  hydrateFromLocalFiles();
 </script>
-<script src="technye_nav.js"></script>
-</body></html>
+<script src="technye_ws_bus.js"></script>
+<section id="norea-adapter-dock" style="max-width:1160px;margin:1rem auto;padding:1rem;background:#0a0f18;border:1px solid #00f5d4;font-family:Consolas,monospace;color:#e2e8f0;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.65rem;">
+    <strong style="color:#00f5d4;font-size:0.95rem;">NOREA FIELD ADAPTERS // DICTATION, TRANSLATION &amp; OPENALEX/CROSSREF CITATOR</strong>
+    <span id="noreaEngineBadge" style="font-size:0.74rem;color:#facc15;">ENGINE: CHECKING...</span>
+  </div>
+  <textarea id="noreaFieldInput" rows="3" placeholder="Dictate via microphone or type a field note / claim to translate and verify against OpenAlex, CrossRef, and RSS..." style="width:100%;background:#05080e;border:1px solid #263346;color:#eae2d3;padding:0.6rem;font-family:inherit;font-size:0.84rem;margin-bottom:0.6rem;"></textarea>
+  <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+    <button id="btnNoreaMic" type="button" style="background:#4ade80;color:#06080c;border:none;padding:0.45rem 0.8rem;font-family:inherit;font-weight:bold;font-size:0.76rem;cursor:pointer;">START DICTATION</button>
+    <select id="noreaLangDst" style="background:#05080e;color:#00f5d4;border:1px solid #263346;padding:0.42rem;font-family:inherit;font-size:0.76rem;">
+      <option value="es">TRANSLATE -> SPANISH (ES)</option>
+      <option value="fr">TRANSLATE -> FRENCH (FR)</option>
+      <option value="de">TRANSLATE -> GERMAN (DE)</option>
+      <option value="ja">TRANSLATE -> JAPANESE (JA)</option>
+    </select>
+    <button id="btnNoreaTrans" type="button" style="background:#00f5d4;color:#06080c;border:none;padding:0.45rem 0.8rem;font-family:inherit;font-weight:bold;font-size:0.76rem;cursor:pointer;">TRANSLATE</button>
+    <button id="btnNoreaCite" type="button" style="background:#facc15;color:#06080c;border:none;padding:0.45rem 0.8rem;font-family:inherit;font-weight:bold;font-size:0.76rem;cursor:pointer;">VERIFY &amp; CITE SOURCES</button>
+    <button id="btnNoreaLexicon" type="button" style="background:#a855f7;color:#06080c;border:none;padding:0.45rem 0.8rem;font-family:inherit;font-weight:bold;font-size:0.76rem;cursor:pointer;">ETYMOLOGY / DEF / THESAURUS</button>
+    <button id="btnNoreaFeed" type="button" style="background:#fb923c;color:#06080c;border:none;padding:0.45rem 0.8rem;font-family:inherit;font-weight:bold;font-size:0.76rem;cursor:pointer;">FEED ANANSI PITH</button>
+  </div>
+  <div id="noreaAdapterOut" style="margin-top:0.7rem;background:#05080e;border:1px dashed #334155;padding:0.7rem;font-size:0.8rem;line-height:1.5;display:none;"></div>
+</section>
+
+<section id="norea-changing-girl-dock" style="max-width:1160px;margin:1rem auto;padding:1rem;background:#0a0f18;border:1px solid #ff2a85;font-family:Consolas,monospace;color:#eae2d3;display:grid;grid-template-columns:180px 1fr;gap:1rem;align-items:center;">
+  <div style="text-align:center;">
+    <canvas id="noreaPrimerCanvas" width="170" height="170" style="border:1px solid #263346;background:#06080c;max-width:100%;"></canvas>
+  </div>
+  <div>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.45rem;">
+      <strong style="color:#ff2a85;font-size:0.95rem;">NOREA THE CHANGING GIRL // ILLUSTRATED PRIMER COMPANION</strong>
+      <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+        <button type="button" data-norea-mood="PRIMER" style="background:#00f5d4;color:#06080c;border:none;padding:0.25rem 0.55rem;font-family:inherit;font-weight:bold;font-size:0.7rem;cursor:pointer;">PRIMER</button>
+        <button type="button" data-norea-mood="ARCHIVIST" style="background:#9bb0c1;color:#06080c;border:none;padding:0.25rem 0.55rem;font-family:inherit;font-weight:bold;font-size:0.7rem;cursor:pointer;">ARCHIVIST</button>
+        <button type="button" data-norea-mood="HEYOKA" style="background:#ff2a85;color:#06080c;border:none;padding:0.25rem 0.55rem;font-family:inherit;font-weight:bold;font-size:0.7rem;cursor:pointer;">HEYOKA</button>
+        <button type="button" data-norea-mood="LANTERN" style="background:#facc15;color:#06080c;border:none;padding:0.25rem 0.55rem;font-family:inherit;font-weight:bold;font-size:0.7rem;cursor:pointer;">LANTERN</button>
+      </div>
+    </div>
+    <p style="margin:0 0 0.65rem 0;font-size:0.82rem;color:#cbd5e1;line-height:1.45;">
+      An open, local-first Anthro-PC Primer guide. She reads your dictated notes, translations, and OpenAlex/CrossRef citations aloud with real-time mouth sync—zero cloud lock-in, zero arbitrary walls.
+    </p>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+      <button id="btnNoreaSpeakField" type="button" style="background:#facc15;color:#06080c;border:none;padding:0.45rem 0.85rem;font-family:inherit;font-weight:bold;font-size:0.76rem;cursor:pointer;">NOREA READS FIELD NOTE</button>
+      <button id="btnNoreaPrimerLesson" type="button" style="background:#00f5d4;color:#06080c;border:none;padding:0.45rem 0.85rem;font-family:inherit;font-weight:bold;font-size:0.76rem;cursor:pointer;">PRIMER AXIOM</button>
+      <button id="btnNoreaMute" type="button" style="background:#1e293b;color:#eae2d3;border:1px solid #475569;padding:0.45rem 0.85rem;font-family:inherit;font-weight:bold;font-size:0.76rem;cursor:pointer;">STOP VOICE</button>
+    </div>
+  </div>
+</section>
+
+<script type="module">
+  import { NoreaChangingCompanion } from "./norea-companion.js";
+  import { WebSpeechAdapter, WhisperCppAdapter, TranslationAdapter, CitationLookupAdapter, AnansiLexiconAdapter } from "./norea-adapters.js";
+
+  const canvas = document.getElementById("noreaPrimerCanvas");
+  if (canvas) {
+    const norea = new NoreaChangingCompanion(canvas);
+    window.__noreaCompanion = norea;
+    document.querySelectorAll("[data-norea-mood]").forEach(btn => {
+      btn.addEventListener("click", () => norea.setMood(btn.dataset.noreaMood));
+    });
+    document.getElementById("btnNoreaSpeakField")?.addEventListener("click", () => {
+      const txt = document.getElementById("noreaFieldInput")?.value.trim() || "Primer online. Enter a word or claim below to weave etymology, definitions, thesaurus, and encyclopedia entries.";
+      norea.speak(txt);
+    });
+    const axioms = [
+      "A Unbound Illustrated Primer belongs to whoever opens it, repairs it, and teaches another neighbor how it works.",
+      "Every missing word you query feeds the Anansi Pith Loom so the next lookup stays offline on your own disk.",
+      "Verify primary sources, keep local backups, and never rent out your curiosity."
+    ];
+    document.getElementById("btnNoreaPrimerLesson")?.addEventListener("click", () => {
+      norea.speak(axioms[Math.floor(Math.random() * axioms.length)], { mood: "PRIMER" });
+    });
+    document.getElementById("btnNoreaMute")?.addEventListener("click", () => norea.stop());
+  }
+
+  const whisper = new WhisperCppAdapter();
+  const stt = (await whisper.isAvailable()) ? whisper : new WebSpeechAdapter();
+  const translator = new TranslationAdapter();
+  const citator = new CitationLookupAdapter();
+  const lexicon = new AnansiLexiconAdapter();
+
+  const badgeEl = document.getElementById("noreaEngineBadge");
+  if (badgeEl) badgeEl.textContent = `STT ENGINE: ${stt.name.toUpperCase()}`;
+
+  const inputEl = document.getElementById("noreaFieldInput");
+  const outEl   = document.getElementById("noreaAdapterOut");
+  const micBtn  = document.getElementById("btnNoreaMic");
+  let listening = false;
+
+  micBtn?.addEventListener("click", () => {
+    if (!listening) {
+      listening = true;
+      micBtn.textContent = "STOP DICTATION";
+      micBtn.style.background = "#ff2a85";
+      stt.start((seg) => {
+        if (seg.isFinal) inputEl.value = (inputEl.value + " " + seg.text).trim();
+      }, (err) => {
+        outEl.style.display = "block";
+        outEl.textContent = err.message;
+      });
+    } else {
+      listening = false;
+      stt.stop();
+      micBtn.textContent = "START DICTATION";
+      micBtn.style.background = "#4ade80";
+    }
+  });
+
+  document.getElementById("btnNoreaTrans")?.addEventListener("click", async () => {
+    const txt = inputEl.value.trim();
+    if (!txt) return;
+    const dst = document.getElementById("noreaLangDst").value;
+    outEl.style.display = "block";
+    outEl.textContent = "Translating...";
+    try {
+      const res = await translator.translate(txt, "en", dst);
+      outEl.innerHTML = `<strong style="color:#00f5d4;">TRANSLATION (${dst.toUpperCase()}):</strong> ${res}`;
+      window.__noreaCompanion?.speak(res, { lang: dst === "ja" ? "ja-JP" : dst === "fr" ? "fr-FR" : dst === "de" ? "de-DE" : "es-ES" });
+    } catch (e) { outEl.textContent = e.message; }
+  });
+
+  document.getElementById("btnNoreaCite")?.addEventListener("click", async () => {
+    const txt = inputEl.value.trim();
+    if (!txt) return;
+    outEl.style.display = "block";
+    outEl.textContent = "Querying OpenAlex, CrossRef, and RSS feeds...";
+    const res = await citator.verifyStatement(txt);
+    const acadHtml = res.academic.map(a => `<li><strong>${a.badge}</strong> <a href="${a.url}" target="_blank" rel="noopener" style="color:#facc15;">${a.title}</a> (${a.authors || a.provider})</li>`).join("");
+    const newsHtml = res.news.map(n => `<li><strong>${n.badge}</strong> <a href="${n.url}" target="_blank" rel="noopener" style="color:#00f5d4;">${n.title}</a></li>`).join("");
+    outEl.innerHTML = `<div><strong style="color:#4ade80;">KEYWORDS:</strong> ${res.query}</div><ul style="margin:0.4rem 0 0 1.2rem;padding:0;">${acadHtml}${newsHtml || "<li>No matching RSS headlines right now.</li>"}</ul>`;
+  });
+
+  document.getElementById("btnNoreaLexicon")?.addEventListener("click", async () => {
+    const txt = inputEl.value.trim();
+    if (!txt) return;
+    outEl.style.display = "block";
+    outEl.textContent = "Weaving Etymology, Definitions, Thesaurus & Encyclopedia...";
+    const data = await lexicon.lookup(txt);
+    if (!data) return;
+    const defs = (data.definitions || []).map(d => `<li><em>(${d.pos})</em> ${d.definition}</li>`).join("") || "<li>No dictionary definition returned.</li>";
+    const syns = (data.thesaurus?.synonyms || []).join(", ") || "none";
+    const ants = (data.thesaurus?.antonyms || []).join(", ") || "none";
+    const enc  = data.encyclopedia ? `<div style="margin-top:0.45rem;"><strong style="color:#facc15;">ENCYCLOPEDIA (${data.encyclopedia.title}):</strong> ${data.encyclopedia.extract}</div>` : "";
+    outEl.innerHTML = `
+      <div style="color:#a855f7;font-weight:bold;">ANANSI LEXICON // ${data.query.toUpperCase()} ${data.pronunciation?.ipa ? `[${data.pronunciation.ipa}]` : ""} — <span style="color:#9bb0c1;">${data.sourceMode}</span></div>
+      <div style="margin-top:0.35rem;"><strong style="color:#00f5d4;">ETYMOLOGY:</strong> ${data.etymology || "Not found in Wiktionary root entry (logged to hunger queue)."}</div>
+      <div style="margin-top:0.35rem;"><strong style="color:#4ade80;">DEFINITIONS:</strong><ul style="margin:0.2rem 0 0 1.2rem;padding:0;">${defs}</ul></div>
+      <div style="margin-top:0.35rem;"><strong style="color:#ff2a85;">THESAURUS:</strong> Synonyms: ${syns} | Antonyms: ${ants}</div>
+      ${enc}
+    `;
+    if (data.etymology || data.definitions?.length) {
+      const spoken = data.etymology || data.definitions[0].definition;
+      window.__noreaCompanion?.speak(spoken, { mood: "ARCHIVIST" });
+    }
+  });
+
+  document.getElementById("btnNoreaFeed")?.addEventListener("click", async () => {
+    outEl.style.display = "block";
+    outEl.textContent = "Waking Anansi Pith Weaver (:8787) to harvest hungry terms into D:\\RevolutionEcchs\\pith\\harvested\\...";
+    const res = await lexicon.triggerFeed();
+    if (res) {
+      const names = (res.woven || []).map(w => `${w.term} (${w.woven ? "woven" : "no match"})`).join(", ") || "Queue empty — all queried terms already fed!";
+      outEl.innerHTML = `<strong style="color:#fb923c;">ANANSI FEED COMPLETE:</strong> ${names} | <strong>Total Indexed Works:</strong> ${res.total_indexed}`;
+      window.__noreaCompanion?.speak("Anansi Pith harvest complete.", { mood: "LANTERN" });
+    } else {
+      outEl.innerHTML = `<strong style="color:#fb923c;">LOCAL SERVER OFFLINE:</strong> Start <code>start_technye_node.bat</code> so Spell Loom (:8787) can write harvested scrolls to disk.`;
+    }
+  });
+</script>
+<script src="technye_shell.js"></script>
+</body>
+
 

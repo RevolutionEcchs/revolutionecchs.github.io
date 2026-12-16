@@ -1,0 +1,35 @@
+﻿services:
+  ergo:
+    image: ghcr.io/ergochat/ergo:stable
+    container_name: technye-ergo-irc
+    restart: unless-stopped
+    ports:
+      - "6667:6667"
+      - "6697:6697"
+    volumes:
+      - ./ircd.yaml:/ircd/ircd.yaml:ro
+      - ergo-data:/ircd/data
+
+  gamja:
+    image: docker.io/emersion/gamja:latest
+    container_name: technye-gamja-web
+    restart: unless-stopped
+    environment:
+      - GAMJA_DEFAULT_URL=wss://revolutionecchs.com/webirc
+      - GAMJA_DEFAULT_CHANNELS=#town-square,#norea-mesh,#mc-bridge,#door-games
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: technye-irc-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+
+volumes:
+  ergo-data:
+  caddy-data:
+

@@ -1,0 +1,588 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TECHNYE // VISUAL EGGDROP GENERATOR (UPFRONT &amp; DOWNLOW)</title>
+<style>
+  :root {
+    --bg: #08090c;
+    --panel: #10141d;
+    --border: #263042;
+    --cyan: #00f5d4;
+    --yellow: #facc15;
+    --magenta: #ff2a85;
+    --green: #4ade80;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: #e2e8f0;
+    font-family: 'Consolas', 'Courier New', monospace;
+  }
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 3rem 1.25rem;
+  }
+  .hero-box {
+    background: var(--panel);
+    border: 1px solid var(--cyan);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .hero-box h1 {
+    margin: 0 0 0.4rem 0;
+    color: var(--yellow);
+    font-size: 1.35rem;
+    letter-spacing: 1px;
+  }
+  .hero-box p { margin: 0; color: #94a3b8; font-size: 0.86rem; line-height: 1.5; }
+
+  .preview-shell {
+    border: 2px dashed var(--yellow);
+    background: #050608;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    min-height: 92px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .preview-label {
+    font-size: 0.75rem;
+    color: var(--yellow);
+    margin-bottom: 0.65rem;
+    display: flex;
+    justify-content: space-between;
+  }
+  #live-bar-preview {
+    width: 100%;
+    min-height: 42px;
+    background: #050608;
+    border: 1px solid #1e293b;
+    border-bottom: 2px solid var(--cyan);
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: stretch;
+    overflow: hidden;
+  }
+  .pv-brand {
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    background: #0a0d12;
+    font-weight: bold;
+    font-size: 11px;
+    letter-spacing: 1px;
+    border-right: 1px solid #1e293b;
+    white-space: nowrap;
+  }
+  .pv-doors {
+    display: grid;
+    align-items: stretch;
+    width: 100%;
+  }
+  .pv-door {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 4px;
+    font-size: 10.5px;
+    font-weight: bold;
+    border-right: 1px solid #1e293b;
+    border-top: 3px solid transparent;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pv-hops { display: flex; align-items: stretch; background: #0a0d12; }
+  .pv-hop {
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    color: var(--yellow);
+    font-size: 11px;
+    font-weight: bold;
+    border-left: 1px solid #1e293b;
+  }
+  .pv-downlow-box {
+    display: inline-flex;
+    align-self: flex-end;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 11px;
+    border: 1px solid var(--cyan);
+    background: #050608;
+    font-size: 11px;
+    font-weight: bold;
+  }
+  .pv-dl-btn {
+    border: 1px solid #1e293b;
+    padding: 2px 6px;
+    color: var(--yellow);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 1.25rem;
+  }
+  @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 1.25rem;
+  }
+  .card h2 {
+    margin: 0 0 1rem 0;
+    font-size: 0.95rem;
+    color: var(--cyan);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.45rem;
+  }
+  .field { margin-bottom: 0.85rem; }
+  label { display: block; font-size: 0.78rem; color: #cbd5e1; margin-bottom: 0.3rem; }
+  input[type="text"], select {
+    width: 100%;
+    background: #050608;
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 0.5rem 0.65rem;
+    font-family: inherit;
+    font-size: 0.84rem;
+  }
+  input[type="color"] {
+    width: 44px;
+    height: 34px;
+    border: 1px solid var(--border);
+    background: #050608;
+    cursor: pointer;
+    padding: 2px;
+  }
+  .door-editor-row {
+    display: grid;
+    grid-template-columns: 1.1fr 1.3fr 48px 34px;
+    gap: 0.45rem;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+  .btn {
+    background: var(--yellow);
+    color: #050608;
+    border: none;
+    padding: 0.6rem 1rem;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn-cyan { background: var(--cyan); color: #050608; }
+  .btn-del {
+    background: #2b121d;
+    color: var(--magenta);
+    border: 1px solid var(--magenta);
+    height: 34px;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  pre.code-out {
+    background: #050608;
+    border: 1px solid var(--green);
+    color: var(--green);
+    padding: 0.9rem;
+    font-size: 0.76rem;
+    overflow-x: auto;
+    max-height: 330px;
+    margin: 0.75rem 0;
+  }
+</style>
+<link rel="stylesheet" href="technye_skins.css">
+</head>
+<body>
+
+<div class="wrap">
+  <div class="hero-box">
+    <h1>FILL-IN-THE-BLANK WEBRING EGGDROP GENERATOR</h1>
+    <p>Choose whether your node defaults to <strong>UPFRONT</strong> (full justified edge-to-edge top bar) or <strong>DOWNLOW</strong> (non-invasive corner dock pill for indie art sites &amp; Norea Lantern screens), fill in your doors, and download <strong>webring_eggdrop.js</strong>.</p>
+  </div>
+
+  <!-- LIVE INTERACTIVE PREVIEW -->
+  <div class="preview-shell">
+    <div class="preview-label">
+      <span id="previewModeTitle">LIVE PREVIEW // UPFRONT FULL JUSTIFIED RAIL</span>
+      <span id="doorCountBadge">11 DOORS</span>
+    </div>
+    <div id="previewStage"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>STEP 1 // NODE IDENTITY &amp; VISIBILITY MODE</h2>
+      <div class="grid-2" style="gap:0.75rem;">
+        <div class="field">
+          <label>RING / NODE TITLE</label>
+          <input type="text" id="inRingName" value="TECHNYE // WEBRING" oninput="syncAll()">
+        </div>
+        <div class="field">
+          <label>DEFAULT DISPLAY MODE</label>
+          <select id="inDisplayMode" onchange="syncAll()">
+            <option value="UPFRONT">UPFRONT (Full Justified Top Rail)</option>
+            <option value="DOWNLOW">DOWNLOW (Compact Stealth Corner Pill)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap:0.75rem;">
+        <div class="field">
+          <label>HOME URL</label>
+          <input type="text" id="inHomeUrl" value="webring_gateway.html" oninput="syncAll()">
+        </div>
+        <div class="field">
+          <label>MOTTO / TAGLINE</label>
+          <input type="text" id="inTagline" value="INTEGRATION != OWNERSHIP" oninput="syncAll()">
+        </div>
+      </div>
+
+      <div style="display:flex;gap:1.1rem;align-items:flex-end;">
+        <div class="field">
+          <label>BAR BG</label>
+          <input type="color" id="inBgColor" value="#050608" oninput="syncAll()">
+        </div>
+        <div class="field">
+          <label>ACCENT</label>
+          <input type="color" id="inBorderColor" value="#00f5d4" oninput="syncAll()">
+        </div>
+        <div class="field" style="flex:1;">
+          <label>QUICK NODE PRESET</label>
+          <select id="presetSelect" onchange="applyPreset()">
+            <option value="technye">Technye Full Ring (11 Doors + BBS &amp; Eggdrop)</option>
+            <option value="downlow_artist">Downlow Artist / Zine Node (Stealth Pill)</option>
+            <option value="lantern_deck">Norea Lantern Cyberdeck (Compact Ops)</option>
+          </select>
+        </div>
+      </div>
+
+      <h2 style="margin-top:0.75rem;">STEP 2 // FILL IN YOUR JUSTIFIED DOORS</h2>
+      <div id="doorsContainer"></div>
+      <button class="btn btn-cyan" type="button" onclick="addDoor()">+ ADD DOOR SLOT</button>
+    </div>
+
+    <div class="card">
+      <h2>STEP 3 // DOWNLOAD OR COPY YOUR EGGDROP</h2>
+      <p style="font-size:0.8rem;color:#94a3b8;margin-top:0;">Drop <strong>webring_eggdrop.js</strong> into your site folder and paste this single line before <code>&lt;/body&gt;</code>:</p>
+      <div style="display:flex;gap:0.5rem;margin-bottom:0.85rem;">
+        <input type="text" id="embedSnippet" readonly value=''>
+        <button class="btn btn-cyan" type="button" onclick="copyText('embedSnippet', this)">COPY TAG</button>
+      </div>
+
+      <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+        <button class="btn" type="button" onclick="downloadEggdrop()">DOWNLOAD webring_eggdrop.js</button>
+        <button class="btn btn-cyan" type="button" onclick="copyCodeOut(this)">COPY FULL JS</button>
+      </div>
+
+      <pre class="code-out" id="generatedCode"></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DEFAULT_DOORS = [
+    { label: "GATEWAY",      href: "webring_gateway.html",       color: "#00f5d4" },
+    { label: "ORRERY OF WORLDS", href: "index.html",                 color: "#00f5d4" },
+    { label: "GRIMOIRE",     href: "grimoire_desk.html",         color: "#4ade80" },
+    { label: "ALMANAC",      href: "genre_almanac.html",         color: "#4ade80" },
+    { label: "LORE BASE",    href: "ecch_lore_base.html",        color: "#4ade80" },
+    { label: "STUDIO",       href: "sheetstain_multimedia.html", color: "#ff2a85" },
+    { label: "TAROT 78",     href: "tarot.html",                 color: "#ff2a85" },
+    { label: "PROJECTS",     href: "minecraft_pack_shelf.html",  color: "#facc15" },
+    { label: "NOREA / MESH", href: "norea_mesh_terminal.html",   color: "#facc15" },
+    { label: "BBS / CHAT",   href: "bbs_chat_terminal.html",     color: "#38bdf8" },
+    { label: "EGGDROP",      href: "eggdrop_builder.html",       color: "#c084fc" }
+  ];
+
+  let doors = JSON.parse(JSON.stringify(DEFAULT_DOORS));
+
+  function applyPreset() {
+    const p = document.getElementById("presetSelect").value;
+    if (p === "downlow_artist") {
+      document.getElementById("inRingName").value = "INDIE NODE // RING";
+      document.getElementById("inDisplayMode").value = "DOWNLOW";
+      document.getElementById("inBorderColor").value = "#ff2a85";
+      doors = [
+        { label: "HOME",       href: "index.html",             color: "#00f5d4" },
+        { label: "GALLERY",    href: "gallery.html",           color: "#ff2a85" },
+        { label: "BBS / CHAT", href: "bbs_chat_terminal.html", color: "#38bdf8" },
+        { label: "GATEWAY",    href: "webring_gateway.html",   color: "#facc15" },
+        { label: "EGGDROP",    href: "eggdrop_builder.html",   color: "#c084fc" }
+      ];
+    } else if (p === "lantern_deck") {
+      document.getElementById("inRingName").value = "NOREA LANTERN // DECK";
+      document.getElementById("inDisplayMode").value = "DOWNLOW";
+      document.getElementById("inBorderColor").value = "#4ade80";
+      doors = [
+        { label: "GRIMOIRE",     href: "grimoire_desk.html",       color: "#4ade80" },
+        { label: "NOREA / MESH", href: "norea_mesh_terminal.html", color: "#facc15" },
+        { label: "BBS / CHAT",   href: "bbs_chat_terminal.html",   color: "#38bdf8" },
+        { label: "GATEWAY",      href: "webring_gateway.html",     color: "#00f5d4" },
+        { label: "EGGDROP",      href: "eggdrop_builder.html",     color: "#c084fc" }
+      ];
+    } else {
+      document.getElementById("inRingName").value = "TECHNYE // WEBRING";
+      document.getElementById("inDisplayMode").value = "UPFRONT";
+      document.getElementById("inBorderColor").value = "#00f5d4";
+      doors = JSON.parse(JSON.stringify(DEFAULT_DOORS));
+    }
+    renderDoorInputs();
+    syncAll();
+  }
+
+  function renderDoorInputs() {
+    const box = document.getElementById("doorsContainer");
+    box.innerHTML = doors.map((d, i) => `
+      <div class="door-editor-row">
+        <input type="text" placeholder="Label" value="${d.label}" oninput="doors[${i}].label=this.value;syncAll()">
+        <input type="text" placeholder="URL / file.html" value="${d.href}" oninput="doors[${i}].href=this.value;syncAll()">
+        <input type="color" value="${d.color}" oninput="doors[${i}].color=this.value;syncAll()">
+        <button class="btn-del" type="button" title="Remove Door" onclick="removeDoor(${i})">X</button>
+      </div>
+    `).join("");
+  }
+
+  function addDoor() {
+    doors.push({ label: "NEW NODE", href: "node.html", color: "#00f5d4" });
+    renderDoorInputs();
+    syncAll();
+  }
+
+  function removeDoor(i) {
+    if (doors.length <= 1) return;
+    doors.splice(i, 1);
+    renderDoorInputs();
+    syncAll();
+  }
+
+  function buildConfigObject() {
+    return {
+      RING_NAME:    document.getElementById("inRingName").value || "TECHNYE // WEBRING",
+      HOME_URL:     document.getElementById("inHomeUrl").value || "webring_gateway.html",
+      TAGLINE:      document.getElementById("inTagline").value || "INTEGRATION != OWNERSHIP",
+      DISPLAY_MODE: document.getElementById("inDisplayMode").value || "UPFRONT",
+      BAR_BG:       document.getElementById("inBgColor").value,
+      BORDER:       document.getElementById("inBorderColor").value,
+      DOORS:        doors
+    };
+  }
+
+  function generateFullJs(cfg) {
+    return `/* TECHNYE // WEBRING — AUTO-GENERATED DUAL-MODE EGGDROP (UPFRONT & DOWNLOW) */
+window.EGGDROP_CONFIG = ${JSON.stringify(cfg, null, 2)};
+
+(function () {
+  const cfg = window.EGGDROP_CONFIG;
+  const savedMode = localStorage.getItem("technye_ring_mode");
+  let mode = (savedMode === "DOWNLOW" || savedMode === "UPFRONT") ? savedMode : (cfg.DISPLAY_MODE || "UPFRONT");
+
+  const currentFile = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+  const idx = Math.max(0, cfg.DOORS.findIndex(d => d.href.toLowerCase() === currentFile));
+  const prevDoor = cfg.DOORS[(idx - 1 + cfg.DOORS.length) % cfg.DOORS.length];
+  const nextDoor = cfg.DOORS[(idx + 1) % cfg.DOORS.length];
+
+  document.querySelectorAll("#technye-union-bar, #technye-downlow-pill, .technye-ring-bar, .ring-nav-legacy").forEach(el => el.remove());
+
+  const style = document.createElement("style");
+  style.textContent = \`
+    html { scroll-padding-top: 44px; }
+    body.tub-upfront-active { margin-top: 0 !important; padding-top: 42px !important; }
+    body.tub-downlow-active { padding-top: 0 !important; }
+    #technye-union-bar {
+      position: fixed; top: 0; left: 0; right: 0; width: 100%; height: 42px; z-index: 2147483647;
+      background: \${cfg.BAR_BG}; border-bottom: 2px solid \${cfg.BORDER};
+      font-family: 'Consolas', 'Courier New', monospace;
+      display: grid; grid-template-columns: auto 1fr auto; align-items: stretch;
+      box-shadow: 0 3px 14px rgba(0,0,0,0.85); overflow: hidden;
+    }
+    #technye-union-bar.hidden { display: none !important; }
+    #technye-union-bar * { box-sizing: border-box; }
+    .tub-brand {
+      display: flex; align-items: center; padding: 0 10px; background: #0a0d12;
+      color: \${cfg.BORDER}; font-weight: bold; font-size: 11px; letter-spacing: 1px;
+      text-decoration: none; border-right: 1px solid #1e293b; white-space: nowrap;
+    }
+    .tub-doors {
+      display: grid; grid-template-columns: repeat(\${cfg.DOORS.length}, minmax(0, 1fr));
+      align-items: stretch; width: 100%;
+    }
+    .tub-door {
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      padding: 0 3px; color: #cbd5e1; text-decoration: none; font-size: 10.5px; font-weight: bold;
+      border-right: 1px solid #1e293b; border-top: 3px solid transparent;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .tub-door:hover { background: #131c2e; color: #ffffff; }
+    .tub-door.active { background: #0f172a; color: #ffffff; }
+    .tub-controls { display: flex; align-items: stretch; background: #0a0d12; }
+    .tub-hop {
+      display: flex; align-items: center; justify-content: center; padding: 0 8px;
+      color: #facc15; text-decoration: none; font-size: 11px; font-weight: bold;
+      border: none; border-left: 1px solid #1e293b; background: transparent;
+      font-family: inherit; cursor: pointer;
+    }
+    .tub-hop:hover { background: #facc15; color: #050608; }
+    #technye-downlow-pill {
+      position: fixed; bottom: 12px; right: 12px; z-index: 2147483647;
+      background: \${cfg.BAR_BG}; color: \${cfg.BORDER}; border: 1px solid \${cfg.BORDER};
+      font-family: 'Consolas', 'Courier New', monospace; font-size: 11px; font-weight: bold;
+      padding: 6px 10px; display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.85);
+    }
+    #technye-downlow-pill.hidden { display: none !important; }
+    #technye-downlow-pill button, #technye-downlow-pill a {
+      background: transparent; border: 1px solid #1e293b; color: #facc15;
+      font-family: inherit; font-size: 10.5px; font-weight: bold;
+      padding: 2px 6px; cursor: pointer; text-decoration: none;
+    }
+  \`;
+  document.head.appendChild(style);
+
+  const bar = document.createElement("nav");
+  bar.id = "technye-union-bar";
+  const doorsMarkup = cfg.DOORS.map(d => {
+    const active = d.href.toLowerCase() === currentFile;
+    const st = active ? \`border-top-color:\${d.color};color:\${d.color};\` : "";
+    return \`<a class="tub-door \${active ? "active" : ""}" style="\${st}" href="\${d.href}">\${d.label}</a>\`;
+  }).join("");
+
+  bar.innerHTML = \`
+    <a class="tub-brand" href="\${cfg.HOME_URL}" title="\${cfg.TAGLINE}">\${cfg.RING_NAME}</a>
+    <div class="tub-doors">\${doorsMarkup}</div>
+    <div class="tub-controls">
+      <a class="tub-hop" href="\${prevDoor.href}">&larr;</a>
+      <button class="tub-hop" type="button" id="tub-rnd">RND</button>
+      <a class="tub-hop" href="\${nextDoor.href}">&rarr;</a>
+      <button class="tub-hop" type="button" id="tub-to-downlow" style="color:#00f5d4;">DL</button>
+    </div>
+  \`;
+
+  const pill = document.createElement("aside");
+  pill.id = "technye-downlow-pill";
+  pill.innerHTML = \`
+    <span>\${cfg.RING_NAME}</span>
+    <a href="\${prevDoor.href}">&larr;</a>
+    <button type="button" id="dl-rnd">RND</button>
+    <a href="\${nextDoor.href}">&rarr;</a>
+    <button type="button" id="tub-to-upfront" style="color:#00f5d4;">UPFRONT &uarr;</button>
+  \`;
+
+  document.body.prepend(bar);
+  document.body.appendChild(pill);
+
+  function applyMode(nextMode) {
+    mode = nextMode;
+    localStorage.setItem("technye_ring_mode", mode);
+    if (mode === "DOWNLOW") {
+      bar.classList.add("hidden");
+      pill.classList.remove("hidden");
+      document.body.classList.remove("tub-upfront-active");
+      document.body.classList.add("tub-downlow-active");
+    } else {
+      pill.classList.add("hidden");
+      bar.classList.remove("hidden");
+      document.body.classList.remove("tub-downlow-active");
+      document.body.classList.add("tub-upfront-active");
+    }
+  }
+
+  function jumpRandom() {
+    const pool = cfg.DOORS.filter((_, i) => i !== idx);
+    window.location.href = pool[Math.floor(Math.random() * pool.length)].href;
+  }
+
+  document.getElementById("tub-rnd").addEventListener("click", jumpRandom);
+  document.getElementById("dl-rnd").addEventListener("click", jumpRandom);
+  document.getElementById("tub-to-downlow").addEventListener("click", () => applyMode("DOWNLOW"));
+  document.getElementById("tub-to-upfront").addEventListener("click", () => applyMode("UPFRONT"));
+  applyMode(mode);
+})();`;
+  }
+
+  function syncAll() {
+    const cfg = buildConfigObject();
+    document.getElementById("doorCountBadge").textContent = `${cfg.DOORS.length} DOORS (${cfg.DISPLAY_MODE})`;
+    const stage = document.getElementById("previewStage");
+
+    if (cfg.DISPLAY_MODE === "DOWNLOW") {
+      document.getElementById("previewModeTitle").textContent = "LIVE PREVIEW // DOWNLOW NON-INVASIVE CORNER DOCK";
+      stage.innerHTML = `
+        <div class="pv-downlow-box" style="background:${cfg.BAR_BG};border-color:${cfg.BORDER};color:${cfg.BORDER};">
+          <span>${cfg.RING_NAME}</span>
+          <span class="pv-dl-btn">&larr;</span>
+          <span class="pv-dl-btn">RND</span>
+          <span class="pv-dl-btn">&rarr;</span>
+          <span class="pv-dl-btn" style="color:#00f5d4;">UPFRONT &uarr;</span>
+        </div>
+      `;
+    } else {
+      document.getElementById("previewModeTitle").textContent = "LIVE PREVIEW // UPFRONT FULL JUSTIFIED RAIL";
+      const doorsHtml = cfg.DOORS.map((d, i) => {
+        const st = i === 0 ? `border-top-color:${d.color};color:${d.color};background:#0f172a;` : `color:#cbd5e1;`;
+        return `<div class="pv-door" style="${st}">${d.label}</div>`;
+      }).join("");
+      stage.innerHTML = `
+        <div id="live-bar-preview" style="background:${cfg.BAR_BG};border-bottom-color:${cfg.BORDER};">
+          <div class="pv-brand" style="color:${cfg.BORDER};">${cfg.RING_NAME}</div>
+          <div class="pv-doors" style="grid-template-columns:repeat(${cfg.DOORS.length}, minmax(0, 1fr));">${doorsHtml}</div>
+          <div class="pv-hops">
+            <div class="pv-hop">&larr;</div>
+            <div class="pv-hop">RND</div>
+            <div class="pv-hop">&rarr;</div>
+            <div class="pv-hop" style="color:#00f5d4;">DL</div>
+          </div>
+        </div>
+      `;
+    }
+
+    document.getElementById("generatedCode").textContent = generateFullJs(cfg);
+  }
+
+  function downloadEggdrop() {
+    const js = generateFullJs(buildConfigObject());
+    const blob = new Blob([js], { type: "application/javascript" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "webring_eggdrop.js";
+    a.click();
+  }
+
+  function copyText(id, btn) {
+    const el = document.getElementById(id);
+    el.select();
+    navigator.clipboard.writeText(el.value);
+    const old = btn.textContent;
+    btn.textContent = "COPIED!";
+    setTimeout(() => btn.textContent = old, 1400);
+  }
+
+  function copyCodeOut(btn) {
+    const txt = document.getElementById("generatedCode").textContent;
+    navigator.clipboard.writeText(txt);
+    const old = btn.textContent;
+    btn.textContent = "COPIED JS!";
+    setTimeout(() => btn.textContent = old, 1400);
+  }
+
+  renderDoorInputs();
+  syncAll();
+</script>
+<script src="technye_ws_bus.js"></script>
+<script src="technye_shell.js"></script>
+</body>
+</html>
+
+
+

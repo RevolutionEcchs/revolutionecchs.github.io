@@ -1,0 +1,485 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOREA'S WORLD &amp; MESH EXCHANGE // Style &amp; Analog Terminal</title>
+<style>
+  :root {
+    --bg: #08090c;
+    --panel: #11151d;
+    --border: #2a3242;
+    --cyan: #00f5d4;
+    --yellow: #facc15;
+    --magenta: #ff2a85;
+    --green: #4ade80;
+    --paper: #f4efe6;
+    --ink: #111111;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: #e2e8f0;
+    font-family: 'Consolas', 'Courier New', monospace;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  body.analog-mode {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .workspace {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 1.25rem;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 1.25rem;
+  }
+  @media (max-width: 900px) { .workspace { grid-template-columns: 1fr; } }
+
+  .window {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.65);
+    display: flex;
+    flex-direction: column;
+  }
+  body.analog-mode .window {
+    background: #ffffff;
+    border: 2px solid #111;
+    box-shadow: 4px 4px 0 #111;
+  }
+  .titlebar {
+    background: #050608;
+    border-bottom: 2px solid var(--cyan);
+    padding: 0.55rem 0.9rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    font-size: 0.85rem;
+  }
+  body.analog-mode .titlebar {
+    background: #111;
+    color: #fff;
+    border-bottom: 2px solid #111;
+  }
+  .game-body {
+    display: grid;
+    grid-template-columns: 155px 1fr 165px;
+    gap: 0.85rem;
+    padding: 1rem;
+  }
+  @media (max-width: 640px) { .game-body { grid-template-columns: 1fr; } }
+
+  .verb-col { display: flex; flex-direction: column; gap: 0.5rem; }
+  .verb-btn {
+    background: #1a202c;
+    color: var(--yellow);
+    border: 1px solid var(--yellow);
+    padding: 0.65rem 0.5rem;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    text-align: left;
+  }
+  .verb-btn:hover { background: var(--yellow); color: #08090c; }
+  body.analog-mode .verb-btn {
+    background: #fff;
+    color: #111;
+    border: 2px solid #111;
+  }
+  body.analog-mode .verb-btn:hover { background: #111; color: #fff; }
+
+  .mode-switch {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .mode-btn {
+    padding: 0.45rem;
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: bold;
+    cursor: pointer;
+    border: 1px solid var(--cyan);
+    background: transparent;
+    color: var(--cyan);
+  }
+  .mode-btn.active { background: var(--cyan); color: #050608; }
+  body.analog-mode .mode-btn { border-color: #111; color: #111; }
+  body.analog-mode .mode-btn.active { background: #111; color: #fff; }
+
+  .viewport {
+    border: 1px solid var(--border);
+    background: radial-gradient(circle at top, #172a20, #090d10);
+    padding: 0.9rem;
+    min-height: 250px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  body.analog-mode .viewport {
+    background: #faf7f0;
+    border: 2px dashed #111;
+  }
+  .scene-art {
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+  .ascii-map {
+    display: none;
+    white-space: pre;
+    font-size: 0.82rem;
+    line-height: 1.3;
+    background: #fff;
+    border: 1px solid #111;
+    padding: 0.6rem;
+    margin-bottom: 0.6rem;
+  }
+  body.analog-mode .ascii-map { display: block; }
+  body.analog-mode .style-banner { display: none; }
+
+  .style-banner {
+    background: linear-gradient(135deg, #064e3b, #1e3a8a);
+    border: 1px solid var(--green);
+    padding: 0.75rem;
+    border-radius: 6px;
+    margin-bottom: 0.75rem;
+    color: #ecfdf5;
+  }
+  .hud-bar {
+    font-size: 0.78rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+    color: var(--cyan);
+  }
+  body.analog-mode .hud-bar { color: #111; border-top-color: #111; }
+
+  .stats-col {
+    border-left: 1px solid var(--border);
+    padding-left: 0.75rem;
+    font-size: 0.8rem;
+  }
+  body.analog-mode .stats-col { border-left-color: #111; }
+  .inv-slot {
+    border: 1px solid var(--border);
+    padding: 0.35rem 0.5rem;
+    margin-bottom: 0.35rem;
+    font-size: 0.76rem;
+    background: #0a0d12;
+  }
+  body.analog-mode .inv-slot { background: #fff; border-color: #111; }
+
+  .log-box {
+    border-top: 1px solid var(--border);
+    padding: 0.75rem 1rem;
+    background: #07090d;
+    font-size: 0.82rem;
+    color: var(--green);
+  }
+  body.analog-mode .log-box { background: #f4efe6; color: #111; border-top: 2px solid #111; }
+
+  /* MESH STYLE PACKS PANEL */
+  .mesh-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+  .mesh-head {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;
+  }
+  .pack-card {
+    border: 1px solid var(--border);
+    background: #0b0e14;
+    padding: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  body.analog-mode .pack-card { background: #faf7f0; border: 2px solid #111; }
+  .pack-title { font-weight: bold; color: var(--magenta); font-size: 0.92rem; }
+  body.analog-mode .pack-title { color: #111; text-decoration: underline; }
+  .pack-meta { font-size: 0.76rem; color: #94a3b8; margin-top: 0.2rem; }
+  body.analog-mode .pack-meta { color: #333; }
+  .pack-actions { display: flex; flex-direction: column; gap: 0.35rem; }
+  .btn-pickup {
+    background: var(--cyan); color: #050608; border: none; padding: 0.35rem 0.65rem;
+    font-family: inherit; font-weight: bold; font-size: 0.74rem; cursor: pointer;
+  }
+  .btn-pickup.queued { background: var(--green); }
+  .mesh-footer {
+    border-top: 1px solid var(--border);
+    padding: 0.75rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+  }
+  .drop-drawer {
+    background: #080b10;
+    border: 1px dashed var(--magenta);
+    padding: 0.75rem;
+    display: none;
+  }
+  body.analog-mode .drop-drawer { background: #fff; border: 2px dashed #111; }
+  .drop-drawer input {
+    width: 100%; margin-bottom: 0.45rem; padding: 0.4rem;
+    background: #11151d; border: 1px solid var(--border); color: #fff; font-family: inherit;
+  }
+  body.analog-mode .drop-drawer input { background: #fff; color: #111; border-color: #111; }
+
+  @media print {
+    #technye-union-bar, .mesh-window, .verb-col, .mesh-footer { display: none !important; }
+    body { background: #fff !important; color: #000 !important; }
+    .workspace { display: block; }
+  }
+</style>
+<link rel="stylesheet" href="technye_skins.css">
+</head>
+<body>
+
+<div class="workspace">
+  <!-- LEFT: NOREA'S WORLD (3-ACTION ENGINE + STYLE / ANALOG TOGGLE) -->
+  <section class="window">
+    <div class="titlebar">
+      <span style="color:var(--yellow);">THE GAME — NOREA'S WORLD</span>
+      <span style="color:var(--green);">3-ACTION ENGINE // LOCAL STATE</span>
+    </div>
+
+    <div class="game-body">
+      <div class="verb-col">
+        <button class="verb-btn" onclick="doAction('EXPLORE')">[E] EXPLORE</button>
+        <button class="verb-btn" onclick="doAction('MAKE')">[M] MAKE</button>
+        <button class="verb-btn" onclick="doAction('PARTICIPATE')">[P] PARTICIPATE</button>
+        <button class="verb-btn" style="font-size:0.74rem;border-color:var(--cyan);color:var(--cyan);" onclick="window.print()">PRINT RECORD</button>
+
+        <div class="mode-switch">
+          <button id="btnStyle" class="mode-btn active" onclick="setMode('style')">STYLE MODE</button>
+          <button id="btnAnalog" class="mode-btn" onclick="setMode('analog')">ANALOG MODE</button>
+        </div>
+      </div>
+
+      <div class="viewport">
+        <div class="scene-art">
+          <div class="style-banner">
+            <strong style="color:var(--yellow);">LOCATION: THE OVERLOOK // TOPANGA RIDGE</strong><br>
+            Mist rises off the canyon microgrid. Norea's Lantern hums at 432 Hz while solar relays blink across the valley.
+          </div>
+          <pre class="ascii-map">+------------------------------------+
+| [NOREA'S OVERLOOK]    GRID: [ON]   |
+|    /\      (o) LANTERN RELAY       |
+|   /  \   ~ ~ ~ CANYON MIST ~ ~ ~   |
+|  /____\  [W]anderer  [B]ench [R]ing|
++------------------------------------+</pre>
+          <div id="scenePrompt">A new day in Norea. Choose <strong>Explore</strong>, <strong>Make</strong>, or <strong>Participate</strong>.</div>
+        </div>
+
+        <div class="hud-bar" id="hudLine">
+          Turn: 1 | Resources: 25 | Location: The Overlook
+        </div>
+      </div>
+
+      <div class="stats-col">
+        <div style="font-weight:bold;color:var(--yellow);margin-bottom:0.4rem;">WANDERER (LVL <span id="stLvl">1</span>)</div>
+        <div>HP: <span id="stHp">10/10</span></div>
+        <div>ENERGY: <span id="stEn">8/8</span></div>
+        <div>XP: <span id="stXp">0</span></div>
+        <div style="font-weight:bold;margin:0.75rem 0 0.35rem 0;color:var(--cyan);">INVENTORY</div>
+        <div id="invList">
+          <div class="inv-slot">[1] Norea's Lantern</div>
+          <div class="inv-slot">[2] Quipu Cord</div>
+          <div class="inv-slot">[3] #2 HDPE Blank</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="log-box" id="actionLog">
+      &gt; SYSTEM READY. Press [E] Explore, [M] Make, or [P] Participate. Toggle Analog Mode anytime for printable text-only play.
+    </div>
+  </section>
+
+  <!-- RIGHT: MESH STYLE PACKS (INKTOMI + ANANSI EXCHANGE) -->
+  <section class="window mesh-window">
+    <div class="titlebar">
+      <span style="color:var(--magenta);">MESH // LoRA &amp; STYLE PACK DROPS &amp; UPS</span>
+      <span style="color:var(--cyan);">INKTOMI + ANANSI</span>
+    </div>
+
+    <div class="mesh-body">
+      <div class="mesh-head">
+        <span style="font-size:0.8rem;color:#94a3b8;">PORTABLE CREATIVE PACKS (CC-BY / OPEN)</span>
+        <button class="btn-pickup" style="background:var(--magenta);color:#fff;" onclick="toggleDropForm()">+ DROP NEW PACK</button>
+      </div>
+
+      <div id="dropDrawer" class="drop-drawer">
+        <div style="font-size:0.78rem;color:var(--magenta);font-weight:bold;margin-bottom:0.4rem;">PUBLISH PACK TO MESH</div>
+        <input type="text" id="pName" placeholder="Pack Name (e.g., Topanga Risograph v1.0)">
+        <input type="text" id="pAuthor" placeholder="Creator Handle (e.g., @sheetstain)">
+        <input type="text" id="pTags" placeholder="Tags (e.g., Zine • Halftone • CC-BY)">
+        <button class="btn-pickup" style="background:var(--yellow);" onclick="dropNewPack()">PUBLISH TO RING</button>
+      </div>
+
+      <div id="packList"></div>
+    </div>
+
+    <div class="mesh-footer">
+      <span>Offline Queue: <strong id="queueCount" style="color:var(--yellow);">0</strong> packs</span>
+      <button class="btn-pickup" style="background:var(--yellow);" onclick="exportQueue()">EXPORT TO DRIVE (.JSON)</button>
+    </div>
+  </section>
+</div>
+
+<script>
+  const state = {
+    turn: 1,
+    resources: 25,
+    xp: 0,
+    energy: 8,
+    location: "The Overlook",
+    inventory: ["Norea's Lantern", "Quipu Cord", "#2 HDPE Blank"]
+  };
+
+  const locations = ["The Overlook", "Sheetstain Print Bay", "Mycelial Relay Grove", "Topanga Scrap Foundry", "Invisible College Pier"];
+  const craftedItems = ["Galena Crystal Receiver", "Belt-Holster LiFePO4 Pack", "Pressed #2 HDPE Wrench", "78-Card Zine Proof", "Brass Notary Seal"];
+
+  function setMode(mode) {
+    if (mode === "analog") {
+      document.body.classList.add("analog-mode");
+      document.getElementById("btnAnalog").classList.add("active");
+      document.getElementById("btnStyle").classList.remove("active");
+    } else {
+      document.body.classList.remove("analog-mode");
+      document.getElementById("btnStyle").classList.add("active");
+      document.getElementById("btnAnalog").classList.remove("active");
+    }
+  }
+
+  function updateHud() {
+    document.getElementById("hudLine").textContent = `Turn: ${state.turn} | Resources: ${state.resources} | Location: ${state.location}`;
+    document.getElementById("stXp").textContent = state.xp;
+    document.getElementById("stEn").textContent = `${state.energy}/8`;
+    document.getElementById("stLvl").textContent = Math.floor(state.xp / 30) + 1;
+    document.getElementById("invList").innerHTML = state.inventory
+      .map((item, idx) => `<div class="inv-slot">[${idx + 1}] ${item}</div>`)
+      .join("");
+  }
+
+  function doAction(verb) {
+    state.turn++;
+    let msg = "";
+    if (verb === "EXPLORE") {
+      state.location = locations[Math.floor(Math.random() * locations.length)];
+      const found = Math.floor(Math.random() * 8) + 3;
+      state.resources += found;
+      state.xp += 10;
+      msg = `EXPLORE: Scouted ${state.location}. Recovered +${found} salvage resources and logged coordinates to Field Notebook.`;
+    } else if (verb === "MAKE") {
+      if (state.resources >= 10) {
+        state.resources -= 10;
+        const item = craftedItems[Math.floor(Math.random() * craftedItems.length)];
+        state.inventory.push(item);
+        state.xp += 15;
+        msg = `MAKE: Spent 10 resources at the workbench and fabricated [${item}].`;
+      } else {
+        msg = `MAKE: Need 10 resources to fabricate. Use [EXPLORE] first.`;
+      }
+    } else if (verb === "PARTICIPATE") {
+      state.energy = 8;
+      state.xp += 12;
+      msg = `PARTICIPATE: Shared field notes with the Invisible College WebRing. Energy restored to 8/8 and +12 Karmic Credit.`;
+    }
+    document.getElementById("scenePrompt").innerHTML = `<strong>LAST ACTION:</strong> ${msg}`;
+    document.getElementById("actionLog").textContent = `> TURN ${state.turn}: ${msg}`;
+    updateHud();
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT") return;
+    const k = e.key.toLowerCase();
+    if (k === "e") doAction("EXPLORE");
+    if (k === "m") doAction("MAKE");
+    if (k === "p") doAction("PARTICIPATE");
+  });
+
+  const packs = [
+    { id: "bloomcore-1", name: "Bloomcore v1.0", author: "Dreaming Static", tags: "Art • Floral • Retro", meta: "v1.0 | CC-BY | ~620MB | Verified", queued: false },
+    { id: "neon-rust-07", name: "Neon Rust v0.7", author: "Sheetstain", tags: "Cyber • Noir • 90s", meta: "v0.7 | CC-BY | ~512MB | Verified", queued: false },
+    { id: "zineprint-12", name: "ZinePrint v1.2", author: "Technye", tags: "Print • Halftone • DIY", meta: "v1.2 | CC-BY | ~430MB | Verified", queued: false }
+  ];
+
+  function renderPacks() {
+    document.getElementById("packList").innerHTML = packs.map((p, idx) => `
+      <div class="pack-card">
+        <div>
+          <div class="pack-title">${p.name} <span style="font-size:0.75rem;color:var(--cyan);">by ${p.author}</span></div>
+          <div class="pack-meta">${p.tags} &bull; ${p.meta}</div>
+        </div>
+        <div class="pack-actions">
+          <button class="btn-pickup ${p.queued ? "queued" : ""}" onclick="toggleQueue(${idx})">
+            ${p.queued ? "QUEUED ✓" : "PICK UP"}
+          </button>
+        </div>
+      </div>
+    `).join("");
+    document.getElementById("queueCount").textContent = packs.filter(p => p.queued).length;
+  }
+
+  function toggleQueue(idx) {
+    packs[idx].queued = !packs[idx].queued;
+    renderPacks();
+  }
+
+  function toggleDropForm() {
+    const d = document.getElementById("dropDrawer");
+    d.style.display = d.style.display === "block" ? "none" : "block";
+  }
+
+  function dropNewPack() {
+    const name = document.getElementById("pName").value.trim();
+    const author = document.getElementById("pAuthor").value.trim() || "@node_member";
+    const tags = document.getElementById("pTags").value.trim() || "Custom • LoRA • CC-BY";
+    if (!name) return;
+    packs.unshift({
+      id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      name,
+      author,
+      tags,
+      meta: "v1.0 | CC-BY | Local Manifest | Verified",
+      queued: true
+    });
+    document.getElementById("pName").value = "";
+    toggleDropForm();
+    renderPacks();
+  }
+
+  function exportQueue() {
+    const selected = packs.filter(p => p.queued);
+    const payload = {
+      mesh_sync: "NOREA_LANTERN_OFFLINE_BUNDLE",
+      exported_at: new Date().toISOString(),
+      indexer: "Inktomi + Anansi",
+      packs: selected.length ? selected : packs
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "norea_mesh_stylepacks.json";
+    a.click();
+  }
+
+  updateHud();
+  renderPacks();
+</script>
+<script src="technye_ws_bus.js"></script>
+<script src="technye_shell.js"></script>
+</body>
+</html>
+
+
+
+

@@ -1,0 +1,9 @@
+﻿revolutionecchs.com {
+    handle /webirc* {
+        reverse_proxy ergo:8097
+    }
+    handle {
+        reverse_proxy gamja:8080
+    }
+}
+

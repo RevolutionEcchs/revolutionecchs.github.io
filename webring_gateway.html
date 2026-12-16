@@ -1,0 +1,371 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TECHNYE // THE WEBRING — Independent Web Gateway &amp; Node Factory</title>
+<style>
+  :root {
+    --bg: #08090c;
+    --panel: #10131a;
+    --border: #232938;
+    --cyan: #00f5d4;      /* Navigation & active system */
+    --yellow: #facc15;    /* Important actions & discovery */
+    --magenta: #ff2a85;   /* Editorial & studio identity */
+    --green: #4ade80;     /* Archive, grimoire & operations */
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Consolas', 'Courier New', monospace;
+    margin: 0;
+    padding: 0;
+  }
+  header {
+    background: #050608;
+    border-bottom: 2px solid var(--cyan);
+    padding: 0.9rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .brand { font-weight: bold; color: var(--cyan); letter-spacing: 2px; font-size: 1.05rem; }
+  .status-pill { color: var(--green); font-size: 0.82rem; border: 1px solid var(--green); padding: 0.2rem 0.6rem; }
+  nav.layer-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  nav.layer-tabs button {
+    background: var(--panel);
+    color: var(--cyan);
+    border: 1px solid var(--cyan);
+    padding: 0.45rem 0.9rem;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  nav.layer-tabs button.active, nav.layer-tabs button:hover {
+    background: var(--cyan);
+    color: #050608;
+  }
+  main { max-width: 1120px; margin: 0 auto; padding: 1.75rem 1.25rem; }
+  .hero {
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, #0d111a 0%, #08090c 100%);
+    padding: 1.75rem;
+    margin-bottom: 1.75rem;
+  }
+  .hero h1 { margin: 0 0 0.5rem 0; font-size: clamp(1.5rem, 3.5vw, 2.25rem); color: #fff; }
+  .hero h1 span { color: var(--yellow); }
+  .hero p { color: var(--muted); max-width: 720px; line-height: 1.5; margin: 0 0 1.25rem 0; }
+  .search-bar { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .search-bar input {
+    flex: 1; min-width: 240px; background: #050608; border: 1px solid var(--cyan);
+    color: #fff; padding: 0.65rem 0.9rem; font-family: inherit;
+  }
+  .btn-action {
+    background: var(--yellow); color: #08090c; border: none; padding: 0.65rem 1.1rem;
+    font-family: inherit; font-weight: bold; cursor: pointer;
+  }
+  .doors-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .door-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--cyan);
+    padding: 1.1rem;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    transition: transform 0.12s ease;
+  }
+  .door-card:hover { transform: translateY(-2px); border-color: var(--yellow); }
+  .door-card.grimoire { border-top-color: var(--green); }
+  .door-card.studio   { border-top-color: var(--magenta); }
+  .door-card.projects { border-top-color: var(--yellow); }
+  .door-tag { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .door-title { font-size: 1.15rem; font-weight: bold; color: #fff; margin: 0.3rem 0; }
+  .door-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.45; }
+  .section-head {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin: 1.5rem 0 1rem 0;
+  }
+  .section-head h2 { margin: 0; font-size: 1rem; color: var(--yellow); letter-spacing: 1px; }
+  .node-row {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 0.75rem; background: var(--panel); border: 1px solid var(--border);
+    padding: 0.85rem 1rem; margin-bottom: 0.65rem;
+  }
+  .node-meta { font-size: 0.82rem; color: var(--muted); }
+  .badge { font-size: 0.72rem; padding: 0.15rem 0.5rem; border: 1px solid var(--green); color: var(--green); }
+  .factory-box { background: var(--panel); border: 1px solid var(--cyan); padding: 1.5rem; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+  label { display: block; font-size: 0.8rem; color: var(--cyan); margin-bottom: 0.3rem; }
+  input[type="text"], select, textarea {
+    width: 100%; background: #050608; border: 1px solid var(--border); color: #fff;
+    padding: 0.55rem; font-family: inherit;
+  }
+  .mod-checks { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.75rem 0 1.25rem 0; }
+  .mod-checks label { color: var(--text); display: flex; align-items: center; gap: 0.35rem; cursor: pointer; }
+  pre.passport-out {
+    background: #050608; border: 1px solid var(--green); color: var(--green);
+    padding: 1rem; overflow-x: auto; font-size: 0.82rem;
+  }
+  .hidden { display: none; }
+  footer {
+    border-top: 1px solid var(--border); text-align: center; padding: 1.25rem;
+    color: var(--muted); font-size: 0.8rem; margin-top: 2rem;
+  }
+</style>
+<link rel="stylesheet" href="technye_skins.css">
+</head>
+<body>
+
+<header>
+  <div class="brand">TECHNYE // THE WEBRING</div>
+  <nav class="layer-tabs">
+    <button class="active" onclick="showLayer('gateway', this)">01. GATEWAY</button>
+    <button onclick="showLayer('factory', this)">02. NODE FACTORY</button>
+    <button onclick="showLayer('kit', this)">03. NODE KIT SCHEMA</button>
+  </nav>
+  <div class="status-pill">NETWORK ONLINE // INTEGRATION &ne; OWNERSHIP</div>
+</header>
+
+<main>
+  <!-- LAYER 01: THE GATEWAY -->
+  <section id="layer-gateway">
+    <div class="hero">
+      <h1>THE INDEPENDENT WEB IS STILL HERE. <span>FIND YOUR PEOPLE.</span></h1>
+      <p>One identity. Six doors. A reciprocal directory of independent websites, grimoires, zines, and weird little corners of the net—zero algorithmic feeds.</p>
+      <div class="search-bar">
+        <input type="text" id="nodeSearch" onkeyup="filterNodes()" placeholder="Search nodes, creators, archives, or tags...">
+        <button class="btn-action" onclick="showLayer('factory', document.querySelectorAll('.layer-tabs button')[1])">+ CREATE A NODE</button>
+      </div>
+    </div>
+
+    <div class="section-head"><h2>SIX DOORS // SHARED VISUAL LANGUAGE</h2></div>
+    <div class="doors-grid">
+      <a class="door-card grimoire" href="grimoire_desk.html">
+        <div class="door-tag">DOOR 01 // PHOSPHOR GREEN</div>
+        <div class="door-title">GRIMOIRE</div>
+        <div class="door-desc">Re-Reality 101 Sub-Etha Field Manual, Your Own Electricity Reader, &amp; Fundamental Magick.</div>
+      </a>
+      <a class="door-card grimoire" href="genre_almanac.html">
+        <div class="door-tag">DOOR 02 // MICROFICHE</div>
+        <div class="door-title">ARCHIVE</div>
+        <div class="door-desc">Genre Almanac, Ecch Lore Base, reading lists, &amp; primary-source worldbuilding files.</div>
+      </a>
+      <a class="door-card studio" href="tarot.html">
+        <div class="door-tag">DOOR 03 // MAGENTA</div>
+        <div class="door-title">STUDIO</div>
+        <div class="door-desc">Sheetstain Multimedia, 78-Card Bratpokalips Tarot Audit, &amp; Pressroom zines.</div>
+      </a>
+      <a class="door-card" href="#directoryList">
+        <div class="door-tag">DOOR 04 // CYAN</div>
+        <div class="door-title">WEBRING</div>
+        <div class="door-desc">Reciprocal Node Passports, Top 8 links, &amp; independent creator constellations.</div>
+      </a>
+      <a class="door-card studio" href="starship_no_limits_bible.html">
+        <div class="door-tag">DOOR 05 // SIGNAL</div>
+        <div class="door-title">TRANSMISSION</div>
+        <div class="door-desc">Live Voice Read, Star-Rig Drift audio-drama scripts, &amp; pirate FM logs.</div>
+      </a>
+      <a class="door-card projects" href="minecraft_pack_shelf.html">
+        <div class="door-tag">DOOR 06 // ACID YELLOW</div>
+        <div class="door-title">PROJECTS</div>
+        <div class="door-desc">Playable browser stages, Star-Rig Drift V2, &amp; Minecraft texture/data packs.</div>
+      </a>
+    </div>
+
+    <div class="section-head">
+      <h2>NETWORK DIRECTORY // RECENTLY UPDATED NODES</h2>
+      <span style="color:var(--cyan);font-size:0.8rem;">DIRECTORY, NOT A FEED</span>
+    </div>
+    <div id="directoryList"></div>
+  </section>
+
+  <!-- LAYER 02: THE NODE FACTORY -->
+  <section id="layer-factory" class="hidden">
+    <div class="factory-box">
+      <div class="section-head" style="margin-top:0;">
+        <h2>LAYER 02 // INSTANT NODE FACTORY (HOSTED + STANDALONE EXPORT)</h2>
+        <span class="badge">OPTION C: YOU OWN YOUR HTML</span>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>NODE TITLE</label>
+          <input type="text" id="fName" value="My Little Corner of Topanga">
+        </div>
+        <div>
+          <label>CREATOR HANDLE</label>
+          <input type="text" id="fCreator" value="@mutant_builder">
+        </div>
+        <div>
+          <label>NODE TYPE</label>
+          <select id="fType">
+            <option value="personal">Personal Page (GeoCities / Indie Zine)</option>
+            <option value="community">Community (Club / BBS / Mutual Aid)</option>
+            <option value="publication">Publication (Zine / Journal)</option>
+            <option value="archive">Archive (Knowledge &amp; Media)</option>
+          </select>
+        </div>
+        <div>
+          <label>VISUAL LENS THEME</label>
+          <select id="fTheme">
+            <option value="obsidian-cyan">Technye Terminal (Obsidian + Cyan)</option>
+            <option value="sub-etha-green">Sub-Etha Grimoire (Phosphor Green)</option>
+            <option value="bratpokalips-zine">Bratpokalips Zine (Magenta + Acid Yellow)</option>
+            <option value="ruled-notebook">Clean Notebook (High-Contrast Paper)</option>
+          </select>
+        </div>
+      </div>
+      <label>DESCRIPTION</label>
+      <input type="text" id="fDesc" value="Independent field notes, salvaged hardware schematics, and reciprocal webring links.">
+
+      <label style="margin-top:0.85rem;">NODE KIT MODULES</label>
+      <div class="mod-checks">
+        <label><input type="checkbox" checked value="profile"> Profile</label>
+        <label><input type="checkbox" checked value="dispatch"> Dispatch</label>
+        <label><input type="checkbox" value="bulletin"> Bulletin Board</label>
+        <label><input type="checkbox" checked value="media"> Media Deck</label>
+        <label><input type="checkbox" value="zine"> Zine Press</label>
+        <label><input type="checkbox" checked value="top8"> Top 8 Links</label>
+        <label><input type="checkbox" value="collection"> Collection</label>
+        <label><input type="checkbox" value="arcade"> Arcade</label>
+        <label><input type="checkbox" checked value="archive"> Archive</label>
+      </div>
+
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+        <button class="btn-action" onclick="generatePassport()">GENERATE NODE PASSPORT</button>
+        <button class="btn-action" style="background:var(--cyan);" onclick="downloadStandaloneNode()">DOWNLOAD STANDALONE .HTML NODE</button>
+      </div>
+
+      <h3 style="color:var(--green);font-size:0.9rem;margin-top:1.25rem;">LIVE NODE PASSPORT JSON</h3>
+      <pre class="passport-out" id="passportPreview"></pre>
+    </div>
+  </section>
+
+  <!-- LAYER 03: THE NODE KIT -->
+  <section id="layer-kit" class="hidden">
+    <div class="factory-box">
+      <div class="section-head" style="margin-top:0;">
+        <h2>LAYER 03 // ONE ENGINE, NINE MODULES</h2>
+        <span style="color:var(--magenta);font-size:0.8rem;">YOUR WEBSITE, YOUR RULES</span>
+      </div>
+      <p style="color:var(--muted);line-height:1.55;">Every node in the RevolutionEcchs &amp; Technye ecosystem runs on one shared data structure. Toggle modules on or off in your Node Passport JSON without maintaining separate applications:</p>
+      <pre class="passport-out">{
+"passport_version": "1.0",
+"node": {
+  "id": "revolutionecchs-flagship",
+  "name": "RevolutionEcchs // Orrery of Worlds",
+  "type": "community",
+  "url": "https://github.io",
+  "template": "technye-terminal"
+},
+"modules": {
+  "profile": true, "dispatch": true, "bulletin": true,
+  "media": true, "zine": true, "top8": true,
+  "collection": true, "arcade": true, "archive": true
+},
+"webring": { "enabled": true, "reciprocal": true }
+}</pre>
+    </div>
+  </section>
+</main>
+
+<footer>
+  TECHNYE NETWORK SERVICES // INDEPENDENT BY DESIGN // REVOLUTIONECCHS &bull; INVISIBLE COLLEGE &bull; SHEETSTAIN MULTIMEDIA
+</footer>
+
+<script>
+  const nodes = [
+    { name: "REVOLUTIONECCHS FLAGSHIP", cat: "COMMUNITIES", url: "index.html", desc: "Orrery of Worlds, BBS Shell, & Six-Lens Optical Spectrum." },
+    { name: "EVERYDAY GRIMOIRE ARCHIVE", cat: "ARCHIVES", url: "grimoire_desk.html", desc: "Re-Reality 101 Sub-Etha Field Guide & Teacher's Study Cards." },
+    { name: "SHEETSTAIN MULTIMEDIA STUDIO", cat: "PUBLICATIONS", url: "sheetstain_multimedia.html", desc: "Print zines, Topanga Ridge comic plates, & visual production." },
+    { name: "BRATPOKALIPS 78-CARD TAROT", cat: "PROJECTS", url: "tarot.html", desc: "Complete 78-card oracle viewer, 3-card spread drawer, & disk audit." },
+    { name: "GENRE ALMANAC & ECCH LORE BASE", cat: "ARCHIVES", url: "genre_almanac.html", desc: "Ribofunk taxonomy, 11D Archetypal Router, & multiverse timeline." },
+    { name: "STAR-RIG DRIFT & MINECRAFT PACKS", cat: "WORLDS", url: "minecraft_pack_shelf.html", desc: "Sci-fi audio drama scripts, crew turnarounds, & sandbox packs." }
+  ];
+
+  function renderDirectory(filter = "") {
+    const box = document.getElementById("directoryList");
+    const q = filter.toLowerCase();
+    box.innerHTML = nodes
+      .filter(n => n.name.toLowerCase().includes(q) || n.desc.toLowerCase().includes(q) || n.cat.toLowerCase().includes(q))
+      .map(n => `
+        <div class="node-row">
+          <div>
+            <div style="font-weight:bold;color:#fff;">${n.name} <span class="badge">${n.cat}</span></div>
+            <div class="node-meta">${n.desc}</div>
+          </div>
+          <a class="btn-action" style="text-decoration:none;font-size:0.8rem;" href="${n.url}">VISIT NODE &rarr;</a>
+        </div>
+      `).join("");
+  }
+
+  function filterNodes() {
+    renderDirectory(document.getElementById("nodeSearch").value);
+  }
+
+  function showLayer(id, btn) {
+    document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
+    document.getElementById("layer-" + id).classList.remove("hidden");
+    document.querySelectorAll("nav.layer-tabs button").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+  }
+
+  function buildPassportObject() {
+    const mods = {};
+    document.querySelectorAll(".mod-checks input").forEach(cb => mods[cb.value] = cb.checked);
+    const slug = document.getElementById("fName").value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+    return {
+      node: {
+        id: slug || "custom-node",
+        name: document.getElementById("fName").value,
+        creator: document.getElementById("fCreator").value,
+        type: document.getElementById("fType").value,
+        template: document.getElementById("fTheme").value,
+        description: document.getElementById("fDesc").value
+      },
+      modules: mods,
+      webring: { enabled: true, reciprocal: true, gateway: "https://github.io" }
+    };
+  }
+
+  function generatePassport() {
+    document.getElementById("passportPreview").textContent = JSON.stringify(buildPassportObject(), null, 2);
+  }
+
+  function downloadStandaloneNode() {
+    const p = buildPassportObject();
+    const activeMods = Object.entries(p.modules).filter(([k,v]) => v).map(([k]) => `<section style="border:1px solid #00f5d4;padding:1rem;margin-bottom:1rem;"><h3>MODULE // ${k.toUpperCase()}</h3><p>Ready for your content. Edit this standalone HTML file anywhere.</p></section>`).join("");
+    const standalone = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${p.node.name}</title><link rel="stylesheet" href="technye_skins.css">
+</head><body style="background:#08090c;color:#e2e8f0;font-family:monospace;max-width:820px;margin:2rem auto;padding:1rem;"><header style="border-bottom:2px solid #00f5d4;padding-bottom:1rem;margin-bottom:1.5rem;"><h1 style="color:#facc15;margin:0;">${p.node.name}</h1><p style="color:#94a3b8;">By ${p.node.creator} &bull; ${p.node.description}</p><a href="https://github.io" style="color:#00f5d4;">&larr; TECHNYE WEBRING GATEWAY</a></header>${activeMods}<script src="technye_ws_bus.js"></script>
+<script src="technye_shell.js"></script>
+</body></html>`;
+    const blob = new Blob([standalone], { type: "text/html" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${p.node.id}.html`;
+    a.click();
+  }
+
+  renderDirectory();
+  generatePassport();
+</script>
+<script src="technye_ws_bus.js"></script>
+<script src="technye_shell.js"></script>
+</body>
+</html>
+
+
+
+
+
+

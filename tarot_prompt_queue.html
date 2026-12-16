@@ -1,0 +1,383 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRATPOKALIPS // CARDS AUDIT &amp; MISSING PROMPTS (34 REMAINING)</title>
+<style>
+  body { margin:0; background:#06080c; color:#e2e8f0; font-family:'Consolas','Courier New',monospace; }
+  .wrap { max-width:1160px; margin:0 auto; padding:1.25rem 1rem 3rem 1rem; }
+  .hero { background:#0f141e; border:1px solid #00f5d4; padding:1.2rem; margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; }
+  .hero h1 { margin:0 0 0.3rem 0; color:#facc15; font-size:1.25rem; }
+  .hero p { margin:0; color:#94a3b8; font-size:0.82rem; }
+  .filters { display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem; }
+  .f-btn { background:#0c111a; border:1px solid #283548; color:#00f5d4; padding:0.45rem 0.75rem; font-family:inherit; font-weight:bold; font-size:0.76rem; cursor:pointer; text-decoration:none; }
+  .f-btn.active, .f-btn:hover { background:#00f5d4; color:#06080c; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)); gap:0.85rem; }
+  .p-card { background:#0d121b; border:1px solid #263244; padding:0.9rem; display:flex; flex-direction:column; gap:0.45rem; }
+  .p-head { display:flex; justify-content:space-between; font-size:0.72rem; color:#00f5d4; }
+  .p-title { font-size:0.92rem; font-weight:bold; color:#facc15; }
+  textarea { width:100%; background:#05070b; border:1px solid #1e293b; color:#cbd5e1; padding:0.5rem; font-family:inherit; font-size:0.76rem; resize:vertical; }
+  .copy-btn { background:#facc15; color:#06080c; border:none; padding:0.5rem; font-family:inherit; font-weight:bold; font-size:0.78rem; cursor:pointer; }
+</style>
+<link rel="stylesheet" href="technye_skins.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>BRATPOKALIPS 78-CARD TAROT // FOLDER AUDIT &amp; RENDER QUEUE</h1>
+      <p>Verified Slots: <strong>44 / 78</strong> &bull; Missing Slots: <strong>34</strong> &bull; Stray/Dup Items: <strong>80</strong></p>
+    </div>
+    <div style="display:flex;gap:0.5rem;">
+      <a class="f-btn" href="tarot.html">&larr; 78-CARD AUDIT</a>
+      <a class="f-btn" href="cards_folder_audit.txt" download>AUDIT REPORT (.TXT)</a>
+    </div>
+  </div>
+      <div style="background:#1c1118;border:1px solid #ff2a85;padding:1rem;margin-bottom:1rem;">
+      <div style="color:#ff2a85;font-weight:bold;margin-bottom:0.4rem;">STRAY / DUPLICATE FILES DETECTED IN CARDS FOLDERS (80 ITEMS TO FILE)</div>
+      <ul style="margin:0;padding-left:1.25rem;font-size:0.8rem;color:#e2e8f0;line-height:1.5;">
+        <li><strong>[DUPLICATE SLOT 15]</strong> <code>live_node\assets\cards\15b.png</code> (3698.2 KB)</li><li><strong>[DUPLICATE SLOT 00]</strong> <code>root\assets\cards\00.png</code> (856.4 KB)</li><li><strong>[DUPLICATE SLOT 01]</strong> <code>root\assets\cards\01.png</code> (737.3 KB)</li><li><strong>[DUPLICATE SLOT 02]</strong> <code>root\assets\cards\02.png</code> (3516.8 KB)</li><li><strong>[DUPLICATE SLOT 03]</strong> <code>root\assets\cards\03.png</code> (4424.6 KB)</li><li><strong>[DUPLICATE SLOT 04]</strong> <code>root\assets\cards\04.png</code> (3819.9 KB)</li><li><strong>[DUPLICATE SLOT 05]</strong> <code>root\assets\cards\05.png</code> (3832.4 KB)</li><li><strong>[DUPLICATE SLOT 06]</strong> <code>root\assets\cards\06.png</code> (3884.5 KB)</li><li><strong>[DUPLICATE SLOT 07]</strong> <code>root\assets\cards\07.png</code> (3857.4 KB)</li><li><strong>[DUPLICATE SLOT 08]</strong> <code>root\assets\cards\08.png</code> (3866.1 KB)</li><li><strong>[DUPLICATE SLOT 09]</strong> <code>root\assets\cards\09.png</code> (4005.5 KB)</li><li><strong>[DUPLICATE SLOT 10]</strong> <code>root\assets\cards\10.png</code> (4295.5 KB)</li><li><strong>[DUPLICATE SLOT 11]</strong> <code>root\assets\cards\11.png</code> (3893.6 KB)</li><li><strong>[DUPLICATE SLOT 12]</strong> <code>root\assets\cards\12.png</code> (4088.4 KB)</li><li><strong>[DUPLICATE SLOT 13]</strong> <code>root\assets\cards\13.png</code> (4102.2 KB)</li><li><strong>[DUPLICATE SLOT 14]</strong> <code>root\assets\cards\14.png</code> (4189.8 KB)</li><li><strong>[DUPLICATE SLOT 15]</strong> <code>root\assets\cards\15.png</code> (3729.5 KB)</li><li><strong>[DUPLICATE SLOT 15]</strong> <code>root\assets\cards\15b.png</code> (3698.2 KB)</li><li><strong>[DUPLICATE SLOT 16]</strong> <code>root\assets\cards\16.png</code> (4055 KB)</li><li><strong>[DUPLICATE SLOT 17]</strong> <code>root\assets\cards\17.png</code> (3913.2 KB)</li><li><strong>[DUPLICATE SLOT 18]</strong> <code>root\assets\cards\18.png</code> (4069.5 KB)</li><li><strong>[DUPLICATE SLOT 19]</strong> <code>root\assets\cards\19.png</code> (4135.7 KB)</li><li><strong>[DUPLICATE SLOT 20]</strong> <code>root\assets\cards\20.png</code> (4117.6 KB)</li><li><strong>[DUPLICATE SLOT 21]</strong> <code>root\assets\cards\21.png</code> (4130 KB)</li><li><strong>[DUPLICATE SLOT 22]</strong> <code>root\assets\cards\22.png</code> (1133.7 KB)</li><li><strong>[DUPLICATE SLOT 23]</strong> <code>root\assets\cards\23.png</code> (4148.3 KB)</li><li><strong>[DUPLICATE SLOT 24]</strong> <code>root\assets\cards\24.png</code> (4084.4 KB)</li><li><strong>[DUPLICATE SLOT 32]</strong> <code>root\assets\cards\32.png</code> (754.1 KB)</li><li><strong>[DUPLICATE SLOT 33]</strong> <code>root\assets\cards\33.png</code> (837.7 KB)</li><li><strong>[DUPLICATE SLOT 34]</strong> <code>root\assets\cards\34.png</code> (851.1 KB)</li><li><strong>[DUPLICATE SLOT 35]</strong> <code>root\assets\cards\35.png</code> (3696.3 KB)</li><li><strong>[DUPLICATE SLOT 36]</strong> <code>root\assets\cards\36.png</code> (1113.1 KB)</li><li><strong>[DUPLICATE SLOT 46]</strong> <code>root\assets\cards\46.png</code> (3845.4 KB)</li><li><strong>[DUPLICATE SLOT 47]</strong> <code>root\assets\cards\47.png</code> (4127.3 KB)</li><li><strong>[DUPLICATE SLOT 48]</strong> <code>root\assets\cards\48.png</code> (3930.2 KB)</li><li><strong>[DUPLICATE SLOT 49]</strong> <code>root\assets\cards\49.png</code> (3818.4 KB)</li><li><strong>[DUPLICATE SLOT 50]</strong> <code>root\assets\cards\50.png</code> (3733.6 KB)</li><li><strong>[DUPLICATE SLOT 60]</strong> <code>root\assets\cards\60.png</code> (3761 KB)</li><li><strong>[DUPLICATE SLOT 61]</strong> <code>root\assets\cards\61.png</code> (3661 KB)</li><li><strong>[DUPLICATE SLOT 62]</strong> <code>root\assets\cards\62.png</code> (3722.8 KB)</li><li><strong>[DUPLICATE SLOT 63]</strong> <code>root\assets\cards\63.png</code> (3867.2 KB)</li><li><strong>[DUPLICATE SLOT 64]</strong> <code>root\assets\cards\64.png</code> (4132.6 KB)</li><li><strong>[DUPLICATE SLOT 74]</strong> <code>root\assets\cards\74.png</code> (3907.7 KB)</li><li><strong>[DUPLICATE SLOT 75]</strong> <code>root\assets\cards\75.png</code> (3750.5 KB)</li><li><strong>[DUPLICATE SLOT 76]</strong> <code>root\assets\cards\76.png</code> (3672.8 KB)</li><li><strong>[DUPLICATE SLOT 77]</strong> <code>root\assets\cards\77.png</code> (3744.4 KB)</li>
+        <li><strong>[UNNUMBERED_ARTWORK]</strong> <code>live_node\assets\cards\1072.jpg</code> (1807.1 KB)</li><li><strong>[UNNUMBERED_ARTWORK]</strong> <code>live_node\assets\cards\1073.jpg</code> (2043.6 KB)</li><li><strong>[MISC_NON_IMAGE]</strong> <code>live_node\assets\cards\BRATPOKALIPS_ Expanded Printable Deck v1.1 (18 Black + 27 White).pdf</code> (302.4 KB)</li><li><strong>[MISC_NON_IMAGE]</strong> <code>live_node\assets\cards\BRATPOKALIPS_ Scholar-Zine Print Deck v1.2 (45 Cards + Mirrored Backs).pdf</code> (751.6 KB)</li><li><strong>[MISC_NON_IMAGE]</strong> <code>live_node\assets\cards\Design a Game Mockup.pdf</code> (4230.7 KB)</li><li><strong>[UNNUMBERED_ARTWORK]</strong> <code>live_node\assets\cards\gen_ecch_comic_001.jpg</code> (852.9 KB)</li><li><strong>[UNNUMBERED_ARTWORK]</strong> <code>live_node\assets\cards\gen_ecch_comic_002.jpg</code> (991.9 KB)</li><li><strong>[UNNUMBERED_ARTWORK]</strong> <code>live_node\assets\cards\gen_ecch_comic_003.jpg</code> (862.7 KB)</li><li><strong>[UNNUMBERED_ARTWORK]</strong> <code>live_node\assets\cards\gen_ecch_comic_004.jpg</code> (298.2 KB)</li><li><strong>[UNNUMBERED_ARTWORK]</strong> <code>live_node\assets\cards\gen_ecch_comic_005.jpg</code> (1003 KB)</li><li><strong>[UNNUMBERED_ARTWORK]</strong> <code>live_node\assets\cards\gen_ecch_comic_006.jpg</code> (984.8 KB)</li><li><strong>[UNNUMBERED_ARTWORK]</strong> <code>live_node\assets\cards\gen_ecch_comic_007.jpg</code> (309.9 KB)</li><li><strong>[UNNUMBERED_ARTWORK]</strong> <code>live_node\assets\cards\gen_ecch_comic_008.jpg</code> (1030.5 KB)</li><li><strong>[UNNUMBERED_ARTWORK]</strong> <code>live_node\assets\cards\image_b4f556d5.jpg</code> (960.9 KB)</li><li><strong>[MISC_NON_IMAGE]</strong> <code>live_node\assets\cards\RevolutionEcchs v03.9 - Auto-Finalizing Voice & Sound Workbench.pdf</code> (4498.1 KB)</li><li><strong>[MISC_NON_IMAGE]</strong> <code>live_node\assets\cards\re_reality_ch1_ch2_flashcards.html</code> (19.3 KB)</li><li><strong>[MISC_NON_IMAGE]</strong> <code>live_node\assets\cards\websitehelp.pdf</code> (1074.9 KB)</li><li><strong>[UNNUMBERED_ARTWORK]</strong> <code>root\assets\cards\1072.jpg</code> (1807.1 KB)</li><li><strong>[UNNUMBERED_ARTWORK]</strong> <code>root\assets\cards\1073.jpg</code> (2043.6 KB)</li><li><strong>[MISC_NON_IMAGE]</strong> <code>root\assets\cards\BRATPOKALIPS_ Expanded Printable Deck v1.1 (18 Black + 27 White).pdf</code> (302.4 KB)</li><li><strong>[MISC_NON_IMAGE]</strong> <code>root\assets\cards\BRATPOKALIPS_ Scholar-Zine Print Deck v1.2 (45 Cards + Mirrored Backs).pdf</code> (751.6 KB)</li><li><strong>[MISC_NON_IMAGE]</strong> <code>root\assets\cards\Design a Game Mockup.pdf</code> (4230.7 KB)</li><li><strong>[UNNUMBERED_ARTWORK]</strong> <code>root\assets\cards\gen_ecch_comic_001.jpg</code> (852.9 KB)</li><li><strong>[UNNUMBERED_ARTWORK]</strong> <code>root\assets\cards\gen_ecch_comic_002.jpg</code> (991.9 KB)</li><li><strong>[UNNUMBERED_ARTWORK]</strong> <code>root\assets\cards\gen_ecch_comic_003.jpg</code> (862.7 KB)</li><li><strong>[UNNUMBERED_ARTWORK]</strong> <code>root\assets\cards\gen_ecch_comic_004.jpg</code> (298.2 KB)</li><li><strong>[UNNUMBERED_ARTWORK]</strong> <code>root\assets\cards\gen_ecch_comic_005.jpg</code> (1003 KB)</li><li><strong>[UNNUMBERED_ARTWORK]</strong> <code>root\assets\cards\gen_ecch_comic_006.jpg</code> (984.8 KB)</li><li><strong>[UNNUMBERED_ARTWORK]</strong> <code>root\assets\cards\gen_ecch_comic_007.jpg</code> (309.9 KB)</li><li><strong>[UNNUMBERED_ARTWORK]</strong> <code>root\assets\cards\gen_ecch_comic_008.jpg</code> (1030.5 KB)</li><li><strong>[UNNUMBERED_ARTWORK]</strong> <code>root\assets\cards\image_b4f556d5.jpg</code> (960.9 KB)</li><li><strong>[MISC_NON_IMAGE]</strong> <code>root\assets\cards\RevolutionEcchs v03.9 - Auto-Finalizing Voice & Sound Workbench.pdf</code> (4498.1 KB)</li><li><strong>[MISC_NON_IMAGE]</strong> <code>root\assets\cards\re_reality_ch1_ch2_flashcards.html</code> (19.3 KB)</li><li><strong>[MISC_NON_IMAGE]</strong> <code>root\assets\cards\websitehelp.pdf</code> (1074.9 KB)</li>
+      </ul>
+    </div>
+  <div class="filters">
+    <button class="f-btn active" onclick="filterSuit('ALL', this)">ALL MISSING (34)</button>
+    <button class="f-btn" onclick="filterSuit('MAJOR ARCANA', this)">MAJOR ARCANA</button>
+    <button class="f-btn" onclick="filterSuit('LANTERNS', this)">LANTERNS</button>
+    <button class="f-btn" onclick="filterSuit('VESSELS', this)">VESSELS</button>
+    <button class="f-btn" onclick="filterSuit('ANTENNAE', this)">ANTENNAE</button>
+    <button class="f-btn" onclick="filterSuit('CHIPS', this)">CHIPS</button>
+  </div>
+  <div class="grid">
+        <div class="p-card" data-suit="LANTERNS">
+      <div class="p-head">
+        <span class="p-code">SLOT 25 &bull; LANTERNS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/25.png</code></span>
+      </div>
+      <div class="p-title">FOUR OF LANTERNS</div>
+      <textarea readonly rows="3" id="pr-25">Bratpokalips Tarot Minor Arcana card 25 (FOUR OF LANTERNS). Depicts four-cornered shelter foundation, steady structure infused with phosphor fire, off-grid light, creative spark, solar filament. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;FOUR OF LANTERNS&#39;, palette of amber gold, phosphor green, deep obsidian on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-25', this)">COPY PROMPT (25.png)</button>
+    </div>
+    <div class="p-card" data-suit="LANTERNS">
+      <div class="p-head">
+        <span class="p-code">SLOT 26 &bull; LANTERNS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/26.png</code></span>
+      </div>
+      <div class="p-title">FIVE OF LANTERNS</div>
+      <textarea readonly rows="3" id="pr-26">Bratpokalips Tarot Minor Arcana card 26 (FIVE OF LANTERNS). Depicts productive disruption, sparks flying as an old lock breaks infused with phosphor fire, off-grid light, creative spark, solar filament. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;FIVE OF LANTERNS&#39;, palette of amber gold, phosphor green, deep obsidian on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-26', this)">COPY PROMPT (26.png)</button>
+    </div>
+    <div class="p-card" data-suit="LANTERNS">
+      <div class="p-head">
+        <span class="p-code">SLOT 27 &bull; LANTERNS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/27.png</code></span>
+      </div>
+      <div class="p-title">SIX OF LANTERNS</div>
+      <textarea readonly rows="3" id="pr-27">Bratpokalips Tarot Minor Arcana card 27 (SIX OF LANTERNS). Depicts harmonious exchange, mutual aid bridge across a gap infused with phosphor fire, off-grid light, creative spark, solar filament. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;SIX OF LANTERNS&#39;, palette of amber gold, phosphor green, deep obsidian on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-27', this)">COPY PROMPT (27.png)</button>
+    </div>
+    <div class="p-card" data-suit="LANTERNS">
+      <div class="p-head">
+        <span class="p-code">SLOT 28 &bull; LANTERNS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/28.png</code></span>
+      </div>
+      <div class="p-title">SEVEN OF LANTERNS</div>
+      <textarea readonly rows="3" id="pr-28">Bratpokalips Tarot Minor Arcana card 28 (SEVEN OF LANTERNS). Depicts watchful strategy, lone sentinel testing signal integrity infused with phosphor fire, off-grid light, creative spark, solar filament. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;SEVEN OF LANTERNS&#39;, palette of amber gold, phosphor green, deep obsidian on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-28', this)">COPY PROMPT (28.png)</button>
+    </div>
+    <div class="p-card" data-suit="LANTERNS">
+      <div class="p-head">
+        <span class="p-code">SLOT 29 &bull; LANTERNS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/29.png</code></span>
+      </div>
+      <div class="p-title">EIGHT OF LANTERNS</div>
+      <textarea readonly rows="3" id="pr-29">Bratpokalips Tarot Minor Arcana card 29 (EIGHT OF LANTERNS). Depicts rapid momentum, eight parallel streams locked in motion infused with phosphor fire, off-grid light, creative spark, solar filament. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;EIGHT OF LANTERNS&#39;, palette of amber gold, phosphor green, deep obsidian on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-29', this)">COPY PROMPT (29.png)</button>
+    </div>
+    <div class="p-card" data-suit="LANTERNS">
+      <div class="p-head">
+        <span class="p-code">SLOT 30 &bull; LANTERNS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/30.png</code></span>
+      </div>
+      <div class="p-title">NINE OF LANTERNS</div>
+      <textarea readonly rows="3" id="pr-30">Bratpokalips Tarot Minor Arcana card 30 (NINE OF LANTERNS). Depicts self-reliant culmination, fortified garden or workshop infused with phosphor fire, off-grid light, creative spark, solar filament. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;NINE OF LANTERNS&#39;, palette of amber gold, phosphor green, deep obsidian on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-30', this)">COPY PROMPT (30.png)</button>
+    </div>
+    <div class="p-card" data-suit="LANTERNS">
+      <div class="p-head">
+        <span class="p-code">SLOT 31 &bull; LANTERNS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/31.png</code></span>
+      </div>
+      <div class="p-title">TEN OF LANTERNS</div>
+      <textarea readonly rows="3" id="pr-31">Bratpokalips Tarot Minor Arcana card 31 (TEN OF LANTERNS). Depicts full cycle completion, heavy harvest carried into the next era infused with phosphor fire, off-grid light, creative spark, solar filament. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;TEN OF LANTERNS&#39;, palette of amber gold, phosphor green, deep obsidian on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-31', this)">COPY PROMPT (31.png)</button>
+    </div>
+    <div class="p-card" data-suit="VESSELS">
+      <div class="p-head">
+        <span class="p-code">SLOT 37 &bull; VESSELS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/37.png</code></span>
+      </div>
+      <div class="p-title">TWO OF VESSELS</div>
+      <textarea readonly rows="3" id="pr-37">Bratpokalips Tarot Minor Arcana card 37 (TWO OF VESSELS). Depicts balanced duality, twin poles exchanging a glowing arc infused with rainwater catchment, bioluminescent liquid, intuition, memory. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;TWO OF VESSELS&#39;, palette of teal cyan, deep indigo, bioluminescent silver on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-37', this)">COPY PROMPT (37.png)</button>
+    </div>
+    <div class="p-card" data-suit="VESSELS">
+      <div class="p-head">
+        <span class="p-code">SLOT 38 &bull; VESSELS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/38.png</code></span>
+      </div>
+      <div class="p-title">THREE OF VESSELS</div>
+      <textarea readonly rows="3" id="pr-38">Bratpokalips Tarot Minor Arcana card 38 (THREE OF VESSELS). Depicts triangular collaboration, three nodes weaving a pattern infused with rainwater catchment, bioluminescent liquid, intuition, memory. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;THREE OF VESSELS&#39;, palette of teal cyan, deep indigo, bioluminescent silver on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-38', this)">COPY PROMPT (38.png)</button>
+    </div>
+    <div class="p-card" data-suit="VESSELS">
+      <div class="p-head">
+        <span class="p-code">SLOT 39 &bull; VESSELS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/39.png</code></span>
+      </div>
+      <div class="p-title">FOUR OF VESSELS</div>
+      <textarea readonly rows="3" id="pr-39">Bratpokalips Tarot Minor Arcana card 39 (FOUR OF VESSELS). Depicts four-cornered shelter foundation, steady structure infused with rainwater catchment, bioluminescent liquid, intuition, memory. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;FOUR OF VESSELS&#39;, palette of teal cyan, deep indigo, bioluminescent silver on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-39', this)">COPY PROMPT (39.png)</button>
+    </div>
+    <div class="p-card" data-suit="VESSELS">
+      <div class="p-head">
+        <span class="p-code">SLOT 40 &bull; VESSELS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/40.png</code></span>
+      </div>
+      <div class="p-title">FIVE OF VESSELS</div>
+      <textarea readonly rows="3" id="pr-40">Bratpokalips Tarot Minor Arcana card 40 (FIVE OF VESSELS). Depicts productive disruption, sparks flying as an old lock breaks infused with rainwater catchment, bioluminescent liquid, intuition, memory. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;FIVE OF VESSELS&#39;, palette of teal cyan, deep indigo, bioluminescent silver on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-40', this)">COPY PROMPT (40.png)</button>
+    </div>
+    <div class="p-card" data-suit="VESSELS">
+      <div class="p-head">
+        <span class="p-code">SLOT 41 &bull; VESSELS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/41.png</code></span>
+      </div>
+      <div class="p-title">SIX OF VESSELS</div>
+      <textarea readonly rows="3" id="pr-41">Bratpokalips Tarot Minor Arcana card 41 (SIX OF VESSELS). Depicts harmonious exchange, mutual aid bridge across a gap infused with rainwater catchment, bioluminescent liquid, intuition, memory. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;SIX OF VESSELS&#39;, palette of teal cyan, deep indigo, bioluminescent silver on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-41', this)">COPY PROMPT (41.png)</button>
+    </div>
+    <div class="p-card" data-suit="VESSELS">
+      <div class="p-head">
+        <span class="p-code">SLOT 42 &bull; VESSELS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/42.png</code></span>
+      </div>
+      <div class="p-title">SEVEN OF VESSELS</div>
+      <textarea readonly rows="3" id="pr-42">Bratpokalips Tarot Minor Arcana card 42 (SEVEN OF VESSELS). Depicts watchful strategy, lone sentinel testing signal integrity infused with rainwater catchment, bioluminescent liquid, intuition, memory. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;SEVEN OF VESSELS&#39;, palette of teal cyan, deep indigo, bioluminescent silver on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-42', this)">COPY PROMPT (42.png)</button>
+    </div>
+    <div class="p-card" data-suit="VESSELS">
+      <div class="p-head">
+        <span class="p-code">SLOT 43 &bull; VESSELS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/43.png</code></span>
+      </div>
+      <div class="p-title">EIGHT OF VESSELS</div>
+      <textarea readonly rows="3" id="pr-43">Bratpokalips Tarot Minor Arcana card 43 (EIGHT OF VESSELS). Depicts rapid momentum, eight parallel streams locked in motion infused with rainwater catchment, bioluminescent liquid, intuition, memory. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;EIGHT OF VESSELS&#39;, palette of teal cyan, deep indigo, bioluminescent silver on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-43', this)">COPY PROMPT (43.png)</button>
+    </div>
+    <div class="p-card" data-suit="VESSELS">
+      <div class="p-head">
+        <span class="p-code">SLOT 44 &bull; VESSELS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/44.png</code></span>
+      </div>
+      <div class="p-title">NINE OF VESSELS</div>
+      <textarea readonly rows="3" id="pr-44">Bratpokalips Tarot Minor Arcana card 44 (NINE OF VESSELS). Depicts self-reliant culmination, fortified garden or workshop infused with rainwater catchment, bioluminescent liquid, intuition, memory. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;NINE OF VESSELS&#39;, palette of teal cyan, deep indigo, bioluminescent silver on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-44', this)">COPY PROMPT (44.png)</button>
+    </div>
+    <div class="p-card" data-suit="VESSELS">
+      <div class="p-head">
+        <span class="p-code">SLOT 45 &bull; VESSELS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/45.png</code></span>
+      </div>
+      <div class="p-title">TEN OF VESSELS</div>
+      <textarea readonly rows="3" id="pr-45">Bratpokalips Tarot Minor Arcana card 45 (TEN OF VESSELS). Depicts full cycle completion, heavy harvest carried into the next era infused with rainwater catchment, bioluminescent liquid, intuition, memory. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;TEN OF VESSELS&#39;, palette of teal cyan, deep indigo, bioluminescent silver on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-45', this)">COPY PROMPT (45.png)</button>
+    </div>
+    <div class="p-card" data-suit="ANTENNAE">
+      <div class="p-head">
+        <span class="p-code">SLOT 51 &bull; ANTENNAE</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/51.png</code></span>
+      </div>
+      <div class="p-title">TWO OF ANTENNAE</div>
+      <textarea readonly rows="3" id="pr-51">Bratpokalips Tarot Minor Arcana card 51 (TWO OF ANTENNAE). Depicts balanced duality, twin poles exchanging a glowing arc infused with copper wire, radio waves, sharp truth, cut red-tape, clear signal. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;TWO OF ANTENNAE&#39;, palette of electric cyan, crisp white, razor magenta on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-51', this)">COPY PROMPT (51.png)</button>
+    </div>
+    <div class="p-card" data-suit="ANTENNAE">
+      <div class="p-head">
+        <span class="p-code">SLOT 52 &bull; ANTENNAE</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/52.png</code></span>
+      </div>
+      <div class="p-title">THREE OF ANTENNAE</div>
+      <textarea readonly rows="3" id="pr-52">Bratpokalips Tarot Minor Arcana card 52 (THREE OF ANTENNAE). Depicts triangular collaboration, three nodes weaving a pattern infused with copper wire, radio waves, sharp truth, cut red-tape, clear signal. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;THREE OF ANTENNAE&#39;, palette of electric cyan, crisp white, razor magenta on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-52', this)">COPY PROMPT (52.png)</button>
+    </div>
+    <div class="p-card" data-suit="ANTENNAE">
+      <div class="p-head">
+        <span class="p-code">SLOT 53 &bull; ANTENNAE</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/53.png</code></span>
+      </div>
+      <div class="p-title">FOUR OF ANTENNAE</div>
+      <textarea readonly rows="3" id="pr-53">Bratpokalips Tarot Minor Arcana card 53 (FOUR OF ANTENNAE). Depicts four-cornered shelter foundation, steady structure infused with copper wire, radio waves, sharp truth, cut red-tape, clear signal. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;FOUR OF ANTENNAE&#39;, palette of electric cyan, crisp white, razor magenta on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-53', this)">COPY PROMPT (53.png)</button>
+    </div>
+    <div class="p-card" data-suit="ANTENNAE">
+      <div class="p-head">
+        <span class="p-code">SLOT 54 &bull; ANTENNAE</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/54.png</code></span>
+      </div>
+      <div class="p-title">FIVE OF ANTENNAE</div>
+      <textarea readonly rows="3" id="pr-54">Bratpokalips Tarot Minor Arcana card 54 (FIVE OF ANTENNAE). Depicts productive disruption, sparks flying as an old lock breaks infused with copper wire, radio waves, sharp truth, cut red-tape, clear signal. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;FIVE OF ANTENNAE&#39;, palette of electric cyan, crisp white, razor magenta on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-54', this)">COPY PROMPT (54.png)</button>
+    </div>
+    <div class="p-card" data-suit="ANTENNAE">
+      <div class="p-head">
+        <span class="p-code">SLOT 55 &bull; ANTENNAE</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/55.png</code></span>
+      </div>
+      <div class="p-title">SIX OF ANTENNAE</div>
+      <textarea readonly rows="3" id="pr-55">Bratpokalips Tarot Minor Arcana card 55 (SIX OF ANTENNAE). Depicts harmonious exchange, mutual aid bridge across a gap infused with copper wire, radio waves, sharp truth, cut red-tape, clear signal. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;SIX OF ANTENNAE&#39;, palette of electric cyan, crisp white, razor magenta on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-55', this)">COPY PROMPT (55.png)</button>
+    </div>
+    <div class="p-card" data-suit="ANTENNAE">
+      <div class="p-head">
+        <span class="p-code">SLOT 56 &bull; ANTENNAE</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/56.png</code></span>
+      </div>
+      <div class="p-title">SEVEN OF ANTENNAE</div>
+      <textarea readonly rows="3" id="pr-56">Bratpokalips Tarot Minor Arcana card 56 (SEVEN OF ANTENNAE). Depicts watchful strategy, lone sentinel testing signal integrity infused with copper wire, radio waves, sharp truth, cut red-tape, clear signal. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;SEVEN OF ANTENNAE&#39;, palette of electric cyan, crisp white, razor magenta on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-56', this)">COPY PROMPT (56.png)</button>
+    </div>
+    <div class="p-card" data-suit="ANTENNAE">
+      <div class="p-head">
+        <span class="p-code">SLOT 57 &bull; ANTENNAE</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/57.png</code></span>
+      </div>
+      <div class="p-title">EIGHT OF ANTENNAE</div>
+      <textarea readonly rows="3" id="pr-57">Bratpokalips Tarot Minor Arcana card 57 (EIGHT OF ANTENNAE). Depicts rapid momentum, eight parallel streams locked in motion infused with copper wire, radio waves, sharp truth, cut red-tape, clear signal. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;EIGHT OF ANTENNAE&#39;, palette of electric cyan, crisp white, razor magenta on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-57', this)">COPY PROMPT (57.png)</button>
+    </div>
+    <div class="p-card" data-suit="ANTENNAE">
+      <div class="p-head">
+        <span class="p-code">SLOT 58 &bull; ANTENNAE</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/58.png</code></span>
+      </div>
+      <div class="p-title">NINE OF ANTENNAE</div>
+      <textarea readonly rows="3" id="pr-58">Bratpokalips Tarot Minor Arcana card 58 (NINE OF ANTENNAE). Depicts self-reliant culmination, fortified garden or workshop infused with copper wire, radio waves, sharp truth, cut red-tape, clear signal. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;NINE OF ANTENNAE&#39;, palette of electric cyan, crisp white, razor magenta on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-58', this)">COPY PROMPT (58.png)</button>
+    </div>
+    <div class="p-card" data-suit="ANTENNAE">
+      <div class="p-head">
+        <span class="p-code">SLOT 59 &bull; ANTENNAE</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/59.png</code></span>
+      </div>
+      <div class="p-title">TEN OF ANTENNAE</div>
+      <textarea readonly rows="3" id="pr-59">Bratpokalips Tarot Minor Arcana card 59 (TEN OF ANTENNAE). Depicts full cycle completion, heavy harvest carried into the next era infused with copper wire, radio waves, sharp truth, cut red-tape, clear signal. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;TEN OF ANTENNAE&#39;, palette of electric cyan, crisp white, razor magenta on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-59', this)">COPY PROMPT (59.png)</button>
+    </div>
+    <div class="p-card" data-suit="CHIPS">
+      <div class="p-head">
+        <span class="p-code">SLOT 65 &bull; CHIPS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/65.png</code></span>
+      </div>
+      <div class="p-title">TWO OF CHIPS</div>
+      <textarea readonly rows="3" id="pr-65">Bratpokalips Tarot Minor Arcana card 65 (TWO OF CHIPS). Depicts balanced duality, twin poles exchanging a glowing arc infused with recycled #2 HDPE blocks, circuit traces, Quipu knots, material craft. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;TWO OF CHIPS&#39;, palette of emerald green, copper bronze, warm bone dust on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-65', this)">COPY PROMPT (65.png)</button>
+    </div>
+    <div class="p-card" data-suit="CHIPS">
+      <div class="p-head">
+        <span class="p-code">SLOT 66 &bull; CHIPS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/66.png</code></span>
+      </div>
+      <div class="p-title">THREE OF CHIPS</div>
+      <textarea readonly rows="3" id="pr-66">Bratpokalips Tarot Minor Arcana card 66 (THREE OF CHIPS). Depicts triangular collaboration, three nodes weaving a pattern infused with recycled #2 HDPE blocks, circuit traces, Quipu knots, material craft. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;THREE OF CHIPS&#39;, palette of emerald green, copper bronze, warm bone dust on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-66', this)">COPY PROMPT (66.png)</button>
+    </div>
+    <div class="p-card" data-suit="CHIPS">
+      <div class="p-head">
+        <span class="p-code">SLOT 67 &bull; CHIPS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/67.png</code></span>
+      </div>
+      <div class="p-title">FOUR OF CHIPS</div>
+      <textarea readonly rows="3" id="pr-67">Bratpokalips Tarot Minor Arcana card 67 (FOUR OF CHIPS). Depicts four-cornered shelter foundation, steady structure infused with recycled #2 HDPE blocks, circuit traces, Quipu knots, material craft. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;FOUR OF CHIPS&#39;, palette of emerald green, copper bronze, warm bone dust on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-67', this)">COPY PROMPT (67.png)</button>
+    </div>
+    <div class="p-card" data-suit="CHIPS">
+      <div class="p-head">
+        <span class="p-code">SLOT 68 &bull; CHIPS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/68.png</code></span>
+      </div>
+      <div class="p-title">FIVE OF CHIPS</div>
+      <textarea readonly rows="3" id="pr-68">Bratpokalips Tarot Minor Arcana card 68 (FIVE OF CHIPS). Depicts productive disruption, sparks flying as an old lock breaks infused with recycled #2 HDPE blocks, circuit traces, Quipu knots, material craft. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;FIVE OF CHIPS&#39;, palette of emerald green, copper bronze, warm bone dust on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-68', this)">COPY PROMPT (68.png)</button>
+    </div>
+    <div class="p-card" data-suit="CHIPS">
+      <div class="p-head">
+        <span class="p-code">SLOT 69 &bull; CHIPS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/69.png</code></span>
+      </div>
+      <div class="p-title">SIX OF CHIPS</div>
+      <textarea readonly rows="3" id="pr-69">Bratpokalips Tarot Minor Arcana card 69 (SIX OF CHIPS). Depicts harmonious exchange, mutual aid bridge across a gap infused with recycled #2 HDPE blocks, circuit traces, Quipu knots, material craft. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;SIX OF CHIPS&#39;, palette of emerald green, copper bronze, warm bone dust on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-69', this)">COPY PROMPT (69.png)</button>
+    </div>
+    <div class="p-card" data-suit="CHIPS">
+      <div class="p-head">
+        <span class="p-code">SLOT 70 &bull; CHIPS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/70.png</code></span>
+      </div>
+      <div class="p-title">SEVEN OF CHIPS</div>
+      <textarea readonly rows="3" id="pr-70">Bratpokalips Tarot Minor Arcana card 70 (SEVEN OF CHIPS). Depicts watchful strategy, lone sentinel testing signal integrity infused with recycled #2 HDPE blocks, circuit traces, Quipu knots, material craft. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;SEVEN OF CHIPS&#39;, palette of emerald green, copper bronze, warm bone dust on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-70', this)">COPY PROMPT (70.png)</button>
+    </div>
+    <div class="p-card" data-suit="CHIPS">
+      <div class="p-head">
+        <span class="p-code">SLOT 71 &bull; CHIPS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/71.png</code></span>
+      </div>
+      <div class="p-title">EIGHT OF CHIPS</div>
+      <textarea readonly rows="3" id="pr-71">Bratpokalips Tarot Minor Arcana card 71 (EIGHT OF CHIPS). Depicts rapid momentum, eight parallel streams locked in motion infused with recycled #2 HDPE blocks, circuit traces, Quipu knots, material craft. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;EIGHT OF CHIPS&#39;, palette of emerald green, copper bronze, warm bone dust on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-71', this)">COPY PROMPT (71.png)</button>
+    </div>
+    <div class="p-card" data-suit="CHIPS">
+      <div class="p-head">
+        <span class="p-code">SLOT 72 &bull; CHIPS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/72.png</code></span>
+      </div>
+      <div class="p-title">NINE OF CHIPS</div>
+      <textarea readonly rows="3" id="pr-72">Bratpokalips Tarot Minor Arcana card 72 (NINE OF CHIPS). Depicts self-reliant culmination, fortified garden or workshop infused with recycled #2 HDPE blocks, circuit traces, Quipu knots, material craft. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;NINE OF CHIPS&#39;, palette of emerald green, copper bronze, warm bone dust on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-72', this)">COPY PROMPT (72.png)</button>
+    </div>
+    <div class="p-card" data-suit="CHIPS">
+      <div class="p-head">
+        <span class="p-code">SLOT 73 &bull; CHIPS</span>
+        <span class="p-file">SAVE AS: <code>assets/cards/73.png</code></span>
+      </div>
+      <div class="p-title">TEN OF CHIPS</div>
+      <textarea readonly rows="3" id="pr-73">Bratpokalips Tarot Minor Arcana card 73 (TEN OF CHIPS). Depicts full cycle completion, heavy harvest carried into the next era infused with recycled #2 HDPE blocks, circuit traces, Quipu knots, material craft. Blacklight screenprint tarot style with 1996 xeroxed indie zine halftone texture, ornate occult-cybernetic border, bold title banner &#39;TEN OF CHIPS&#39;, palette of emerald green, copper bronze, warm bone dust on pitch-black background, crisp linework, vertical 2:3 tarot card, no watermarks.</textarea>
+      <button class="copy-btn" type="button" onclick="copyPrompt('pr-73', this)">COPY PROMPT (73.png)</button>
+    </div>
+  </div>
+</div>
+<script>
+  function copyPrompt(id, btn) {
+    const el = document.getElementById(id);
+    el.select();
+    navigator.clipboard.writeText(el.value);
+    const old = btn.textContent;
+    btn.textContent = "COPIED!";
+    btn.style.background = "#4ade80";
+    setTimeout(() => { btn.textContent = old; btn.style.background = "#facc15"; }, 1400);
+  }
+  function filterSuit(suit, btn) {
+    document.querySelectorAll(".f-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll(".p-card").forEach(c => {
+      c.style.display = (suit === "ALL" || c.dataset.suit === suit) ? "flex" : "none";
+    });
+  }
+</script>
+<script src="technye_shell.js"></script>
+</body>
+</html>
+
+

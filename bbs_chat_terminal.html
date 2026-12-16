@@ -1,0 +1,453 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TECHNYE BBS // IRC TOWN SQUARE &amp; DOOR TERMINAL</title>
+<style>
+  :root {
+    --bg: #05070a;
+    --panel: #0d1118;
+    --border: #233044;
+    --cyan: #00f5d4;
+    --green: #4ade80;
+    --yellow: #facc15;
+    --magenta: #ff2a85;
+    --blue: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: #e2e8f0;
+    font-family: 'Consolas', 'Courier New', monospace;
+  }
+  .bbs-shell {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 1rem;
+    display: grid;
+    grid-template-columns: 230px 1fr 250px;
+    gap: 0.9rem;
+    min-height: calc(100vh - 50px);
+  }
+  @media (max-width: 960px) { .bbs-shell { grid-template-columns: 1fr; } }
+
+  .pane {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+  }
+  .pane-head {
+    background: #080b10;
+    border-bottom: 1px solid var(--border);
+    padding: 0.55rem 0.75rem;
+    font-size: 0.78rem;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .chan-btn {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #161e2b;
+    color: #94a3b8;
+    padding: 0.65rem 0.8rem;
+    text-align: left;
+    font-family: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+  }
+  .chan-btn:hover { background: #141c29; color: #fff; }
+  .chan-btn.active { background: #111c2d; color: var(--cyan); border-left: 3px solid var(--cyan); font-weight: bold; }
+
+  .feed {
+    flex: 1;
+    padding: 0.9rem;
+    overflow-y: auto;
+    max-height: 62vh;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .msg {
+    border-left: 2px solid #263244;
+    padding: 0.35rem 0.65rem;
+    background: #090c12;
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+  .msg.system { border-left-color: var(--yellow); color: var(--yellow); }
+  .msg.emote { border-left-color: var(--magenta); color: #f9a8d4; font-style: italic; }
+  .msg.whisper { border-left-color: #c084fc; background: #140d21; }
+  .msg.bridge { border-left-color: var(--green); }
+  .msg-head {
+    font-size: 0.74rem;
+    color: #64748b;
+    margin-bottom: 0.2rem;
+    display: flex;
+    justify-content: space-between;
+  }
+  .nick-tag { color: var(--cyan); font-weight: bold; }
+  .reply-btn {
+    background: transparent; border: 1px solid #263244; color: #94a3b8;
+    font-family: inherit; font-size: 0.68rem; cursor: pointer; padding: 1px 5px;
+  }
+  .reply-btn:hover { color: var(--yellow); border-color: var(--yellow); }
+
+  .composer {
+    border-top: 1px solid var(--border);
+    padding: 0.7rem;
+    background: #070a0f;
+    display: flex;
+    gap: 0.5rem;
+  }
+  .composer input {
+    flex: 1;
+    background: #0f1520;
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 0.55rem 0.7rem;
+    font-family: inherit;
+    font-size: 0.85rem;
+  }
+  .btn {
+    background: var(--cyan);
+    color: #05070a;
+    border: none;
+    padding: 0.55rem 0.9rem;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .btn-warn { background: var(--magenta); color: #fff; }
+  .btn-door { background: var(--yellow); color: #05070a; width: 100%; margin-top: 0.45rem; }
+
+  .side-box { padding: 0.75rem; font-size: 0.78rem; line-height: 1.45; }
+  .roster-item { padding: 0.25rem 0; border-bottom: 1px dashed #1b2434; display: flex; justify-content: space-between; }
+  .uplink-input {
+    width: 100%; background: #05070a; border: 1px solid var(--border);
+    color: var(--green); padding: 0.4rem; font-family: inherit; font-size: 0.75rem; margin: 0.35rem 0;
+  }
+</style>
+<link rel="stylesheet" href="technye_skins.css">
+</head>
+<body>
+
+<div class="bbs-shell">
+  <!-- LEFT: CHANNELS & BRIDGE STATUS -->
+  <aside class="pane">
+    <div class="pane-head">
+      <span style="color:var(--cyan);">ERGO IRC // CHANNELS</span>
+      <span style="color:var(--green);">LOCAL+SYNC</span>
+    </div>
+    <div id="channelList">
+      <button class="chan-btn active" onclick="switchChan('#town-square', this)">
+        <span>#town-square</span><span style="color:var(--cyan);">QUEMMENTS</span>
+      </button>
+      <button class="chan-btn" onclick="switchChan('#norea-mesh', this)">
+        <span>#norea-mesh</span><span style="color:var(--green);">LORA/HW</span>
+      </button>
+      <button class="chan-btn" onclick="switchChan('#mc-bridge', this)">
+        <span>#mc-bridge</span><span style="color:var(--yellow);">GATED</span>
+      </button>
+      <button class="chan-btn" onclick="switchChan('#door-games', this)">
+        <span>#door-games</span><span style="color:var(--magenta);">ANSI RPG</span>
+      </button>
+    </div>
+
+    <div class="side-box" style="margin-top:auto;border-top:1px solid var(--border);">
+      <div style="color:var(--yellow);font-weight:bold;margin-bottom:0.35rem;">BBS SLASH COMMANDS</div>
+      <div><code>/nick Name</code> — Change handle</div>
+      <div><code>/me action</code> — Emote line</div>
+      <div><code>/whisper @user msg</code> — Private</div>
+      <div><code>/door</code> — Run BBS door encounter</div>
+      <div><code>/op</code> — Toggle Operator Safety Gate</div>
+      <div><code>/clear</code> — Wipe local scrollback</div>
+    </div>
+  </aside>
+
+  <!-- CENTER: THREADED QUEMMENTS & LIVE IRC STREAM -->
+  <main class="pane">
+    <div class="pane-head">
+      <span id="activeChanTitle" style="color:var(--yellow);">#town-square — UNIFIED TOWN SQUARE &amp; QUEMMENTS</span>
+      <span id="bridgeBadge" style="color:var(--green);">BRIDGE: SAFE (ADMIN STRIPPED)</span>
+    </div>
+
+    <div class="feed" id="chatFeed"></div>
+
+    <div id="replyBanner" style="display:none;background:#162033;padding:0.35rem 0.75rem;font-size:0.75rem;color:var(--cyan);justify-content:space-between;">
+      <span id="replyTargetText">Replying to thread...</span>
+      <button type="button" onclick="cancelReply()" style="background:none;border:none;color:var(--magenta);cursor:pointer;font-family:inherit;">[CANCEL]</button>
+    </div>
+
+    <form class="composer" onsubmit="sendMessage(event)">
+      <input type="text" id="msgInput" placeholder="Write a Quemment, @mention, or /command (try /door or /me)..." autocomplete="off">
+      <button class="btn" type="submit">TRANSMIT</button>
+    </form>
+  </main>
+
+  <!-- RIGHT: NODE ROSTER, DOOR GAMES & ERGO WSS UPLINK -->
+  <aside class="pane">
+    <div class="pane-head">
+      <span style="color:var(--magenta);">ACTIVE NODES &amp; DOORS</span>
+      <span id="opStatus" style="color:#64748b;">USER</span>
+    </div>
+
+    <div class="side-box">
+      <div style="color:var(--cyan);font-weight:bold;margin-bottom:0.35rem;">ONLINE ON RAFT</div>
+      <div class="roster-item"><span id="myNickDisplay">@wanderer_01</span><span style="color:var(--green);">YOU</span></div>
+      <div class="roster-item"><span>@norea_relay</span><span style="color:var(--cyan);">BOT</span></div>
+      <div class="roster-item"><span>@mc_bridge_guard</span><span style="color:var(--yellow);">RELAY</span></div>
+      <div class="roster-item"><span>@sheetstain_press</span><span style="color:var(--magenta);">ZINE</span></div>
+
+      <div style="margin-top:1rem;padding-top:0.75rem;border-top:1px solid var(--border);">
+        <div style="color:var(--yellow);font-weight:bold;">BBS DOOR GAMES (PHASE 2)</div>
+        <p style="font-size:0.74rem;color:#94a3b8;margin:0.3rem 0;">Low-bandwidth daily-turn encounters inspired by LoRD, Far West &amp; Norea's World.</p>
+        <button class="btn btn-door" type="button" onclick="runDoorEncounter()">PLAY DOOR ENCOUNTER</button>
+      </div>
+
+      <div style="margin-top:1rem;padding-top:0.75rem;border-top:1px solid var(--border);">
+        <div style="color:var(--green);font-weight:bold;">ERGO IRC / GAMJA UPLINK</div>
+        <input class="uplink-input" id="wssUrl" value="wss://revolutionecchs.com/webirc" placeholder="wss://your-ergo-irc/webirc">
+        <button class="btn" style="width:100%;font-size:0.74rem;" type="button" onclick="connectWss()">CONNECT LIVE WSS</button>
+        <div id="wssStatus" style="font-size:0.72rem;color:#94a3b8;margin-top:0.35rem;">Mode: Local Multi-Tab Raft Sync</div>
+      </div>
+
+      <div id="opPanel" style="display:none;margin-top:1rem;padding-top:0.75rem;border-top:1px dashed var(--magenta);">
+        <div style="color:var(--magenta);font-weight:bold;">OPERATOR SAFETY CUTOFF</div>
+        <button class="btn btn-warn" style="width:100%;margin-top:0.4rem;font-size:0.74rem;" type="button" onclick="toggleBridgeLock()">TOGGLE MC BRIDGE MUTE</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+  let currentChan = "#town-square";
+  let myNick = localStorage.getItem("technye_bbs_nick") || "@wanderer_01";
+  let isOp = false;
+  let bridgeMuted = false;
+  let replyToId = null;
+  let liveSocket = null;
+
+  const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("technye_bbs_raft") : null;
+
+  const defaultLogs = {
+    "#town-square": [
+      { id: "q1", nick: "@norea_relay", time: "00:01", type: "system", text: "Welcome to the RevolutionEcchs Town Square BBS. Chronological Quemments & multi-tab sync active." },
+      { id: "q2", nick: "@sheetstain_press", time: "00:02", type: "normal", text: "78-Card Tarot audit is live and the Eggdrop Webring bar now supports UPFRONT & DOWNLOW modes." }
+    ],
+    "#norea-mesh": [
+      { id: "m1", nick: "@norea_relay", time: "00:01", type: "normal", text: "LoRa beacon heartbeat nominal. Belt-holster battery telemetry synced to The Unbound Primer." }
+    ],
+    "#mc-bridge": [
+      { id: "b1", nick: "@mc_bridge_guard", time: "00:01", type: "bridge", text: "[BRIDGE GUARD] Minecraft 1.20 relay active. Slash commands & OP strings are stripped at the boundary." }
+    ],
+    "#door-games": [
+      { id: "d1", nick: "@norea_relay", time: "00:01", type: "system", text: "BBS DOOR ARENA READY. Click [PLAY DOOR ENCOUNTER] or type /door to spend a daily turn." }
+    ]
+  };
+
+  let logs = JSON.parse(localStorage.getItem("technye_bbs_logs") || "null") || defaultLogs;
+
+  function saveLogs() {
+    localStorage.setItem("technye_bbs_logs", JSON.stringify(logs));
+  }
+
+  function renderFeed() {
+    document.getElementById("myNickDisplay").textContent = myNick;
+    const feed = document.getElementById("chatFeed");
+    const items = logs[currentChan] || [];
+    feed.innerHTML = items.map(m => `
+      <div class="msg ${m.type}">
+        <div class="msg-head">
+          <span><span class="nick-tag">${m.nick}</span> &bull; ${m.time} ${m.replyTo ? `<em>(in reply to #${m.replyTo})</em>` : ""}</span>
+          <button class="reply-btn" type="button" onclick="setReply('${m.id}', '${m.nick}')">REPLY</button>
+        </div>
+        <div>${m.text}</div>
+      </div>
+    `).join("");
+    feed.scrollTop = feed.scrollHeight;
+  }
+
+  function pushMsg(chan, entry, broadcast = true) {
+    if (!logs[chan]) logs[chan] = [];
+    logs[chan].push(entry);
+    saveLogs();
+    if (chan === currentChan) renderFeed();
+    if (broadcast && bc) bc.postMessage({ chan, entry });
+  }
+
+  if (bc) {
+    bc.onmessage = (ev) => {
+      if (ev.data && ev.data.chan && ev.data.entry) {
+        pushMsg(ev.data.chan, ev.data.entry, false);
+      }
+    };
+  }
+
+  function switchChan(chan, btn) {
+    currentChan = chan;
+    document.querySelectorAll(".chan-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("activeChanTitle").textContent = `${chan} — LIVE CHANNEL`;
+    cancelReply();
+    renderFeed();
+  }
+
+  function setReply(id, nick) {
+    replyToId = id;
+    const b = document.getElementById("replyBanner");
+    b.style.display = "flex";
+    document.getElementById("replyTargetText").textContent = `Threading reply to ${nick} (#${id})`;
+    document.getElementById("msgInput").focus();
+  }
+
+  function cancelReply() {
+    replyToId = null;
+    document.getElementById("replyBanner").style.display = "none";
+  }
+
+  function nowTime() {
+    return new Date().toTimeString().slice(0, 5);
+  }
+
+  function sendMessage(e) {
+    e.preventDefault();
+    const input = document.getElementById("msgInput");
+    let raw = input.value.trim();
+    if (!raw) return;
+    input.value = "";
+
+    if (raw.startsWith("/nick ")) {
+      const next = raw.slice(6).trim();
+      if (next) {
+        myNick = next.startsWith("@") ? next : `@${next}`;
+        localStorage.setItem("technye_bbs_nick", myNick);
+        pushMsg(currentChan, { id: Date.now().toString(36), nick: "SYSTEM", time: nowTime(), type: "system", text: `Handle updated to ${myNick}` });
+      }
+      return;
+    }
+
+    if (raw.startsWith("/me ")) {
+      pushMsg(currentChan, { id: Date.now().toString(36), nick: myNick, time: nowTime(), type: "emote", text: `* ${myNick} ${raw.slice(4)}` });
+      return;
+    }
+
+    if (raw.startsWith("/whisper ")) {
+      pushMsg(currentChan, { id: Date.now().toString(36), nick: myNick, time: nowTime(), type: "whisper", text: `[PRIVATE WHISPER] ${raw.slice(9)}` });
+      return;
+    }
+
+    if (raw === "/op") {
+      isOp = !isOp;
+      document.getElementById("opPanel").style.display = isOp ? "block" : "none";
+      document.getElementById("opStatus").textContent = isOp ? "OP // ARMED" : "USER";
+      document.getElementById("opStatus").style.color = isOp ? "#ff2a85" : "#64748b";
+      pushMsg(currentChan, { id: Date.now().toString(36), nick: "SYSTEM", time: nowTime(), type: "system", text: `Operator mode ${isOp ? "ENABLED" : "DISABLED"}.` });
+      return;
+    }
+
+    if (raw === "/door") {
+      runDoorEncounter();
+      return;
+    }
+
+    if (raw === "/clear") {
+      logs[currentChan] = [];
+      saveLogs();
+      renderFeed();
+      return;
+    }
+
+    if (currentChan === "#mc-bridge") {
+      if (bridgeMuted) {
+        pushMsg(currentChan, { id: Date.now().toString(36), nick: "BRIDGE_GUARD", time: nowTime(), type: "system", text: "Blocked: Minecraft bridge is currently muted by Operator cutoff." });
+        return;
+      }
+      // Strip leading slash commands before relaying to Minecraft
+      raw = raw.replace(/^[\/!.$]+/, "");
+    }
+
+    const entry = {
+      id: Date.now().toString(36),
+      nick: myNick,
+      time: nowTime(),
+      type: currentChan === "#mc-bridge" ? "bridge" : "normal",
+      replyTo: replyToId,
+      text: raw
+    };
+    cancelReply();
+    pushMsg(currentChan, entry);
+
+    if (liveSocket && liveSocket.readyState === WebSocket.OPEN) {
+      liveSocket.send(`PRIVMSG ${currentChan} :${raw}`);
+    }
+  }
+
+  function runDoorEncounter() {
+    const encounters = [
+      "You inspect a humming vending machine outside Taft High and recover +12 Salvage Credits and a warm Dr Pepper.",
+      "A Stray Circuit-Coyote challenges you to Far West Trivia on Topanga Ridge. You answer correctly and gain +15 XP!",
+      "You patch a frayed optical fiber in the Invisible College basement. +10 Karmic Credit awarded to your Node Passport.",
+      "Inside the Sheetstain Print & Pawn backroom, you press a fresh #2 HDPE gear blank (+1 Fabrication Part)."
+    ];
+    const pick = encounters[Math.floor(Math.random() * encounters.length)];
+    pushMsg(currentChan, {
+      id: Date.now().toString(36),
+      nick: "[DOOR-GAME]",
+      time: nowTime(),
+      type: "system",
+      text: `${myNick} enters the BBS Door Arena: ${pick}`
+    });
+  }
+
+  function toggleBridgeLock() {
+    bridgeMuted = !bridgeMuted;
+    const badge = document.getElementById("bridgeBadge");
+    badge.textContent = bridgeMuted ? "BRIDGE: MUTED BY OP CUTOFF" : "BRIDGE: SAFE (ADMIN STRIPPED)";
+    badge.style.color = bridgeMuted ? "#ff2a85" : "#4ade80";
+    pushMsg("#mc-bridge", { id: Date.now().toString(36), nick: "OP_GATE", time: nowTime(), type: "system", text: `Operator toggled Minecraft bridge mute: ${bridgeMuted ? "MUTED" : "ACTIVE"}.` });
+  }
+
+  function connectWss() {
+    const url = document.getElementById("wssUrl").value.trim();
+    const st = document.getElementById("wssStatus");
+    if (!url) return;
+    try {
+      st.textContent = `Connecting to ${url}...`;
+      liveSocket = new WebSocket(url);
+      liveSocket.onopen = () => {
+        st.textContent = `CONNECTED: ${url}`;
+        st.style.color = "#4ade80";
+        liveSocket.send(`NICK ${myNick.replace("@", "")}`);
+        liveSocket.send(`USER technye 0 * :RevolutionEcchs Web Client`);
+      };
+      liveSocket.onmessage = (ev) => {
+        pushMsg(currentChan, { id: Date.now().toString(36), nick: "IRC_UPLINK", time: nowTime(), type: "normal", text: ev.data });
+      };
+      liveSocket.onerror = () => {
+        st.textContent = "WSS offline — running in Local Multi-Tab Raft Sync.";
+        st.style.color = "#facc15";
+      };
+    } catch (err) {
+      st.textContent = "Invalid WSS URL — staying in Local Sync.";
+    }
+  }
+
+  renderFeed();
+</script>
+<script src="technye_ws_bus.js"></script>
+<script src="technye_shell.js"></script>
+</body>
+</html>
+
+
+
+

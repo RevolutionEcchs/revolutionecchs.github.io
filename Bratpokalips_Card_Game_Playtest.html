@@ -6,7 +6,7 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    min-height: 100vh; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    min-height: calc(100vh - 42px); font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
     background: repeating-linear-gradient(90deg, rgba(0,0,0,0.06) 0px, rgba(0,0,0,0.06) 2px, transparent 2px, transparent 18px),
                 linear-gradient(180deg, #6e4222 0%, #8c552b 45%, #5c3418 100%);
     color: #fff; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 20px;
@@ -59,6 +59,7 @@
   .modal-box li { margin-bottom: 6px; }
   @media (max-width: 920px) { .grid-5x2 { grid-template-columns: repeat(2, 1fr); } }
 </style>
+<link rel="stylesheet" href="technye_skins.css">
 </head>
 <body>
 
@@ -289,6 +290,13 @@ function render() {
 
 resetTable();
 </script>
+<script src="technye_ws_bus.js"></script>
+<script src="technye_shell.js"></script>
 </body>
 </html>
+
+
+
+
+
 
