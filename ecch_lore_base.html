@@ -46,4 +46,49 @@
     <a class="btn" href="first_society_character_creator.html">FIRST SOCIETY CHARACTER CREATOR</a>
   </div>
 </div>
+<div id="hydratedLoreDeck" style="margin-top:16px;background:#1f1115;border:1px solid #7f1d1d;border-radius:8px;padding:16px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+    <h2 style="margin:0;font-size:16px;color:#fde047;">LIVE CANON INDEX (HYDRATED FROM LOREBOOK JSONS)</h2>
+    <input id="loreFilter" placeholder="Filter pillars, factions, or eras..." style="background:#0f080a;color:#ffe4e6;border:1px solid #7f1d1d;padding:6px 10px;border-radius:4px;font-family:Consolas,monospace;font-size:12px;min-width:240px;" />
+  </div>
+  <div id="loreGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;font-size:12.5px;">Loading lorebook JSONs...</div>
+</div>
+<script src="technye_nav.js"></script>
+<script>
+(async function(){
+  const grid = document.getElementById("loreGrid");
+  const filterInput = document.getElementById("loreFilter");
+  let entries = [];
+  async function loadJson(path, sourceTag){
+    try {
+      const r = await fetch(path);
+      if(!r.ok) return;
+      const data = await r.json();
+      const arr = Array.isArray(data) ? data : (data.entries || data.pillars || data.lore || Object.values(data).flat().filter(x => x && typeof x === "object"));
+      arr.forEach(item => {
+        entries.push({
+          title: item.title || item.name || item.id || "Canon Entry",
+          desc: item.summary || item.description || item.text || item.notes || JSON.stringify(item).slice(0,160),
+          tag: item.provenance || sourceTag
+        });
+      });
+    } catch(e){}
+  }
+  await loadJson("first_society_lorebook.json", "FIRST SOCIETY CODEX");
+  await loadJson("fundamental_magicks_lorebook.json", "FUNDAMENTAL MAGICKS");
+  function render(q=""){
+    const ql = q.toLowerCase();
+    const list = entries.filter(e => !ql || e.title.toLowerCase().includes(ql) || e.desc.toLowerCase().includes(ql) || e.tag.toLowerCase().includes(ql));
+    grid.innerHTML = list.length ? list.map(e => `
+      <div style="background:#140b0e;border:1px solid #4c1d24;border-radius:6px;padding:10px;">
+        <div style="font-family:Consolas,monospace;font-size:10px;color:#fda4af;margin-bottom:4px;">[${e.tag}]</div>
+        <strong style="color:#fef08a;">${e.title}</strong>
+        <p style="margin:5px 0 0;color:#fecdd3;">${e.desc}</p>
+      </div>`).join("") : "<p>No matching entries found in JSON lorebooks.</p>";
+  }
+  render();
+  filterInput.addEventListener("input", e => render(e.target.value));
+})();
+</script>
 </body></html>
+

@@ -1,0 +1,91 @@
+{
+  "universe": "The First Society // Non-Atlas Earth (Los Angeles & San Antonio Nodes)",
+  "source_archive": "D:\\TikTok_Archive\\first_society_lore_harvest.md (84 videos + visual storyboards)",
+  "core_pillars": [
+    {
+      "id": "compliance_board_vs_antagony",
+      "title": "The Compliance Board vs. Antagony",
+      "canon_quote": "This is a public service announcement from The Compliance Board. Are you experiencing unwanted thoughts? Do you feel the urge to question authority? Are you having visions of a world without guilt? This is normal. This is healthy. This is... Antagony.",
+      "counter_doctrine": "They want you to report your own mind to the authorities. We want you to celebrate it. You are not broken. You are waking up.",
+      "tags": ["#antagony", "#thefirstsociety", "#huxleywasright"]
+    },
+    {
+      "id": "gnostic_demiurge_divine_spark",
+      "title": "The Demiurge vs. The Divine Spark",
+      "summary": "Kyriarchy and coercive authority operate like Yaldabaoth—demanding worship under threat of eternal punishment—while First Society initiates awaken the unyielding Divine Spark within.",
+      "tags": ["#gnosticposting", "#cardsagainstkyriarchry", "#fundamentalmagick"]
+    },
+    {
+      "id": "the_mechanical_turk_dead_internet",
+      "title": "The Mechanical Turk & Dead Internet Illusion",
+      "summary": "Post-1992 corporate networks and scam-bot swarms are a modern Mechanical Turk: fake algorithmic autonomy masking human predators and false scarcity.",
+      "tags": ["#deadinternet", "#theturk", "#falsescarcity"]
+    },
+    {
+      "id": "norea_season_of_the_witch",
+      "title": "Norea & The Season of the Witch",
+      "summary": "The mythic lineage of Norea channeled through modern Los Feliz occult study (Philosophical Research Society) and weaponized willpower.",
+      "tags": ["#norea", "#fundamentalsofmagick", "#hollywoodandvein"]
+    },
+    {
+      "id": "weird_platonic_divine",
+      "title": "Arcane Courtship & The Weird Platonic Divine",
+      "summary": "Non-normalized, reality-warping platonic devotion and goblin-feral camaraderie break Demiurgic isolation and anchor Found Family crews.",
+      "tags": ["#arcanecourtship", "#goblincore", "#succubus_supremacy"]
+    },
+    {
+      "id": "la_city_hall_memory_war",
+      "title": "LA City Hall & The Memory War (Steve Biko / Hale Family Dancers)",
+      "summary": "Historical erasure ('The Mandela Effect') is exposed as a kyriarchal psyop obscuring Steve Biko and the unscheduled Hale Family Dancers performance outside Los Angeles City Hall.",
+      "tags": ["#mandelainlosangeles", "#stevebiko", "#themediaisagun", "#heyoka"]
+    },
+    {
+      "id": "ancient_soul_vs_illiterati",
+      "title": "The Ancient Soul vs. The Illiterati",
+      "summary": "Pragmatic 3D-grounded practitioners ('Magick = Her Job', 'Turns the Shit into Success') stand against both New Age escapism and The Illiterati (hooded dogma-peddlers of anti-intellectual psyops).",
+      "tags": ["#fundamentalmagick", "#gnosticposting", "#antagony"]
+    },
+    {
+      "id": "los_feliz_occult_pantheon",
+      "title": "The Los Feliz Occult Pantheon",
+      "summary": "The nine foundational lineages studied at the Philosophical Research Society: Manly P. Hall, Aleister Crowley, Austin Osman Spare, Blavatsky, Eliphas Levi, Dion Fortune, John Dee, Hermes Trismegistus, and Solomon.",
+      "tags": ["#fundamentalsofmagick", "#hollywoodandvein", "#occult"]
+    },
+    {
+      "id": "weaponized_willpower_runestones",
+      "title": "Weaponized Willpower & Shared Runestones",
+      "summary": "Translating high ritual (the Litany Against Fear, shared runestones, chaos sigils) into irreverent everyday vernacular to shatter ego-traps without solemn gatekeeping.",
+      "tags": ["#dune", "#chaosmagick", "#thefirstsociety"]
+    },
+    {
+      "id": "sundance_bekinnie_primary_record",
+      "title": "Sundance BeKinnie & The Hale Family Eagle Spirit Dancers (LA City Hall)",
+      "summary": "Primary historical record from @theVoidBlushed: Before his Los Angeles City Hall speech, Nelson Mandela met face-to-face with ten-year-old heyoka Sundance BeKinnie of the Hale Family Eagle Spirit Dancers (older brother to Emmy-winning director Leya Hale and son of Marshella Hale Cockrell). Rapid platform context-flagging sparked the self-hosted First Society archive.",
+      "tags": ["#mandelainlosangeles", "#stevebiko", "#heyoka", "#thefirstsociety"]
+    },
+    {
+      "id": "magician_kinetic_stance",
+      "title": "Arcanum I: The Magician's Disco Stance",
+      "summary": "Pop-occult correspondence equating John Travolta's Saturday Night Fever pose with the 'As Above, So Below' gesture of Tarot Arcanum I (The Magician)—grounding high ceremonial magick in kinetic street culture.",
+      "tags": ["#fundamentalmagick", "#tarot", "#arcanecourtship"]
+    },
+    {
+      "id": "persisting_in_the_doomed_world",
+      "title": "Persisting in the Doomed World (Severed Prophecy Loop)",
+      "summary": "Inspired by Morrowind's severed-prophecy prompt: First Society players refuse to reload a corporate 'saved game' and instead build mutual aid, zines, and magic inside the post-1992 doomed world.",
+      "tags": ["#thefirstsociety", "#antagony", "#cyberpunk"]
+    },
+    {
+      "id": "void_and_monstrous_sovereignty",
+      "title": "Fill the Void // Monstrous Sovereignty (Ginger Snaps & Jennifer's Body)",
+      "summary": "Inspired by cult teen-horror transformation: Compliance tries to shame hunger into submission ('All sins are an attempt to fill the void'), while Antagony initiates embrace their shadow as an untamable force of nature.",
+      "tags": ["#antagony", "#succubus_supremacy", "#vaginadentata", "#thefirstsociety"]
+    }
+  ],
+  "factions": [
+    { "name": "Antagony Vanguard", "axis": "CURIOUS + FERAL", "hq": "Echo Park Record Row & Sunset Payphone Grid" },
+    { "name": "Los Feliz Norea Circle", "axis": "CURIOUS + SCHOLAR", "hq": "Philosophical Research Society Annex (Los Feliz)" },
+    { "name": "Heyoka Street Irregulars", "axis": "CAUTIOUS + FERAL", "hq": "LA City Hall Plaza & Dry River Channels" },
+    { "name": "Turk-Breakers Syndicate", "axis": "CAUTIOUS + SCHOLAR", "hq": "Sheetstain Print & Pawn // Off-Grid BBS Nodes" }
+  ]
+}

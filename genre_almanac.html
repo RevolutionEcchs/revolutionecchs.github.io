@@ -50,4 +50,35 @@
     <tr><td>H. P. Lovecraft</td><td>Pre-1931 tales (Dagon, Call of Cthulhu, Dunwich)</td><td>Wikisource, Gutenberg Australia</td></tr>
   </table>
 </div>
+<div id="hydratedDispatches" class="post">
+  <div class="meta">CHRONOLOGICAL FEED &bull; HYDRATED FROM JSON ARCHIVE</div>
+  <h2>Live Dispatches &amp; Fandom Index Notes</h2>
+  <div id="dispatchStream" style="font-family:system-ui,sans-serif;font-size:13px;">Loading chronological dispatches...</div>
+</div>
+<script src="technye_nav.js"></script>
+<script>
+(async function(){
+  const box = document.getElementById("dispatchStream");
+  let posts = [];
+  for (const file of ["revolutionecchs-posts.json", "sheetstain_feed_archive.json"]) {
+    try {
+      const r = await fetch(file);
+      if(!r.ok) continue;
+      const d = await r.json();
+      const arr = Array.isArray(d) ? d : (d.posts || d.items || d.feed || []);
+      arr.forEach(p => posts.push({
+        title: p.title || p.handle || p.author || "Dispatch",
+        date: p.date || p.timestamp || p.created_at || "Chronological Entry",
+        text: p.text || p.content || p.body || p.summary || ""
+      }));
+    } catch(e){}
+  }
+  box.innerHTML = posts.length ? posts.slice(0, 12).map(p => `
+    <div style="border-top:1px dashed #3b285c;padding:10px 0;">
+      <div style="font-family:Consolas,monospace;font-size:11px;color:#c084fc;">${p.date} &bull; ${p.title}</div>
+      <p style="margin:4px 0 0;color:#f3e8ff;">${p.text}</p>
+    </div>`).join("") : "<p>No external JSON dispatches loaded yet.</p>";
+})();
+</script>
 </body></html>
+
