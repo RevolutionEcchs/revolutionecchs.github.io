@@ -17,3 +17,7 @@ _print_releases/
 __pycache__/
 *.pyc
 
+
+_PLAYGROUND_IN_THE_RAIN/
+*.db
+*.bak

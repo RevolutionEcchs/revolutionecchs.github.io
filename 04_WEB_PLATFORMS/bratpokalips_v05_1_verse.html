@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRATPOKALIPS v05.1 // Browser IP, Inline MUD &amp; Ocean Verse</title>
+<style>
+  :root {
+    --bg:#110c1a; --panel:#1d152b; --dock:#171224; --text:#f4f1ea;
+    --accent:#ffe600; --hot:#ff2a85; --cyan:#00f0ff; --log:#0b0812;
+  }
+  body.soft {
+    --bg:#f3eedc; --panel:#e6dec5; --dock:#ebe4ce; --text:#1c1917;
+    --accent:#1e3a8a; --hot:#9f1239; --cyan:#0f766e; --log:#dfd6bc;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:"Courier New",monospace; padding:10px; display:flex; flex-direction:column; align-items:center; }
+  header { width:100%; max-width:1080px; display:flex; justify-content:space-between; align-items:center; background:var(--panel); border:2px solid var(--hot); padding:8px 12px; margin-bottom:10px; flex-wrap:wrap; gap:6px; }
+  .grid { width:100%; max-width:1080px; display:grid; grid-template-columns:1fr 310px; gap:10px; }
+  @media(max-width:860px){ .grid{ grid-template-columns:1fr; } }
+  .box { border:2px solid var(--accent); background:var(--panel); padding:8px; position:relative; }
+  .dock { border:2px solid var(--cyan); background:var(--dock); padding:10px; display:flex; flex-direction:column; gap:7px; }
+  h2 { font-size:12px; color:var(--cyan); border-bottom:1px dashed var(--cyan); padding-bottom:3px; margin-bottom:4px; }
+  canvas#game { width:100%; height:auto; display:block; background:#09070f; image-rendering:pixelated; }
+  canvas#pet { width:100%; height:104px; background:#081410; border:2px inset var(--cyan); image-rendering:pixelated; }
+  button { background:var(--panel); color:var(--accent); border:1px solid var(--hot); padding:5px 7px; font-family:inherit; font-size:11px; font-weight:bold; cursor:pointer; }
+  button:hover { background:var(--hot); color:#fff; }
+  input { width:100%; background:var(--log); border:1px solid var(--cyan); color:var(--cyan); padding:4px 6px; font-family:inherit; font-size:11px; }
+  .row { display:flex; gap:5px; }
+  .list { background:var(--log); border:1px solid #44375c; padding:6px; font-size:11px; max-height:105px; overflow-y:auto; line-height:1.35; }
+  .mud-bar { margin-top:8px; border-top:1px dashed var(--accent); padding-top:6px; }
+  pre#mud-out { background:var(--log); color:var(--cyan); border:1px solid #44375c; padding:6px; font-size:11px; max-height:115px; overflow-y:auto; white-space:pre-wrap; margin-top:5px; }
+  .overlay { display:none; position:absolute; inset:24px; background:rgba(15,10,25,0.96); color:#f4f1ea; border:2px solid #00f0ff; padding:12px; z-index:20; overflow-y:auto; }
+  .overlay.open { display:block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <strong style="color:var(--accent);font-size:16px;">BRATPOKALIPS v05.1 // 2.5D + INLINE MUD TERMINAL</strong>
+    <div style="font-size:11px;color:var(--cyan);" id="world-banner">OFFLINE-FIRST NODE (CHECKING OCEAN :8095...)</div>
+  </div>
+  <div class="row" style="align-items:center;">
+    <span style="font-size:11px;" id="hud">HP:100 | $50 | W1</span>
+    <button onclick="document.body.classList.toggle('soft')">SOFT-LANDING</button>
+    <button onclick="toggleBuilder()">CONSTRUCT ENCOUNTER</button>
+  </div>
+</header>
+
+<div class="grid">
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;">
+      <span>2.5D STREET + TIMED-HIT DUEL [T]</span>
+      <span>[WASD] Move | [SPACE] Hit | [C] Jump | [F] Door</span>
+    </div>
+    <canvas id="game" width="680" height="330"></canvas>
+
+    <!-- INLINE MUD / BBS COMMAND TERMINAL -->
+    <div class="mud-bar">
+      <div class="row">
+        <span style="color:var(--accent);font-weight:bold;padding-top:4px;font-size:11px;">MUD&gt;</span>
+        <input id="mud-input" placeholder="Type LOOK, JOIN <name>, CONSTRUCT Title|Enemy|90|40, BATTLE 1, SAY hi..." onkeydown="if(event.key==='Enter')sendMudCmd()">
+        <button onclick="sendMudCmd()">EXEC</button>
+        <button onclick="sendMudCmd('LOOK')">LOOK</button>
+      </div>
+      <pre id="mud-out">Inline Ocean Terminal ready. Type LOOK or HELP and press Enter.</pre>
+    </div>
+
+    <div class="overlay" id="builder-panel">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <strong style="color:#ffe600;">CONSTRUCTED ENCOUNTERS (LOCAL + OCEAN VERSE)</strong>
+        <button onclick="toggleBuilder()">CLOSE [X]</button>
+      </div>
+      <div class="row" style="margin-bottom:6px;">
+        <input id="enc-title" placeholder="Encounter Title (e.g. Haunted Radio Shack)">
+        <input id="enc-enemy" placeholder="Boss Name (e.g. MODEM WRAITH)">
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <input id="enc-hp" type="number" value="95" placeholder="Boss HP">
+        <input id="enc-cash" type="number" value="45" placeholder="Bounty $">
+        <button onclick="publishEncounter()">SAVE &amp; PUSH TO OCEAN</button>
+      </div>
+      <div id="encounter-list" class="list" style="max-height:210px;"></div>
+    </div>
+  </div>
+
+  <div class="dock">
+    <h2>ANTHRO-PC // 64-BIT COMPANION</h2>
+    <canvas id="pet" width="260" height="104"></canvas>
+    <div style="display:flex;justify-content:space-between;font-size:11px;">
+      <span id="pet-label">SIGNAL-8F4C</span>
+      <span id="pet-parts">H:21 C:45 T:19</span>
+    </div>
+    <div class="row">
+      <input id="scan-str" value="049000028904" placeholder="Scan QR / UPC / Seed...">
+      <button onclick="morphPet()">SCAN</button>
+    </div>
+    <div class="row">
+      <button style="flex:1" onclick="petAssist()">AR ASSIST</button>
+      <button style="flex:1" onclick="startDuel()">TIMED DUEL [T]</button>
+      <button style="flex:1" onclick="exportKeycard()">EXPORT JSON</button>
+    </div>
+    <div class="row" id="hw-sync-row">
+      <button style="flex:1" onclick="syncHardwareSerial()">USB SYNC (WEBSERIAL)</button>
+      <button style="flex:1" onclick="syncHardwareBLE()">BLE SYNC</button>
+      <button style="flex:1" onclick="simulateHardwareReceipt()">SIM RECEIPT (12B)</button>
+      <button style="flex:1" onclick="simulateHardwareBurst(5)">SIM BURST x5 (60B)</button>
+    </div>
+        <div class="row" id="hw-flush-row">
+      <button style="flex:1" id="btn-flush-queue" onclick="flushPendingQueue('MANUAL')">FLUSH QUEUE (0)</button>
+    </div>
+    <div style="font-size:10px;color:var(--cyan);" id="hw-status">HW NODE: READY (115200 BAUD / BLE UART)</div>
+
+    <h2>OCEAN VERSE WIRE &amp; BBS (:8095)</h2>
+    <div class="row">
+      <input id="handle" value="KID_96" style="max-width:85px;">
+      <input id="wire-msg" placeholder="220-char dispatch to Ocean..." onkeydown="if(event.key==='Enter')postWire()">
+      <button onclick="postWire()">SEND</button>
+    </div>
+    <div class="list" id="wire-feed">Local mode active. Start backend to sync world tides.</div>
+    <div class="list" id="sys-log" style="height:64px;">&gt; Ready. Walk right to PAWN [F] or use MUD&gt; below.</div>
+  </div>
+</div>
+
+<script>
+const OCEAN_URL = "http://127.0.0.1:8095";
+const STRAINS = ["SIGNAL","STATIC","RELIC","DAEMON","NULL","ECHO","FLUX","VOID"];
+const COLORS  = ["#66fcf1","#ff2a85","#f9c80e","#ff5722","#a29bfe","#55efc4","#fd79a8","#ffeaa7"];
+
+const state = JSON.parse(localStorage.getItem("bratpokalips_v05") || "null") || {
+  cash: 50, wave: 1,
+  pet: { name:"SIGNAL-8F4C", hex:"0x8F4C291B7E30D512", strain:"SIGNAL", color:"#66fcf1", head:21, core:45, tail:19, atk:18 }
+};
+const sim = {
+  mode: "brawl", keys: {},
+  p: { x:130, z:270, y:0, vy:0, hp:100, maxHp:100, atk:16, dir:1, atkT:0 },
+  enemies: [],
+  rpg: { title:"STREET SKIRMISH", enemy:"ALGO-GOON", hp:85, max:85, bounty:35, cur:0, dir:1, msg:"HIT [SPACE] IN GOLD ZONE!" },
+  localEncounters: [
+    { id: 0, creator:"LOCAL_ROM", title:"Mutant High Detention", enemy_name:"HALL MONITOR MECH", enemy_hp:80, reward_cash:30 }
+  ]
+};
+
+function save() { localStorage.setItem("bratpokalips_v05", JSON.stringify(state)); }
+function log(m) { const el=document.getElementById("sys-log"); el.innerHTML+="<br>&gt; "+m; el.scrollTop=el.scrollHeight; }
+
+async function sendMudCmd(forcedCmd = null) {
+  const inp = document.getElementById("mud-input");
+  const cmd = (forcedCmd || inp.value).trim();
+  if (!cmd) return;
+  if (!forcedCmd) inp.value = "";
+  const handle = document.getElementById("handle").value.trim() || "KID_96";
+  try {
+    const res = await fetch(OCEAN_URL + "/cmd", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ handle, unit: state.pet.name, strain: state.pet.strain, cmd })
+    });
+    const data = await res.json();
+    document.getElementById("mud-out").textContent = data.text;
+    if (data.player) {
+      state.cash = data.player.cash;
+      sim.p.hp = data.player.hp;
+      save(); updatePetUI();
+    }
+    pollOcean();
+  } catch (e) {
+    document.getElementById("mud-out").textContent = "OCEAN OFFLINE: Start verse_engine.py on :8095 to execute server MUD commands.";
+  }
+}
+
+async function morphPet() {
+  const raw = document.getElementById("scan-str").value.trim() || "TECHNYE";
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw + "::TECHNYE_NODE_01"));
+  const h64 = new DataView(buf).getBigUint64(0, false);
+  const b = (s, m) => Number((h64 >> BigInt(s)) & BigInt(m));
+  const st = b(0, 0x07);
+  state.pet = {
+    name: `${STRAINS[st]}-${h64.toString(16).slice(0,4).toUpperCase()}`,
+    hex: "0x" + h64.toString(16).padStart(16,"0").toUpperCase(),
+    strain: STRAINS[st], color: COLORS[st],
+    head: b(11,0x3F), core: b(17,0x3F), tail: b(23,0x3F), atk: 10 + b(34,0x1F)
+  };
+  updatePetUI(); save();
+  log(`Morphed Anthro-PC -> ${state.pet.name} (${state.pet.hex.slice(0,10)})`);
+}
+
+function updatePetUI() {
+  document.getElementById("pet-label").textContent = `${state.pet.name} (ATK ${state.pet.atk})`;
+  document.getElementById("pet-parts").textContent = `H:${state.pet.head} C:${state.pet.core} T:${state.pet.tail}`;
+  document.getElementById("hud").textContent = `HP:${sim.p.hp}/${sim.p.maxHp} | $${state.cash} | W${state.wave}`;
+}
+
+function exportKeycard() {
+  const blob = new Blob([JSON.stringify({ proto:"TECHNYE_KEYCARD_V1", state }, null, 2)], { type:"application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "technye_keycard.json"; a.click();
+}
+
+async function pollOcean() {
+  try {
+    const r = await fetch(OCEAN_URL);
+    const d = await r.json();
+    document.getElementById("world-banner").textContent =
+      `OCEAN ONLINE // TURN ${d.world.turn} | TIDE: ${d.world.tide} (SIG ${d.world.signal}% / STAT ${d.world.static}%)`;
+    renderEncounterList([...d.encounters, ...sim.localEncounters]);
+    document.getElementById("wire-feed").innerHTML = d.dispatches.map(x => `<b>&lt;${x.handle}@${x.unit}&gt;</b> ${x.msg}`).join("<br>") || "No dispatches yet.";
+  } catch (e) {
+    document.getElementById("world-banner").textContent = "OFFLINE LOCAL-FIRST MODE (Start verse_engine.py to sync Ocean)";
+    renderEncounterList(sim.localEncounters);
+  }
+}
+
+function renderEncounterList(list) {
+  document.getElementById("encounter-list").innerHTML = list.map(e =>
+    `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #444;">
+      <span><b>#${e.id} ${e.title}</b> (${e.enemy_name} | HP ${e.enemy_hp} | $${e.reward_cash})</span>
+      <button onclick='launchEncounter(${JSON.stringify(e)})'>PLAY</button>
+    </div>`
+  ).join("");
+}
+
+function launchEncounter(e) {
+  document.getElementById("builder-panel").classList.remove("open");
+  startDuel(e.title, e.enemy_name, e.enemy_hp, e.reward_cash);
+}
+
+async function publishEncounter() {
+  const enc = {
+    action: "CREATE_ENCOUNTER",
+    creator: document.getElementById("handle").value || "ANON",
+    title: document.getElementById("enc-title").value || "Custom Encounter",
+    enemy_name: document.getElementById("enc-enemy").value || "ROGUE DRONE",
+    enemy_hp: parseInt(document.getElementById("enc-hp").value) || 90,
+    reward_cash: parseInt(document.getElementById("enc-cash").value) || 35,
+    genome_seed: state.pet.hex
+  };
+  sim.localEncounters.unshift(enc);
+  try { await fetch(OCEAN_URL, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(enc) }); } catch(e){}
+  pollOcean();
+  log("Constructed encounter added to world!");
+}
+
+async function postWire() {
+  const msg = document.getElementById("wire-msg").value.trim();
+  if (!msg) return;
+  document.getElementById("wire-msg").value = "";
+  try {
+    await fetch(OCEAN_URL, {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({ action:"POST_WIRE", handle:document.getElementById("handle").value, unit:state.pet.name, msg })
+    });
+    pollOcean();
+  } catch (e) { log("Offline: Wire queued locally."); }
+}
+
+function toggleBuilder() {
+  document.getElementById("builder-panel").classList.toggle("open");
+  pollOcean();
+}
+
+function startDuel(title="STREET SKIRMISH", enemy="KYRIARCHY BOT", hp=85, bounty=35) {
+  sim.mode = "rpg";
+  sim.rpg = { title, enemy, hp, max:hp, bounty, cur:0, dir:1, msg:"PRESS [SPACE] IN THE GOLD ZONE!" };
+}
+
+function petAssist() {
+  if (sim.mode === "rpg") {
+    const d = Math.floor(state.pet.atk * 0.8);
+    sim.rpg.hp = Math.max(0, sim.rpg.hp - d);
+    sim.rpg.msg = `${state.pet.name} ZAPPED FOR ${d} DMG!`;
+    checkDuelWin();
+  } else {
+    sim.enemies.forEach(e => e.hp -= state.pet.atk);
+    log(`${state.pet.name} shocked nearby mobs!`);
+  }
+}
+
+async function checkDuelWin() {
+  if (sim.rpg.hp <= 0) {
+    state.cash += sim.rpg.bounty; state.wave++; sim.mode = "brawl"; save(); updatePetUI();
+    log(`Won ${sim.rpg.title}! +$${sim.rpg.bounty}`);
+    try {
+      await fetch(OCEAN_URL, {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({ action:"RESOLVE_BATTLE", handle:document.getElementById("handle").value, unit:state.pet.name, strain:state.pet.strain, enemy:sim.rpg.enemy })
+      });
+      pollOcean();
+    } catch(e){}
+  }
+}
+
+window.addEventListener("keydown", e => {
+  if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+  const k = e.key.toLowerCase(); sim.keys[k] = true;
+  if (k === "t") sim.mode === "brawl" ? startDuel() : (sim.mode = "brawl");
+  if (k === "f" && Math.abs(sim.p.x - 420) < 60) {
+    if (state.cash >= 20) { state.cash -= 20; sim.p.atk += 5; sim.p.hp = sim.p.maxHp; save(); updatePetUI(); log("Pawn Upgrade: +5 ATK & Full Heal!"); }
+    else log("Need $20 for Pawn Upgrade.");
+  }
+  if (e.code === "Space") {
+    e.preventDefault();
+    if (sim.mode === "rpg") {
+      const mult = (sim.rpg.cur >= 72 && sim.rpg.cur <= 88) ? 1.85 : 1.0;
+      const dmg = Math.round((sim.p.atk + state.pet.atk * 0.25) * mult);
+      sim.rpg.hp = Math.max(0, sim.rpg.hp - dmg);
+      sim.rpg.msg = (mult > 1 ? "TIMED CRIT! " : "HIT! ") + dmg + " DMG";
+      if (sim.rpg.hp > 0) sim.p.hp = Math.max(1, sim.p.hp - 7);
+      checkDuelWin(); updatePetUI();
+    } else if (sim.p.atkT <= 0) {
+      sim.p.atkT = 12;
+      sim.enemies.forEach(en => { if (Math.abs(en.x - sim.p.x) < 65 && Math.abs(en.z - sim.p.z) < 28) en.hp -= sim.p.atk; });
+    }
+  }
+  if (k === "c" && sim.p.y === 0) sim.p.vy = 9;
+});
+window.addEventListener("keyup", e => sim.keys[e.key.toLowerCase()] = false);
+
+function drawSprite(ctx, cx, cy, sc, pet) {
+  ctx.fillStyle = pet.color;
+  const rows = [pet.head, pet.head^0x15, pet.head>>1, pet.core, pet.core^0x2A, pet.core>>1, pet.tail, pet.tail^0x33, pet.tail>>1];
+  rows.forEach((bits, y) => {
+    for (let x=0; x<6; x++) if ((bits>>x)&1) {
+      ctx.fillRect(cx + (5-x)*sc - 6*sc, cy + y*sc*2 - 9*sc, sc, sc*2);
+      ctx.fillRect(cx + (6+x)*sc - 6*sc, cy + y*sc*2 - 9*sc, sc, sc*2);
+    }
+  });
+}
+
+function loop() {
+  const ctx = document.getElementById("game").getContext("2d");
+  const pctx = document.getElementById("pet").getContext("2d");
+  const p = sim.p;
+
+  if (sim.mode === "brawl") {
+    if (sim.keys["a"]||sim.keys["arrowleft"])  { p.x -= 3; p.dir = -1; }
+    if (sim.keys["d"]||sim.keys["arrowright"]) { p.x += 3; p.dir = 1; }
+    if (sim.keys["w"]||sim.keys["arrowup"])    p.z -= 2.2;
+    if (sim.keys["s"]||sim.keys["arrowdown"])  p.z += 2.2;
+    p.x = Math.max(30, Math.min(640, p.x)); p.z = Math.max(220, Math.min(315, p.z));
+    if (p.y > 0 || p.vy > 0) { p.y += p.vy; p.vy -= 0.65; if (p.y <= 0) { p.y=0; p.vy=0; } }
+    if (p.atkT > 0) p.atkT--;
+    if (sim.enemies.length < 2) sim.enemies.push({ x: p.x + 240, z: 230 + Math.random()*75, hp: 40 + state.wave*8 });
+    for (let i=sim.enemies.length-1; i>=0; i--) {
+      const en = sim.enemies[i];
+      en.x += Math.sign(p.x - en.x) * 1.1; en.z += Math.sign(p.z - en.z) * 0.7;
+      if (en.hp <= 0) { sim.enemies.splice(i,1); state.cash += 15; save(); updatePetUI(); }
+    }
+  } else {
+    sim.rpg.cur += sim.rpg.dir * 2.3;
+    if (sim.rpg.cur >= 100 || sim.rpg.cur <= 0) sim.rpg.dir *= -1;
+  }
+
+  ctx.fillStyle = "#190c2e"; ctx.fillRect(0,0,680,210);
+  ctx.fillStyle = "#181622"; ctx.fillRect(0,210,680,120);
+  ctx.fillStyle = "#1d293a"; ctx.fillRect(310, 65, 220, 145);
+  ctx.strokeStyle = "#ff2a85"; ctx.strokeRect(310, 65, 220, 145);
+  ctx.fillStyle = "#ffe600"; ctx.font = "bold 12px Courier New"; ctx.fillText("SHEETSTAIN PAWN [F]", 345, 95);
+
+  drawSprite(ctx, p.x - p.dir*28, p.z - 18, 2, state.pet);
+  ctx.fillStyle = "#ff2a85"; ctx.fillRect(p.x - 10, p.z - p.y - 42, 20, 42);
+  if (p.atkT > 0) { ctx.fillStyle = "#00f0ff"; ctx.fillRect(p.dir>0 ? p.x+12 : p.x-42, p.z-p.y-34, 30, 10); }
+  sim.enemies.forEach(en => { ctx.fillStyle = "#22c55e"; ctx.fillRect(en.x - 11, en.z - 44, 22, 44); });
+
+  if (sim.mode === "rpg") {
+    ctx.fillStyle = "rgba(10,8,18,0.94)"; ctx.fillRect(30,20,620,290);
+    ctx.strokeStyle = "#ffe600"; ctx.strokeRect(30,20,620,290);
+    ctx.fillStyle = "#ffe600"; ctx.fillText(`${sim.rpg.title} // ${sim.rpg.enemy} (HP: ${sim.rpg.hp})`, 50, 52);
+    ctx.fillStyle = "#1e1b2e"; ctx.fillRect(60, 180, 540, 24);
+    ctx.fillStyle = "#ffe600"; ctx.fillRect(60 + 540*0.72, 180, 540*0.16, 24);
+    ctx.fillStyle = "#ff2a85"; ctx.fillRect(60 + (sim.rpg.cur/100)*540 - 4, 174, 8, 36);
+    ctx.fillStyle = "#fff"; ctx.fillText(sim.rpg.msg, 60, 238);
+  }
+
+  pctx.fillStyle = "#081410"; pctx.fillRect(0,0,260,104);
+  drawSprite(pctx, 130, 52 + Math.sin(Date.now()*0.005)*3, 4, state.pet);
+  requestAnimationFrame(loop);
+}
+
+updatePetUI(); pollOcean(); setInterval(pollOcean, 8000); loop();
+</script>
+<script>
+// TECHNYE_HW_BRIDGE_V1 — ESP32-S3 (/mesh_outbox.bin) -> Ocean Engine (:8095) -> TIDE_PATCH
+const HW_STRAINS = ["SIGNAL", "STATIC", "RELIC", "DAEMON", "NULL", "ECHO"];
+const BLE_UART_SVC = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+const BLE_UART_RX  = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+const BLE_UART_TX  = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+
+function setHwStatus(msg) {
+  const el = document.getElementById("hw-status");
+  if (el) el.textContent = "HW NODE: " + msg;
+  if (typeof log === "function") log("[HW] " + msg);
+}
+
+// Parse 12-byte TechnyeReceipt (0x54 0x45 | routerId | tideByte | 8-byte genome)
+function parseTechnyeReceiptBytes(bytes) {
+  const receipts = [];
+  for (let i = 0; i <= bytes.length - 12; i++) {
+    if (bytes[i] === 0x54 && bytes[i + 1] === 0x45) {
+      const routerId = bytes[i + 2];
+      const tideByte = bytes[i + 3];
+      let gHex = "0x";
+      for (let b = 4; b < 12; b++) {
+        gHex += bytes[i + b].toString(16).padStart(2, "0").toUpperCase();
+      }
+      receipts.push({
+        routerId,
+        strain: HW_STRAINS[routerId % HW_STRAINS.length],
+        tideByte,
+        genome: gHex
+      });
+      i += 11;
+    }
+  }
+  return receipts;
+}
+
+function hexStringToBytes(hex) {
+  const clean = hex.replace(/[^0-9a-fA-F]/g, "");
+  const out = new Uint8Array(Math.floor(clean.length / 2));
+  for (let i = 0; i < out.length; i++) {
+    out[i] = parseInt(clean.substr(i * 2, 2), 16);
+  }
+  return out;
+}
+
+async function flushReceiptsToOcean(receipts, transportLabel) {
+  const handle = (document.getElementById("handle")?.value || "NOREA_FIELD").trim();
+  let pending = JSON.parse(localStorage.getItem("technye_hw_outbox_queue") || "[]");
+  for (const r of receipts) {
+    pending.push({ ...r, transport: transportLabel, ts: Date.now() });
+  }
+
+  let latestWorld = { signal: 50, static: 50, tide: "NEUTRAL_DRIFT" };
+  let flushed = 0;
+
+  while (pending.length > 0) {
+    const pkt = pending[0];
+    try {
+      const cmdStr = `SAY [LORA:${pkt.transport}] Drained receipt ${pkt.genome} (${pkt.strain} | Tide 0x${pkt.tideByte.toString(16).toUpperCase()})`;
+      const res = await fetch(OCEAN_URL + "/cmd", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          handle,
+          unit: "S3-" + pkt.genome.slice(2, 6),
+          strain: pkt.strain,
+          cmd: cmdStr
+        })
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      if (data.world) latestWorld = data.world;
+      pending.shift();
+      flushed++;
+    } catch (err) {
+      localStorage.setItem("technye_hw_outbox_queue", JSON.stringify(pending)); updateQueueBadge();
+      setHwStatus(`Ocean offline; ${pending.length} receipt(s) queued locally.`);
+      return null;
+    }
+  }
+
+  localStorage.setItem("technye_hw_outbox_queue", "[]"); updateQueueBadge();
+  if (typeof pollOcean === "function") pollOcean();
+  const patchStr = `TIDE_PATCH:${latestWorld.signal}:${latestWorld.static}:${latestWorld.tide}\n`;
+  setHwStatus(`Flushed ${flushed} receipt(s) via ${transportLabel} -> ${patchStr.trim()}`);
+  return patchStr;
+}
+
+async function syncHardwareSerial() {
+  if (!("serial" in navigator)) {
+    setHwStatus("WebSerial unavailable (use Chrome/Edge on localhost or HTTPS).");
+    return;
+  }
+  let port = null;
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    setHwStatus("USB Serial open @ 115200. Handshaking...");
+
+    const writer = port.writable.getWriter();
+    const reader = port.readable.getReader();
+    const enc = new TextEncoder();
+    const dec = new TextDecoder();
+
+    await writer.write(enc.encode("HELLO\nDUMP_OUTBOX\n"));
+
+    let rawChunks = [];
+    let textAcc = "";
+    const deadline = Date.now() + 2500;
+
+    while (Date.now() < deadline) {
+      const readPromise = reader.read();
+      const timeoutPromise = new Promise(r => setTimeout(() => r({ done: true, value: null }), 450));
+      const { value, done } = await Promise.race([readPromise, timeoutPromise]);
+      if (done || !value) break;
+      rawChunks.push(value);
+      textAcc += dec.decode(value, { stream: true });
+      if (textAcc.includes("OUTBOX_END") || textAcc.includes("OUTBOX_EMPTY")) break;
+    }
+
+    // Merge raw bytes + any OUTBOX_HEX:<hex> ASCII lines
+    const totalLen = rawChunks.reduce((acc, c) => acc + c.length, 0);
+    const merged = new Uint8Array(totalLen);
+    let offset = 0;
+    for (const c of rawChunks) { merged.set(c, offset); offset += c.length; }
+
+    let receipts = parseTechnyeReceiptBytes(merged);
+    const hexMatches = textAcc.match(/OUTBOX_HEX:([0-9a-fA-F]+)/g) || [];
+    for (const m of hexMatches) {
+      receipts = receipts.concat(parseTechnyeReceiptBytes(hexStringToBytes(m.split(":")[1])));
+    }
+
+    const patch = await flushReceiptsToOcean(receipts, "WEBSERIAL");
+    if (patch) {
+      await writer.write(enc.encode(patch));
+    }
+
+    reader.releaseLock();
+    writer.releaseLock();
+    await port.close();
+  } catch (err) {
+    setHwStatus("WebSerial error: " + err.message);
+    if (port) { try { await port.close(); } catch (_) {} }
+  }
+}
+
+async function syncHardwareBLE() {
+  if (!("bluetooth" in navigator)) {
+    setHwStatus("Web Bluetooth unavailable in this browser.");
+    return;
+  }
+  try {
+    setHwStatus("Scanning for TECHNYE-* BLE node...");
+    const device = await navigator.bluetooth.requestDevice({
+      filters: [{ namePrefix: "TECHNYE" }],
+      optionalServices: [BLE_UART_SVC]
+    });
+    const server = await device.gatt.connect();
+    const svc = await server.getPrimaryService(BLE_UART_SVC);
+    const rxChar = await svc.getCharacteristic(BLE_UART_RX);
+    const txChar = await svc.getCharacteristic(BLE_UART_TX);
+
+    let collected = [];
+    await txChar.startNotifications();
+    txChar.addEventListener("characteristicvaluechanged", ev => {
+      const val = new Uint8Array(ev.target.value.buffer);
+      collected.push(val);
+    });
+
+    const enc = new TextEncoder();
+    await rxChar.writeValue(enc.encode("HELLO\nDUMP_OUTBOX\n"));
+    await new Promise(r => setTimeout(r, 1800));
+
+    const totalLen = collected.reduce((acc, c) => acc + c.length, 0);
+    const merged = new Uint8Array(totalLen);
+    let offset = 0;
+    for (const c of collected) { merged.set(c, offset); offset += c.length; }
+
+    const receipts = parseTechnyeReceiptBytes(merged);
+    const patch = await flushReceiptsToOcean(receipts, "BLE");
+    if (patch) {
+      await rxChar.writeValue(enc.encode(patch));
+    }
+    await txChar.stopNotifications();
+    device.gatt.disconnect();
+  } catch (err) {
+    setHwStatus("BLE error: " + err.message);
+  }
+}
+async function simulateHardwareReceipt() {
+  // Synthesize a 12-byte TechnyeReceipt frame: [0x54, 0x45, routerId, tideByte, ...8-byte genome]
+  const rawFrame = new Uint8Array(12);
+  rawFrame[0] = 0x54; // 'T'
+  rawFrame[1] = 0x45; // 'E'
+  rawFrame[2] = Math.floor(Math.random() * 6);   // Archetypal Router ID (0x00..0x05)
+  rawFrame[3] = Math.floor(Math.random() * 256); // Metabolic Tide State (0x00..0xFF)
+  crypto.getRandomValues(rawFrame.subarray(4, 12));
+
+  const hexDump = Array.from(rawFrame).map(b => b.toString(16).padStart(2, "0").toUpperCase()).join(" ");
+  setHwStatus(`Simulated 12B frame [${hexDump}] -> Decoding...`);
+
+  const decoded = parseTechnyeReceiptBytes(rawFrame);
+  await flushReceiptsToOcean(decoded, "SIM_HW");
+}
+async function simulateHardwareBurst(count = 5) {
+  // Synthesize a contiguous (count * 12)-byte /mesh_outbox.bin buffer
+  const outboxBuffer = new Uint8Array(count * 12);
+  for (let n = 0; n < count; n++) {
+    const base = n * 12;
+    outboxBuffer[base]     = 0x54; // 'T'
+    outboxBuffer[base + 1] = 0x45; // 'E'
+    outboxBuffer[base + 2] = (n + Math.floor(Math.random() * 6)) % 6; // Archetypal Router ID (0x00..0x05)
+    outboxBuffer[base + 3] = Math.floor(Math.random() * 256);          // Metabolic Tide State (0x00..0xFF)
+    crypto.getRandomValues(outboxBuffer.subarray(base + 4, base + 12));
+  }
+
+  setHwStatus(`Simulated ${outboxBuffer.byteLength}B /mesh_outbox.bin (${count} receipts) -> Unpacking...`);
+  const decodedBatch = parseTechnyeReceiptBytes(outboxBuffer);
+  await flushReceiptsToOcean(decodedBatch, `SIM_BURST_x${count}`);
+}
+let isFlushingQueue = false;
+
+function updateQueueBadge() {
+  const btn = document.getElementById("btn-flush-queue");
+  if (!btn) return;
+  const q = JSON.parse(localStorage.getItem("technye_hw_outbox_queue") || "[]");
+  btn.textContent = `FLUSH QUEUE (${q.length})`;
+  btn.style.borderColor = q.length > 0 ? "var(--accent)" : "var(--hot)";
+}
+
+async function flushPendingQueue(trigger = "MANUAL") {
+  if (isFlushingQueue) return;
+  const pending = JSON.parse(localStorage.getItem("technye_hw_outbox_queue") || "[]");
+  updateQueueBadge();
+  if (pending.length === 0) {
+    if (trigger === "MANUAL") setHwStatus("Local outbox queue is empty (0 pending).");
+    return;
+  }
+  isFlushingQueue = true;
+  try {
+    setHwStatus(`Draining ${pending.length} buffered receipt(s) [${trigger}]...`);
+    await flushReceiptsToOcean([], trigger);
+  } finally {
+    isFlushingQueue = false;
+    updateQueueBadge();
+  }
+}
+
+// Wrap pollOcean() so buffered receipts drain automatically the instant :8095 responds
+if (typeof pollOcean === "function") {
+  const _origPollOcean = pollOcean;
+  pollOcean = async function(...args) {
+    await _origPollOcean.apply(this, args);
+    const banner = document.getElementById("world-banner")?.textContent || "";
+    const pending = JSON.parse(localStorage.getItem("technye_hw_outbox_queue") || "[]");
+    if (banner.startsWith("OCEAN ONLINE") && pending.length > 0) {
+      await flushPendingQueue("AUTO_RECONNECT");
+    }
+  };
+}
+
+updateQueueBadge();
+</script>
+</body>
+</html>
