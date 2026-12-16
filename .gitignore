@@ -9,3 +9,7 @@ Thumbs.db
 
 # Large print/archive binaries (>25MB) hosted externally
 assets/fonts/fonts-main (1).zip
+
+# Heavy print PDFs hosted via GitHub Releases
+*.pdf
+_print_releases/
