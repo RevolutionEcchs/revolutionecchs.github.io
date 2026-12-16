@@ -1,0 +1,424 @@
+﻿<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RevolutionEcchs — The Eight Rotors</title>
+<style>
+:root{--bg:#101018;--panel:#1d1c2b;--ink:#f5f0e8;--muted:#aaa5b8;--pink:#ff39b8;--cyan:#42e8e3;--gold:#f5c84c;--line:#403d53}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#35304c,#101018 55%);color:var(--ink);font:15px/1.5 system-ui,Segoe UI,sans-serif}
+header,main,footer{max-width:1180px;margin:auto;padding:20px}.kicker{color:var(--cyan);letter-spacing:.16em;text-transform:uppercase;font-size:.75rem;font-weight:800}
+h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1;margin:.3em 0;color:var(--pink);text-shadow:3px 3px #4b1a4b}h2{font-size:1.1rem;margin:0 0 10px}.sub,.small,footer{color:var(--muted)}
+.panel,.rotor{background:linear-gradient(145deg,#242337,#171722);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 12px 35px #0005}
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}label{display:block;color:var(--muted);font-size:.82rem;margin-bottom:5px}
+input,textarea{width:100%;padding:10px;border-radius:9px;border:1px solid #514d65;background:#10101a;color:var(--ink);font:inherit}textarea{min-height:72px}.wide{grid-column:span 2}
+button{border:0;border-radius:10px;padding:12px 16px;background:var(--pink);color:#160d19;font-weight:900;cursor:pointer}.secondary{background:#343247;color:var(--ink);border:1px solid #5b5671}.actions,.fileline{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:16px}.rotor h2{display:flex;justify-content:space-between;gap:8px}.num{color:var(--gold);font-size:.72rem;letter-spacing:.1em}.result{white-space:pre-wrap;color:#eee9f4}.notice{border-left:3px solid var(--gold);padding:9px 12px;background:#282435;margin-top:14px;border-radius:5px}
+.tarot{display:flex;gap:13px;align-items:flex-start}.tarot img{width:112px;max-height:190px;object-fit:contain;background:#09090e}.tag{display:inline-block;border:1px solid #5b5671;border-radius:30px;padding:2px 8px;color:var(--cyan);font-size:.75rem}
+svg{max-width:100%;height:auto}footer{font-size:.82rem;padding-bottom:40px}
+@media(max-width:760px){.controls,.grid{grid-template-columns:1fr}.wide{grid-column:span 1}header,main,footer{padding:14px}.tarot img{width:88px}}
+@media print{body{background:white;color:#111}.panel,.rotor{background:white;color:#111;box-shadow:none;border:1px solid #aaa}.result,.sub,.small,footer{color:#222}button,.fileline{display:none}.grid{break-inside:avoid}}
+</style></head><body>
+<header><div class="kicker">RevolutionEcchs · Project Technye · Offline prototype v0.1</div>
+<h1>THE EIGHT ROTORS</h1><p class="sub"><b>NOT WALLS — TABLES.</b> Eight distinct symbolic systems examine one question. Their outputs sit beside one another; the machine does not force agreement, declare fate, or replace your judgment.</p></header>
+<main>
+<section class="panel"><h2>01 / Set the table</h2>
+<div class="controls">
+<div class="wide"><label>Question / situation</label><textarea id="question" placeholder="What am I trying to understand, change, or decide?"></textarea></div>
+<div><label>Reading date</label><input id="date" type="date"></div>
+<div><label>Name or phrase (numerology)</label><input id="name" placeholder="Optional"></div>
+<div><label>Birth date</label><input id="birth" type="date"></div>
+<div><label>Birth time (optional)</label><input id="birthtime" type="time"></div>
+<div><label>Birth place (optional)</label><input id="birthplace" placeholder="City, region"></div>
+<div><label>Geometrica focus</label><input id="geo" value="relationship of parts"></div></div>
+<div class="fileline">
+<label>Tarot PNGs (select 00.png–77.png): <input id="tarotFiles" type="file" accept="image/png" multiple></label>
+<label>Oz text corpus: <input id="ozFile" type="file" accept=".txt,text/plain"></label>
+<label>Mythos text corpus: <input id="mythFile" type="file" accept=".txt,text/plain"></label></div>
+<p class="small">Files are read locally in this browser tab. Nothing is uploaded. Select the 78 PNGs together; corpus files should be plain-text UTF-8. This prototype cannot directly browse D:\ folders.</p>
+<div class="actions"><button id="cast">CAST ALL 8 ROTORS</button><button class="secondary" id="export">COPY READING LOG</button><button class="secondary" id="print">PRINT / SAVE PDF</button></div></section>
+<div id="notice" class="notice">Ready. Enter a question or cast a reading for the selected date.</div>
+<section class="grid">
+<article class="rotor"><h2>1 · Almanac <span class="num">SEASON / SKY</span></h2><div id="almanac" class="result">Awaiting cast.</div></article>
+<article class="rotor"><h2>2 · Horoscope <span class="num">PLANETARY FRAME</span></h2><div id="horoscope" class="result">Awaiting cast.</div></article>
+<article class="rotor"><h2>3 · Tzolk’in <span class="num">13 × 20</span></h2><div id="tzolkin" class="result">Awaiting cast.</div></article>
+<article class="rotor"><h2>4 · Bratpokalips Tarot <span class="num">00–77</span></h2><div id="tarot" class="result">Awaiting cast.</div></article>
+<article class="rotor"><h2>5 · Numerology <span class="num">NUMBER / NAME</span></h2><div id="numerology" class="result">Awaiting cast.</div></article>
+<article class="rotor"><h2>6 · I Ching <span class="num">64 PATTERNS</span></h2><div id="iching" class="result">Awaiting cast.</div></article>
+<article class="rotor"><h2>7 · Geometrica <span class="num">FORM / PROPORTION</span></h2><div id="geometry" class="result">Awaiting cast.</div><div id="geometrySvg"></div></article>
+<article class="rotor"><h2>8 · Stichomancy <span class="num">OZ ↔ MYTHOS</span></h2><div id="sticho" class="result">Awaiting cast.</div></article></section>
+<section class="panel" style="margin-top:16px"><h2>02 / Synthesis table</h2><p class="small">A reflection prompt, not an automatic verdict. Compare agreements, contradictions, missing information, and your available agency.</p><div id="synthesis" class="result">After casting, use these prompts to make your own synthesis.</div></section>
+</main>
+<footer><p><b>Method notes:</b> Tzolk’in uses the conventional GMT 584283 correlation and a 4 Ajaw anchor on 2012-12-21; correlations and living Maya traditions are not interchangeable. Lunar phase is approximate. Horoscope provides only a date-based Sun-sign estimate, not a natal/transit chart. I Ching uses a virtual three-coin cast. Geometrica is a symbolic prompt, not proof of universal sacred geometry.</p>
+<p>Tarot filenames are zero-padded indices 00.png–77.png. Indices 00–21 are Major Arcana; 22–77 are four 14-card houses. Reversals indicate diagnostic tension or blocked expression, not doom.</p></footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),mod=(n,m)=>((n%m)+m)%m;
+const major=["The Fool — CachePenny","The Magician — Sundance / Skywalker","The High Priestess — Microfiche Oracle","The Empress — The Ribofunk Grove","The Emperor — The Mainframe Sovereign","The Hierophant — The Invisible College","The Lovers — The Consent Protocol","The Chariot — Norea’s Lantern Rig","Strength — The Gentle Insurrection","The Hermit — Topanga Safe Room Keeper","Wheel of Fortune — The Stolen Loom & Chained Destiny","Justice — The Open Ledger","The Hanged Man — The Signal Intercept","Death — Sunset of 1992","Temperance — The Reciprocal Circuit","The Devil — The Engagement Algorithm","The Tower — The Mainframe Collapse","The Star — The Pirate Broadcast","The Moon — The Shadow Frequency","The Sun — The Unscripted Dawn","Judgement — The Point of Break","The World — The Completed Webring"];
+const suits=["Lanterns","Vessels","Antennae","Chips"],ranks=["Ace","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Runner","Courier / Operator","Weaver / Architect","Sovereign / Router"];
+const signs=["Imix","Ik’","Ak’b’al","K’an","Chikchan","Kimi","Manik’","Lamat","Muluk","Ok","Chuwen","Eb’","B’en","Ix","Men","K’ib’","Kab’an","Etz’nab’","Kawak","Ajaw"];
+const trigrams=[["Earth","☷"],["Mountain","☶"],["Water","☵"],["Wind","☴"],["Thunder","☳"],["Fire","☲"],["Lake","☱"],["Heaven","☰"]];
+let tarotMap=new Map(),ozText="",mythText="",logText="";
+function dval(id){return $(id).value?new Date($(id).value+"T12:00:00"):new Date()}
+function lunar(d){let syn=29.530588853,k=new Date("2000-01-06T18:14:00Z"),age=mod((d-k)/86400000,syn),names=["New Moon","Waxing Crescent","First Quarter","Waxing Gibbous","Full Moon","Waning Gibbous","Last Quarter","Waning Crescent"];return {age,phase:names[Math.min(7,Math.floor(age/syn*8))]}}
+function season(d){let m=d.getMonth()+1,day=d.getDate(),n=(m>3&&m<9)||(m===3&&day>=20)||(m===9&&day<22);return (n?"Northern":"Southern")+" Hemisphere seasonal frame (approximate)"}
+function sunSign(d){let m=d.getMonth()+1,x=d.getDate(),edges=[20,19,21,20,21,21,23,23,23,23,22,22],after=["Aquarius","Pisces","Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn"],before=["Capricorn","Aquarius","Pisces","Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius"];return x<edges[m-1]?before[m-1]:after[m-1]}
+function root(n){while(n>9&&![11,22,33].includes(n))n=String(n).split("").reduce((a,b)=>a+ +b,0);return n}
+function almanac(d){let l=lunar(d);return `Date: ${d.toDateString()}\n${season(d)}\nLunar phase: ${l.phase} · ~${l.age.toFixed(1)} days into the synodic month.\n\nBody check: What do local weather, daylight, ecology, and your energy tell you that a calendar cannot?`}
+function horoscope(d){return `Date-based Sun-sign estimate: ${sunSign(d)}\nBirth time: ${$("birthtime").value||"not supplied"}\nBirth place: ${$("birthplace").value||"not supplied"}\n\nNot a calculated natal/transit chart. Planetary houses, degrees, aspects, retrogrades, and dignities require a reliable ephemeris and accurate birth data. Add verified placements rather than inventing them.\n\nPrompt: Which pressures are observable, and which are assumptions?`}
+function tzolkin(d){let delta=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2012,11,21))/86400000),tone=mod(3+delta,13)+1,sign=signs[mod(19+delta,20)];return `${tone} ${sign}\n13-tone × 20-sign cycle · 260-day count.\nAnchor: 21 Dec 2012 = 4 Ajaw (GMT correlation 584283).\n\nPrompt: What quality of attention does this day invite? This interface is not a substitute for Maya community knowledge or ceremonial authority.`}
+function tarot(){let n=Math.floor(Math.random()*78),rev=Math.random()<.5,title=n<22?major[n]:`${ranks[(n-22)%14]} of ${suits[Math.floor((n-22)/14)]}`,file=tarotMap.get(String(n).padStart(2,"0")),img=file?`<img src="${URL.createObjectURL(file)}" alt="Tarot ${n}">`:"";return {n,rev,title,html:`<div class="tarot">${img}<div><span class="tag">${String(n).padStart(2,"0")}.png</span> <span class="tag">${rev?"REVERSED":"UPRIGHT"}</span><p><b>${title}</b></p><p>${rev?"Interference / inversion / blocked expression. What needs rebalancing?":"Signal / available current / conscious possibility. What is ready to be recognized or enacted?"}</p></div></div>`}}
+function numerology(){let out=[],name=$("name").value.trim(),birth=$("birth").value;if(name){let sum=0;for(let c of name.toUpperCase())if(/[A-Z]/.test(c))sum+=(c.charCodeAt(0)-65)%9+1;out.push(`Name / phrase sum: ${sum} → ${root(sum)} (Pythagorean)`)}if(birth){let n=birth.replaceAll("-","").split("").reduce((a,b)=>a+ +b,0);out.push(`Birth-date digit sum: ${n} → ${root(n)}`)}if(!out.length)out.push("Enter a name/phrase and/or birth date.");out.push("\nSymbolic reduction only; schools and gematria ciphers use different rules.");return out.join("\n")}
+function iching(){let a=[],b=[];for(let i=0;i<6;i++){let s=[0,0,0].reduce(x=>x+(Math.random()<.5?2:3),0);a.push(s);b.push(s===6?7:s===9?8:s)}let bits=x=>x.map(v=>v===6||v===8?"0":"1").reverse().join(""),p=bits(a),c=bits(b),tri=x=>trigrams[parseInt(x,2)];return `Primary binary pattern: ${p} (bottom → top)\nLower trigram: ${tri(p.slice(3)).join(" ")}\nUpper trigram: ${tri(p.slice(0,3)).join(" ")}\nChanged pattern: ${c}\nChanged lower / upper: ${tri(c.slice(3))[0]} / ${tri(c.slice(0,3))[0]}\n\n${a.map((v,i)=>`${i+1} bottom-up: ${v===6?"old yin":v===7?"young yang":v===8?"young yin":"old yang"}${v===6||v===9?" · changing":""}`).join("\n")}\n\nQuestion: What changes if you act? What changes if you wait? This prototype displays the line pattern and trigrams, not the canonical King Wen number or text.`}
+function geometry(){let phi=(1+Math.sqrt(5))/2;return `Focus: ${$("geo").value}\nGolden ratio φ ≈ ${phi.toFixed(6)}\nVesica piscis: overlap of two equal circles whose centers lie on each other’s circumference.\nPrompt: identify boundary, shared region, center, and scale. Is the system balanced, nested, fragmented, or over-centralized?\n\nA thinking aid, not proof of universal sacred geometry.`}
+function svg(){return `<svg viewBox="0 0 360 170" aria-label="Vesica piscis diagram"><rect x="1" y="1" width="358" height="168" rx="10" fill="#10101a" stroke="#514d65"/><circle cx="145" cy="82" r="58" fill="none" stroke="#42e8e3" stroke-width="2"/><circle cx="203" cy="82" r="58" fill="none" stroke="#ff39b8" stroke-width="2"/><path d="M174 32 Q232 82 174 132 Q116 82 174 32Z" fill="#f5c84c" fill-opacity=".17" stroke="#f5c84c"/><text x="174" y="157" fill="#f4f0e8" text-anchor="middle" font-size="10">shared field / overlap</text></svg>`}
+function passage(txt){if(!txt.trim())return null;let a=txt.replace(/\r/g,"").split(/\n\s*\n/).map(x=>x.trim().replace(/\s+/g," ")).filter(x=>x.length>80&&x.length<900);if(!a.length)a=txt.match(/[^.!?]+[.!?]+/g)||[];return a.length?a[Math.floor(Math.random()*a.length)].trim():null}
+function sticho(){let o=passage(ozText),m=passage(mythText);return `OZ POLE — civic imagination / demystification\n${o?"“"+o+"”":"No Oz corpus loaded. Select a .txt file."}\n\nMYTHOS POLE — scale / uncertainty / blind spots\n${m?"“"+m+"”":"No Mythos corpus loaded. Select a .txt file."}\n\nRead the pair as a tension: what can be built together, and what must be approached with humility? Random excerpts are not authoritative interpretations.`}
+function synth(){return `Question: ${$("question").value||"(none supplied)"}\n\n1. Where do two or more rotors converge?\n2. Which outputs contradict one another, and what assumptions may explain it?\n3. Which rotor lacks data or relies on approximation?\n4. What practical action is reversible, consensual, and proportionate?\n5. What evidence would change your mind?\n\nNOT WALLS — TABLES: leave contradictions visible. The machine offers lenses, not a verdict.`}
+function cast(){let d=dval("date"),t=tarot();$("almanac").textContent=almanac(d);$("horoscope").textContent=horoscope($("birth").value?dval("birth"):d);$("tzolkin").textContent=tzolkin(d);$("tarot").innerHTML=t.html+`<p class="small">Draw ${t.title} · ${t.rev?"reversed":"upright"} · ${String(t.n).padStart(2,"0")}.png</p>`;$("numerology").textContent=numerology();$("iching").textContent=iching();$("geometry").textContent=geometry();$("geometrySvg").innerHTML=svg();$("sticho").textContent=sticho();$("synthesis").textContent=synth();$("notice").textContent="Eight rotors cast. Check approximations and missing inputs.";logText=`REVOLUTIONECCHS — EIGHT ROTORS v0.1\nDate: ${d.toDateString()}\nQuestion: ${$("question").value}\n\n`+["almanac","horoscope","tzolkin","tarot","numerology","iching","geometry","sticho","synthesis"].map(id=>id.toUpperCase()+"\n"+$(id).innerText).join("\n\n")}
+$("date").value=new Date().toISOString().slice(0,10);$("cast").onclick=cast;$("print").onclick=()=>print();
+$("export").onclick=async()=>{if(!logText)cast();try{await navigator.clipboard.writeText(logText);$("notice").textContent="Reading log copied."}catch(e){$("notice").textContent="Clipboard unavailable; use Print / Save PDF or copy visible text."}};
+$("tarotFiles").onchange=e=>{tarotMap.clear();for(let f of e.target.files){let m=f.name.match(/^(0[0-9]|[1-6][0-9]|7[0-7])\.png$/i);if(m)tarotMap.set(m[1],f)}$("notice").textContent=`Loaded ${tarotMap.size} numbered Tarot PNG(s).`};
+$("ozFile").onchange=async e=>{if(e.target.files[0]){ozText=await e.target.files[0].text();$("notice").textContent="Oz corpus loaded locally."}};
+$("mythFile").onchange=async e=>{if(e.target.files[0]){mythText=await e.target.files[0].text();$("notice").textContent="Mythos corpus loaded locally."}};
+</script><!-- REVOLUTIONECCHS // v0.2 ALMANAC + FULL 64 KING WEN I CHING ENGINE -->
+<style>
+  .revx-panel { background: #090d16; border: 1px solid #00f5d466; border-radius: 8px; padding: 14px; margin: 16px 0; color: #f1e9d7; font-family: system-ui, -apple-system, sans-serif; }
+  .revx-panel h3 { margin: 0 0 10px 0; color: #ff0090; letter-spacing: 0.06em; text-transform: uppercase; font-size: 1rem; border-bottom: 1px solid #ff009044; padding-bottom: 6px; }
+  .alm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 10px; }
+  .alm-box { background: #0f1626; border: 1px solid #00f5d444; border-radius: 6px; padding: 10px; font-size: 0.88rem; line-height: 1.4; }
+  .alm-box h4 { margin: 0 0 6px 0; color: #ffd34a; font-size: 0.82rem; letter-spacing: 0.05em; text-transform: uppercase; }
+  .alm-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; padding: 8px; background: #111827; border: 1px solid #ffd34a44; border-radius: 6px; }
+  .alm-controls select, .alm-controls input { background: #192236; color: #f1e9d7; border: 1px solid #00f5d466; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem; }
+  .alm-alert-ok { color: #12b66a; font-weight: bold; }
+  .alm-alert-warn { color: #ffb52e; font-weight: bold; }
+  .alm-alert-danger { color: #f04a38; font-weight: bold; }
+  .alm-tag { display: inline-block; background: #1b2438; border: 1px solid #00f5d455; color: #00f5d4; padding: 2px 6px; border-radius: 4px; font-size: 0.78rem; margin: 2px 4px 2px 0; }
+  .kw-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; align-items: start; }
+  .kw-hex-card { background: #0f1626; border: 1px solid #ffd34a55; border-radius: 6px; padding: 12px; }
+  .kw-lines { font-family: monospace; font-size: 1.05rem; line-height: 1.45; margin: 8px 0; color: #00f5d4; }
+  .kw-changing { color: #ff0090; font-weight: bold; }
+</style>
+
+<script>
+(function initThinkingMachineV02() {
+  // === 1. OPEN-SCIENCE ALMANAC DATA ===
+  const BIOME_PRESETS = {
+    satx: {
+      name: "San Antonio, TX (Balcones Escarpment)",
+      lat: 29.4241, lon: -98.4936, bortle: "Class 6 (Class 4 at Gov. Canyon)",
+      biome: "Edwards Plateau / Blackland Prairie Ecotone",
+      geology: "Cretaceous Edwards Limestone karst, Balcones Fault Zone, chert/flint nodules, high-permeability recharge aquifer.",
+      waterHazard: "Rapid flash-flood runoff in low-water crossings; natural spring seeps along fault fractures.",
+      flora: "Live Oak, Ashe Juniper, Agarita, Prickly Pear (Opuntia), Winter Chickweed & Dandelion greens.",
+      nutrients: "Vitamin D3 (low winter sun angle), Vitamin C (agarita/juniper tea), Magnesium & Potassium electrolytes.",
+      natureSpots: "Government Canyon SNA (dark-sky horizon), Friedrich Wilderness Park (karst ridge), Mission Reach (riparian winter birds).",
+      stars: "Orion, Taurus (Pleiades), Sirius, Jupiter high ESE; Geminid/Ursid winter meteor window.",
+      zimTopics: ["Edwards Aquifer", "Balcones Fault", "Opuntia", "Karst topography", "Flash flood safety"]
+    },
+    lax: {
+      name: "Los Angeles / Topanga, CA (Santa Monica Mtns)",
+      lat: 34.0900, lon: -118.6059, bortle: "Class 7 (Class 4 coastal ridge)",
+      biome: "Coastal Sage Scrub & Chaparral",
+      geology: "Miocene Topanga Formation sandstone & Modelo marine shale; active coastal thrust faults & steep canyon walls.",
+      waterHazard: "Post-fire debris flow risk on steep slopes; seasonal winter creek surges in Topanga Canyon.",
+      flora: "California Sagebrush, Toyon (winter berries), Coast Live Oak, Laurel Sumac, Miner's Lettuce (after winter rains).",
+      nutrients: "Vitamin D3, Bioflavonoids & Vitamin C, Trace minerals & hydration for dry Santa Ana wind shifts.",
+      natureSpots: "Topanga State Park (Eagle Rock ridge), Griffith Observatory West Ridge, Malibu Lagoon tidal estuary.",
+      stars: "Orion, Pleiades, Aldebaran, Jupiter; clear post-Santa Ana transparency over Pacific horizon.",
+      zimTopics: ["Santa Monica Mountains", "Chaparral", "Topanga Formation", "Marine layer", "Debris flow"]
+    }
+  };
+
+  // === 2. COMPLETE 64 KING WEN HEXAGRAM TABLE (key = 6 bits bottom->top, 1=Yang, 0=Yin) ===
+  const TRIGRAMS = {
+    "111": "Heaven (Qian)", "000": "Earth (Kun)", "100": "Thunder (Zhen)", "010": "Water (Kan)",
+    "001": "Mountain (Gen)", "011": "Wind/Wood (Xun)", "101": "Fire/Clarity (Li)", "110": "Lake/Joy (Dui)"
+  };
+
+  const KING_WEN = {
+    "111111": [1, "Qian — The Creative", "Initiating force, clarity of intent, sovereign agency without tyranny."],
+    "000000": [2, "Kun — The Receptive", "Grounded support, listening, patient cultivation, fertile ecological base."],
+    "100010": [3, "Zhun — Difficulty at the Beginning", "Sprouting through resistance; organize allies and establish relay nodes first."],
+    "010001": [4, "Meng — Youthful Folly", "Beginner's mind; ask honest questions rather than pretending certainty."],
+    "111010": [5, "Xu — Waiting (Nourishment)", "Strategic patience before crossing the stream; tend provisions and morale."],
+    "010111": [6, "Song — Conflict", "Friction in communication; seek an open ledger and fair mediation, not ego victory."],
+    "010000": [7, "Shi — The Army", "Disciplined collective coordination under clear, accountable leadership."],
+    "000010": [8, "Bi — Holding Together", "Voluntary mutual aid and webring solidarity; check who genuinely shows up."],
+    "111011": [9, "Xiao Chu — Small Taming", "Dense clouds, no rain yet; refine small details and local craft."],
+    "110111": [10, "Lu — Treading", "Walking carefully behind the tiger; calm demeanor disarms volatile power."],
+    "111000": [11, "Tai — Peace", "Heaven and earth in dialogue; open channels, thriving exchange, shared table."],
+    "000111": [12, "Pi — Standstill", "Blocked communication and stagnant hierarchy; withdraw energy from dead loops."],
+    "101111": [13, "Tong Ren — Fellowship", "Open-air community solidarity beyond walls; shared purpose across difference."],
+    "111101": [14, "Da You — Great Possession", "Abundance held in trust; circulate resources so wealth stays alive."],
+    "001000": [15, "Qian — Modesty", "Leveling extremes; quiet competence carries further than loud boasts."],
+    "000100": [16, "Yu — Enthusiasm", "Resonant momentum and song; mobilize collective rhythm without losing grounding."],
+    "100110": [17, "Sui — Following", "Adapt to the living current of the moment rather than forcing a rigid script."],
+    "011001": [18, "Gu — Work on What Has Been Spoiled", "Repairing inherited decay; audit the codebase and clear old toxins."],
+    "110000": [19, "Lin — Approach", "Rising tide of opportunity; teach and share generously while the window is open."],
+    "000011": [20, "Guan — Contemplation", "Step up to the observation tower; witness the whole pattern before acting."],
+    "100101": [21, "Shi He — Biting Through", "Cut through obstruction with decisive truth and clear accountability."],
+    "101001": [22, "Bi — Grace", "Form, art, and zine craft illuminate substance—keep ornament honest."],
+    "000001": [23, "Bo — Splitting Apart", "Obsolete structure flaking away; protect the seed-core and wait out the strip-down."],
+    "100000": [24, "Fu — Return (The Turning Point)", "Winter solstice spark returns; one quiet pulse of renewal begins the new cycle."],
+    "100111": [25, "Wu Wang — Innocence", "Spontaneous integrity free of ulterior motive; act cleanly without scheming."],
+    "111001": [26, "Da Chu — Great Taming", "Accumulated wisdom and stored energy ready for substantial work."],
+    "100001": [27, "I — Corners of the Mouth (Nourishment)", "Watch what you feed your mind, body, and network; quality in, quality out."],
+    "011110": [28, "Da Guo — Great Preponderance", "Ridgepole under heavy load; reinforce the frame or relocate before snap."],
+    "010010": [29, "Kan — The Abysmal (Water)", "Deep canyon water; stay fluid, keep integrity, flow through repeated tests."],
+    "101101": [30, "Li — The Clinging (Fire)", "Luminous clarity and network awareness; tend what fuels the flame."],
+    "001110": [31, "Xian — Influence (Wooing)", "Mutual attraction and receptive consent; openness invites genuine resonance."],
+    "011100": [32, "Heng — Duration", "Steady rhythm and sustainable daily practice outlast sudden bursts."],
+    "001111": [33, "Dun — Retreat", "Strategic withdrawal from a rigged arena is sovereign wisdom, not defeat."],
+    "111100": [34, "Da Zhuang — Great Power", "Strong surge of force; pair power with ethical restraint so you don't break the loom."],
+    "000101": [35, "Jin — Progress", "Sunrise over open ground; visibility, recognition, and steady forward step."],
+    "101000": [36, "Ming Yi — Darkening of the Light", "Shield your inner signal during hostile conditions; keep the ember veiled."],
+    "101011": [37, "Jia Ren — The Family / Household", "Clear roles, mutual care, and honest speech inside your immediate circle."],
+    "110101": [38, "Kui — Opposition", "Divergent perspectives; find common ground in small tasks without forcing sameness."],
+    "001010": [39, "Jian — Obstruction", "Steep terrain ahead; pause, turn inward, and consult trusted allies."],
+    "010100": [40, "Xie — Deliverance", "Tension breaks like a spring thunderstorm; forgive, reset, and move swiftly."],
+    "110001": [41, "Sun — Decrease", "Trim excess complexity; simplicity and sincerity restore core strength."],
+    "100011": [42, "Yi — Increase", "Generous investment from above to below; cross the great water while winds favor."],
+    "111110": [43, "Guai — Breakthrough", "Resolute declaration of truth; speak plainly without resorting to brute force."],
+    "011111": [44, "Gou — Coming to Meet", "Unexpected encounter or potent signal; discern carefully before binding."],
+    "000110": [45, "Cui — Gathering Together", "Community assembly around a shared beacon; prepare for unforeseen friction."],
+    "011000": [46, "Sheng — Pushing Upward", "Steady organic growth like a tree through soil; step-by-step ascent."],
+    "010110": [47, "Kun — Oppression (Exhaustion)", "Dry streambed; conserve energy, stay true to inner core when external words fail."],
+    "011010": [48, "Jing — The Well", "Shared community water source; repair the rope and bucket so everyone can draw."],
+    "101110": [49, "Ge — Revolution (Molting)", "Shedding an outgrown skin when timing is ripe; transformation becomes self-evident."],
+    "011101": [50, "Ding — The Cauldron", "Alchemical vessel transforming raw ingredients into shared nourishment."],
+    "100100": [51, "Zhen — The Arousing (Shock)", "Sudden thunderbolt startles complacency; stay grounded and keep hold of the ladle."],
+    "001001": [52, "Gen — Keeping Still (Mountain)", "Stillness of the spine and canyon ridge; quiet the noise until action is clear."],
+    "001011": [53, "Jian — Development (Gradual Progress)", "Wild geese advancing step by step; patient, lasting integration."],
+    "110100": [54, "Gui Mei — The Marrying Maiden", "Subordinate or constrained position; understand limits and protect inner autonomy."],
+    "101100": [55, "Feng — Abundance", "Zenith clarity and fullness; shine without hoarding, knowing shadows follow noon."],
+    "001101": [56, "Lu — The Wanderer", "Traveler on open roads; travel light, stay observant, respect local customs."],
+    "011011": [57, "Xun — The Gentle (Penetrating Wind)", "Persistent subtle breeze shapes stone; gentle clarity reaches hidden corners."],
+    "110110": [58, "Dui — The Joyous (Lake)", "Open exchange, shared laughter, and peer learning strengthen the webring."],
+    "010011": [59, "Huan — Dispersion (Dissolution)", "Wind over water melts rigid ice and dissolves artificial walls."],
+    "110010": [60, "Jie — Limitation", "Healthy boundaries make freedom sustainable; avoid bitter over-restriction."],
+    "110011": [61, "Zhong Fu — Inner Truth", "Hollow-hearted resonance; sincerity bridges even distant shores."],
+    "001100": [62, "Xiao Guo — Small Exceeding", "Flying bird stays close to the ground; attend to small practical duties with care."],
+    "101010": [63, "Ji Ji — After Completion", "Every line in place; stay vigilant against complacency as new cycles stir."],
+    "010101": [64, "Wei Ji — Before Completion", "Fox crossing the icy river; careful poise on the final threshold before dawn."]
+  };
+
+  function toMaidenhead(lat, lon) {
+    const adjLon = lon + 180, adjLat = lat + 90;
+    return String.fromCharCode(65 + Math.floor(adjLon / 20)) +
+           String.fromCharCode(65 + Math.floor(adjLat / 10)) +
+           Math.floor((adjLon % 20) / 2) +
+           Math.floor(adjLat % 10) +
+           String.fromCharCode(97 + Math.floor(((adjLon % 2) / 2) * 24)) +
+           String.fromCharCode(97 + Math.floor((adjLat % 1) * 24));
+  }
+
+  function calcLST(dateObj, lon) {
+    const jd = (dateObj.getTime() / 86400000) + 2440587.5;
+    const d = jd - 2451545.0;
+    let gmst = (18.697374558 + 24.06570982441908 * d) % 24;
+    if (gmst < 0) gmst += 24;
+    let lst = (gmst + lon / 15.0) % 24;
+    if (lst < 0) lst += 24;
+    return `${String(Math.floor(lst)).padStart(2, "0")}h ${String(Math.floor((lst % 1) * 60)).padStart(2, "0")}m`;
+  }
+
+  function evalBarometer(nowHpa, prevHpa) {
+    if (!nowHpa || !prevHpa) return { cls: "alm-alert-ok", text: "Enter current & 3h-ago hPa (e.g., 1018 -> 1013) for storm-drop check." };
+    const delta = +(nowHpa - prevHpa).toFixed(1);
+    if (delta <= -3.5) return { cls: "alm-alert-danger", text: `RAPID DROP (${delta} hPa/3h): Storm front incoming. Avoid karst washes & canyon floors.` };
+    if (delta <= -1.5) return { cls: "alm-alert-warn", text: `MODERATE DROP (${delta} hPa/3h): Weather shift building. Secure gear & check wind.` };
+    if (delta >= 1.5) return { cls: "alm-alert-ok", text: `RISING (+${delta} hPa/3h): High pressure clearing skies — prime stellar observance.` };
+    return { cls: "alm-alert-ok", text: `STEADY (${delta >= 0 ? "+" : ""}${delta} hPa/3h): Stable microclimate baseline.` };
+  }
+
+  function buildStarSvg(lstStr) {
+    const deg = (parseInt(lstStr, 10) || 0) * 15;
+    return `<svg viewBox="0 0 180 180" width="140" height="140" style="display:block;margin:6px auto;background:#050811;border:1px solid #00f5d455;border-radius:50%;">
+      <circle cx="90" cy="90" r="82" fill="none" stroke="#00f5d433"/>
+      <circle cx="90" cy="90" r="52" fill="none" stroke="#00f5d422" stroke-dasharray="3,3"/>
+      <line x1="90" y1="6" x2="90" y2="174" stroke="#00f5d422"/>
+      <line x1="6" y1="90" x2="174" y2="90" stroke="#00f5d422"/>
+      <text x="90" y="16" fill="#ffd34a" font-size="9" text-anchor="middle">N</text>
+      <text x="90" y="172" fill="#00f5d4" font-size="9" text-anchor="middle">S</text>
+      <text x="14" y="93" fill="#00f5d4" font-size="9" text-anchor="middle">E</text>
+      <text x="166" y="93" fill="#00f5d4" font-size="9" text-anchor="middle">W</text>
+      <g transform="rotate(${deg} 90 90)">
+        <ellipse cx="90" cy="90" rx="68" ry="38" fill="none" stroke="#ff009066" stroke-width="1.2"/>
+        <circle cx="62" cy="58" r="2.5" fill="#ffd34a"/><text x="66" y="56" fill="#f1e9d7" font-size="7">Orion</text>
+        <circle cx="115" cy="64" r="2.2" fill="#00f5d4"/><text x="119" y="62" fill="#f1e9d7" font-size="7">Pleiades</text>
+        <circle cx="122" cy="112" r="2.8" fill="#ffd34a"/><text x="126" y="115" fill="#f1e9d7" font-size="7">Jupiter</text>
+        <circle cx="55" cy="118" r="2.3" fill="#00f5d4"/><text x="59" y="121" fill="#f1e9d7" font-size="7">Sirius</text>
+      </g>
+    </svg>`;
+  }
+
+  function renderKingWenCast() {
+    // 3-coin cast for 6 lines (bottom = index 0, top = index 5)
+    const lines = [];
+    for (let i = 0; i < 6; i++) {
+      const coins = [0,1,2].map(() => (Math.random() < 0.5 ? 2 : 3));
+      const sum = coins[0] + coins[1] + coins[2]; // 6=Old Yin, 7=Young Yang, 8=Young Yin, 9=Old Yang
+      lines.push(sum);
+    }
+    const primaryBits = lines.map(v => (v === 7 || v === 9) ? "1" : "0").join("");
+    const relatingBits = lines.map(v => {
+      if (v === 6) return "1"; // Old Yin -> Yang
+      if (v === 9) return "0"; // Old Yang -> Yin
+      return v === 7 ? "1" : "0";
+    }).join("");
+
+    const pData = KING_WEN[primaryBits] || [0, "Unknown", ""];
+    const rData = KING_WEN[relatingBits] || [0, "Unknown", ""];
+    const hasChanges = lines.some(v => v === 6 || v === 9);
+    const lowerTri = TRIGRAMS[primaryBits.slice(0, 3)];
+    const upperTri = TRIGRAMS[primaryBits.slice(3, 6)];
+
+    const renderLinesHtml = (vals, isPrimary) => {
+      return [5,4,3,2,1,0].map(idx => {
+        const v = vals[idx];
+        const changing = isPrimary && (v === 6 || v === 9);
+        const glyph = (v === 7 || v === 9 || (!isPrimary && relatingBits[idx] === "1"))
+          ? "━━━━━━━━━"
+          : "━━━━ ━━━━";
+        const tag = isPrimary ? (v === 6 ? " × (6 Old Yin)" : v === 9 ? " ○ (9 Old Yang)" : ` (${v})`) : "";
+        return `<div class="${changing ? 'kw-changing' : ''}">L${idx+1}: ${glyph}${tag}</div>`;
+      }).join("");
+    };
+
+    const out = document.getElementById("kw-output");
+    if (!out) return;
+    out.innerHTML = `
+      <div class="kw-layout">
+        <div class="kw-hex-card">
+          <div style="color:#ffd34a;font-size:0.8rem;text-transform:uppercase;">Primary Hexagram #${pData[0]}</div>
+          <div style="font-size:1.05rem;font-weight:bold;margin:4px 0;">${pData[1]}</div>
+          <div style="font-size:0.8rem;color:#00f5d4;">Upper: ${upperTri} · Lower: ${lowerTri}</div>
+          <div class="kw-lines">${renderLinesHtml(lines, true)}</div>
+          <div style="font-size:0.88rem;"><strong>Judgment & Counsel:</strong> ${pData[2]}</div>
+        </div>
+        <div class="kw-hex-card">
+          <div style="color:#ff0090;font-size:0.8rem;text-transform:uppercase;">${hasChanges ? `Relating Vector -> Hexagram #${rData[0]}` : "Static Cast (No Changing Lines)"}</div>
+          <div style="font-size:1.05rem;font-weight:bold;margin:4px 0;">${hasChanges ? rData[1] : pData[1]}</div>
+          <div style="font-size:0.8rem;color:#00f5d4;">${hasChanges ? "Trajectory if active lines transform" : "Situation holds steady in primary state"}</div>
+          <div class="kw-lines">${renderLinesHtml(lines, false)}</div>
+          <div style="font-size:0.88rem;"><strong>Trajectory Counsel:</strong> ${hasChanges ? rData[2] : "Focus on mastering the primary hexagram before forcing a shift."}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function updateAlmanacDisplay() {
+    const pKey = document.getElementById("alm-preset").value;
+    const p = BIOME_PRESETS[pKey];
+    const lat = parseFloat(document.getElementById("alm-lat").value) || p.lat;
+    const lon = parseFloat(document.getElementById("alm-lon").value) || p.lon;
+    const dateInput = document.querySelector('input[type="date"]');
+    const activeDate = (dateInput && dateInput.value) ? new Date(dateInput.value + "T21:00:00") : new Date();
+    const grid = toMaidenhead(lat, lon);
+    const lst = calcLST(activeDate, lon);
+    const baro = evalBarometer(
+      parseFloat(document.getElementById("alm-baro-now").value),
+      parseFloat(document.getElementById("alm-baro-prev").value)
+    );
+    const zimLinks = p.zimTopics.map(t => `<span class="alm-tag">ZIM: ${t}</span>`).join("");
+
+    document.getElementById("alm-output").innerHTML = `
+      <div class="alm-box">
+        <h4>1. Rockd Geology & Hydro-Risk</h4>
+        <div><strong>Biome:</strong> ${p.biome}</div>
+        <div style="margin-top:4px;"><strong>Stratigraphy:</strong> ${p.geology}</div>
+        <div style="margin-top:4px;color:#ffb52e;"><strong>Water / Terrain:</strong> ${p.waterHazard}</div>
+        <div style="margin-top:6px;font-size:0.8rem;"><a href="https://macrostrat.org{lon}&y=${lat}&z=11" target="_blank" rel="noopener" style="color:#00f5d4;">Open Macrostrat / Rockd Map (${lat.toFixed(3)}, ${lon.toFixed(3)})</a></div>
+      </div>
+      <div class="alm-box">
+        <h4>2. Barometer & Geocache Grid</h4>
+        <div class="${baro.cls}">${baro.text}</div>
+        <div style="margin-top:6px;"><strong>Maidenhead / LoRa Grid:</strong> <code>${grid}</code></div>
+        <div style="margin-top:4px;"><strong>Sky Quality:</strong> ${p.bortle}</div>
+      </div>
+      <div class="alm-box">
+        <h4>3. Zenith Star Map (LST ${lst})</h4>
+        ${buildStarSvg(lst)}
+        <div style="font-size:0.82rem;"><strong>Tonight's Sky:</strong> ${p.stars}</div>
+      </div>
+      <div class="alm-box">
+        <h4>4. PlantNet Flora, Nutrients & ZIM</h4>
+        <div><strong>Seasonal Nutrients:</strong> ${p.nutrients}</div>
+        <div style="margin-top:4px;"><strong>Active Flora:</strong> ${p.flora}</div>
+        <div style="margin-top:4px;"><strong>Nature & Sky Spots:</strong> ${p.natureSpots}</div>
+        <div style="margin-top:6px;">${zimLinks}</div>
+      </div>
+    `;
+  }
+
+  function mountModules() {
+    if (document.getElementById("revx-v02-dock")) return;
+    const anchor = document.querySelector("main") || document.body;
+    const dock = document.createElement("div");
+    dock.id = "revx-v02-dock";
+    dock.innerHTML = `
+      <section class="revx-panel">
+        <h3>Rotor 1B · Open-Science Field Almanac (Rockd · Barometer · Star Map · PlantNet · ZIM)</h3>
+        <div class="alm-controls">
+          <label><strong>Sector:</strong>
+            <select id="alm-preset">
+              <option value="satx">San Antonio, TX (Balcones Karst)</option>
+              <option value="lax">Los Angeles / Topanga, CA</option>
+            </select>
+          </label>
+          <label>Lat: <input id="alm-lat" type="number" step="0.0001" value="29.4241" style="width:82px"></label>
+          <label>Lon: <input id="alm-lon" type="number" step="0.0001" value="-98.4936" style="width:86px"></label>
+          <button type="button" id="alm-gps-btn" style="background:#1b2438;color:#00f5d4;border:1px solid #00f5d4;padding:4px 8px;border-radius:4px;cursor:pointer;">Use Device GPS</button>
+          <label>Baro Now (hPa): <input id="alm-baro-now" type="number" step="0.1" placeholder="1018" style="width:68px"></label>
+          <label>3h Ago: <input id="alm-baro-prev" type="number" step="0.1" placeholder="1020" style="width:68px"></label>
+        </div>
+        <div id="alm-output" class="alm-grid"></div>
+      </section>
+
+      <section class="revx-panel">
+        <h3>Rotor 6B · Full 64 King Wen I Ching & Changing-Line Engine
+          <button type="button" id="kw-cast-btn" style="float:right;background:#ff0090;color:#fff;border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-weight:bold;">RE-CAST 64 HEXAGRAMS</button>
+        </h3>
+        <div id="kw-output"></div>
+      </section>
+    `;
+    anchor.appendChild(dock);
+
+    document.getElementById("alm-preset").addEventListener("change", (e) => {
+      const p = BIOME_PRESETS[e.target.value];
+      document.getElementById("alm-lat").value = p.lat;
+      document.getElementById("alm-lon").value = p.lon;
+      updateAlmanacDisplay();
+    });
+    ["alm-lat", "alm-lon", "alm-baro-now", "alm-baro-prev"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateAlmanacDisplay);
+    });
+    document.getElementById("alm-gps-btn").addEventListener("click", () => {
+      if (!navigator.geolocation) return alert("Geolocation unavailable.");
+      navigator.geolocation.getCurrentPosition(pos => {
+        document.getElementById("alm-lat").value = pos.coords.latitude.toFixed(4);
+        document.getElementById("alm-lon").value = pos.coords.longitude.toFixed(4);
+        updateAlmanacDisplay();
+      });
+    });
+    document.getElementById("kw-cast-btn").addEventListener("click", renderKingWenCast);
+
+    document.querySelectorAll("button").forEach(btn => {
+      if (/CAST ALL/i.test(btn.textContent)) {
+        btn.addEventListener("click", () => {
+          updateAlmanacDisplay();
+          renderKingWenCast();
+        });
+      }
+    });
+
+    updateAlmanacDisplay();
+    renderKingWenCast();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountModules);
+  } else {
+    mountModules();
+  }
+})();
+</script>
+</body></html>

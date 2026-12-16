@@ -1,0 +1,964 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Everyday Grimoire — Re-Reality 101 Edition 2.0 Field Deck (FC-0.0 to FC-3.5)</title>
+<style>
+  :root {
+    --ink: #0f1115;
+    --paper: #faf8f2;
+    --border: #1a1d24;
+    --mod0: #5a2a82;
+    --ch1: #1f6f5b;
+    --ch2: #a84a28;
+    --ch3: #1e4d7b;
+    --muted: #4a505c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #232730;
+    color: var(--ink);
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    padding: 16px;
+  }
+
+  .print-banner {
+    max-width: 8.5in;
+    margin: 0 auto 16px auto;
+    background: #12151c;
+    color: #f3efe4;
+    border: 1px solid #3c4352;
+    border-radius: 6px;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .print-banner h1 { font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; color: #ffd34a; }
+  .print-banner p { font-size: 12px; color: #cfd6e3; margin-top: 4px; line-height: 1.4; }
+  .print-btn {
+    background: #ffd34a;
+    color: #111;
+    border: none;
+    padding: 9px 16px;
+    font-weight: 700;
+    font-size: 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .print-btn:hover { background: #ffe07d; }
+
+  .sheet {
+    width: 8.5in;
+    height: 11in;
+    background: #ffffff;
+    margin: 0 auto 20px auto;
+    padding: 0.25in 0.5in;
+    display: grid;
+    grid-template-columns: repeat(3, 2.5in);
+    grid-template-rows: repeat(3, 3.5in);
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+  }
+
+  .sheet-label {
+    position: absolute;
+    top: 6px;
+    left: 0.5in;
+    right: 0.5in;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.5px;
+    font-family: Consolas, "Courier New", monospace;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .card {
+    width: 2.5in;
+    height: 3.5in;
+    border: 1px dashed #9aa1ad;
+    padding: 6px;
+    background: #fff;
+  }
+
+  .card-inner {
+    width: 100%;
+    height: 100%;
+    background: var(--paper);
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+
+  .card-inner.blank-card {
+    background: #f5f5f5;
+    border-style: dotted;
+    border-color: #bbb;
+    justify-content: center;
+    align-items: center;
+    color: #888;
+    font-size: 10px;
+    font-family: Consolas, monospace;
+    text-align: center;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1.5px solid var(--border);
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+  }
+
+  .fc-id {
+    font-family: Consolas, "Courier New", monospace;
+    font-weight: 800;
+    font-size: 10px;
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+  .mod0 .fc-id { background: var(--mod0); }
+  .ch1  .fc-id { background: var(--ch1); }
+  .ch2  .fc-id { background: var(--ch2); }
+  .ch3  .fc-id { background: var(--ch3); }
+
+  .fc-tag {
+    font-size: 8.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 1.18;
+    margin-bottom: 5px;
+    color: var(--ink);
+  }
+
+  .card-axiom {
+    font-size: 10px;
+    font-style: italic;
+    color: #2b303a;
+    background: rgba(0,0,0,0.045);
+    border-left: 2.5px solid var(--border);
+    padding: 4px 6px;
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+
+  .card-body {
+    font-size: 9.6px;
+    line-height: 1.34;
+    color: #191c22;
+    flex-grow: 1;
+  }
+  .card-body p { margin-bottom: 5px; }
+  .card-body ul { padding-left: 13px; margin-bottom: 4px; }
+  .card-body li { margin-bottom: 3px; }
+  .card-body strong { font-weight: 700; color: #000; }
+
+  .back-header {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    border-bottom: 1px solid #c5c9d1;
+    padding-bottom: 3px;
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .drill-box {
+    border: 1px solid #b8bec9;
+    background: #fff;
+    border-radius: 4px;
+    padding: 5px 6px;
+    margin-top: 4px;
+    font-size: 9px;
+    line-height: 1.3;
+  }
+  .drill-label {
+    font-family: Consolas, monospace;
+    font-weight: 700;
+    font-size: 8.5px;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 2px;
+    color: var(--ink);
+  }
+
+  .card-footer {
+    border-top: 1px solid #c9cdd6;
+    padding-top: 3px;
+    margin-top: 4px;
+    display: flex;
+    justify-content: space-between;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 7.8px;
+    color: #555;
+  }
+
+  @media print {
+    @page {
+      size: letter portrait;
+      margin: 0;
+    }
+    body {
+      background: #fff;
+      padding: 0;
+    }
+    .print-banner { display: none !important; }
+    .sheet {
+      margin: 0;
+      box-shadow: none;
+      page-break-after: always;
+      break-after: page;
+    }
+    .sheet:last-of-type {
+      page-break-after: auto;
+      break-after: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="print-banner">
+  <div>
+    <h1>Everyday Grimoire Field Deck — Re-Reality 101 Edition 2.0 (20 Cards / 6 Duplex Pages)</h1>
+    <p>Print Settings: <strong>US Letter</strong> &bull; <strong>Scale: 100% (Actual Size)</strong> &bull; <strong>Margins: None</strong> &bull; <strong>Two-Sided: Flip on Long Edge</strong>. Backs are mirrored left-to-right for exact front/back registration.</p>
+  </div>
+  <button class="print-btn" onclick="window.print()">PRINT / SAVE PDF</button>
+</div>
+
+<!-- ==================== SHEET 1 FRONT (Cards 1-9) ==================== -->
+<div class="sheet">
+  <div class="sheet-label"><span>RE-REALITY 101 v2.0 // SHEET 1 FRONT</span><span>FC-0.0 TO FC-1.3</span></div>
+
+  <!-- 1. FC-0.0 -->
+  <div class="card mod0"><div class="card-inner">
+    <div>
+      <div class="card-header"><span class="fc-id">FC-0.0</span><span class="fc-tag">Module 00 &bull; Ontology</span></div>
+      <div class="card-title">The Two (1 &amp; 0) &amp; Demiurge (&minus;1)</div>
+      <div class="card-axiom">&ldquo;You do not defeat &minus;1 with heroics; every honest return to 1 and 0 undoes the flip.&rdquo;</div>
+      <div class="card-body">
+        <p><strong>Ein Sof:</strong> Boundless, edgeless field folding into Plural Earth, cooling toward Heat Death rather than radiating from one ownable center.</p>
+        <ul>
+          <li><strong>1 (Mother&rsquo;s Child):</strong> Presence, embodied warmth, situated choice, being expected home.</li>
+          <li><strong>0 (Lonely Sister):</strong> Receptive void, patient attention, placeholder making counting possible.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card-footer"><span>NOT WALLS &mdash; TABLES</span><span>FRONT 01/20</span></div>
+  </div></div>
+
+  <!-- 2. FC-0.1 -->
+  <div class="card mod0"><div class="card-inner">
+    <div>
+      <div class="card-header"><span class="fc-id">FC-0.1</span><span class="fc-tag">Module 00 &bull; Axiom</span></div>
+      <div class="card-title">The World Web Ansible</div>
+      <div class="card-axiom">&ldquo;Mitakuye Oyasin (All My Relations). Knowledge circulates; connection requires consent.&rdquo;</div>
+      <div class="card-body">
+        <p><strong>Operational Baseline:</strong> Reality runs on reciprocal networks rather than top-down thrones.</p>
+        <ul>
+          <li><strong>Syllabus Map:</strong> Mod 00 (Signal Hygiene), Ch 01 (Wetware &amp; Quorums), Ch 02 (Thermodynamics &amp; Microgrids), Ch 03 (Repair &amp; Mesh).</li>
+          <li><strong>Canon Guard:</strong> Practical physics and horizontal governance only; zero divination or sky-lord fatalism.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card-footer"><span>LOG_0xFF_SYNC</span><span>FRONT 02/20</span></div>
+  </div></div>
+
+  <!-- 3. FC-0.2 -->
+  <div class="card mod0"><div class="card-inner">
+    <div>
+      <div class="card-header"><span class="fc-id">FC-0.2</span><span class="fc-tag">Module 00 &bull; Filter</span></div>
+      <div class="card-title">Warning Protocols (LOG_0x01E)</div>
+      <div class="card-axiom">&ldquo;Verify primary receipts before mistaking algorithmic noise for consensus.&rdquo;</div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Compliance Board:</strong> Pathologizes healthy dissent (<em>Antagony</em>) as disorder.</li>
+          <li><strong>Mercerism Trap:</strong> Manufactured empathy loops harvesting outrage with zero material aid.</li>
+          <li><strong>Mechanical Turk:</strong> Predators hiding behind fake bot autonomy and false scarcity.</li>
+          <li><strong>Center-Point Lie:</strong> Fake origin-point ownership claims.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card-footer"><span>HARLAN ELLISON RULE</span><span>FRONT 03/20</span></div>
+  </div></div>
+
+  <!-- 4. FC-0.3 -->
+  <div class="card mod0"><div class="card-inner">
+    <div>
+      <div class="card-header"><span class="fc-id">FC-0.3</span><span class="fc-tag">Module 00 &bull; Router</span></div>
+      <div class="card-title">Hyperlexia III &amp; Router</div>
+      <div class="card-axiom">&ldquo;Route work through reachable kin and Footnote Gods, never distant thrones.&rdquo;</div>
+      <div class="card-body">
+        <p><strong>Hyperlexia III:</strong> Direct fluency in the structural grammar beneath myths and systems.</p>
+        <ul>
+          <li><strong>0x00 Heyoka:</strong> Unbribable truth-officer (7 civic masks).</li>
+          <li><strong>0x01 Skywalker:</strong> Hermes/Prometheus load router.</li>
+          <li><strong>0x02 Norea:</strong> Retrocausal archive keeper.</li>
+          <li><strong>0x03&ndash;0x05:</strong> Grove Steward, Judge, Last Babysitter.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card-footer"><span>ARCHETYPAL ROUTER</span><span>FRONT 04/20</span></div>
+  </div></div>
+
+  <!-- 5. FC-1.1 -->
+  <div class="card ch1"><div class="card-inner">
+    <div>
+      <div class="card-header"><span class="fc-id">FC-1.1</span><span class="fc-tag">Chapter 01 &bull; Wetware</span></div>
+      <div class="card-title">Body-Temple &amp; Wyrm Ethics</div>
+      <div class="card-axiom">&ldquo;If wetware crashes, no software or ritual saves the node.&rdquo;</div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Four States Check:</strong> Hydration, electrolytes/glucose, thermal balance, and sleep debt before crisis diagnosis.</li>
+          <li><strong>Neuro-Umami:</strong> Ground high-voltage pattern-sight in taste, breath, cold water, and manual craft.</li>
+          <li><strong>Wyrm, Not Snake:</strong> Snakes keep memory; <em>Wyrm</em> is the abuse and commodification of beasts.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card-footer"><span>KINSHIP-WITH-NONHUMAN</span><span>FRONT 05/20</span></div>
+  </div></div>
+
+  <!-- 6. FC-1.2 -->
+  <div class="card ch1"><div class="card-inner">
+    <div>
+      <div class="card-header"><span class="fc-id">FC-1.2</span><span class="fc-tag">Chapter 01 &bull; Mind</span></div>
+      <div class="card-title">Mirror Neuromancy</div>
+      <div class="card-axiom">&ldquo;Virtue is never erased; it is locally outvoted one flooded feeling at a time.&rdquo;</div>
+      <div class="card-body">
+        <p><strong>Four Sprouts (Sadan):</strong> Compassion, ethical shame, deference, and moral discernment.</p>
+        <p><strong>Seven Emotions (Chiljeong):</strong> Joy, anger, sorrow, fear, love, hate, desire.</p>
+        <p><strong>Debug Protocol:</strong> Name the reactive surge before anger or fear drowns out the quiet sprout underneath.</p>
+      </div>
+    </div>
+    <div class="card-footer"><span>SADAN vs CHILJEONG</span><span>FRONT 06/20</span></div>
+  </div></div>
+
+  <!-- 7. FC-1.3 -->
+  <div class="card ch1"><div class="card-inner">
+    <div>
+      <div class="card-header"><span class="fc-id">FC-1.3</span><span class="fc-tag">Chapter 01 &bull; Study</span></div>
+      <div class="card-title">The Invisible College</div>
+      <div class="card-axiom">&ldquo;Save one, then save another. Knowledge locked in one tower dies with the tower.&rdquo;</div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Open Table:</strong> Zero gate, zero campus, zero tuition; entrance requires only wanting to know.</li>
+          <li><strong>Media Literacy as Doctrine:</strong> Everyone verifies primary sources; practical craft beats elitist <em>sphere-tuning</em>.</li>
+          <li><strong>Book Thieves:</strong> Liberate locked texts; starve institutional <em>egregores</em>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card-footer"><span>TRUE HERETIC PROTOCOL</span><span>FRONT 07/20</span></div>
+  </div></div>
+
+  <!-- 8. FC-1.3A -->
+  <div class="card ch1"><div class="card-inner">
+    <div>
+      <div class="card-header"><span class="fc-id">FC-1.3A</span><span class="fc-tag">Chapter 01 &bull; Quorum</span></div>
+      <div class="card-title">Horizontal Quorum Charter</div>
+      <div class="card-axiom">&ldquo;An Axis That Hates Itself always collapses by subtracting its own members.&rdquo;</div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Zero Thrones:</strong> Reject the Seven Mountains Mandate; model recallable stewardship after Haudenosaunee Clan Mothers.</li>
+          <li><strong>Crossroads Quipu Ledger:</strong> Track watt-hours, water gallons, and labor in plain view.</li>
+          <li><strong>Hera&rsquo;s Blessed:</strong> Civilization is built from the ground up by ordinary hands.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card-footer"><span>QUIPU ACCOUNTABILITY</span><span>FRONT 08/20</span></div>
+  </div></div>
+
+  <!-- 9. FC-2.1 -->
+  <div class="card ch2"><div class="card-inner">
+    <div>
+      <div class="card-header"><span class="fc-id">FC-2.1</span><span class="fc-tag">Chapter 02 &bull; Energy</span></div>
+      <div class="card-title">The Scotty Constant</div>
+      <div class="card-axiom">&ldquo;Ye cannae change the laws of physics. Every sprint carries a thermodynamic invoice.&rdquo;</div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Equivalent Exchange:</strong> Biological ATP, LiFePO4 amp-hours, copper gauge, and cooling must balance before launch.</li>
+          <li><strong>Dark Leakage:</strong> Neighboring <em>Ein Sof</em> folds leak gravity sideways; account for real line loss and heat instead of free-energy myths.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card-footer"><span>THERMODYNAMIC LEDGER</span><span>FRONT 09/20</span></div>
+  </div></div>
+</div>
+
+<!-- ==================== SHEET 1 BACK (Mirrored: Col 3 | Col 2 | Col 1) ==================== -->
+<div class="sheet">
+  <div class="sheet-label"><span>RE-REALITY 101 v2.0 // SHEET 1 BACK (MIRRORED FOR DUPLEX)</span><span>FC-0.2 &bull; FC-0.1 &bull; FC-0.0</span></div>
+
+  <!-- Back of 3 (FC-0.2) -->
+  <div class="card mod0"><div class="card-inner">
+    <div>
+      <div class="back-header"><span>BACK // FC-0.2</span><span>SIGNAL AUDIT</span></div>
+      <div class="card-body">
+        <p><strong>5-Question Triage Before Acting:</strong></p>
+        <ul>
+          <li>1. Is an institution calling my reasonable boundary a symptom? (<em>Compliance Board</em>)</li>
+          <li>2. Does this outrage loop deliver any physical bread, water, or shelter? (<em>Mercerism</em>)</li>
+          <li>3. Who profits from the panic if I buy or flee right now? (<em>Mechanical Turk</em>)</li>
+          <li>4. Have I read the unedited primary document myself? (<em>Ellison Rule</em>)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="drill-box"><span class="drill-label">Field Drill</span>Trace one viral claim back to its primary receipt—or drop it from your log.</div>
+  </div></div>
+
+  <!-- Back of 2 (FC-0.1) -->
+  <div class="card mod0"><div class="card-inner">
+    <div>
+      <div class="back-header"><span>BACK // FC-0.1</span><span>ARCHITECTURE</span></div>
+      <div class="card-body">
+        <p><strong>Four-Track Field Spine:</strong></p>
+        <ul>
+          <li><strong>Track 0 (Ontology):</strong> Plural field, consent protocol, anti-dogma hygiene.</li>
+          <li><strong>Track 1 (Wetware):</strong> Nervous-system regulation, emotional debugging, horizontal quorums.</li>
+          <li><strong>Track 2 (Power/Water):</strong> Energy budgets, microgrids, HDPE recycling, gravity water.</li>
+          <li><strong>Track 3 (Comms/Food):</strong> Right to repair, Kratky hydroponics, P-256 keys, LoRa mesh.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="drill-box"><span class="drill-label">Field Drill</span>Audit one daily tool or habit: does it build a wall or set a table?</div>
+  </div></div>
+
+  <!-- Back of 1 (FC-0.0) -->
+  <div class="card mod0"><div class="card-inner">
+    <div>
+      <div class="back-header"><span>BACK // FC-0.0</span><span>SIGN-FLIP UNDO</span></div>
+      <div class="card-body">
+        <p><strong>How &minus;1 Operates:</strong></p>
+        <ul>
+          <li>Takes <strong>1</strong> (presence/care) and rebrands it as &ldquo;entitlement&rdquo; or &ldquo;threat.&rdquo;</li>
+          <li>Takes <strong>0</strong> (rest/emptiness) and rebrands it as &ldquo;worthlessness&rdquo; or &ldquo;punishment.&rdquo;</li>
+          <li>Invents a fake center point so a gatekeeper can charge rent on existence.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="drill-box"><span class="drill-label">Field Drill</span>Spot one false either/or today and restore both presence (1) and rest (0).</div>
+  </div></div>
+
+  <!-- Back of 6 (FC-1.2) -->
+  <div class="card ch1"><div class="card-inner">
+    <div>
+      <div class="back-header"><span>BACK // FC-1.2</span><span>EMOTION DEBUG</span></div>
+      <div class="card-body">
+        <p><strong>30-Second Neuromancy Reset:</strong></p>
+        <ul>
+          <li><strong>Step 1 (Label):</strong> &ldquo;This is reactive anger/fear weather, not the whole sky.&rdquo;</li>
+          <li><strong>Step 2 (Pace):</strong> Exhale longer than inhale for 3 cycles to down-regulate threat reflex.</li>
+          <li><strong>Step 3 (Locate Sprout):</strong> Ask what compassion or clear discernment requires once the wave crests.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="drill-box"><span class="drill-label">Field Drill</span>Pause 10 seconds before replying to any high-friction message.</div>
+  </div></div>
+
+  <!-- Back of 5 (FC-1.1) -->
+  <div class="card ch1"><div class="card-inner">
+    <div>
+      <div class="back-header"><span>BACK // FC-1.1</span><span>WETWARE CHECK</span></div>
+      <div class="card-body">
+        <p><strong>Pre-Flight Body-Temple Checklist:</strong></p>
+        <ul>
+          <li><strong>Water + Salt:</strong> 16 oz water with pinch of sea salt/electrolytes.</li>
+          <li><strong>Fuel:</strong> Protein + complex carb before heavy cognitive load.</li>
+          <li><strong>Thermal/Sleep:</strong> Cool dark sleep window; stretch neck/hands every 50 min.</li>
+          <li><strong>Nonhuman Kinship:</strong> Protect local birds, stray animals, and soil life from Wyrm neglect.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="drill-box"><span class="drill-label">Field Drill</span>Run HALT (Hydrated, Ate, Rested, Regulated) before any big decision.</div>
+  </div></div>
+
+  <!-- Back of 4 (FC-0.3) -->
+  <div class="card mod0"><div class="card-inner">
+    <div>
+      <div class="back-header"><span>BACK // FC-0.3</span><span>SEVEN MASKS</span></div>
+      <div class="card-body">
+        <p><strong>Heyoka&rsquo;s 7 Unbribable Civic Offices:</strong></p>
+        <ul>
+          <li><strong>Teacher:</strong> Asks the avoided question.</li>
+          <li><strong>Lawyer:</strong> Reads fine print back aloud.</li>
+          <li><strong>Storyteller:</strong> Smuggles verdicts in plots.</li>
+          <li><strong>Accountant:</strong> Keeps the unedited ledger.</li>
+          <li><strong>Singer / Writer:</strong> Inks durable memory.</li>
+          <li><strong>Birthday Clown:</strong> Honors a child&rsquo;s agency.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="drill-box"><span class="drill-label">Field Drill</span>Pick the civic mask your table needs right now and play it cleanly.</div>
+  </div></div>
+
+  <!-- Back of 9 (FC-2.1) -->
+  <div class="card ch2"><div class="card-inner">
+    <div>
+      <div class="back-header"><span>BACK // FC-2.1</span><span>POWER MATH</span></div>
+      <div class="card-body">
+        <p><strong>Field Watt-Hour Formulas:</strong></p>
+        <ul>
+          <li><strong>Watts (W) = Volts (V) &times; Amps (A)</strong></li>
+          <li><strong>Usable LiFePO4 Wh = Ah &times; 12.8V &times; 0.85</strong> (inverter/line efficiency).</li>
+          <li><strong>Runtime (hrs) = Usable Wh &divide; Device W</strong>.</li>
+          <li><strong>Rule of Thumb:</strong> Never run continuous loads above 80% of inverter or wire rating.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="drill-box"><span class="drill-label">Field Drill</span>Calculate exact runtime in hours for your router + emergency light.</div>
+  </div></div>
+
+  <!-- Back of 8 (FC-1.3A) -->
+  <div class="card ch1"><div class="card-inner">
+    <div>
+      <div class="back-header"><span>BACK // FC-1.3A</span><span>QUORUM RULES</span></div>
+      <div class="card-body">
+        <p><strong>Anti-Capture Governance Mechanics:</strong></p>
+        <ul>
+          <li><strong>Rotating Roles:</strong> Facilitator, note-taker, and ledger-keeper rotate every session.</li>
+          <li><strong>Instant Recall:</strong> Any delegate loses mandate the moment consent is withdrawn.</li>
+          <li><strong>Open Quipu:</strong> Every shared dollar, battery, and gallon is logged in plain UTF-8 text.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="drill-box"><span class="drill-label">Field Drill</span>Start a plain-text shared resource log for your household or study cell.</div>
+  </div></div>
+
+  <!-- Back of 7 (FC-1.3) -->
+  <div class="card ch1"><div class="card-inner">
+    <div>
+      <div class="back-header"><span>BACK // FC-1.3</span><span>BOOK THIEF</span></div>
+      <div class="card-body">
+        <p><strong>Invisible College Field Practices:</strong></p>
+        <ul>
+          <li><strong>Redundancy:</strong> Keep 3 local copies of core manuals (disk, microSD, printed zine).</li>
+          <li><strong>No Jargon Walls:</strong> Translate dense academic gatekeeping into plain shop-floor English.</li>
+          <li><strong>One-to-One Scaling:</strong> Teach one neighbor a concrete skill; have them teach the next.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="drill-box"><span class="drill-label">Field Drill</span>Print or share one public-domain repair or survival guide with a friend.</div>
+  </div></div>
+</div>
+
+<!-- ==================== SHEET 2 FRONT (Cards 10-18) ==================== -->
+<div class="sheet">
+  <div class="sheet-label"><span>RE-REALITY 101 v2.0 // SHEET 2 FRONT</span><span>FC-2.2 TO FC-3.4</span></div>
+
+  <!-- 10. FC-2.2 -->
+  <div class="card ch2"><div class="card-inner">
+    <div>
+      <div class="card-header"><span class="fc-id">FC-2.2</span><span class="fc-tag">Chapter 02 &bull; Rail Split</span></div>
+      <div class="card-title">Norea&rsquo;s Lantern Power Split</div>
+      <div class="card-axiom">&ldquo;Never wire life-safety comms onto the same rail as high-surge motor loads.&rdquo;</div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Core Reserve Cell:</strong> Tiny MCU / ESP32-S3 node keeps an isolated internal battery strictly for clock, memory, and SOS beacon.</li>
+          <li><strong>Holster / Gauntlet Bank:</strong> Heavy LiFePO4 packs ride in an external fused holster with physical switches for dark hot-swaps.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card-footer"><span>CORE vs HOLSTER RAIL</span><span>FRONT 10/20</span></div>
+  </div></div>
+
+  <!-- 11. FC-2.3 -->
+  <div class="card ch2"><div class="card-inner">
+    <div>
+      <div class="card-header"><span class="fc-id">FC-2.3</span><span class="fc-tag">Chapter 02 &bull; Futurism</span></div>
+      <div class="card-title">Ribofunk vs. Morlock Trap</div>
+      <div class="card-axiom">&ldquo;Refuse helpless dependency on black-box machines maintained by hidden elites.&rdquo;</div>
+      <div class="card-body">
+        <ul>
+          <li><strong>The Morlock Trap:</strong> Surrendering infrastructure literacy until nobody knows how power, water, or code actually runs.</li>
+          <li><strong>Ribofunk Practice:</strong> Partner biology, fermentation, mycology, and open-source low-wattage hardware at human scale.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card-footer"><span>ADAPTIVE WETWARE/TECH</span><span>FRONT 11/20</span></div>
+  </div></div>
+
+  <!-- 12. FC-2.4 -->
+  <div class="card ch2"><div class="card-inner">
+    <div>
+      <div class="card-header"><span class="fc-id">FC-2.4</span><span class="fc-tag">Chapter 02 &bull; Causality</span></div>
+      <div class="card-title">The Consequence Engine</div>
+      <div class="card-axiom">&ldquo;Finality is not cosmic punishment; it is the honest closing of an unpaid ledger.&rdquo;</div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Drop Rule-of-Three Dogma:</strong> Stop blaming victims for systemic extraction via magical karma math.</li>
+          <li><strong>Material Ripples:</strong> Every action propagates through physical conservation laws and social trust networks.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card-footer"><span>DETERMINISTIC RIPPLES</span><span>FRONT 12/20</span></div>
+  </div></div>
+
+  <!-- 13. FC-2.5 -->
+  <div class="card ch2"><div class="card-inner">
+    <div>
+      <div class="card-header"><span class="fc-id">FC-2.5</span><span class="fc-tag">Chapter 02 &bull; Hardware</span></div>
+      <div class="card-title">Microgrids &amp; #2 HDPE</div>
+      <div class="card-axiom">&ldquo;Material autonomy starts at apartment scale without waiting for permission.&rdquo;</div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Apartment Solar:</strong> 100W&ndash;200W foldable monocrystalline panels + MPPT controller + LiFePO4 station + utility rebates.</li>
+          <li><strong>#2 HDPE Recycling:</strong> Clean jugs/caps, melt safely under ventilation (130&deg;C&ndash;160&deg;C, zero smoke) into tiles and enclosures.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card-footer"><span>CLOSED-LOOP PLASTICS</span><span>FRONT 13/20</span></div>
+  </div></div>
+
+  <!-- 14. FC-2.6 -->
+  <div class="card ch2"><div class="card-inner">
+    <div>
+      <div class="card-header"><span class="fc-id">FC-2.6</span><span class="fc-tag">Chapter 02 &bull; Water</span></div>
+      <div class="card-title">4-Stage Gravity Potability</div>
+      <div class="card-axiom">&ldquo;Clean water security belongs in every five-gallon household bucket.&rdquo;</div>
+      <div class="card-body">
+        <ul>
+          <li><strong>1. Sediment:</strong> Mesh screen + cloth/sand pre-filter.</li>
+          <li><strong>2. Adsorption:</strong> Activated charcoal / biochar bed.</li>
+          <li><strong>3. Membrane:</strong> 0.1&ndash;0.2 &mu;m ceramic/hollow-fiber filter.</li>
+          <li><strong>4. Viral Kill:</strong> Pasteurize (65&deg;C / 6 min) or 2 drops unscented 6&ndash;8.25% bleach/L (wait 30 min).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card-footer"><span>5-GAL ATMOSPHERIC RIG</span><span>FRONT 14/20</span></div>
+  </div></div>
+
+  <!-- 15. FC-3.1 -->
+  <div class="card ch3"><div class="card-inner">
+    <div>
+      <div class="card-header"><span class="fc-id">FC-3.1</span><span class="fc-tag">Chapter 03 &bull; Salvage</span></div>
+      <div class="card-title">Right to Repair vs. IP</div>
+      <div class="card-axiom">&ldquo;If you cannot open the chassis or read the schematic, you are renting permission.&rdquo;</div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Bench Kit:</strong> Multimeter, temp-controlled soldering iron, spudgers, and local offline PDF service manuals.</li>
+          <li><strong>Format Longevity:</strong> Archive text in UTF-8 (.md/.txt), data in SQLite/JSON, and plates in zero-padded PNGs.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card-footer"><span>OPEN FORMAT SOVEREIGNTY</span><span>FRONT 15/20</span></div>
+  </div></div>
+
+  <!-- 16. FC-3.2 -->
+  <div class="card ch3"><div class="card-inner">
+    <div>
+      <div class="card-header"><span class="fc-id">FC-3.2</span><span class="fc-tag">Chapter 03 &bull; Soil/Hydro</span></div>
+      <div class="card-title">Kratky &amp; Seed Kinship</div>
+      <div class="card-axiom">&ldquo;Zero pumps, zero grid power, and deep respect for Indigenous agricultural science.&rdquo;</div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Kratky Hydroponics:</strong> Net cups suspended in light-proof #2 HDPE totes; natural air gap oxygenates roots passively.</li>
+          <li><strong>Indigenous Polyculture:</strong> Three Sisters (corn, beans, squash), open-pollinated seed saving, ethical root-mother foraging.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card-footer"><span>THREE SISTERS &amp; KRATKY</span><span>FRONT 16/20</span></div>
+  </div></div>
+
+  <!-- 17. FC-3.3 -->
+  <div class="card ch3"><div class="card-inner">
+    <div>
+      <div class="card-header"><span class="fc-id">FC-3.3</span><span class="fc-tag">Chapter 03 &bull; Crypto</span></div>
+      <div class="card-title">ECDSA P-256 &amp; Zero-PII</div>
+      <div class="card-axiom">&ldquo;Cryptographic verification replaces institutional badges and deepfake theater.&rdquo;</div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Keycard Hygiene:</strong> Sign dispatches and quorum tallies with local ECDSA P-256 keys on offline tokens.</li>
+          <li><strong>Zero-PII OpSec:</strong> Never broadcast legal names, home addresses, or unencrypted family logs over public mesh.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card-footer"><span>ZERO-TRUST IDENTITY</span><span>FRONT 17/20</span></div>
+  </div></div>
+
+  <!-- 18. FC-3.4 -->
+  <div class="card ch3"><div class="card-inner">
+    <div>
+      <div class="card-header"><span class="fc-id">FC-3.4</span><span class="fc-tag">Chapter 03 &bull; RF Mesh</span></div>
+      <div class="card-title">&lt;220B LoRa Mesh Protocol</div>
+      <div class="card-axiom">&ldquo;Keep RF packets terse; move heavy archives physically via sneaker-net.&rdquo;</div>
+      <div class="card-body">
+        <ul>
+          <li><strong>&lt;220B Payload Rule:</strong> Keep 915 MHz LoRa packets strictly under 220 bytes (ASCII/UTF-8, grid coords, status, hop count).</li>
+          <li><strong>Store-and-Forward:</strong> Pair ESP32-S3 nodes with offline PWAs and microSD drops when cellular towers go dark.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card-footer"><span>915MHz SNEAKERNET</span><span>FRONT 18/20</span></div>
+  </div></div>
+</div>
+
+<!-- ==================== SHEET 2 BACK (Mirrored: Col 3 | Col 2 | Col 1) ==================== -->
+<div class="sheet">
+  <div class="sheet-label"><span>RE-REALITY 101 v2.0 // SHEET 2 BACK (MIRRORED FOR DUPLEX)</span><span>FC-2.4 &bull; FC-2.3 &bull; FC-2.2</span></div>
+
+  <!-- Back of 12 (FC-2.4) -->
+  <div class="card ch2"><div class="card-inner">
+    <div>
+      <div class="back-header"><span>BACK // FC-2.4</span><span>CAUSALITY LOG</span></div>
+      <div class="card-body">
+        <p><strong>Tracking Real Consequences:</strong></p>
+        <ul>
+          <li><strong>Physical Debt:</strong> Over-discharging a battery or skipping sleep collects exact mechanical interest.</li>
+          <li><strong>Trust Debt:</strong> Breaking consent fractures the network faster than any external censor.</li>
+          <li><strong>Clean Closure:</strong> End unsustainable projects early before exhaustion forces a crash.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="drill-box"><span class="drill-label">Field Drill</span>Identify one drained commitment and close its ledger entry cleanly today.</div>
+  </div></div>
+
+  <!-- Back of 11 (FC-2.3) -->
+  <div class="card ch2"><div class="card-inner">
+    <div>
+      <div class="back-header"><span>BACK // FC-2.3</span><span>ANTI-MORLOCK</span></div>
+      <div class="card-body">
+        <p><strong>Three Anti-Morlock Skills to Master:</strong></p>
+        <ul>
+          <li><strong>1. Fermentation &amp; Soil:</strong> Lacto-fermentation, sourdough, compost tea, and mycelium inoculation.</li>
+          <li><strong>2. Low-Voltage DC:</strong> Crimping Anderson Powerpoles, inline fusing, and solar MPPT setup.</li>
+          <li><strong>3. Local Documentation:</strong> Writing plain-text schematics anyone can reproduce.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="drill-box"><span class="drill-label">Field Drill</span>Learn how one household utility (breaker, water shutoff, router) works.</div>
+  </div></div>
+
+  <!-- Back of 10 (FC-2.2) -->
+  <div class="card ch2"><div class="card-inner">
+    <div>
+      <div class="back-header"><span>BACK // FC-2.2</span><span>WIRING SPEC</span></div>
+      <div class="card-body">
+        <p><strong>Holster Split Build Checklist:</strong></p>
+        <ul>
+          <li><strong>Core Rail:</strong> Protected 18650/21700 LiFePO4 cell dedicated to MCU + LoRa transceiver.</li>
+          <li><strong>Holster Rail:</strong> External 12V LiFePO4 pack with 5A&ndash;10A blade fuse and physical toggle switch.</li>
+          <li><strong>Diode Isolation:</strong> Schottky blocking diode prevents back-feeding into core cell.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="drill-box"><span class="drill-label">Field Drill</span>Label every battery pack with voltage, capacity (Wh), and last charge date.</div>
+  </div></div>
+
+  <!-- Back of 15 (FC-3.1) -->
+  <div class="card ch3"><div class="card-inner">
+    <div>
+      <div class="back-header"><span>BACK // FC-3.1</span><span>BENCH TRIAGE</span></div>
+      <div class="card-body">
+        <p><strong>4-Step Dead-Device Triage:</strong></p>
+        <ul>
+          <li><strong>1. Visual &amp; Smell:</strong> Check swollen capacitors, scorched traces, and corroded battery contacts.</li>
+          <li><strong>2. Continuity &amp; Voltage:</strong> Test power supply output and internal fuses with multimeter first.</li>
+          <li><strong>3. Thermal/Ribbon:</strong> Reseat ribbon cables and clear dust from heatsinks.</li>
+          <li><strong>4. Salvage:</strong> Harvest good screens, cells, magnets, and switches before recycling.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="drill-box"><span class="drill-label">Field Drill</span>Download the PDF service manual for your primary laptop or radio today.</div>
+  </div></div>
+
+  <!-- Back of 14 (FC-2.6) -->
+  <div class="card ch2"><div class="card-inner">
+    <div>
+      <div class="back-header"><span>BACK // FC-2.6</span><span>WATER DOSING</span></div>
+      <div class="card-body">
+        <p><strong>Emergency Disinfection Quick-Reference:</strong></p>
+        <ul>
+          <li><strong>Clear Water:</strong> 2 drops unscented 6%&ndash;8.25% sodium hypochlorite per liter (8 drops/gal); wait 30 min.</li>
+          <li><strong>Cloudy Water:</strong> Pre-filter through cloth/sand first, then double dose (4 drops/L) and wait 30 min.</li>
+          <li><strong>Storage:</strong> Seal in food-grade #2 HDPE away from direct sunlight.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="drill-box"><span class="drill-label">Field Drill</span>Store 1 gallon/person/day for 3 days plus a dedicated gravity filter kit.</div>
+  </div></div>
+
+  <!-- Back of 13 (FC-2.5) -->
+  <div class="card ch2"><div class="card-inner">
+    <div>
+      <div class="back-header"><span>BACK // FC-2.5</span><span>HDPE SAFETY</span></div>
+      <div class="card-body">
+        <p><strong>#2 HDPE Melt Safety Rules:</strong></p>
+        <ul>
+          <li><strong>Verify Resin Code:</strong> Only melt clean #2 HDPE (milk/detergent jugs); never #3 PVC or #6 PS.</li>
+          <li><strong>Temp Window:</strong> 130&deg;C&ndash;160&deg;C (266&deg;F&ndash;320&deg;F) in dedicated toaster oven/panini press outdoors.</li>
+          <li><strong>Ventilation:</strong> Always wear organic-vapor respirator and leather gloves; zero smoke allowed.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="drill-box"><span class="drill-label">Field Drill</span>Wash, de-label, and sort 5 clean #2 HDPE containers for workshop stock.</div>
+  </div></div>
+
+  <!-- Back of 18 (FC-3.4) -->
+  <div class="card ch3"><div class="card-inner">
+    <div>
+      <div class="back-header"><span>BACK // FC-3.4</span><span>PACKET FORMAT</span></div>
+      <div class="card-body">
+        <p><strong>Sample &lt;220B LoRa Telemetry Frame:</strong></p>
+        <p style="font-family:Consolas,monospace;font-size:8.5px;background:#fff;padding:4px;border:1px solid #ccc;">[NODE:0x01|UTC:1850Z|GRID:EL09|BAT:94%|H2O:OK|HOP:2] Relay active; microSD drop cached at South Gate.</p>
+        <p style="margin-top:4px;">Keep messages actionable, timestamped, and free of chatter so emergency traffic flows.</p>
+      </div>
+    </div>
+    <div class="drill-box"><span class="drill-label">Field Drill</span>Draft a 140-character emergency check-in template for your local group.</div>
+  </div></div>
+
+  <!-- Back of 17 (FC-3.3) -->
+  <div class="card ch3"><div class="card-inner">
+    <div>
+      <div class="back-header"><span>BACK // FC-3.3</span><span>OPSEC HYGIENE</span></div>
+      <div class="card-body">
+        <p><strong>Zero-Trust Verification Checklist:</strong></p>
+        <ul>
+          <li><strong>Key Backup:</strong> Store offline P-256 private keys on encrypted USB/microSD in a Faraday sleeve.</li>
+          <li><strong>Countersigns:</strong> Establish an offline verbal passphrase with close kin against voice-clone scams.</li>
+          <li><strong>Compartmentalization:</strong> Separate public zine aliases from legal/medical records.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="drill-box"><span class="drill-label">Field Drill</span>Set a family verbal countersign that never gets typed into any chat app.</div>
+  </div></div>
+
+  <!-- Back of 16 (FC-3.2) -->
+  <div class="card ch3"><div class="card-inner">
+    <div>
+      <div class="back-header"><span>BACK // FC-3.2</span><span>KRATKY SETUP</span></div>
+      <div class="card-body">
+        <p><strong>5-Gallon Kratky Build Steps:</strong></p>
+        <ul>
+          <li><strong>1. Tote:</strong> Opaque dark #2 HDPE bucket/tote (blocks light to prevent algae).</li>
+          <li><strong>2. Lid:</strong> Cut 2&Prime;&ndash;3&Prime; holes for net cups filled with clay pebbles/rockwool.</li>
+          <li><strong>3. Level:</strong> Fill nutrient solution so only bottom 1/2&Prime; of net cup touches water; never top off above root air zone.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="drill-box"><span class="drill-label">Field Drill</span>Start one Kratky lettuce or basil jar on a sunny windowsill this week.</div>
+  </div></div>
+</div>
+
+<!-- ==================== SHEET 3 FRONT (Cards 19-20 + 7 Spare/Notes) ==================== -->
+<div class="sheet">
+  <div class="sheet-label"><span>RE-REALITY 101 v2.0 // SHEET 3 FRONT</span><span>FC-3.5 &amp; QUIPU LEDGER CARD</span></div>
+
+  <!-- 19. FC-3.5 -->
+  <div class="card ch3"><div class="card-inner">
+    <div>
+      <div class="card-header"><span class="fc-id">FC-3.5</span><span class="fc-tag">Chapter 03 &bull; Grounding</span></div>
+      <div class="card-title">440Hz Acoustic Grounding</div>
+      <div class="card-axiom">&ldquo;Close every high-stress cycle with a physical, non-digital grounding reset.&rdquo;</div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Acoustic Calibration:</strong> Strike a physical 440Hz tuning fork or chime; hum or breathe steadily against the tone for 3 cycles.</li>
+          <li><strong>Closing Table Check:</strong> Extinguish flames, log battery volts &amp; water gallons on Quipu, share tea/food, clear the table.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card-footer"><span>ANALOG ANCHOR RITUAL</span><span>FRONT 19/20</span></div>
+  </div></div>
+
+  <!-- 20. FC-QUIPU -->
+  <div class="card mod0"><div class="card-inner">
+    <div>
+      <div class="card-header"><span class="fc-id">FC-LOG</span><span class="fc-tag">Appendix &bull; Field Ledger</span></div>
+      <div class="card-title">Crossroads Quipu Tally Card</div>
+      <div class="card-axiom">&ldquo;What is measured in plain view cannot be stolen by opaque bureaucracy.&rdquo;</div>
+      <div class="card-body">
+        <ul>
+          <li><strong>Node ID / Date:</strong> ______________________</li>
+          <li><strong>Core / Holster Volts:</strong> _______V / _______V</li>
+          <li><strong>Potable Water Reserve:</strong> ________ Gallons</li>
+          <li><strong>4-Stage Filter Status:</strong> [ ] Clean [ ] Backflush</li>
+          <li><strong>Quorum Action:</strong> ______________________</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card-footer"><span>RE-REALITY 101 v2.0</span><span>FRONT 20/20</span></div>
+  </div></div>
+
+  <!-- Spare Cut Guides -->
+  <div class="card"><div class="card-inner blank-card">SPARE FIELD CARD<br>WRITE CUSTOM NODE SPEC</div></div>
+  <div class="card"><div class="card-inner blank-card">SPARE FIELD CARD<br>WRITE CUSTOM NODE SPEC</div></div>
+  <div class="card"><div class="card-inner blank-card">SPARE FIELD CARD<br>WRITE CUSTOM NODE SPEC</div></div>
+  <div class="card"><div class="card-inner blank-card">SPARE FIELD CARD<br>WRITE CUSTOM NODE SPEC</div></div>
+  <div class="card"><div class="card-inner blank-card">SPARE FIELD CARD<br>WRITE CUSTOM NODE SPEC</div></div>
+  <div class="card"><div class="card-inner blank-card">SPARE FIELD CARD<br>WRITE CUSTOM NODE SPEC</div></div>
+  <div class="card"><div class="card-inner blank-card">SPARE FIELD CARD<br>WRITE CUSTOM NODE SPEC</div></div>
+</div>
+
+<!-- ==================== SHEET 3 BACK (Mirrored: Col 3 | Col 2 | Col 1) ==================== -->
+<div class="sheet">
+  <div class="sheet-label"><span>RE-REALITY 101 v2.0 // SHEET 3 BACK (MIRRORED FOR DUPLEX)</span><span>QUIPU &amp; FC-3.5</span></div>
+
+  <!-- Back of Col 3 (Spare) -->
+  <div class="card"><div class="card-inner blank-card">LOCAL COUNTERSIGNS &amp;<br>EMERGENCY FREQUENCIES</div></div>
+
+  <!-- Back of 20 (FC-QUIPU) -->
+  <div class="card mod0"><div class="card-inner">
+    <div>
+      <div class="back-header"><span>BACK // FC-LOG</span><span>SYNC PROTOCOL</span></div>
+      <div class="card-body">
+        <p><strong>Edition 2.0 Master Sources Integrated:</strong></p>
+        <ul>
+          <li><strong>The Two:</strong> Ein Sof, 1/0, Demiurge (&minus;1), Dark Leakage.</li>
+          <li><strong>The Axis:</strong> Four Sprouts vs. Seven Emotions, Wyrm, Norea&rsquo;s Retrocausality.</li>
+          <li><strong>Invisible College:</strong> Media Literacy as Doctrine, Book Thieves, Save One Then Another.</li>
+          <li><strong>Heyoka / First Society:</strong> 7 Masks, Compliance Board vs. Antagony, Mechanical Turk.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="drill-box"><span class="drill-label">Governing Axiom</span>Not Walls &mdash; Tables. Mitakuye Oyasin.</div>
+  </div></div>
+
+  <!-- Back of 19 (FC-3.5) -->
+  <div class="card ch3"><div class="card-inner">
+    <div>
+      <div class="back-header"><span>BACK // FC-3.5</span><span>SHUTDOWN LOOP</span></div>
+      <div class="card-body">
+        <p><strong>3-Minute End-of-Shift Grounding:</strong></p>
+        <ul>
+          <li><strong>1. Sound:</strong> Strike 440Hz fork; listen until resonance fades completely into room silence.</li>
+          <li><strong>2. Sight:</strong> Name 3 physical objects in the room by texture and distance.</li>
+          <li><strong>3. Table:</strong> Unplug non-essential loads, check latch/water, and step completely offline.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="drill-box"><span class="drill-label">Field Drill</span>Keep a physical 440Hz tuning fork beside your workbench or radio rig.</div>
+  </div></div>
+
+  <!-- Backs of Spares -->
+  <div class="card"><div class="card-inner blank-card">LOCAL COUNTERSIGNS &amp;<br>EMERGENCY FREQUENCIES</div></div>
+  <div class="card"><div class="card-inner blank-card">LOCAL COUNTERSIGNS &amp;<br>EMERGENCY FREQUENCIES</div></div>
+  <div class="card"><div class="card-inner blank-card">LOCAL COUNTERSIGNS &amp;<br>EMERGENCY FREQUENCIES</div></div>
+  <div class="card"><div class="card-inner blank-card">LOCAL COUNTERSIGNS &amp;<br>EMERGENCY FREQUENCIES</div></div>
+  <div class="card"><div class="card-inner blank-card">LOCAL COUNTERSIGNS &amp;<br>EMERGENCY FREQUENCIES</div></div>
+  <div class="card"><div class="card-inner blank-card">LOCAL COUNTERSIGNS &amp;<br>EMERGENCY FREQUENCIES</div></div>
+</div>
+
+</body>
+</html>

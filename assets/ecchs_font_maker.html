@@ -878,7 +878,7 @@ drawCanvas();
 
     // Load any persisted fonts from assets/fonts/fonts_manifest.json if present
     try {
-      const res = await fetch('/assets/fonts/fonts_manifest.json', { cache: 'no-store' });
+      const res = await fetch('./fonts/fonts_manifest.json', { cache: 'no-store' });
       if (res.ok) {
         const manifest = await res.json();
         for (const item of manifest) {
@@ -895,5 +895,6 @@ drawCanvas();
 </script>
 </body>
 </html>
+
 
 

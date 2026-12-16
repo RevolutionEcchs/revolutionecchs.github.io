@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>INDIE WEB GLYPH PREFAB &amp; TTF FOUNDRY</title>
+<style>
+body { background: #d4d0c8; color: #000000; font-family: "Courier New", Courier, monospace; margin: 14px; }
+.win { background: #ffffff; border: 2px solid #000000; box-shadow: 4px 4px 0 #000080; max-width: 1040px; margin: 0 auto; }
+.titlebar { background: #000080; color: #ffffff; padding: 6px 10px; font-weight: bold; font-size: 13px; display: flex; justify-content: space-between; }
+.body { padding: 12px; }
+.box { border: 1px solid #808080; background: #f4f4f4; padding: 10px; margin-bottom: 10px; }
+button { background: #d4d0c8; color: #000000; border: 2px outset #ffffff; padding: 5px 10px; font-family: inherit; font-weight: bold; cursor: pointer; margin: 2px 4px 2px 0; font-size: 11px; }
+button:active { border-style: inset; }
+button.go { background: #ffe600; border-color: #000000; }
+button.pink { background: #ff2a85; color: #ffffff; border-color: #000000; }
+#status-bar { background: #000; color: #39ff14; padding: 5px 8px; font-size: 12px; margin-top: 6px; font-weight: bold; }
+.stage-row { display: grid; grid-template-columns: 360px 1fr; gap: 10px; margin-top: 8px; }
+@media (max-width: 820px) { .stage-row { grid-template-columns: 1fr; } }
+.crop-box { background: #222; border: 2px solid #000; padding: 6px; text-align: center; }
+#source-cv { max-width: 100%; max-height: 220px; background: #fff; cursor: crosshair; display: block; margin: 0 auto; }
+.cells { display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
+.cell { background: #fff; border: 1px solid #000; padding: 3px; text-align: center; width: 62px; position: relative; }
+.cell img { width: 50px; height: 50px; object-fit: contain; display: block; margin: 0 auto; background: #1a1a1a; }
+.cell input { width: 46px; text-align: center; font-weight: bold; margin-top: 3px; text-transform: uppercase; font-size: 12px; }
+.cell .lock { position: absolute; top: 1px; left: 2px; font-size: 10px; cursor: pointer; }
+  .cell .del { position: absolute; top: 1px; right: 2px; font-size: 10px; color: #b91c1c; cursor: pointer; font-weight: bold; }
+textarea { width: 100%; height: 80px; font-family: "Courier New", monospace; font-size: 11px; border: 1px solid #000; padding: 6px; }
+#live-preview { font-size: 48px; padding: 12px; background: #111; color: #ff2a85; border: 2px solid #000; margin-top: 6px; letter-spacing: 3px; min-height: 64px; }
+#sprite-preview { padding: 10px; background: #111; border: 2px solid #000; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 3px; align-items: center; min-height: 60px; }
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="titlebar">
+    <span>INDIE_FONT_FOUNDRY.EXE // LETTER EXTRACTOR, PREFAB BANK &amp; .TTF COMPILER</span>
+    <span>[ DRAG-CROP OR AUTO-VALLEY SLICE ]</span>
+  </div>
+  <div class="body">
+    <div class="box">
+      <strong>STEP 1: PICK A BRAND LOGO &amp; EXTRACT INDIVIDUAL LETTERS</strong><br>
+      <div style="margin-top:6px;">
+        <button type='button' class='preset-btn' data-src='ecch_multiverse/Bratpokalips.jpg' data-word='BRATPOKALIPS'>BRATPOKALIPS</button> <button type='button' class='preset-btn' data-src='ecch_multiverse/gen_ecch_gold.jpg' data-word='GENECCH'>GEN ECCH GOLD</button> <button type='button' class='preset-btn' data-src='ecch_multiverse/gen_ecch_pink.jpg' data-word='GENECCH'>GEN ECCH PINK</button> <button type='button' class='preset-btn' data-src='logos_and_merch/logo_revelation_ecch_master.png' data-word='REVELATIONECCH'>REVELATION ECCH</button> <button type='button' class='preset-btn' data-src='ecch_multiverse/revolution_ecchs.jpg' data-word='REVOLUTIONECCHS'>REVOLUTION ECCHS</button> 
+        <input type="file" id="pick-img" accept="image/*" style="font-size:11px;">
+      </div>
+      <div style="margin-top:6px;">
+        <button type="button" id="btn-reslice">AUTO-SPLIT TOUCHING LETTERS</button>
+        <button type="button" id="btn-clear-bank">CLEAR PREFAB BANK</button>
+        <button type="button" class="pink" id="btn-save-prefab">SAVE PREFAB .JSON</button>
+              <button type="button" class="go" id="btn-clean-tiles">CLEAN &amp; TRIM ALL TILES</button>
+      <button type="button" class="pink" id="btn-unify-fills">MATCH ALL FILLS TO SEED</button>
+        <button type="button" class="go" id="btn-style-fill">AUTO-FILL MISSING A-Z FROM STYLE</button>
+        <button type="button" class="go" id="btn-build-ttf">2. COMPILE &amp; DOWNLOAD .TTF</button>
+      </div>
+            <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        <input type="text" id="user-phrase-map" placeholder="Type exact letters shown in image (e.g. REVELATION ECCH or ABCDEFG...)" style="flex:1;min-width:260px;padding:5px;font-family:inherit;font-size:12px;border:1px solid #000;">
+        <button type="button" class="go" id="btn-map-phrase">AUTO-MAP FROM MY TEXT</button>
+        <button type="button" class="pink" id="btn-rapid-key">RAPID KEY-TAP MODE (reCAPTCHA)</button>
+      </div>
+            <div style="margin-top:6px;padding:6px;background:#e8e8e8;border:1px solid #000;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        <strong style="font-size:11px;">FONT PACKAGE:</strong>
+        <input type="text" id="pkg-name" value="Bratpokalips Punk" placeholder="Font Package Name..." style="width:180px;padding:4px;font-family:inherit;font-size:12px;border:1px solid #000;">
+        <button type="button" class="go" id="btn-save-named-pkg">SAVE TO SITE LIBRARY</button>
+        <select id="saved-pkg-select" style="padding:4px;font-family:inherit;font-size:12px;border:1px solid #000;"><option value="">-- Load Saved Package --</option></select>
+        <label style="background:#d4d0c8;border:2px outset #fff;padding:4px 8px;font-size:11px;font-weight:bold;cursor:pointer;">
+          + UPLOAD .JSON / .TTF / .OTF
+          <input type="file" id="upload-font-pkg" accept=".json,.ttf,.otf,.woff,.woff2" style="display:none;">
+        </label>
+      </div>
+      <div id="status-bar">READY — DRAG A BOX ON THE IMAGE BELOW TO HAND-EXTRACT ANY SINGLE LETTER, OR USE AUTO-SPLIT!</div>
+
+      <div class="stage-row">
+        <div class="crop-box">
+          <div style="color:#ffe600;font-size:10px;margin-bottom:4px;">DRAG MOUSE ACROSS ANY SINGLE LETTER TO PREFAB IT</div>
+          <canvas id="source-cv"></canvas>
+        </div>
+        <div class="cells" id="glyph-cells"></div>
+      </div>
+    </div>
+
+    <div class="box">
+      <strong>STEP 2A: LIVE .TTF FONT PREVIEW</strong> &nbsp; COLOR: <input type="color" id="ttf-preview-color" value="#ff2a85" oninput="document.getElementById('live-preview').style.color=this.value">
+      <input type="text" id="test-str" value="REVELATION ECCH // BRATPOKALIPS" style="width:100%;padding:6px;margin-top:4px;font-family:inherit;font-size:14px;">
+      <div id="live-preview">REVELATION ECCH // BRATPOKALIPS</div>
+      <div style="margin-top:6px;"><strong>STEP 2B: TRUE-COLOR PREFAB SPRITE PREVIEW (EXACT CROPPED LETTERS)</strong></div>
+      <div id="sprite-preview"></div>
+    </div>
+
+    <div class="box">
+      <strong>STEP 3: PORTABLE @FONT-FACE CSS FOR SPACEHEY / PERSONAL WEBRING</strong>
+      <textarea id="css-out" readonly>/* Extract letters across your logos above, then click "2. COMPILE & DOWNLOAD .TTF" */</textarea>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var prefabBank = {};
+  function dataUrlToArrayBuffer(dataUrl) {
+    var b64 = dataUrl.indexOf(",") >= 0 ? dataUrl.split(",")[1] : dataUrl;
+    var bin = atob(b64);
+    var len = bin.length;
+    var bytes = new Uint8Array(len);
+    for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  } try { prefabBank = JSON.parse(localStorage.getItem('ecch_prefab_bank') || '{}'); } catch(e) {} // char -> { contour, dataUrl }
+  var currentImg = null;
+  var currentSeed = "BRATPOKALIPS";
+  var srcCv = document.getElementById("source-cv");
+  var srcCtx = srcCv.getContext("2d");
+  var statusEl = document.getElementById("status-bar");
+  function setStatus(m) { statusEl.textContent = m; }
+
+  function loadSource(url, seedWord) {
+    currentSeed = (seedWord || "ABCDEFGHIJKLMNOPQRSTUVWXYZ").toUpperCase();
+    setStatus("LOADING: " + url + " ...");
+    var img = new Image();
+    img.onload = function() {
+      currentImg = img;
+      drawSourceCanvas();
+      autoSliceWithValleys(img, currentSeed);
+    };
+    img.onerror = function() { setStatus("Could not load " + url + " — use Choose File."); };
+    img.src = url;
+  }
+
+  function drawSourceCanvas(dragRect) {
+    if (!currentImg) return;
+    var sc = Math.min(1, 720 / currentImg.width);
+    srcCv.width = Math.round(currentImg.width * sc);
+    srcCv.height = Math.round(currentImg.height * sc);
+    srcCtx.clearRect(0, 0, srcCv.width, srcCv.height);
+    srcCtx.drawImage(currentImg, 0, 0, srcCv.width, srcCv.height);
+    if (dragRect) {
+      srcCtx.strokeStyle = "#ff2a85";
+      srcCtx.lineWidth = 2;
+      srcCtx.strokeRect(dragRect.x, dragRect.y, dragRect.w, dragRect.h);
+    }
+  }
+
+  // Mouse drag manual single-letter extractor
+  var dragStart = null;
+  srcCv.addEventListener("mousedown", function(e) {
+    var r = srcCv.getBoundingClientRect();
+    var sx = srcCv.width / r.width, sy = srcCv.height / r.height;
+    dragStart = { x: (e.clientX - r.left) * sx, y: (e.clientY - r.top) * sy };
+  });
+  srcCv.addEventListener("mousemove", function(e) {
+    if (!dragStart) return;
+    var r = srcCv.getBoundingClientRect();
+    var sx = srcCv.width / r.width, sy = srcCv.height / r.height;
+    var cx = (e.clientX - r.left) * sx, cy = (e.clientY - r.top) * sy;
+    drawSourceCanvas({
+      x: Math.min(dragStart.x, cx), y: Math.min(dragStart.y, cy),
+      w: Math.abs(cx - dragStart.x), h: Math.abs(cy - dragStart.y)
+    });
+  });
+  srcCv.addEventListener("mouseup", function(e) {
+    if (!dragStart) return;
+    var r = srcCv.getBoundingClientRect();
+    var sx = srcCv.width / r.width, sy = srcCv.height / r.height;
+    var cx = (e.clientX - r.left) * sx, cy = (e.clientY - r.top) * sy;
+    var bx = Math.round(Math.min(dragStart.x, cx));
+    var by = Math.round(Math.min(dragStart.y, cy));
+    var bw = Math.round(Math.abs(cx - dragStart.x));
+    var bh = Math.round(Math.abs(cy - dragStart.y));
+    dragStart = null;
+    drawSourceCanvas();
+    if (bw > 6 && bh > 8) {
+      var letter = prompt("Which letter/character is this cropped glyph?", "A");
+      if (letter && letter.trim()) {
+        extractGlyphFromRect(bx, by, bw, bh, letter.trim().toUpperCase()[0], true);
+        rebuildCellsUI();
+        renderSpriteBar();
+        setStatus("ADDED PREFAB GLYPH '" + letter.trim().toUpperCase()[0] + "' (" + Object.keys(prefabBank).length + " total in bank).");
+      }
+    }
+  });
+
+  function extractGlyphFromRect(bx, by, bw, bh, assignedChar) {
+    var gcv = document.createElement("canvas");
+    gcv.width = bw; gcv.height = bh;
+    var gctx = gcv.getContext("2d");
+    gctx.drawImage(srcCv, bx, by, bw, bh, 0, 0, bw, bh);
+
+    var fullD = srcCtx.getImageData(0, 0, 1, 1).data;
+    var bgR = fullD[0], bgG = fullD[1], bgB = fullD[2], bgA = fullD[3];
+    var gd = gctx.getImageData(0, 0, bw, bh);
+    var d = gd.data;
+
+    // Make background transparent on the extracted tile
+    for (var p = 0; p < d.length; p += 4) {
+      var isBg = bgA < 40 ? (d[p+3] < 60) : ((Math.abs(d[p]-bgR) + Math.abs(d[p+1]-bgG) + Math.abs(d[p+2]-bgB)) < 65);
+      if (isBg) d[p+3] = 0;
+    }
+    gctx.putImageData(gd, 0, 0);
+
+    // Trace contour for TTF
+    var leftPts = [], rightPts = [];
+    var step = Math.max(1, Math.floor(bh / 20));
+    for (var py = 0; py < bh; py += step) {
+      var lx = -1, rx = -1;
+      for (var px = 0; px < bw; px++) {
+        if (d[(py * bw + px) * 4 + 3] > 60) { if (lx === -1) lx = px; rx = px; }
+      }
+      if (lx !== -1) {
+        leftPts.push([Math.round((lx / Math.max(bw, bh)) * 680) + 40, Math.round(((bh - py) / bh) * 700)]);
+        rightPts.unshift([Math.round(((rx + 1) / Math.max(bw, bh)) * 680) + 40, Math.round(((bh - py) / bh) * 700)]);
+      }
+    }
+    prefabBank[assignedChar] = { locked: (arguments[5] === true),
+      contour: leftPts.concat(rightPts),
+      dataUrl: gcv.toDataURL("image/png")
+    };
+  }
+
+  // Connected-component + Vertical Projection Valley Splitter for touching letters
+  function autoSliceWithValleys(img, seedWord) {
+    var w = srcCv.width, h = srcCv.height;
+    var d = srcCtx.getImageData(0, 0, w, h).data;
+    var bgR = d[0], bgG = d[1], bgB = d[2], bgA = d[3];
+    var mask = new Uint8Array(w * h);
+    for (var i = 0; i < w * h; i++) {
+      var r = d[i*4], g = d[i*4+1], b = d[i*4+2], a = d[i*4+3];
+      if (bgA < 40) { if (a > 60) mask[i] = 1; }
+      else if (a > 60 && (Math.abs(r-bgR)+Math.abs(g-bgG)+Math.abs(b-bgB)) > 65) mask[i] = 1;
+    }
+
+    var vis = new Uint8Array(w * h), stack = new Int32Array(w * h), rawBoxes = [];
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        var idx = y * w + x;
+        if (!mask[idx] || vis[idx]) continue;
+        var minX = x, maxX = x, minY = y, maxY = y, cnt = 0, top = 0;
+        stack[top++] = idx; vis[idx] = 1;
+        while (top > 0) {
+          var cur = stack[--top], cx = cur % w, cy = Math.floor(cur / w);
+          cnt++;
+          if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
+          if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
+          for (var dy = -1; dy <= 1; dy++) {
+            for (var dx = -1; dx <= 1; dx++) {
+              var nx = cx + dx, ny = cy + dy;
+              if (nx >= 0 && nx < w && ny >= 0 && ny < h) {
+                var ni = ny * w + nx;
+                if (mask[ni] && !vis[ni]) { vis[ni] = 1; stack[top++] = ni; }
+              }
+            }
+          }
+        }
+        if (cnt > 45 && (maxX - minX) > 7 && (maxY - minY) > 10) {
+          rawBoxes.push({ minX: minX, minY: minY, maxX: maxX, maxY: maxY });
+        }
+      }
+    }
+
+    rawBoxes.sort(function(a, b) {
+      return Math.abs(a.minY - b.minY) > 45 ? a.minY - b.minY : a.minX - b.minX;
+    });
+
+    // Split wide multi-letter blobs using vertical column ink valleys
+    var finalBoxes = [];
+    rawBoxes.forEach(function(b) {
+      var bw = b.maxX - b.minX + 1, bh = b.maxY - b.minY + 1;
+      if (bw > bh * 1.35) {
+        var cols = new Array(bw).fill(0);
+        for (var cx = 0; cx < bw; cx++) {
+          for (var cy = 0; cy < bh; cy++) {
+            if (mask[(b.minY + cy) * w + (b.minX + cx)]) cols[cx]++;
+          }
+        }
+        var estChars = Math.max(2, Math.round(bw / (bh * 0.72)));
+        var segW = bw / estChars;
+        var lastX = b.minX;
+        for (var s = 1; s < estChars; s++) {
+          var target = Math.round(s * segW);
+          var bestX = target, bestVal = 99999;
+          for (var scan = Math.max(4, target - 12); scan <= Math.min(bw - 5, target + 12); scan++) {
+            if (cols[scan] < bestVal) { bestVal = cols[scan]; bestX = scan; }
+          }
+          var splitAbs = b.minX + bestX;
+          if (splitAbs - lastX > 6) {
+            finalBoxes.push({ minX: lastX, minY: b.minY, maxX: splitAbs - 1, maxY: b.maxY });
+            lastX = splitAbs;
+          }
+        }
+        if (b.maxX - lastX > 6) finalBoxes.push({ minX: lastX, minY: b.minY, maxX: b.maxX, maxY: b.maxY });
+      } else {
+        finalBoxes.push(b);
+      }
+    });
+
+    // Filter out stray dashes (-) at start/end of -BRATPOKALIPS-
+    finalBoxes = finalBoxes.filter(function(b) {
+      return (b.maxY - b.minY) > 16;
+    });
+
+    finalBoxes.forEach(function(b, idx) {
+      var ch = seedWord[idx] || String.fromCharCode(65 + (idx % 26));
+      extractGlyphFromRect(b.minX, b.minY, b.maxX - b.minX + 1, b.maxY - b.minY + 1, ch);
+    });
+
+    rebuildCellsUI();
+    renderSpriteBar();
+    setStatus("EXTRACTED " + finalBoxes.length + " LETTERS (" + Object.keys(prefabBank).length + " UNIQUE PREFAB GLYPHS IN BANK). Drag on image to tweak any letter!");
+  }
+
+  function rebuildCellsUI() { try { localStorage.setItem('ecch_prefab_bank', JSON.stringify(prefabBank)); } catch(e) {}
+    var holder = document.getElementById("glyph-cells");
+    holder.innerHTML = "";
+    Object.keys(prefabBank).sort().forEach(function(ch) {
+      var item = prefabBank[ch];
+      var div = document.createElement("div");
+      div.className = "cell";
+      if (item.locked) div.style.border = "2px solid #008000";
+      var lck = document.createElement("span");
+      lck.className = "lock";
+      lck.textContent = item.locked ? "🔒" : "🔓";
+      lck.title = "Lock/Unlock this tile from batch Clean & Fill";
+      lck.onclick = function() { item.locked = !item.locked; rebuildCellsUI(); };
+      var del = document.createElement("span");
+      del.className = "del"; del.textContent = "x";
+      del.title = "Remove glyph";
+      del.onclick = function() { delete prefabBank[ch]; rebuildCellsUI(); renderSpriteBar(); };
+      var im = document.createElement("img");
+      im.src = item.dataUrl;
+      var inp = document.createElement("input");
+      inp.maxLength = 1; inp.value = ch;
+      inp.addEventListener("change", function() {
+        var nk = inp.value.toUpperCase();
+        if (nk && nk !== ch) {
+          prefabBank[nk] = item;
+          delete prefabBank[ch];
+          rebuildCellsUI();
+          renderSpriteBar();
+        }
+      });
+      div.appendChild(lck); div.appendChild(del); div.appendChild(im); div.appendChild(inp);
+      holder.appendChild(div);
+    });
+  }
+
+    function syncFoundryAcrossSite() {
+    try {
+      localStorage.setItem("ecch_prefab_bank", JSON.stringify(prefabBank));
+      var pkgName = (document.getElementById("pkg-name") && document.getElementById("pkg-name").value.trim()) || "Ecch_Prefab";
+      var lib = JSON.parse(localStorage.getItem("ecch_font_packages") || "{}");
+      if (Object.keys(prefabBank).length > 0) {
+        lib[pkgName] = { name: pkgName, type: "sprite", updatedAt: new Date().toISOString(), glyphs: prefabBank };
+        localStorage.setItem("ecch_font_packages", JSON.stringify(lib));
+      }
+    } catch (e) {}
+  }
+  function renderSpriteBar() {
+    syncFoundryAcrossSite();
+    var txt = (document.getElementById("test-str").value || "").toUpperCase();
+    var box = document.getElementById("sprite-preview");
+    box.innerHTML = "";
+    for (var i = 0; i < txt.length; i++) {
+      var ch = txt[i];
+      if (ch === " ") {
+        var sp = document.createElement("span"); sp.style.width = "18px"; box.appendChild(sp);
+      } else if (prefabBank[ch]) {
+        var im = document.createElement("img");
+        im.src = prefabBank[ch].dataUrl;
+        im.style.height = "46px";
+        box.appendChild(im);
+      } else {
+        var span = document.createElement("span");
+        span.textContent = ch;
+        span.style.cssText = "color:#ffe600;font-size:28px;font-weight:bold;padding:0 2px;";
+        box.appendChild(span);
+      }
+    }
+  }
+
+  function pushU16(arr, v) { arr.push((v >> 8) & 255, v & 255); }
+  function pushS16(arr, v) { pushU16(arr, v < 0 ? 65536 + v : v); }
+  function pushU32(arr, v) { arr.push((v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255); }
+  function pad4(arr) { while (arr.length % 4 !== 0) arr.push(0); return arr; }
+
+      function calcTableChecksum(bytes) {
+      var sum = 0 >>> 0;
+      for (var i = 0; i < bytes.length; i += 4) {
+        var v = ((bytes[i] || 0) << 24) | ((bytes[i+1] || 0) << 16) | ((bytes[i+2] || 0) << 8) | (bytes[i+3] || 0);
+        sum = (sum + (v >>> 0)) >>> 0;
+      }
+      return sum >>> 0;
+    }
+
+    function compileTrueType() {
+      var keys = Object.keys(prefabBank);
+      if (!keys.length) { setStatus("ERROR: Extract or auto-fill at least one glyph first!"); return; }
+
+      var ordered = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".split("");
+      var numGlyphs = ordered.length + 2;
+      var glyf = [], loca = [0, 0, 0];
+
+      ordered.forEach(function(ch) {
+        var pts = (prefabBank[ch] && prefabBank[ch].contour && prefabBank[ch].contour.length >= 3)
+          ? prefabBank[ch].contour
+          : [[80,0],[80,700],[560,700],[560,0]];
+        var minX = 9999, minY = 9999, maxX = -9999, maxY = -9999;
+        pts.forEach(function(p) {
+          if (p[0] < minX) minX = p[0]; if (p[0] > maxX) maxX = p[0];
+          if (p[1] < minY) minY = p[1]; if (p[1] > maxY) maxY = p[1];
+        });
+        var g = [];
+        pushS16(g, 1); pushS16(g, minX); pushS16(g, minY); pushS16(g, maxX); pushS16(g, maxY);
+        pushU16(g, pts.length - 1); pushU16(g, 0);
+        pts.forEach(function() { g.push(1); });
+        var px = 0; pts.forEach(function(p) { pushS16(g, p[0] - px); px = p[0]; });
+        var py = 0; pts.forEach(function(p) { pushS16(g, p[1] - py); py = p[1]; });
+        while (g.length % 2 !== 0) g.push(0);
+        for (var k = 0; k < g.length; k++) glyf.push(g[k]);
+        loca.push(glyf.length);
+      });
+      pad4(glyf);
+
+      var locaBytes = []; loca.forEach(function(off) { pushU16(locaBytes, off / 2); }); pad4(locaBytes);
+      var map256 = new Array(256).fill(0); map256[32] = 1;
+      ordered.forEach(function(ch, i) {
+        map256[ch.charCodeAt(0)] = i + 2;
+        map256[ch.toLowerCase().charCodeAt(0)] = i + 2;
+      });
+      var cmap = [];
+      pushU16(cmap, 0); pushU16(cmap, 1); pushU16(cmap, 1); pushU16(cmap, 0);
+      pushU32(cmap, 12); pushU16(cmap, 0); pushU16(cmap, 262); pushU16(cmap, 0);
+      for (var m = 0; m < 256; m++) cmap.push(map256[m]);
+      pad4(cmap);
+
+      var hmtx = [];
+      pushU16(hmtx, 500); pushS16(hmtx, 0); pushU16(hmtx, 340); pushS16(hmtx, 0);
+      ordered.forEach(function() { pushU16(hmtx, 640); pushS16(hmtx, 30); }); pad4(hmtx);
+
+      var head = [];
+      pushU32(head, 0x00010000); pushU32(head, 0x00010000); pushU32(head, 0); pushU32(head, 0x5F0F3CF5);
+      pushU16(head, 11); pushU16(head, 1000);
+      pushU32(head, 0); pushU32(head, 0); pushU32(head, 0); pushU32(head, 0);
+      pushS16(head, 0); pushS16(head, 0); pushS16(head, 800); pushS16(head, 800);
+      pushU16(head, 1); pushU16(head, 8); pushS16(head, 2); pushS16(head, 0); pushS16(head, 0);
+      pad4(head);
+
+      var hhea = [];
+      pushU32(hhea, 0x00010000); pushS16(hhea, 800); pushS16(hhea, -200); pushS16(hhea, 0);
+      pushU16(hhea, 800); pushS16(hhea, 0); pushS16(hhea, 0); pushS16(hhea, 800);
+      pushS16(hhea, 1); pushS16(hhea, 0); pushS16(hhea, 0);
+      pushU32(hhea, 0); pushU32(hhea, 0); pushS16(hhea, 0); pushU16(hhea, numGlyphs);
+      pad4(hhea);
+
+      var maxp = [];
+      pushU32(maxp, 0x00010000); pushU16(maxp, numGlyphs); pushU16(maxp, 200); pushU16(maxp, 4);
+      pushU16(maxp, 0); pushU16(maxp, 0); pushU16(maxp, 1);
+      for (var z = 0; z < 8; z++) pushU16(maxp, 0);
+      pad4(maxp);
+
+      var os2 = new Array(78).fill(0);
+      os2[1] = 1; os2[2] = 2; os2[3] = 88; os2[4] = 2; os2[5] = 188; os2[7] = 5;
+      os2[63] = 64; os2[65] = 32; os2[67] = 122; os2[68] = 3; os2[69] = 32;
+      os2[70] = 255; os2[71] = 56; os2[74] = 3; os2[75] = 32; os2[77] = 200;
+      pad4(os2);
+
+      var famStr = (document.getElementById("pkg-name").value || "EcchPrefab").trim();
+      var strBytes = [];
+      for (var s = 0; s < famStr.length; s++) strBytes.push(0, famStr.charCodeAt(s));
+      var name = [];
+      pushU16(name, 0); pushU16(name, 1); pushU16(name, 18);
+      pushU16(name, 3); pushU16(name, 1); pushU16(name, 0x0409); pushU16(name, 1);
+      pushU16(name, strBytes.length); pushU16(name, 0);
+      for (var b = 0; b < strBytes.length; b++) name.push(strBytes[b]);
+      pad4(name);
+
+      var post = [];
+      pushU32(post, 0x00030000); pushU32(post, 0); pushS16(post, -100); pushS16(post, 50);
+      for (var p2 = 0; p2 < 5; p2++) pushU32(post, 0);
+      pad4(post);
+
+      var tables = [
+        { tag: "OS/2", data: os2 }, { tag: "cmap", data: cmap }, { tag: "glyf", data: glyf },
+        { tag: "head", data: head }, { tag: "hhea", data: hhea }, { tag: "hmtx", data: hmtx },
+        { tag: "loca", data: locaBytes }, { tag: "maxp", data: maxp }, { tag: "name", data: name },
+        { tag: "post", data: post }
+      ];
+
+      var headerLen = 12 + tables.length * 16;
+      var offset = headerLen;
+      var dir = [];
+      pushU32(dir, 0x00010000); pushU16(dir, tables.length); pushU16(dir, 128); pushU16(dir, 3);
+      pushU16(dir, tables.length * 16 - 128);
+
+      var totalLen = headerLen;
+      var headOffset = 0;
+      tables.forEach(function(t) {
+        if (t.tag === "head") headOffset = offset;
+        for (var i = 0; i < 4; i++) dir.push(t.tag.charCodeAt(i));
+        pushU32(dir, calcTableChecksum(t.data));
+        pushU32(dir, offset);
+        pushU32(dir, t.data.length);
+        offset += t.data.length;
+        totalLen += t.data.length;
+      });
+
+      var out = new Uint8Array(totalLen);
+      out.set(dir, 0);
+      var pos = headerLen;
+      tables.forEach(function(t) { out.set(t.data, pos); pos += t.data.length; });
+
+      var wholeSum = calcTableChecksum(out);
+      var adj = (0xB1B0AFBA - wholeSum) >>> 0;
+      out[headOffset + 8]  = (adj >>> 24) & 255;
+      out[headOffset + 9]  = (adj >>> 16) & 255;
+      out[headOffset + 10] = (adj >>> 8) & 255;
+      out[headOffset + 11] = adj & 255;
+
+      var ff = new FontFace("EcchPrefabLive", out.buffer);
+      ff.load().then(function(loaded) {
+        document.fonts.add(loaded);
+        document.getElementById("live-preview").style.fontFamily = "'EcchPrefabLive', monospace";
+        setStatus("COMPILED & LOADED " + famStr + ".ttf LIVE! (" + keys.length + " glyphs)");
+      }).catch(function(err) {
+        setStatus("TTF compiled (" + err.message + ") — downloading file...");
+      });
+
+      var blob = new Blob([out], { type: "font/ttf" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = famStr.replace(/[^a-zA-Z0-9_-]/g, "_") + ".ttf"; a.click();
+
+      document.getElementById("css-out").value =
+        "@font-face {\n  font-family: '" + famStr + "';\n  src: url('fonts/" + famStr.replace(/[^a-zA-Z0-9_-]/g, "_") + ".ttf') format('truetype');\n}\n.ecch-title { font-family: '" + famStr + "', Impact, sans-serif; color: #ff2a85; }";
+    }
+document.querySelectorAll(".preset-btn").forEach(function(b) {
+    b.addEventListener("click", function() { loadSource(b.getAttribute("data-src"), b.getAttribute("data-word")); });
+  });
+  document.getElementById("btn-reslice").addEventListener("click", function() {
+    if (currentImg) autoSliceWithValleys(currentImg, currentSeed);
+  });
+  document.getElementById("btn-clear-bank").addEventListener("click", function() {
+    prefabBank = {}; rebuildCellsUI(); renderSpriteBar(); setStatus("Cleared Prefab Glyph Bank.");
+  });
+  document.getElementById("btn-save-prefab").addEventListener("click", function() {
+    var blob = new Blob([JSON.stringify(prefabBank)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "ecch_prefab_glyphs.json"; a.click();
+  });
+    // Analyze visual Style DNA (top/bottom fill colors, stroke color, slant) from user's clicked seed glyphs
+  function sampleStyleDNA() {
+    var keys = Object.keys(prefabBank);
+    var topColors = [], botColors = [], darkPixels = 0, totalInk = 0, slantSum = 0;
+
+    keys.forEach(function(k) {
+      var im = new Image();
+      im.src = prefabBank[k].dataUrl;
+    });
+
+    // Sample directly from the first harvested glyph's canvas via temporary draw
+    var seedItem = prefabBank[keys[0]];
+    var c = seedItem.contour || [];
+    if (c.length >= 2) {
+      var topPt = c[0], botPt = c[Math.floor(c.length / 2) - 1] || c[0];
+      if (botPt[1] !== topPt[1]) {
+        slantSum = Math.max(-0.35, Math.min(0.35, (topPt[0] - botPt[0]) / 700));
+      }
+    }
+
+    // Detect palette from current source canvas or default to neon punk
+    var fillTop = "#ff2a85", fillBot = "#ff2a85", strokeCol = "#000000", distress = true;
+    if (srcCv && srcCv.width > 0) {
+      var d = srcCtx.getImageData(0, 0, srcCv.width, srcCv.height).data;
+      var bgR = d[0], bgG = d[1], bgB = d[2], bgA = d[3];
+      var samples = [];
+      for (var y = 0; y < srcCv.height; y += 4) {
+        for (var x = 0; x < srcCv.width; x += 4) {
+          var p = (y * srcCv.width + x) * 4;
+          var r = d[p], g = d[p+1], b = d[p+2], a = d[p+3];
+          var isInk = bgA < 40 ? (a > 120) : (a > 120 && (Math.abs(r-bgR)+Math.abs(g-bgG)+Math.abs(b-bgB)) > 75);
+          if (isInk && (r + g + b) > 90) {
+            samples.push({ y: y, r: r, g: g, b: b });
+          }
+        }
+      }
+      if (samples.length > 4) {
+        samples.sort(function(a, b) { return a.y - b.y; });
+        var t = samples[Math.floor(samples.length * 0.2)];
+        var b = samples[Math.floor(samples.length * 0.8)];
+        fillTop = "rgb(" + t.r + "," + t.g + "," + t.b + ")";
+        fillBot = "rgb(" + b.r + "," + b.g + "," + b.b + ")";
+      }
+    }
+    return { fillTop: fillTop, fillBot: fillBot, strokeCol: strokeCol, slant: slantSum, distress: distress };
+  }
+
+  // Clean vector stroke skeletons (0..100 normalized box) for synthesizing missing A-Z & 0-9
+  var SKELETONS = {
+    A: [[[15,92],[50,8],[85,92]], [[28,62],[72,62]]],
+    B: [[[20,8],[20,92]], [[20,8],[68,8],[78,28],[68,48],[20,48]], [[20,48],[74,48],[84,70],[74,92],[20,92]]],
+    C: [[[82,22],[62,8],[32,8],[18,30],[18,70],[32,92],[62,92],[82,78]]],
+    D: [[[20,8],[20,92]], [[20,8],[62,8],[82,30],[82,70],[62,92],[20,92]]],
+    E: [[[80,8],[20,8],[20,92],[80,92]], [[20,50],[68,50]]],
+    F: [[[80,8],[20,8],[20,92]], [[20,50],[68,50]]],
+    G: [[[82,22],[62,8],[32,8],[18,30],[18,70],[32,92],[74,92],[82,54],[54,54]]],
+    H: [[[20,8],[20,92]], [[80,8],[80,92]], [[20,50],[80,50]]],
+    I: [[[26,8],[74,8]], [[50,8],[50,92]], [[26,92],[74,92]]],
+    J: [[[28,8],[76,8]], [[62,8],[62,76],[46,92],[24,84],[20,68]]],
+    K: [[[20,8],[20,92]], [[80,8],[24,50],[82,92]]],
+    L: [[[20,8],[20,92],[82,92]]],
+    M: [[[14,92],[14,8],[50,56],[86,8],[86,92]]],
+    N: [[[18,92],[18,8],[82,92],[82,8]]],
+    O: [[[34,8],[66,8],[84,30],[84,70],[66,92],[34,92],[16,70],[16,30],[34,8]]],
+    P: [[[20,92],[20,8],[68,8],[82,28],[68,50],[20,50]]],
+    Q: [[[34,8],[66,8],[84,30],[84,70],[66,92],[34,92],[16,70],[16,30],[34,8]], [[58,66],[88,96]]],
+    R: [[[20,92],[20,8],[68,8],[82,28],[68,50],[20,50]], [[52,50],[84,92]]],
+    S: [[[80,20],[62,8],[30,8],[18,26],[34,46],[68,54],[82,74],[66,92],[30,92],[16,78]]],
+    T: [[[14,8],[86,8]], [[50,8],[50,92]]],
+    U: [[[20,8],[20,72],[36,92],[64,92],[80,72],[80,8]]],
+    V: [[[16,8],[50,92],[84,8]]],
+    W: [[[12,8],[28,92],[50,44],[72,92],[88,8]]],
+    X: [[[18,8],[82,92]], [[82,8],[18,92]]],
+    Y: [[[16,8],[50,50],[84,8]], [[50,50],[50,92]]],
+    Z: [[[18,8],[82,8],[18,92],[82,92]]]
+  };
+
+  function synthesizeStyledGlyph(ch, dna) {
+    var bw = 84, bh = 104;
+    var gcv = document.createElement("canvas");
+    gcv.width = bw; gcv.height = bh;
+    var ctx = gcv.getContext("2d");
+
+    ctx.save();
+    if (dna.slant) ctx.transform(1, 0, -dna.slant, 1, dna.slant * 50, 0);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    var strokes = SKELETONS[ch] || SKELETONS["O"];
+    var grad = ctx.createLinearGradient(0, 8, 0, 96);
+    grad.addColorStop(0, dna.fillTop);
+    grad.addColorStop(1, dna.fillBot);
+
+    // Outer black ink border
+    ctx.strokeStyle = dna.strokeCol;
+    ctx.lineWidth = 22;
+    strokes.forEach(function(poly) {
+      ctx.beginPath();
+      poly.forEach(function(pt, idx) {
+        var jitter = dna.distress ? (((idx * 7 + ch.charCodeAt(0)) % 5) - 2) : 0;
+        var px = (pt[0] / 100) * bw + jitter;
+        var py = (pt[1] / 100) * bh + jitter;
+        if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+    });
+
+    // Inner sampled gradient fill
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 14;
+    strokes.forEach(function(poly) {
+      ctx.beginPath();
+      poly.forEach(function(pt, idx) {
+        var px = (pt[0] / 100) * bw;
+        var py = (pt[1] / 100) * bh;
+        if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    // Build TTF contour from primary stroke
+    var primary = strokes[0] || [[20,10],[80,10],[80,90],[20,90]];
+    var contour = primary.map(function(pt) {
+      return [Math.round(pt[0] * 6.5) + 40, Math.round((100 - pt[1]) * 7)];
+    });
+    return { contour: contour, dataUrl: gcv.toDataURL("image/png") };
+  }
+
+  document.getElementById("btn-style-fill").addEventListener("click", function() {
+    var keys = Object.keys(prefabBank);
+    if (!keys.length) { setStatus("Click/extract at least 1 seed letter first so we can sample its style!"); return; }
+    var dna = detectDetailedStyleDNA();
+    var added = 0;
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(function(ch) {
+      if (!prefabBank[ch]) {
+        prefabBank[ch] = renderMatchedBrushGlyph(ch, dna);
+        added++;
+      }
+    });
+    rebuildCellsUI();
+    renderSpriteBar();
+    setStatus("SYNTHESIZED " + added + " MISSING LETTERS MATCHING YOUR SEED STYLE (" + dna.fillTop + " -> " + dna.fillBot + ")!");
+  });
+    function cleanAndTrimDataUrl(dataUrl, keepLargestOnly) {
+    return new Promise(function(resolve) {
+      var im = new Image();
+      im.onload = function() {
+        var w = im.width, h = im.height;
+        var cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        var ctx = cv.getContext("2d");
+        ctx.drawImage(im, 0, 0);
+        var imgData = ctx.getImageData(0, 0, w, h);
+        var d = imgData.data;
+
+        // Keep only the largest connected ink component to strip stray neighbor letter fragments
+        if (keepLargestOnly) {
+          var vis = new Uint8Array(w * h);
+          var stack = new Int32Array(w * h);
+          var bestComp = null;
+          for (var y = 0; y < h; y++) {
+            for (var x = 0; x < w; x++) {
+              var idx = y * w + x;
+              if (d[idx * 4 + 3] <= 60 || vis[idx]) continue;
+              var comp = [];
+              var top = 0;
+              stack[top++] = idx;
+              vis[idx] = 1;
+              while (top > 0) {
+                var cur = stack[--top];
+                comp.push(cur);
+                var cx = cur % w, cy = Math.floor(cur / w);
+                for (var dy = -1; dy <= 1; dy++) {
+                  for (var dx = -1; dx <= 1; dx++) {
+                    var nx = cx + dx, ny = cy + dy;
+                    if (nx >= 0 && nx < w && ny >= 0 && ny < h) {
+                      var ni = ny * w + nx;
+                      if (d[ni * 4 + 3] > 60 && !vis[ni]) { vis[ni] = 1; stack[top++] = ni; }
+                    }
+                  }
+                }
+              }
+              if (!bestComp || comp.length > bestComp.length) bestComp = comp;
+            }
+          }
+          if (bestComp && bestComp.length > 15) {
+            var keep = new Uint8Array(w * h);
+            for (var k = 0; k < bestComp.length; k++) keep[bestComp[k]] = 1;
+            for (var p = 0; p < w * h; p++) {
+              if (!keep[p]) d[p * 4 + 3] = 0;
+            }
+            ctx.putImageData(imgData, 0, 0);
+          }
+        }
+
+        // Tight bounding box trim + normalize to uniform 84x104 cap height
+        var minX = w, minY = h, maxX = -1, maxY = -1;
+        for (var py = 0; py < h; py++) {
+          for (var px = 0; px < w; px++) {
+            if (d[(py * w + px) * 4 + 3] > 60) {
+              if (px < minX) minX = px; if (px > maxX) maxX = px;
+              if (py < minY) minY = py; if (py > maxY) maxY = py;
+            }
+          }
+        }
+        if (maxX <= minX || maxY <= minY) { resolve(dataUrl); return; }
+        var tw = maxX - minX + 1, th = maxY - minY + 1;
+        var out = document.createElement("canvas");
+        out.width = 84; out.height = 104;
+        var octx = out.getContext("2d");
+        var sc = Math.min(72 / tw, 88 / th);
+        var dw = Math.round(tw * sc), dh = Math.round(th * sc);
+        octx.drawImage(cv, minX, minY, tw, th, Math.round((84 - dw) / 2), Math.round((104 - dh) / 2), dw, dh);
+        resolve(out.toDataURL("image/png"));
+      };
+      im.src = dataUrl;
+    });
+  }
+
+  function detectDetailedStyleDNA() {
+    var fillTop = "#ff2a85", fillMid = "#ff2a85", fillBot = "#ff2a85";
+    var strokeCol = "#000000", hasBorder = false, slant = -0.14;
+    if (srcCv && srcCv.width > 0) {
+      var d = srcCtx.getImageData(0, 0, srcCv.width, srcCv.height).data;
+      var bgR = d[0], bgG = d[1], bgB = d[2], bgA = d[3];
+      var brightSamples = [], darkCount = 0, inkCount = 0;
+      for (var y = 0; y < srcCv.height; y += 2) {
+        for (var x = 0; x < srcCv.width; x += 2) {
+          var p = (y * srcCv.width + x) * 4;
+          var r = d[p], g = d[p+1], b = d[p+2], a = d[p+3];
+          var isInk = bgA < 40 ? (a > 100) : (a > 100 && (Math.abs(r-bgR)+Math.abs(g-bgG)+Math.abs(b-bgB)) > 65);
+          if (!isInk) continue;
+          inkCount++;
+          var lum = r + g + b;
+          if (lum < 110) darkCount++;
+          else brightSamples.push({ y: y, r: r, g: g, b: b });
+        }
+      }
+      // Only add black outline if source logo actually has substantial dark border pixels (like Gen ECCH)
+      if (inkCount > 0 && (darkCount / inkCount) > 0.14) hasBorder = true;
+      if (brightSamples.length > 6) {
+        brightSamples.sort(function(a, b) { return a.y - b.y; });
+        var s1 = brightSamples[Math.floor(brightSamples.length * 0.15)];
+        var s2 = brightSamples[Math.floor(brightSamples.length * 0.50)];
+        var s3 = brightSamples[Math.floor(brightSamples.length * 0.85)];
+        fillTop = "rgb(" + s1.r + "," + s1.g + "," + s1.b + ")";
+        fillMid = "rgb(" + s2.r + "," + s2.g + "," + s2.b + ")";
+        fillBot = "rgb(" + s3.r + "," + s3.g + "," + s3.b + ")";
+      }
+    }
+    return { fillTop: fillTop, fillMid: fillMid, fillBot: fillBot, strokeCol: strokeCol, hasBorder: hasBorder, slant: slant };
+  }
+
+  function renderMatchedBrushGlyph(ch, dna) {
+    var bw = 84, bh = 104;
+    var gcv = document.createElement("canvas");
+    gcv.width = bw; gcv.height = bh;
+    var ctx = gcv.getContext("2d");
+
+    ctx.save();
+    if (dna.slant) ctx.transform(1, 0, dna.slant, 1, -dna.slant * 52, 0);
+    ctx.lineCap = "butt";
+    ctx.lineJoin = "miter";
+
+    var strokes = SKELETONS[ch] || SKELETONS["O"];
+    var grad = ctx.createLinearGradient(0, 8, 0, 96);
+    grad.addColorStop(0, dna.fillTop);
+    grad.addColorStop(0.5, dna.fillMid);
+    grad.addColorStop(1, dna.fillBot);
+
+    if (dna.hasBorder) {
+      ctx.strokeStyle = dna.strokeCol;
+      ctx.lineWidth = 20;
+      strokes.forEach(function(poly) {
+        ctx.beginPath();
+        poly.forEach(function(pt, idx) {
+          var px = (pt[0] / 100) * bw, py = (pt[1] / 100) * bh;
+          if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      });
+    }
+
+    // Multi-pass dry-brush bristle strokes so synthesized letters match raw punk brush texture
+    var passes = [
+      { width: dna.hasBorder ? 13 : 15, alpha: 1.0, ox: 0, oy: 0 },
+      { width: 4, alpha: 0.75, ox: -3, oy: 2 },
+      { width: 3, alpha: 0.65, ox: 3, oy: -2 }
+    ];
+    passes.forEach(function(pass, pIdx) {
+      ctx.globalAlpha = pass.alpha;
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = pass.width;
+      strokes.forEach(function(poly, sIdx) {
+        ctx.beginPath();
+        poly.forEach(function(pt, idx) {
+          var jitter = (((idx * 11 + pIdx * 5 + ch.charCodeAt(0)) % 5) - 2);
+          var px = (pt[0] / 100) * bw + pass.ox + jitter;
+          var py = (pt[1] / 100) * bh + pass.oy;
+          if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      });
+    });
+    ctx.restore();
+
+    var primary = strokes[0] || [[20,10],[80,10],[80,90],[20,90]];
+    var contour = primary.map(function(pt) {
+      return [Math.round(pt[0] * 6.5) + 40, Math.round((100 - pt[1]) * 7)];
+    });
+    return { contour: contour, dataUrl: gcv.toDataURL("image/png") };
+  }
+
+  document.getElementById("btn-clean-tiles").addEventListener("click", function() {
+    var keys = Object.keys(prefabBank);
+    if (!keys.length) { setStatus("No tiles to clean yet!"); return; }
+    Promise.all(keys.map(function(k) {
+      return cleanAndTrimDataUrl(prefabBank[k].dataUrl, true).then(function(cleanUrl) {
+        prefabBank[k].dataUrl = cleanUrl;
+      });
+    })).then(function() {
+      rebuildCellsUI();
+      renderSpriteBar();
+      setStatus("CLEANED & AUTO-TRIMMED ALL " + keys.length + " TILES (REMOVED STRAY NEIGHBOR SPECKS & NORMALIZED HEIGHT)!");
+    });
+  });
+
+  document.getElementById("btn-unify-fills").addEventListener("click", function() {
+    var keys = Object.keys(prefabBank);
+    if (!keys.length && !window._activeTtfDataUrl) { setStatus("Extract at least 1 seed glyph first!"); return; }
+    var dna = detectDetailedStyleDNA();
+    // Re-color every existing tile's pixels to match the sampled gradient + fill missing A-Z with matched brush style
+    Promise.all(keys.map(function(k) {
+      return new Promise(function(resolve) {
+        var im = new Image();
+        im.onload = function() {
+          var cv = document.createElement("canvas");
+          cv.width = im.width; cv.height = im.height;
+          var ctx = cv.getContext("2d");
+          ctx.drawImage(im, 0, 0);
+          ctx.globalCompositeOperation = "source-atop";
+          var grad = ctx.createLinearGradient(0, 0, 0, cv.height);
+          grad.addColorStop(0, dna.fillTop);
+          grad.addColorStop(0.5, dna.fillMid);
+          grad.addColorStop(1, dna.fillBot);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, cv.width, cv.height);
+          prefabBank[k].dataUrl = cv.toDataURL("image/png");
+          resolve();
+        };
+        im.src = prefabBank[k].dataUrl;
+      });
+    })).then(function() {
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(function(ch) {
+        if (!prefabBank[ch]) prefabBank[ch] = renderMatchedBrushGlyph(ch, dna);
+      });
+      rebuildCellsUI();
+      renderSpriteBar();
+      setStatus("UNIFIED ALL A-Z FILLS & BRUSH EDGES TO MATCH SEED DNA (" + dna.fillTop + " -> " + dna.fillBot + ")!");
+    });
+  });
+    function refreshSavedPkgDropdown() {
+    var sel = document.getElementById("saved-pkg-select");
+    if (!sel) return;
+    var lib = {};
+    try { lib = JSON.parse(localStorage.getItem("ecch_font_packages") || "{}"); } catch(e) {}
+    sel.innerHTML = '<option value="">-- Load Saved Package (' + Object.keys(lib).length + ') --</option>';
+    Object.keys(lib).sort().forEach(function(name) {
+      var opt = document.createElement("option");
+      opt.value = name;
+      opt.textContent = name + " (" + (lib[name].type === "ttf" ? "TTF Font" : Object.keys(lib[name].glyphs || {}).length + " Glyphs") + ")";
+      sel.appendChild(opt);
+    });
+  }
+
+  document.getElementById("btn-save-named-pkg").addEventListener("click", function() {
+    var name = (document.getElementById("pkg-name").value || "").trim();
+    if (!name) { setStatus("Enter a Font Package Name first!"); return; }
+    var keys = Object.keys(prefabBank);
+    if (!keys.length && !window._activeTtfDataUrl) { setStatus("Extract glyphs or upload a .TTF/.OTF/.JSON first!"); return; }
+    var lib = {};
+    try { lib = JSON.parse(localStorage.getItem("ecch_font_packages") || "{}"); } catch(e) {}
+    lib[name] = window._activeTtfDataUrl ? { name: name, type: "ttf", updatedAt: new Date().toISOString(), dataUrl: window._activeTtfDataUrl } : { name: name, type: "sprite", updatedAt: new Date().toISOString(), glyphs: prefabBank };
+    localStorage.setItem("ecch_font_packages", JSON.stringify(lib));
+    localStorage.setItem("ecch_prefab_bank", JSON.stringify(prefabBank));
+    refreshSavedPkgDropdown();
+
+    // Also download standalone finalized .json package file
+    var blob = new Blob([JSON.stringify(lib[name])], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name.replace(/[^a-zA-Z0-9_-]/g, "_") + "_font_package.json";
+    a.click();
+    setStatus("FINALIZED & SAVED '" + name + "' TO SITE FONT LIBRARY + DOWNLOADED PACKAGE!");
+  });
+
+  document.getElementById("saved-pkg-select").addEventListener("change", function(e) {
+    var name = e.target.value;
+    if (!name) return;
+    var lib = {};
+    try { lib = JSON.parse(localStorage.getItem("ecch_font_packages") || "{}"); } catch(err) {}
+    var pkg = lib[name];
+    if (!pkg) return;
+    document.getElementById("pkg-name").value = name;
+    if (pkg.type === "ttf" && pkg.dataUrl) {
+      var ff = new FontFace("UploadedPkgFont", dataUrlToArrayBuffer(pkg.dataUrl));
+      ff.load().then(function(loaded) {
+        document.fonts.add(loaded);
+        document.getElementById("live-preview").style.fontFamily = "'UploadedPkgFont', monospace";
+        setStatus("LOADED SAVED TTF PACKAGE: " + name);
+      });
+    } else if (pkg.glyphs) {
+      prefabBank = pkg.glyphs;
+      localStorage.setItem("ecch_prefab_bank", JSON.stringify(prefabBank));
+      rebuildCellsUI();
+      renderSpriteBar();
+      setStatus("LOADED SAVED SPRITE PACKAGE: " + name + " (" + Object.keys(prefabBank).length + " glyphs)");
+    }
+  });
+
+  document.getElementById("upload-font-pkg").addEventListener("change", function(e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var baseName = file.name.replace(/\.[^.]+$/, "");
+    document.getElementById("pkg-name").value = baseName;
+
+    if (/\.json$/i.test(file.name)) {
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          var parsed = JSON.parse(ev.target.result);
+          var glyphs = parsed.glyphs ? parsed.glyphs : parsed;
+          prefabBank = glyphs;
+          localStorage.setItem("ecch_prefab_bank", JSON.stringify(prefabBank));
+          var lib = JSON.parse(localStorage.getItem("ecch_font_packages") || "{}");
+          lib[baseName] = { name: baseName, type: "sprite", updatedAt: new Date().toISOString(), glyphs: prefabBank };
+          localStorage.setItem("ecch_font_packages", JSON.stringify(lib));
+          refreshSavedPkgDropdown();
+          rebuildCellsUI();
+          renderSpriteBar();
+          setStatus("UPLOADED & ACTIVATED JSON FONT PACKAGE: " + baseName);
+        } catch (err) {
+          setStatus("Invalid JSON font package: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    } else {
+      var fReader = new FileReader();
+      fReader.onload = function(ev) {
+        var dataUrl = ev.target.result; window._activeTtfDataUrl = dataUrl;
+        var ff = new FontFace("UploadedCustomFont", dataUrlToArrayBuffer(dataUrl));
+        ff.load().then(function(loaded) {
+          document.fonts.add(loaded);
+          document.getElementById("live-preview").style.fontFamily = "'UploadedCustomFont', monospace";
+          var lib = JSON.parse(localStorage.getItem("ecch_font_packages") || "{}");
+          lib[baseName] = { name: baseName, type: "ttf", updatedAt: new Date().toISOString(), dataUrl: dataUrl };
+          localStorage.setItem("ecch_font_packages", JSON.stringify(lib));
+          refreshSavedPkgDropdown();
+          setStatus("UPLOADED & REGISTERED BINARY FONT '" + file.name + "' TO SITE LIBRARY!");
+        }).catch(function(err) {
+          setStatus("Could not load font file: " + err.message);
+        });
+      };
+      fReader.readAsDataURL(file);
+    }
+  });
+
+  refreshSavedPkgDropdown();
+  document.getElementById("btn-build-ttf").addEventListener("click", compileTrueType);
+  document.getElementById("pick-img").addEventListener("change", function(e) {
+    var f = e.target.files && e.target.files[0];
+    if (f) { var im = new Image(); im.onload = function(){ currentImg = im; drawSourceCanvas(); setStatus("IMAGE LOADED — DRAG A BOX OVER ANY GLYPH TO ADD IT TO YOUR BANK!"); }; im.src = URL.createObjectURL(f); }
+  });
+  document.getElementById("test-str").addEventListener("input", function(e) {
+    document.getElementById("live-preview").textContent = e.target.value;
+    renderSpriteBar();
+  });
+
+  if ("ecch_multiverse/Bratpokalips.jpg") loadSource("ecch_multiverse/Bratpokalips.jpg", "BRATPOKALIPS");
+})();
+</script>
+</body>
+</html>

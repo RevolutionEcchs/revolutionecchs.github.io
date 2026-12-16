@@ -1,0 +1,734 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Wire // Stream, Cam, Audio &amp; Inline Clipper</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #10131c; --card: #181c28; --surface: #10131c; --ink: #f2efe9;
+      --muted: #9aa5be; --accent: #64d2ff; --primary: #0284c7;
+      --pink: #be185d; --green: #4ade80; --border: #2e364a;
+      --radius: 10px; --font-main: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    body.skin-crt {
+      --bg: #050805; --card: #0b120b; --surface: #040704; --ink: #39ff14;
+      --muted: #22990d; --accent: #39ff14; --primary: #15803d; --pink: #eab308;
+      --border: #1e461e; --radius: 2px; --font-main: "Courier New", monospace;
+    }
+    body.skin-zine {
+      --bg: #f4efe6; --card: #fffdf9; --surface: #ebe4d5; --ink: #18181b;
+      --muted: #52525b; --accent: #b91c1c; --primary: #18181b; --pink: #be185d;
+      --border: #18181b; --radius: 0px; --font-main: Georgia, serif;
+    }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: var(--font-main); padding: 16px; line-height: 1.45;
+    }
+    .topbar {
+      max-width: 1260px; margin: 0 auto 14px auto;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 16px;
+    }
+    .nav-links { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    a.nav-btn {
+      color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.86rem;
+      padding: 5px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface);
+    }
+    a.nav-btn:hover { border-color: var(--accent); }
+    h1 { margin: 0; font-size: 1.08rem; color: var(--ink); }
+    .pill {
+      font-size: 0.8rem; padding: 4px 10px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted); font-weight: 600;
+    }
+    .pill.live { color: var(--green); border-color: var(--green); }
+    .grid {
+      max-width: 1260px; margin: 0 auto;
+      display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px;
+    }
+    @media (max-width: 940px) { .grid { grid-template-columns: 1fr; } }
+    .col { display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px;
+    }
+    .zone-title {
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--accent); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .mode-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .mode-btn { padding: 6px 10px; font-size: 0.8rem; border-radius: 6px; }
+    .mode-btn.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .screen-wrap {
+      position: relative; width: 100%; aspect-ratio: 16 / 9; background: #080a0f;
+      border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    video { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .screen-placeholder {
+      position: absolute; color: var(--muted); font-size: 0.9rem; text-align: center; padding: 18px;
+      pointer-events: none;
+    }
+    .audio-only-banner {
+      display: none; position: absolute; inset: 0; background: #0b0f19;
+      flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      color: var(--accent); font-weight: 700; text-align: center; padding: 16px;
+    }
+    .meter-bar {
+      width: 220px; height: 10px; background: #1c2233; border-radius: 999px; overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .meter-fill { height: 100%; width: 0%; background: var(--green); transition: width 0.08s linear; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input[type="text"] {
+      flex: 1; min-width: 170px; background: var(--surface); color: var(--ink);
+      border: 1px solid var(--border); border-radius: 7px; padding: 8px 11px; font-size: 0.88rem;
+    }
+    input[type="text"]:focus { outline: none; border-color: var(--accent); }
+    button {
+      background: #23293a; color: #f2efe9; border: 1px solid #3a445e;
+      border-radius: 7px; padding: 8px 12px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: #2f374d; border-color: var(--accent); }
+    button.primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    button.accent { background: var(--pink); border-color: var(--pink); color: #ffffff; }
+    button.amber { background: #b45309; border-color: #d97706; color: #ffffff; }
+    button.danger { background: #b91c1c; border-color: #b91c1c; color: #ffffff; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .scroll-box {
+      height: 220px; overflow-y: auto; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 11px; font-size: 0.9rem; margin-bottom: 10px;
+    }
+    .entry { padding-bottom: 7px; margin-bottom: 7px; border-bottom: 1px solid #1e2433; }
+    .entry:last-child { border-bottom: none; margin-bottom: 0; }
+    .meta { font-size: 0.76rem; color: var(--accent); font-weight: 600; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+    .tab { padding: 5px 11px; font-size: 0.8rem; border-radius: 6px; }
+    .tab.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(6, 8, 14, 0.84);
+      z-index: 999; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--card); border: 2px solid var(--accent); border-radius: var(--radius);
+      max-width: 680px; width: 100%; padding: 18px;
+    }
+    .modal-card canvas {
+      width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px;
+      background: #080a0f; margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="nav-links">
+      <button type="button" onclick="cycleSkin()" style="padding:4px 9px;font-size:0.8rem;">Theme</button>
+      <a class="nav-btn" href="/hub.html">&larr; Hub</a>
+      <a class="nav-btn" href="/bbs.html">Webring BBS &rarr;</a>
+      <h1>The Wire // Stream, Cam, Audio &amp; Clipper</h1>
+    </div>
+    <span class="pill" id="statusPill">Ready</span>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT: SOURCE SWITCHER + WATCHER SCREEN + PUBLISHING -->
+    <div class="col">
+      <div class="card">
+        <div class="zone-title">
+          <span>1. Input Source &amp; Watcher Screen</span>
+          <span id="biteStatus" style="color:#fbbf24;"></span>
+        </div>
+
+        <!-- 4-MODE INPUT SWITCHER -->
+        <div class="mode-bar">
+          <button type="button" class="mode-btn active" id="modeTab" onclick="selectInputMode('tab')">Tab / Window Share</button>
+          <button type="button" class="mode-btn" id="modeCam" onclick="selectInputMode('cam')">Webcam</button>
+          <button type="button" class="mode-btn" id="modeAudio" onclick="selectInputMode('audio')">Audio / Mic Only</button>
+          <button type="button" class="mode-btn" id="modeFile" onclick="selectInputMode('file')">Cue Local File</button>
+        </div>
+
+        <input type="file" id="localFilePicker" accept="video/*,audio/*" style="display:none;" onchange="handleLocalFileChosen(event)" />
+
+        <div class="screen-wrap">
+          <video id="watcherVideo" autoplay playsinline></video>
+          <div class="audio-only-banner" id="audioOnlyBanner">
+            <div>AUDIO-ONLY RADIO / MIC DECK LIVE</div>
+            <div class="meter-bar"><div class="meter-fill" id="audioMeterFill"></div></div>
+            <div style="font-size:0.78rem;color:var(--muted);">Transcribing spoken audio without video capture</div>
+          </div>
+          <div class="screen-placeholder" id="screenPlaceholder">
+            Select a source mode above and click <strong>Start Broadcast</strong>.<br/>
+            For <strong>Tab / Window Share</strong>, check <strong>"Share tab audio"</strong> so Whisper hears the stream.
+          </div>
+        </div>
+
+        <div class="row">
+          <button type="button" class="primary" id="startBtn" onclick="startSelectedSource()">Start Broadcast</button>
+          <button type="button" id="micBtn" onclick="addMicMix()" disabled>+ Mix Mic</button>
+          <button type="button" class="danger" id="stopBtn" onclick="stopAllSources()" disabled>Stop</button>
+          <button type="button" class="accent" onclick="openInlineMemeClipper()">Clip Frame (Meme)</button>
+          <button type="button" class="amber" id="biteBtn" onclick="grabSoundbite()" disabled>Grab 5s Soundbite</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="zone-title"><span>2. Stream Link &amp; Direct Feed / BBS Publishing</span></div>
+        <div class="row" style="margin-bottom:10px;">
+          <input type="text" id="streamUrlInput" placeholder="Paste TikTok, YouTube, or Twitch URL..." />
+          <button type="button" onclick="lookupStreamMeta()">Fetch Info</button>
+        </div>
+        <div class="row">
+          <button type="button" class="primary" onclick="publishToSite('MAIN_FEED')">Post to Main Feed</button>
+          <button type="button" onclick="publishToSite('QUEMMENT')">Post as Quemment</button>
+          <button type="button" class="primary" onclick="publishToSite('BBS_RING')">Send to Webring BBS</button>
+        </div>
+        <div class="hint" id="publishStatus">Silence-gated Whisper prevents loop hallucinations and captures overlapping 2.5s segments.</div>
+      </div>
+    </div>
+
+    <!-- RIGHT: LIVE TRANSCRIPT + CHAT / BBS / SAVED CLIPS -->
+    <div class="col">
+      <div class="card">
+        <div class="zone-title">
+          <span>3. Live Transcript &amp; Podcast Reader</span>
+          <span id="vadIndicator" style="font-size:0.72rem;color:var(--muted);">Signal: Idle</span>
+        </div>
+        <div class="scroll-box" id="transcriptBox">
+          <div style="color:var(--muted);">Waiting for speech or manual quote...</div>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <input type="text" id="manualQuoteInput" placeholder="Type manual quote &amp; press Enter..." onkeydown="if(event.key==='Enter') addManualQuote()" />
+          <button type="button" onclick="addManualQuote()">+</button>
+        </div>
+        <div class="row">
+          <button type="button" onclick="readTranscriptAloud()">Read Aloud (TTS)</button>
+          <button type="button" onclick="copyTranscript()">Copy Text</button>
+          <button type="button" onclick="saveTranscriptTxt()">Save .TXT</button>
+          <button type="button" onclick="clearTranscript()">Clear</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="zone-title"><span>4. Viewer Chat, BBS Pager &amp; Saved Clips</span></div>
+        <div class="tabs">
+          <button type="button" class="tab active" id="tabChat" onclick="switchDrawerTab('chat')">Live Chat</button>
+          <button type="button" class="tab" id="tabBbs" onclick="switchDrawerTab('bbs')">BBS Pager</button>
+          <button type="button" class="tab" id="tabClips" onclick="switchDrawerTab('clips')">Saved Clips</button>
+        </div>
+        <div class="scroll-box" id="drawerBox" style="height:155px;"></div>
+        <div class="row">
+          <input type="text" id="chatInput" placeholder="Message room or /whisper..." onkeydown="if(event.key==='Enter') sendDrawerMsg()" />
+          <button type="button" class="primary" onclick="sendDrawerMsg()">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INLINE MEME OVERLAY -->
+  <div class="modal-backdrop" id="memeModal">
+    <div class="modal-card">
+      <div class="zone-title">
+        <span>Inline Meme Studio (Stream Continues Behind Overlay)</span>
+        <button type="button" onclick="closeInlineMemeClipper()" style="padding:3px 9px;">Close [X]</button>
+      </div>
+      <canvas id="memeCanvas" width="640" height="360"></canvas>
+      <div class="row" style="margin-bottom:10px;">
+        <input type="text" id="memeTopText" placeholder="TOP CAPTION..." oninput="redrawMemeCanvas()" />
+        <input type="text" id="memeBottomText" placeholder="BOTTOM CAPTION..." oninput="redrawMemeCanvas()" />
+      </div>
+      <div class="row">
+        <button type="button" class="primary" onclick="postMemeToBbs()">Post Meme to BBS &amp; Saved Clips</button>
+        <button type="button" onclick="downloadMemePng()">Download .PNG</button>
+        <button type="button" onclick="closeInlineMemeClipper()">Back to Stream</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    const cdnUrl = ["https:/", "cdn.jsdelivr.net", "npm", "@xenova/transformers@2.17.2"].join("/");
+    let pipelineFn = null;
+    import(cdnUrl).then(mod => { pipelineFn = mod.pipeline; }).catch(() => {});
+
+    let inputMode = "tab"; // tab | cam | audio | file
+    let transcriber = null;
+    let activeStream = null;
+    let micStream = null;
+    let audioCtx = null;
+    let processor = null;
+    let isRunning = false;
+    let isTranscribingChunk = false;
+    let hasTranscript = false;
+    let currentTab = "chat";
+    let fetchedTitle = "";
+    let lastTranscriptText = "";
+
+    const rawFrameCanvas = document.createElement("canvas");
+    rawFrameCanvas.width = 640;
+    rawFrameCanvas.height = 360;
+
+    const statusPill = document.getElementById("statusPill");
+    const transcriptBox = document.getElementById("transcriptBox");
+    const watcherVideo = document.getElementById("watcherVideo");
+    const screenPlaceholder = document.getElementById("screenPlaceholder");
+    const audioOnlyBanner = document.getElementById("audioOnlyBanner");
+    const vadIndicator = document.getElementById("vadIndicator");
+
+    const drawerData = {
+      chat: [
+        { who: "@Sundance", msg: "Source switcher ready: Tab/Window, Webcam, Audio-Only, or Local File." },
+        { who: "@CachePenny", msg: "Watching from Webring Node #02." }
+      ],
+      bbs: [
+        { who: "BBS", msg: "[01] General: Topanga Canyon Safe Room Map (49 votes)" },
+        { who: "BBS", msg: "[03] Meme Reel: Combat Cap clip synced!" }
+      ],
+      clips: []
+    };
+
+    window.selectInputMode = function (mode) {
+      inputMode = mode;
+      ["tab", "cam", "audio", "file"].forEach(m => {
+        document.getElementById("mode" + m.charAt(0).toUpperCase() + m.slice(1)).className = (m === mode) ? "mode-btn active" : "mode-btn";
+      });
+      const labels = {
+        tab: "Start Tab / Window Cast",
+        cam: "Start Webcam",
+        audio: "Start Audio / Mic Only",
+        file: "Choose Local Media File"
+      };
+      document.getElementById("startBtn").textContent = labels[mode];
+      if (mode === "file") {
+        document.getElementById("localFilePicker").click();
+      }
+    };
+
+    function renderDrawer() {
+      const box = document.getElementById("drawerBox");
+      if (currentTab === "clips") {
+        if (!drawerData.clips.length) {
+          box.innerHTML = '<div style="color:var(--muted);">No clipped memes or soundbites yet.</div>';
+          return;
+        }
+        box.innerHTML = drawerData.clips.map(c => `
+          <div class="entry">
+            <div class="meta">${c.type} &bull; ${c.time}</div>
+            <div>${c.label}</div>
+            ${c.imgUrl ? `<img src="${c.imgUrl}" style="max-width:100%;border-radius:6px;margin-top:6px;border:1px solid var(--border);" />` : ""}
+            ${c.audioUrl ? `<audio controls src="${c.audioUrl}" style="height:28px;margin-top:4px;width:100%;"></audio>` : ""}
+          </div>
+        `).join("");
+        return;
+      }
+      box.innerHTML = drawerData[currentTab].map(item =>
+        `<div class="entry"><span class="meta">${item.who}:</span> ${item.msg.replace(/</g, "&lt;")}</div>`
+      ).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.switchDrawerTab = function (tab) {
+      currentTab = tab;
+      ["chat", "bbs", "clips"].forEach(t => {
+        document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1)).className = (t === tab) ? "tab active" : "tab";
+      });
+      renderDrawer();
+    };
+
+    window.sendDrawerMsg = function () {
+      const inp = document.getElementById("chatInput");
+      if (!inp.value.trim()) return;
+      if (currentTab === "clips") switchDrawerTab("chat");
+      drawerData[currentTab].push({ who: "@Sundance", msg: inp.value.trim() });
+      inp.value = "";
+      renderDrawer();
+    };
+
+    function setStatus(txt, live = false) {
+      statusPill.textContent = txt;
+      statusPill.className = live ? "pill live" : "pill";
+    }
+
+    // Filter out Whisper hallucination loops (e.g., "studio studio studio" or "(buzzing)")
+    function cleanWhisperOutput(raw) {
+      let txt = (raw || "").replace(/\[.*?\]|\(.*?\)/g, "").trim();
+      if (!txt || txt.length < 3) return "";
+      const words = txt.split(/\s+/);
+      if (words.length >= 4) {
+        const unique = new Set(words.map(w => w.toLowerCase().replace(/[^a-z0-9]/g, "")));
+        if (unique.size <= 2) return ""; // Reject single-word repetition loops
+      }
+      if (txt.toLowerCase() === lastTranscriptText.toLowerCase()) return "";
+      lastTranscriptText = txt;
+      return txt;
+    }
+
+    function appendTranscript(text, tag = null, isRaw = false) {
+      const clean = isRaw ? (text || "").trim() : cleanWhisperOutput(text);
+      if (!clean) return;
+      if (!hasTranscript) {
+        transcriptBox.innerHTML = "";
+        hasTranscript = true;
+      }
+      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const div = document.createElement("div");
+      div.className = "entry";
+      div.innerHTML = `<div class="meta">${tag || time}</div><div>${clean.replace(/</g, "&lt;")}</div>`;
+      transcriptBox.appendChild(div);
+      transcriptBox.scrollTop = transcriptBox.scrollHeight;
+    }
+
+    window.addManualQuote = function () {
+      const inp = document.getElementById("manualQuoteInput");
+      if (!inp.value.trim()) return;
+      appendTranscript(inp.value.trim(), "MANUAL QUOTE", true);
+      inp.value = "";
+    };
+
+    window.clearTranscript = function () {
+      hasTranscript = false;
+      lastTranscriptText = "";
+      transcriptBox.innerHTML = '<div style="color:var(--muted);">Transcript cleared.</div>';
+    };
+
+    async function attachWhisperPipeline(audioTracks) {
+      if (!audioTracks || !audioTracks.length) return;
+      document.getElementById("biteBtn").disabled = false;
+
+      if (!transcriber) {
+        setStatus("Loading offline Whisper...");
+        if (!pipelineFn) {
+          const mod = await import(cdnUrl);
+          pipelineFn = mod.pipeline;
+        }
+        transcriber = await pipelineFn("automatic-speech-recognition", "Xenova/whisper-tiny.en");
+      }
+
+      audioCtx = new AudioContext({ sampleRate: 16000 });
+      const src = audioCtx.createMediaStreamSource(new MediaStream(audioTracks));
+      processor = audioCtx.createScriptProcessor(4096, 1, 1);
+
+      let sampleQueue = [];
+      let overlapTail = new Float32Array(0);
+      const CHUNK_SAMPLES = 40000;   // 2.5 seconds at 16kHz (faster response)
+      const OVERLAP_SAMPLES = 9600;  // 0.6s overlap so boundary words aren't chopped
+      isRunning = true;
+
+      processor.onaudioprocess = async (e) => {
+        if (!isRunning) return;
+        const input = e.inputBuffer.getChannelData(0);
+
+        // Compute RMS volume for silence gate + visual meter
+        let sumSq = 0;
+        for (let i = 0; i < input.length; i++) sumSq += input[i] * input[i];
+        const rms = Math.sqrt(sumSq / input.length);
+        const meterFill = document.getElementById("audioMeterFill");
+        if (meterFill) meterFill.style.width = Math.min(100, Math.round(rms * 650)) + "%";
+
+        sampleQueue.push(new Float32Array(input));
+        const queuedCount = sampleQueue.reduce((s, a) => s + a.length, 0);
+
+        if (queuedCount >= CHUNK_SAMPLES && !isTranscribingChunk) {
+          const fresh = new Float32Array(queuedCount);
+          let off = 0;
+          for (const a of sampleQueue) { fresh.set(a, off); off += a.length; }
+          sampleQueue = [];
+
+          // Silence gate: skip near-silent chunks to prevent "studio studio" hallucinations
+          let chunkEnergy = 0;
+          for (let i = 0; i < fresh.length; i += 4) chunkEnergy += fresh[i] * fresh[i];
+          const chunkRms = Math.sqrt(chunkEnergy / (fresh.length / 4));
+
+          if (chunkRms < 0.008) {
+            vadIndicator.textContent = "Signal: Quiet (Gated)";
+            vadIndicator.style.color = "var(--muted)";
+            overlapTail = fresh.slice(-OVERLAP_SAMPLES);
+            return;
+          }
+
+          vadIndicator.textContent = "Signal: Speech Active";
+          vadIndicator.style.color = "var(--green)";
+
+          const combined = new Float32Array(overlapTail.length + fresh.length);
+          combined.set(overlapTail, 0);
+          combined.set(fresh, overlapTail.length);
+          overlapTail = fresh.slice(-OVERLAP_SAMPLES);
+
+          isTranscribingChunk = true;
+          try {
+            const res = await transcriber(combined, {
+              repetition_penalty: 1.25,
+              no_repeat_ngram_size: 3
+            });
+            if (res && res.text) appendTranscript(res.text);
+          } finally {
+            isTranscribingChunk = false;
+          }
+        }
+      };
+
+      src.connect(processor);
+      processor.connect(audioCtx.destination);
+    }
+
+    window.startSelectedSource = async function () {
+      if (inputMode === "file") {
+        document.getElementById("localFilePicker").click();
+        return;
+      }
+      stopAllSources();
+      try {
+        if (inputMode === "tab") {
+          setStatus("Pick tab / window...");
+          activeStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+          watcherVideo.muted = true; // Pass-through handles speaker audio without echo
+          watcherVideo.srcObject = activeStream;
+          screenPlaceholder.style.display = "none";
+          audioOnlyBanner.style.display = "none";
+
+          const audioTracks = activeStream.getAudioTracks();
+          if (!audioTracks.length) {
+            alert("No tab audio shared! Re-start and check 'Share tab audio' so Whisper hears the stream.");
+          } else {
+            const passCtx = new AudioContext();
+            passCtx.createMediaStreamSource(new MediaStream(audioTracks)).connect(passCtx.destination);
+            await attachWhisperPipeline(audioTracks);
+          }
+          activeStream.getVideoTracks()[0].onended = () => stopAllSources();
+          setStatus("Tab / Window Live", true);
+        } else if (inputMode === "cam") {
+          setStatus("Starting webcam...");
+          activeStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+          watcherVideo.muted = true; // Prevent mic feedback loop
+          watcherVideo.srcObject = activeStream;
+          screenPlaceholder.style.display = "none";
+          audioOnlyBanner.style.display = "none";
+          await attachWhisperPipeline(activeStream.getAudioTracks());
+          setStatus("Webcam Live", true);
+        } else if (inputMode === "audio") {
+          setStatus("Starting audio deck...");
+          activeStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          screenPlaceholder.style.display = "none";
+          audioOnlyBanner.style.display = "flex";
+          await attachWhisperPipeline(activeStream.getAudioTracks());
+          setStatus("Audio / Mic Live", true);
+        }
+
+        document.getElementById("startBtn").disabled = true;
+        document.getElementById("micBtn").disabled = (inputMode !== "tab");
+        document.getElementById("stopBtn").disabled = false;
+      } catch (e) {
+        setStatus("Ready");
+      }
+    };
+
+    window.handleLocalFileChosen = async function (event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      stopAllSources();
+      const url = URL.createObjectURL(file);
+      watcherVideo.srcObject = null;
+      watcherVideo.src = url;
+      watcherVideo.muted = false;
+      watcherVideo.controls = true;
+      screenPlaceholder.style.display = "none";
+      audioOnlyBanner.style.display = file.type.startsWith("audio/") ? "flex" : "none";
+      fetchedTitle = file.name;
+      appendTranscript(`Cued local file: ${file.name}`, "LOCAL MEDIA", true);
+
+      watcherVideo.onplay = async () => {
+        if (!isRunning && watcherVideo.captureStream) {
+          activeStream = watcherVideo.captureStream();
+          await attachWhisperPipeline(activeStream.getAudioTracks());
+          setStatus("Playing Local File", true);
+        }
+      };
+      await watcherVideo.play();
+      document.getElementById("startBtn").disabled = true;
+      document.getElementById("stopBtn").disabled = false;
+    };
+
+    window.addMicMix = async function () {
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (audioCtx && processor) audioCtx.createMediaStreamSource(micStream).connect(processor);
+        document.getElementById("micBtn").textContent = "Mic Mixed";
+        document.getElementById("micBtn").disabled = true;
+      } catch (e) {}
+    };
+
+    window.stopAllSources = function () {
+      isRunning = false;
+      isTranscribingChunk = false;
+      if (processor) { processor.disconnect(); processor = null; }
+      if (audioCtx) { audioCtx.close(); audioCtx = null; }
+      if (activeStream) { activeStream.getTracks().forEach(t => t.stop()); activeStream = null; }
+      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+      watcherVideo.pause();
+      watcherVideo.srcObject = null;
+      watcherVideo.removeAttribute("src");
+      watcherVideo.controls = false;
+      screenPlaceholder.style.display = "block";
+      audioOnlyBanner.style.display = "none";
+      vadIndicator.textContent = "Signal: Idle";
+      vadIndicator.style.color = "var(--muted)";
+      document.getElementById("startBtn").disabled = false;
+      document.getElementById("micBtn").disabled = true;
+      document.getElementById("micBtn").textContent = "+ Mix Mic";
+      document.getElementById("stopBtn").disabled = true;
+      document.getElementById("biteBtn").disabled = true;
+      setStatus("Ready");
+    };
+
+    window.openInlineMemeClipper = function () {
+      const rCtx = rawFrameCanvas.getContext("2d");
+      if (watcherVideo.videoWidth > 0) {
+        rCtx.drawImage(watcherVideo, 0, 0, rawFrameCanvas.width, rawFrameCanvas.height);
+      } else {
+        rCtx.fillStyle = "#121621";
+        rCtx.fillRect(0, 0, 640, 360);
+        rCtx.strokeStyle = "#64d2ff";
+        rCtx.strokeRect(16, 16, 608, 328);
+        rCtx.fillStyle = "#f2efe9";
+        rCtx.font = "bold 22px system-ui, sans-serif";
+        rCtx.fillText(fetchedTitle || "THE WIRE // BROADCAST CAPTURE", 42, 185);
+      }
+      const lastLine = hasTranscript ? transcriptBox.lastElementChild.innerText.split("\n").pop() : "";
+      document.getElementById("memeBottomText").value = lastLine.slice(0, 64);
+      redrawMemeCanvas();
+      document.getElementById("memeModal").classList.add("open");
+    };
+
+    window.closeInlineMemeClipper = function () {
+      document.getElementById("memeModal").classList.remove("open");
+    };
+
+    window.redrawMemeCanvas = function () {
+      const mc = document.getElementById("memeCanvas");
+      const ctx = mc.getContext("2d");
+      ctx.drawImage(rawFrameCanvas, 0, 0, mc.width, mc.height);
+      const topTxt = document.getElementById("memeTopText").value.toUpperCase();
+      const botTxt = document.getElementById("memeBottomText").value.toUpperCase();
+      ctx.font = "900 28px Impact, system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "#000000";
+      ctx.fillStyle = "#ffffff";
+      if (topTxt) { ctx.strokeText(topTxt, 320, 42, 600); ctx.fillText(topTxt, 320, 42, 600); }
+      if (botTxt) { ctx.strokeText(botTxt, 320, 338, 600); ctx.fillText(botTxt, 320, 338, 600); }
+    };
+
+    window.downloadMemePng = function () {
+      const a = document.createElement("a");
+      a.href = document.getElementById("memeCanvas").toDataURL("image/png");
+      a.download = `wire-meme-${Date.now()}.png`;
+      a.click();
+    };
+
+    window.postMemeToBbs = function () {
+      const thumb = document.createElement("canvas");
+      thumb.width = 420; thumb.height = 236;
+      thumb.getContext("2d").drawImage(document.getElementById("memeCanvas"), 0, 0, 420, 236);
+      const dataUrl = thumb.toDataURL("image/jpeg", 0.65);
+      const caption = document.getElementById("memeBottomText").value.trim() || document.getElementById("memeTopText").value.trim() || "Clipped Stream Frame";
+      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+      drawerData.clips.unshift({ type: "MEME CLIP", label: caption, time, imgUrl: dataUrl });
+      const existing = JSON.parse(localStorage.getItem("revx_wire_posts") || "[]");
+      existing.unshift({
+        id: Date.now(), board: "MEME", tier: "USER", author: "@Sundance",
+        title: `[MEME CLIP] ${caption}`, body: caption, image: dataUrl, votes: 1, quemments: []
+      });
+      localStorage.setItem("revx_wire_posts", JSON.stringify(existing.slice(0, 30)));
+      switchDrawerTab("clips");
+      closeInlineMemeClipper();
+      document.getElementById("publishStatus").textContent = "Meme posted to Webring BBS & Saved Clips!";
+    };
+
+    window.grabSoundbite = function () {
+      if (!activeStream || !activeStream.getAudioTracks().length) return;
+      const biteBtn = document.getElementById("biteBtn");
+      biteBtn.disabled = true;
+      document.getElementById("biteStatus").textContent = "Recording 5s soundbite...";
+      const recorder = new MediaRecorder(new MediaStream(activeStream.getAudioTracks()));
+      const chunks = [];
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const audioUrl = URL.createObjectURL(new Blob(chunks, { type: "audio/webm" }));
+        const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        const label = hasTranscript ? transcriptBox.lastElementChild.innerText.split("\n").pop().slice(0, 60) : "5s Broadcast Soundbite";
+        drawerData.clips.unshift({ type: "SOUNDBITE (5s)", label, time, audioUrl });
+        switchDrawerTab("clips");
+        biteBtn.disabled = false;
+        document.getElementById("biteStatus").textContent = "Soundbite saved!";
+      };
+      recorder.start();
+      setTimeout(() => { if (recorder.state === "recording") recorder.stop(); }, 5000);
+    };
+
+    window.lookupStreamMeta = async function () {
+      const url = document.getElementById("streamUrlInput").value.trim();
+      if (!url) return;
+      document.getElementById("publishStatus").textContent = "Checking stream info...";
+      try {
+        const endpoint = ["https:/", "noembed.com", "embed?url="].join("/") + encodeURIComponent(url);
+        const res = await fetch(endpoint);
+        const data = await res.json();
+        fetchedTitle = data.title || url;
+        document.getElementById("publishStatus").textContent = `Logged: ${fetchedTitle}`;
+        appendTranscript(`${fetchedTitle} (${url})`, "STREAM SOURCE", true);
+      } catch (e) {
+        fetchedTitle = url;
+        document.getElementById("publishStatus").textContent = `Logged link: ${url}`;
+      }
+    };
+
+    window.publishToSite = function (target) {
+      const url = document.getElementById("streamUrlInput").value.trim();
+      const snippet = hasTranscript ? transcriptBox.innerText.slice(-260) : (fetchedTitle || url || "Live Wire Broadcast");
+      const post = {
+        id: Date.now(), board: "TAPE", tier: "USER", author: "@Sundance",
+        title: fetchedTitle || url || "Live Wire Stream", url, body: snippet, votes: 1, quemments: []
+      };
+      const existing = JSON.parse(localStorage.getItem("revx_wire_posts") || "[]");
+      existing.unshift(post);
+      localStorage.setItem("revx_wire_posts", JSON.stringify(existing.slice(0, 30)));
+      document.getElementById("publishStatus").textContent = `Posted to ${target} & synced to Webring BBS!`;
+      drawerData.bbs.unshift({ who: target, msg: `${post.title} posted by @Sundance` });
+      switchDrawerTab("bbs");
+    };
+
+    window.readTranscriptAloud = function () {
+      if (!hasTranscript) return;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(transcriptBox.innerText));
+    };
+
+    window.copyTranscript = function () {
+      if (!hasTranscript) return;
+      navigator.clipboard.writeText(transcriptBox.innerText);
+      setStatus("Copied!");
+    };
+
+    window.saveTranscriptTxt = function () {
+      if (!hasTranscript) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([transcriptBox.innerText], { type: "text/plain" }));
+      a.download = `wire-transcript-${Date.now()}.txt`;
+      a.click();
+    };
+
+    const SKINS = ["", "skin-crt", "skin-zine"];
+    let skinIdx = SKINS.indexOf(localStorage.getItem("revx_webring_skin") || "");
+    if (skinIdx < 0) skinIdx = 0;
+    if (SKINS[skinIdx]) document.body.className = SKINS[skinIdx];
+    window.cycleSkin = function () {
+      skinIdx = (skinIdx + 1) % SKINS.length;
+      document.body.className = SKINS[skinIdx];
+      localStorage.setItem("revx_webring_skin", SKINS[skinIdx]);
+    };
+
+    renderDrawer();
+  </script>
+</body>
+</html>

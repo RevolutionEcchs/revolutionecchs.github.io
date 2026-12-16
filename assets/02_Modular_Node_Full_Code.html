@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -218,6 +218,59 @@
     }
   </style>
   <style id="user-injected-css"></style>
+<style id="ecchs-master-theme-lock">
+/* Solid explicit backgrounds & borders on ALL buttons and selects so text is NEVER invisible */
+button, .btn, [role="button"] {
+  background-color: #18181b !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid #52525b !important;
+  opacity: 1 !important;
+}
+button.active, .lens-btn.active, .filter-btn.active {
+  background-color: #ffe600 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border: 2px solid #000000 !important;
+  font-weight: bold !important;
+}
+select, input[type="text"], textarea {
+  background-color: #ffffff !important;
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  border: 1px solid #111111 !important;
+}
+/* Keep top nav bar crisp */
+nav, .global-nav, #global-nav { background-color: #0b0d12 !important; }
+nav a, .global-nav a, #global-nav a { color: #39ff14 !important; -webkit-text-fill-color: #39ff14 !important; }
+nav a.active, .global-nav a.active, #global-nav a.active { background-color: #ff2a85 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+/* Clean daylight READER mode */
+[data-lens*="reader" i], [data-theme*="reader" i], [class*="reader" i] {
+  background-color: #f8f9fa !important;
+  color: #111111 !important;
+}
+[data-lens*="reader" i] header, [class*="reader" i] header,
+[data-lens*="reader" i] .hero, [class*="reader" i] .hero {
+  background-color: #ffffff !important;
+  color: #111111 !important;
+}
+[data-lens*="reader" i] header *, [class*="reader" i] header *,
+[data-lens*="reader" i] .hero *, [class*="reader" i] .hero * {
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+}
+</style>
+<script id="ecchs-auto-contrast-js">
+window.addEventListener("DOMContentLoaded", () => {
+  // Remove the bottom LingoJam cipher cross-reference card cleanly in Logo Lab
+  document.querySelectorAll("section, div, fieldset, article").forEach(el => {
+    const h = el.querySelector("h2, h3, .panel-title, strong");
+    if (h && /LINGOJAM 1:1 LETTER-FOR-LETTER/i.test(h.textContent)) {
+      el.remove();
+    }
+  });
+});
+</script>
 </head>
 <body>
 
@@ -397,7 +450,7 @@
 
     window.onload = loadFeed;
   </script>
-<script src="../assets/webring_nav.js"></script>
-<script src="/assets/technye_global_nav.js" defer></script>
+<script src="./technye_global_nav.js" defer></script>
 </body>
 </html>
+

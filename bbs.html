@@ -1,0 +1,500 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RevolutionEcchs // Webring BBS &amp; Node Exchange</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #10131c;
+      --card: #181c28;
+      --surface: #10131c;
+      --ink: #f2efe9;
+      --muted: #9aa5be;
+      --accent: #64d2ff;
+      --primary: #0284c7;
+      --pink: #be185d;
+      --green: #4ade80;
+      --border: #2e364a;
+      --radius: 10px;
+      --font-main: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    body.skin-crt {
+      --bg: #050805; --card: #0b120b; --surface: #040704; --ink: #39ff14;
+      --muted: #22990d; --accent: #39ff14; --primary: #15803d; --pink: #eab308;
+      --border: #1e461e; --radius: 2px; --font-main: "Courier New", monospace;
+    }
+    body.skin-zine {
+      --bg: #f4efe6; --card: #fffdf9; --surface: #ebe4d5; --ink: #18181b;
+      --muted: #52525b; --accent: #b91c1c; --primary: #18181b; --pink: #be185d;
+      --border: #18181b; --radius: 0px; --font-main: Georgia, serif;
+    }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: var(--font-main);
+      padding: 16px; line-height: 1.45;
+    }
+    .topbar, .tier-bar {
+      max-width: 1260px; margin: 0 auto 14px auto;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .nav-links { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    a.nav-btn {
+      color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.88rem;
+      padding: 5px 10px; border: 1px solid var(--border); border-radius: 6px; background: #121621;
+    }
+    a.nav-btn:hover { border-color: var(--accent); }
+    h1 { margin: 0; font-size: 1.12rem; color: #ffffff; }
+    .tier-steps { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; }
+    .tier-btn {
+      flex: 1; min-width: 210px; text-align: left; background: #121621; color: #cfd5e3;
+      border: 1px solid #30374a; border-radius: 8px; padding: 10px 14px; cursor: pointer;
+    }
+    .tier-btn.active { background: #172a45; border-color: var(--accent); color: #ffffff; }
+    .tier-btn strong { display: block; font-size: 0.92rem; color: var(--accent); }
+    .tier-btn span { font-size: 0.78rem; color: #9aa5be; }
+    .arrow { color: var(--accent); font-weight: bold; }
+    .grid {
+      max-width: 1260px; margin: 0 auto;
+      display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px;
+    }
+    @media (max-width: 940px) { .grid { grid-template-columns: 1fr; } }
+    .col { display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px;
+    }
+    .zone-title {
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--accent); margin-bottom: 10px; display: flex; justify-content: space-between;
+    }
+    .ring-screen {
+      width: 100%; aspect-ratio: 16 / 9; background: #090b10; border: 1px solid var(--border);
+      border-radius: 8px; padding: 18px; margin-bottom: 10px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .screen-badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 3px 8px;
+      border-radius: 5px; background: #1e293b; color: #4ade80; width: fit-content;
+    }
+    .screen-headline { font-size: 1.2rem; font-weight: 700; color: #ffffff; margin: 8px 0; }
+    .screen-sub { font-size: 0.9rem; color: #cbd5e1; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button {
+      background: #23293a; color: var(--ink); border: 1px solid #3a445e;
+      border-radius: 7px; padding: 8px 12px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: #2f374d; border-color: var(--accent); }
+    button.primary { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+    button.accent { background: #be185d; border-color: #be185d; color: #ffffff; }
+    button.board-tab.active { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+    input[type="text"], textarea, select {
+      width: 100%; background: var(--bg); color: #ffffff; border: 1px solid #3a445e;
+      border-radius: 7px; padding: 8px 11px; font-size: 0.88rem; font-family: inherit;
+    }
+    .thread {
+      background: var(--bg); border: 1px solid #2a3142; border-radius: 8px;
+      padding: 12px; margin-bottom: 10px; display: flex; gap: 12px; align-items: flex-start;
+    }
+    .vote-box {
+      min-width: 52px; text-align: center; background: var(--card); border: 1px solid #3a445e;
+      border-radius: 7px; padding: 6px 4px; cursor: pointer; user-select: none;
+    }
+    .vote-box:hover { border-color: #4ade80; color: #4ade80; }
+    .vote-num { font-size: 1rem; font-weight: 700; display: block; }
+    .thread-title { font-weight: 700; font-size: 0.96rem; color: #ffffff; margin-bottom: 3px; }
+    .thread-meta { font-size: 0.76rem; color: var(--accent); margin-bottom: 5px; }
+    .thread-body { font-size: 0.88rem; color: #d1d7e6; }
+    .thread-img { max-width: 100%; border-radius: 6px; margin-top: 8px; border: 1px solid #30374a; }
+    .quemment-list {
+      margin-top: 8px; padding-left: 10px; border-left: 2px solid #3a445e;
+      font-size: 0.84rem; color: #b8c2d9;
+    }
+    .rank-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 10px; background: var(--bg); border: 1px solid #2a3142;
+      border-radius: 7px; margin-bottom: 7px; font-size: 0.85rem;
+    }
+    .json-preview {
+      background: #0b0e14; border: 1px solid #2a3142; border-radius: 7px;
+      padding: 10px; font-family: "Courier New", monospace; font-size: 0.76rem;
+      color: #4ade80; max-height: 120px; overflow-y: auto; white-space: pre-wrap; margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="nav-links"><button type="button" onclick="cycleSkin()" style="padding:4px 9px;font-size:0.8rem;">Theme</button>
+      <a class="nav-btn" href="/hub.html">&larr; Hub</a>
+      <a class="nav-btn" href="/feed_transcription_board.html">The Wire (Stream)</a>
+      <a class="nav-btn" href="/valley_safe_room.html">Topanga Safe Room</a>
+      <h1>Webring BBS &amp; Node Exchange</h1>
+    </div>
+    <span style="font-size:0.84rem;color:#4ade80;font-weight:600;">Anti-FYP: Ranked Strictly by Member Votes</span>
+  </div>
+
+  <!-- 3-STEP WEBRING PROGRESSION: USER -> WEBRING -> NETWORK -->
+  <div class="tier-bar">
+    <div class="tier-steps">
+      <button type="button" class="tier-btn active" id="tierUSER" onclick="setTier('USER')">
+        <strong>1. My User Board (@Sundance)</strong>
+        <span>Your personal posts, Wire clips &amp; JSON node</span>
+      </button>
+      <span class="arrow">&rarr;</span>
+      <button type="button" class="tier-btn" id="tierRING" onclick="setTier('RING')">
+        <strong>2. Webring Neighbors</strong>
+        <span>Direct Prev/Next peer nodes in your ring</span>
+      </button>
+      <span class="arrow">&rarr;</span>
+      <button type="button" class="tier-btn" id="tierNETWORK" onclick="setTier('NETWORK')">
+        <strong>3. Network Popular Vote</strong>
+        <span>All connected rings sorted by community votes</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT: RING CINEMA SCREEN + MULTI-BOARD v0.3 BBS THREADS -->
+    <div class="col">
+      <div class="card">
+        <div class="zone-title">
+          <span>Ring Cinema / Featured Node Screen</span>
+          <span id="ringNodeCounter">Node 1 of 3</span>
+        </div>
+        <div class="ring-screen">
+          <span class="screen-badge" id="screenNodeBadge">NODE #01 // @SUNDANCE (USER HOST)</span>
+          <div>
+            <div class="screen-headline" id="screenHeadline">Topanga Canyon Safe Room — Act I Live Build</div>
+            <div class="screen-sub" id="screenSub">"Hell won't take me and heaven's afraid I'll take over—so I came to LA." Walkable safe room &amp; cassette logs online.</div>
+          </div>
+          <div style="font-size:0.78rem;color:#64d2ff;" id="screenUrl">Local Node: /valley_safe_room.html</div>
+        </div>
+        <div class="row">
+          <button type="button" onclick="stepRingNode(-1)">&larr; Prev Ring Node</button>
+          <button type="button" onclick="stepRingNode(1)">Next Ring Node &rarr;</button>
+          <button type="button" class="primary" onclick="openFeaturedNode()">Open Node Page</button>
+          <button type="button" class="accent" onclick="window.location.href='/feed_transcription_board.html'">Open Wire Clipper</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="zone-title">
+          <span id="boardHeading">1. My User Board (@Sundance)</span>
+          <span>v0.3 Multi-Board BBS</span>
+        </div>
+
+        <!-- v0.3 BBS SUB-BOARDS -->
+        <div class="row" style="margin-bottom:12px;">
+          <button type="button" class="board-tab active" id="bALL" onclick="setSubBoard('ALL')">All Boards</button>
+          <button type="button" class="board-tab" id="bGENERAL" onclick="setSubBoard('GENERAL')">[01] General / Valley</button>
+          <button type="button" class="board-tab" id="bTAPE" onclick="setSubBoard('TAPE')">[02] Tape &amp; Wire Logs</button>
+          <button type="button" class="board-tab" id="bMEME" onclick="setSubBoard('MEME')">[03] Meme &amp; Zine Reel</button>
+        </div>
+
+        <div style="margin-bottom:14px;display:flex;flex-direction:column;gap:8px;">
+          <div class="row">
+            <select id="newThreadBoard" style="max-width:210px;">
+              <option value="GENERAL">[01] General / Valley</option>
+              <option value="TAPE">[02] Tape &amp; Wire Logs</option>
+              <option value="MEME">[03] Meme &amp; Zine Reel</option>
+            </select>
+            <input type="text" id="newThreadTitle" placeholder="New BBS thread title..." style="flex:1;" />
+          </div>
+          <textarea id="newThreadBody" rows="2" placeholder="Write post, zine note, or paste stream summary..."></textarea>
+          <div class="row">
+            <button type="button" class="primary" onclick="createNewThread()">Post Thread to Current Tier</button>
+          </div>
+        </div>
+
+        <div id="threadList"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: POPULAR VOTE STANDINGS + JSON NODE PROFILE MAKER + RING DIRECTORY -->
+    <div class="col">
+      <div class="card">
+        <div class="zone-title"><span>Network Popular Vote Standings</span></div>
+        <div id="popularVoteList"></div>
+      </div>
+
+      <div class="card">
+        <div class="zone-title"><span>JSON Node Profile Maker (Portable Identity)</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="row">
+            <input type="text" id="profHandle" value="@Sundance" placeholder="Handle..." />
+            <input type="text" id="profRole" value="Skywalker / Node Host" placeholder="Archetype / Role..." />
+          </div>
+          <input type="text" id="profBio" value="Hell won't take me and heaven's afraid I'll take over—so I came to LA." placeholder="Node status / motto..." />
+          <div class="row">
+            <button type="button" class="primary" onclick="saveProfileJson()">Save Profile JSON</button>
+            <button type="button" onclick="downloadProfileJson()">Export profile.json</button>
+          </div>
+        </div>
+        <div class="json-preview" id="profileJsonPreview"></div>
+      </div>
+
+      <div class="card">
+        <div class="zone-title"><span>User &rarr; Webring &rarr; Network Directory</span></div>
+        <div id="ringDirectoryList" style="margin-bottom:10px;"></div>
+        <div class="row">
+          <input type="text" id="newRingNodeInput" placeholder="Add neighbor node URL or @handle..." />
+          <button type="button" onclick="addRingNeighbor()">Link Node</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const RING_NODES = [
+      {
+        badge: "NODE #01 // @SUNDANCE (MY USER NODE)",
+        title: "Topanga Canyon Safe Room — Part One: Werewolves of LA",
+        sub: "Fortified Valley print-shop annex, Resident Evil item box, and BioShock cassette logs.",
+        url: "/valley_safe_room.html"
+      },
+      {
+        badge: "NODE #02 // @CACHEPENNY (RING NEIGHBOR)",
+        title: "3.5 OGL Shadowdancer / Loremaster Field Notes",
+        sub: "Using Echo Park shadows and Heyoka misdirection to track 2012 Point of Break leaks.",
+        url: "/assets/mugen_sprite_customizer.html"
+      },
+      {
+        badge: "NODE #03 // @DOORTHEE (RING NEIGHBOR)",
+        title: "Synthetic Survival Telemetry & Topanga Sightlines",
+        sub: "Statistical probability of surviving nocturnal canyon packs on 16-bit hardware.",
+        url: "/bratpokalips_arcade.html"
+      }
+    ];
+
+    let ringIdx = 0;
+    let currentTier = "USER";
+    let currentSubBoard = "ALL";
+
+    let threads = [
+      {
+        id: 101, board: "GENERAL", tier: "USER", author: "@Sundance",
+        title: "Welcome to the Anti-FYP Webring BBS",
+        body: "Nothing here is boosted by engagement bait. Everything climbs strictly by real votes from linked ring nodes.",
+        votes: 18, quemments: ["@CachePenny: Clean layout—easy to read and fast."]
+      },
+      {
+        id: 102, board: "TAPE", tier: "RING", author: "@CachePenny",
+        title: "Echo Park Tape #04 — Frequency Bleed Clip",
+        body: "Captured a clean frame off The Wire broadcast and sent it straight to the Meme Reel.",
+        votes: 34, quemments: ["@Doorthee: Verified timestamp matches 2012 drift."]
+      },
+      {
+        id: 103, board: "GENERAL", tier: "NETWORK", author: "@Doorthee",
+        title: "Topanga Canyon Blvd Curfew & Safe Room Supply Check",
+        body: "30A silver-soldered fuse installed. Keep the steel shutter bolted after midnight.",
+        votes: 49, quemments: ["@Sundance: Heading outside to test the perimeter next."]
+      }
+    ];
+
+    try {
+      const wirePosts = JSON.parse(localStorage.getItem("revx_wire_posts") || "[]");
+      wirePosts.forEach(wp => {
+        if (!threads.some(t => t.id === wp.id)) {
+          threads.unshift({
+            id: wp.id,
+            board: wp.board || "TAPE",
+            tier: "USER",
+            author: wp.author || "@Sundance",
+            title: wp.title,
+            body: wp.body + (wp.url ? ` (${wp.url})` : ""),
+            image: wp.image || null,
+            votes: wp.votes || 1,
+            quemments: []
+          });
+        }
+      });
+    } catch (e) {}
+
+    let ringPeers = [
+      "Node #01: @Sundance (My User Node)",
+      "Node #02: @CachePenny (Ring Neighbor)",
+      "Node #03: @Doorthee (Ring Neighbor)"
+    ];
+
+    function renderRingScreen() {
+      const node = RING_NODES[ringIdx];
+      document.getElementById("ringNodeCounter").textContent = `Node ${ringIdx + 1} of ${RING_NODES.length}`;
+      document.getElementById("screenNodeBadge").textContent = node.badge;
+      document.getElementById("screenHeadline").textContent = node.title;
+      document.getElementById("screenSub").textContent = node.sub;
+      document.getElementById("screenUrl").textContent = `Target: ${node.url}`;
+    }
+
+    window.stepRingNode = function (dir) {
+      ringIdx = (ringIdx + dir + RING_NODES.length) % RING_NODES.length;
+      renderRingScreen();
+    };
+
+    window.openFeaturedNode = function () {
+      window.location.href = RING_NODES[ringIdx].url;
+    };
+
+    window.setTier = function (tier) {
+      currentTier = tier;
+      ["USER", "RING", "NETWORK"].forEach(t => {
+        document.getElementById("tier" + t).className = (t === tier) ? "tier-btn active" : "tier-btn";
+      });
+      const titles = {
+        USER: "1. My User Board (@Sundance)",
+        RING: "2. Webring Neighbors Feed",
+        NETWORK: "3. Entire Network — Sorted by Popular Vote"
+      };
+      document.getElementById("boardHeading").textContent = titles[tier];
+      renderBoards();
+    };
+
+    window.setSubBoard = function (board) {
+      currentSubBoard = board;
+      ["ALL", "GENERAL", "TAPE", "MEME"].forEach(b => {
+        document.getElementById("b" + b).className = (b === board) ? "board-tab active" : "board-tab";
+      });
+      renderBoards();
+    };
+
+    window.upvoteThread = function (id) {
+      const item = threads.find(t => t.id === id);
+      if (item) {
+        item.votes++;
+        renderBoards();
+      }
+    };
+
+    window.addQuemment = function (id) {
+      const inp = document.getElementById("qInput_" + id);
+      if (!inp || !inp.value.trim()) return;
+      const item = threads.find(t => t.id === id);
+      if (item) {
+        item.quemments.push(`@Sundance: ${inp.value.trim()}`);
+        renderBoards();
+      }
+    };
+
+    window.createNewThread = function () {
+      const title = document.getElementById("newThreadTitle").value.trim();
+      const body = document.getElementById("newThreadBody").value.trim();
+      const board = document.getElementById("newThreadBoard").value;
+      if (!title) return;
+      threads.unshift({
+        id: Date.now(),
+        board,
+        tier: currentTier,
+        author: document.getElementById("profHandle").value.trim() || "@Sundance",
+        title,
+        body: body || "(No additional text)",
+        votes: 1,
+        quemments: []
+      });
+      document.getElementById("newThreadTitle").value = "";
+      document.getElementById("newThreadBody").value = "";
+      renderBoards();
+      saveProfileJson();
+    };
+
+    window.addRingNeighbor = function () {
+      const inp = document.getElementById("newRingNodeInput");
+      if (!inp.value.trim()) return;
+      ringPeers.push(`Node #0${ringPeers.length + 1}: ${inp.value.trim()}`);
+      inp.value = "";
+      renderBoards();
+      saveProfileJson();
+    };
+
+    function buildProfileObject() {
+      return {
+        schema: "revolutionecchs-webring-node-v0.3",
+        handle: document.getElementById("profHandle").value.trim() || "@Sundance",
+        archetype: document.getElementById("profRole").value.trim(),
+        motto: document.getElementById("profBio").value.trim(),
+        webring_peers: ringPeers,
+        authored_threads: threads.filter(t => t.tier === "USER").map(t => ({
+          id: t.id, board: t.board, title: t.title, body: t.body, votes: t.votes
+        }))
+      };
+    }
+
+    window.saveProfileJson = function () {
+      const obj = buildProfileObject();
+      localStorage.setItem("revx_node_profile", JSON.stringify(obj));
+      document.getElementById("profileJsonPreview").textContent = JSON.stringify(obj, null, 2);
+    };
+
+    window.downloadProfileJson = function () {
+      const obj = buildProfileObject();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" }));
+      a.download = "webring_node_profile.json";
+      a.click();
+    };
+
+    function renderBoards() {
+      let visible = threads;
+      if (currentTier === "USER") visible = threads.filter(t => t.tier === "USER");
+      else if (currentTier === "RING") visible = threads.filter(t => t.tier === "USER" || t.tier === "RING");
+      else visible = [...threads].sort((a, b) => b.votes - a.votes);
+
+      if (currentSubBoard !== "ALL") {
+        visible = visible.filter(t => t.board === currentSubBoard);
+      }
+
+      const listEl = document.getElementById("threadList");
+      if (!visible.length) {
+        listEl.innerHTML = '<div style="color:#8894b0;padding:10px;">No threads in this board filter yet. Post one above!</div>';
+      } else {
+        listEl.innerHTML = visible.map(t => `
+          <div class="thread">
+            <div class="vote-box" onclick="upvoteThread(${t.id})" title="Vote up this thread">
+              <span>▲</span>
+              <span class="vote-num">${t.votes}</span>
+            </div>
+            <div style="flex:1;">
+              <div class="thread-title">${t.title.replace(/</g, "&lt;")}</div>
+              <div class="thread-meta">${t.author} • Board: [${t.board}] • Tier: ${t.tier}</div>
+              <div class="thread-body">${t.body.replace(/</g, "&lt;")}</div>
+              ${t.image ? `<img class="thread-img" src="${t.image}" alt="Clipped Meme" />` : ""}
+              <div class="quemment-list">
+                ${(t.quemments || []).map(q => `<div>${q.replace(/</g, "&lt;")}</div>`).join("")}
+                <div style="display:flex;gap:6px;margin-top:6px;">
+                  <input type="text" id="qInput_${t.id}" placeholder="Add a Quemment reply..." style="padding:5px 8px;font-size:0.82rem;" />
+                  <button type="button" onclick="addQuemment(${t.id})" style="padding:5px 10px;font-size:0.8rem;">Reply</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const topVoted = [...threads].sort((a, b) => b.votes - a.votes);
+      document.getElementById("popularVoteList").innerHTML = topVoted.map((t, idx) => `
+        <div class="rank-item">
+          <span><strong>#${idx + 1}</strong> ${t.title.slice(0, 34)}${t.title.length > 34 ? "..." : ""}</span>
+          <span style="color:#4ade80;font-weight:700;">▲ ${t.votes}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("ringDirectoryList").innerHTML = ringPeers.map(p => `
+        <div class="rank-item"><span>${p.replace(/</g, "&lt;")}</span><span style="color:#64d2ff;">Online</span></div>
+      `).join("");
+    }
+
+    renderRingScreen();
+    renderBoards();
+    saveProfileJson();
+      const SKINS = ["", "skin-crt", "skin-zine"];
+    let skinIdx = SKINS.indexOf(localStorage.getItem("revx_webring_skin") || "");
+    if (skinIdx < 0) skinIdx = 0;
+    if (SKINS[skinIdx]) document.body.className = SKINS[skinIdx];
+    window.cycleSkin = function () {
+      skinIdx = (skinIdx + 1) % SKINS.length;
+      document.body.className = SKINS[skinIdx];
+      localStorage.setItem("revx_webring_skin", SKINS[skinIdx]);
+    };
+  </script>
+</body>
+</html>
+

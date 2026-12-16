@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE FLIPSIDE // 2.5D ARCADE, TACTICAL GRID &amp; SKOTOS CHAIN</title>
+<style>
+  :root {
+    --bg: #0b0b12; --panel: #141422; --ink: #f8f8f2; --border: #ff2a85;
+    --accent: #ff2a85; --accent2: #00f5d4; --ds-shell: #1e2030; --ds-bezel: #090a10;
+  }
+  body.skin-soft { --bg: #1e222d; --panel: #282c38; --ink: #e5e9f0; --border: #88c0d0; --accent: #d08770; --accent2: #88c0d0; --ds-shell: #2e3440; }
+  body.skin-rgsafe { --bg: #0c1220; --panel: #151e32; --ink: #f8fafc; --border: #38bdf8; --accent: #f59e0b; --accent2: #38bdf8; --ds-shell: #1e293b; }
+  body.era-2099 { --bg: #050a0a; --panel: #0b1616; --ink: #a7f3d0; --border: #10b981; --accent: #fbbf24; --accent2: #34d399; --ds-shell: #06201c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Courier New", monospace; background: var(--bg); color: var(--ink); font-size: 12px; }
+  .topbar {
+    background: var(--accent); color: #000; padding: 8px 12px; font-weight: bold;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+    border-bottom: 2px solid var(--border);
+  }
+  .topbar a, button {
+    background: #111; color: #ffe600; border: 1px solid #000; padding: 4px 8px;
+    font-family: inherit; font-weight: bold; font-size: 11px; text-decoration: none; cursor: pointer;
+  }
+  button.pink { background: var(--accent); color: #000; }
+  button.cyan { background: var(--accent2); color: #000; }
+  select, input {
+    background: #090a10; color: #f8f8f2; border: 1px solid var(--border);
+    padding: 4px 6px; font-family: inherit; font-size: 11px;
+  }
+  .arcade-shell {
+    display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; padding: 12px; max-width: 1440px; margin: 0 auto;
+  }
+  @media (max-width: 980px) { .arcade-shell { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 2px solid var(--border); padding: 10px; }
+  .ds-unit {
+    background: var(--ds-shell); border: 3px solid var(--border); border-radius: 14px;
+    padding: 10px; box-shadow: 0 6px 0 rgba(0,0,0,0.45);
+  }
+  .ds-screen {
+    background: var(--ds-bezel); color: #f8f8f2; border: 2px solid #475569;
+    border-radius: 6px; padding: 8px;
+  }
+  .ds-hinge {
+    height: 10px; margin: 8px 0; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--accent2));
+    display: flex; justify-content: space-between; align-items: center; padding: 0 12px;
+  }
+  .ds-led { width: 6px; height: 6px; border-radius: 50%; background: #50fa7b; }
+  .tab-bar { display: flex; gap: 4px; margin-bottom: 6px; }
+  .tab-bar button { flex: 1; font-size: 10px; padding: 4px; }
+  .tab-bar button.active { background: var(--accent2); color: #000; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <span>THE FLIPSIDE // 2.5D ARCADE, FRACTURED GRID &amp; SKOTOS ADVENTURE CHAIN</span>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+      <button type="button" onclick="document.body.className=''">1996 BRAT</button>
+      <button type="button" onclick="document.body.className='skin-soft'">SOFT LANDING</button>
+      <button type="button" onclick="document.body.className='skin-rgsafe'">R/G SAFE</button>
+      <button type="button" onclick="document.body.className='era-2099'">2099 RIBOPUNK</button>
+      <a href="first_society_character_creator.html">&lt;- HABITAT, PETS &amp; ULTIMA HUB</a>
+    </div>
+  </div>
+
+  <div class="arcade-shell">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+        <strong id="location-header">STREET STAGE // 2.5D BRAWLER</strong>
+        <div>
+          <span id="rank-badge" style="background:#bd93f9;color:#000;padding:2px 7px;font-weight:bold;margin-right:4px;">RANK 1: STREET DRIFTER</span>
+          <span id="cash-badge" style="background:#50fa7b;color:#000;padding:2px 7px;font-weight:bold;">CASH: $15.00</span>
+          <span id="turf-badge" style="background:var(--accent);color:#000;padding:2px 7px;font-weight:bold;margin-left:4px;">TURF 1: SAFEHOUSE ALLEY</span>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px;margin-bottom:8px;padding:6px;border:1px solid var(--border);background:rgba(0,0,0,0.2);">
+        <div><div style="font-size:10px;font-weight:bold;">HEAD / HAT</div>
+          <select id="spr-head" onchange="saveHudState()" style="width:100%;">
+            <option value="spikes">Liberty Spikes</option><option value="pomp">90s Pompadour</option>
+            <option value="beanie">Slouch Beanie</option><option value="visor">Captain N Visor</option>
+            <option value="bun">Grandma Lotto Bun</option>
+          </select></div>
+        <div><div style="font-size:10px;font-weight:bold;">JACKET</div>
+          <select id="spr-jacket" onchange="saveHudState()" style="width:100%;">
+            <option value="#ff2a85">Neon Punk</option><option value="#00f5d4">Videoland Cyan</option>
+            <option value="#ffe600">Mystery Gold</option><option value="#bd93f9">Velvet Wizard</option>
+            <option value="#ff5555">Lotto Windbreaker</option>
+          </select></div>
+        <div><div style="font-size:10px;font-weight:bold;">PROP / WEAPON</div>
+          <select id="spr-prop" onchange="saveHudState()" style="width:100%;">
+            <option value="fist">3-Hit Combo Fists</option><option value="guitar">Tube-Amp Guitar</option>
+            <option value="bat">Rolled Zine Bat</option><option value="cane">Lucky Lotto Cane</option>
+            <option value="zapper">Light-Gun Zapper</option>
+          </select></div>
+        <div><div style="font-size:10px;font-weight:bold;">ARCADE SQUAD</div>
+          <select id="spr-squad" onchange="saveHudState()" style="width:100%;">
+            <option value="solo">Solo + Anthro-PC</option><option value="band">3-Piece Punk Band</option>
+            <option value="mystery">Mystery Van Crew</option><option value="lotto">Grandma's Lotto Gang</option>
+          </select></div>
+      </div>
+
+      <canvas id="stage-canvas" width="760" height="360" tabindex="0" style="width:100%;height:360px;border:2px solid var(--border);background:#090b16;image-rendering:pixelated;display:block;cursor:crosshair;"></canvas>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px;">
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          <button type="button" onclick="setTurf(0)">1. ALLEY</button>
+          <button type="button" onclick="setTurf(1)">2. LOS FELIZ (1C)</button>
+          <button type="button" onclick="setTurf(2)">3. CITY HALL (2C)</button>
+          <button type="button" class="pink" onclick="setTurf(3)">4. RIFT (3C)</button>
+        </div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          <button type="button" class="cyan" id="door-btn" onclick="toggleDoor()">ENTER DOOR (E)</button>
+          <button type="button" class="pink" onclick="doAttack('combo')">COMBO (Z)</button>
+          <button type="button" onclick="doJump()">JUMP (SPACE)</button>
+          <button type="button" class="cyan" onclick="doAttack('special')">SLAM (X)</button>
+          <button type="button" onclick="doDash()">DASH (SHIFT)</button>
+          <button type="button" class="pink" id="tactical-btn" onclick="toggleTacticalMode()">TACTICAL GRID (T)</button>
+        </div>
+      </div>
+
+      <div id="tactical-bar" style="display:none;margin-top:6px;padding:6px;border:1px solid #ffe600;background:#1a1608;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <strong style="color:#ffe600;">FRACTURED TACTICAL TURN (Click grid tile to move, then strike!):</strong>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          <button type="button" class="pink" onclick="tacticalSkill('grit')">GRIT KNOCKBACK</button>
+          <button type="button" class="cyan" onclick="tacticalSkill('signal')">SIGNAL SHOCK (2-TILE)</button>
+          <button type="button" class="pink" onclick="tacticalSkill('lore')">LORE HEX (-DEF)</button>
+          <button type="button" class="cyan" onclick="tacticalSkill('ward')">WARD SHIELD + PET HEAL</button>
+        </div>
+      </div>
+
+      <div id="stage-log" style="margin-top:6px;font-weight:bold;color:var(--accent2);">
+        WASD/Arrows = Move | Shift = Dash | Z = 3-Hit Combo | Space = Jump | X = Slam | E = Enter Door | T = Tactical Grid!
+      </div>
+
+      <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <strong>RCR CORNER SHOP:</strong>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          <button type="button" onclick="buyFood('Street Taco',4,'grit',2)">TACO $4 (+2 GRIT)</button>
+          <button type="button" onclick="buyFood('Zine Coffee',4,'signal',2)">COFFEE $4 (+2 SIG)</button>
+          <button type="button" onclick="buyFood('Esoteric Book',6,'lore',3)">BOOK $6 (+3 LORE)</button>
+          <button type="button" class="cyan" onclick="buyFood('Lotto Charm',5,'ward',3)">CHARM $5 (+3 WARD)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ds-unit">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:bold;font-size:11px;">
+        <span>NOREA-DS // PROGRESSION &amp; SKOTOS</span>
+        <select id="roster-picker" onchange="switchCharacter(this.value)" style="max-width:170px;"></select>
+      </div>
+
+      <div class="ds-screen">
+        <div style="display:grid;grid-template-columns:120px 1fr;gap:8px;align-items:center;">
+          <canvas id="tama-canvas" width="120" height="100" style="width:120px;height:100px;border:1px solid #334155;background:#0d131a;image-rendering:pixelated;"></canvas>
+          <div>
+            <div id="ds-char-name" style="color:#ffe600;font-weight:bold;font-size:13px;">DRIFTER</div>
+            <div id="ds-pet-name" style="color:#ff79c6;font-size:11px;margin:2px 0;">PET: Static Fox</div>
+            <div id="ds-stats-grid" style="font-size:11px;line-height:1.45;color:#8be9fd;"></div>
+            <div style="display:flex;gap:4px;margin-top:5px;">
+              <button type="button" class="pink" style="padding:2px 6px;font-size:10px;" onclick="petInteract('feed')">FEED</button>
+              <button type="button" class="cyan" style="padding:2px 6px;font-size:10px;" onclick="petInteract('jam')">JAM</button>
+              <button type="button" style="padding:2px 6px;font-size:10px;" onclick="overwriteOriginalJson()">SAVE .JSON</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ds-hinge"><span class="ds-led"></span><span style="font-size:9px;color:#000;font-weight:bold;">LOOT FORGE / SKOTOS QUEST CHAIN</span><span class="ds-led"></span></div>
+
+      <div class="ds-screen">
+        <div class="tab-bar">
+          <button type="button" id="tab-inv-btn" class="active" onclick="showDsTab('inv')">LOOT &amp; FORGE (<span id="inv-count">0</span>)</button>
+          <button type="button" id="tab-chat-btn" onclick="showDsTab('chat')">LORA WALL</button>
+          <button type="button" id="tab-skotos-btn" onclick="showDsTab('skotos')">SYSOP QUESTS</button>
+        </div>
+
+        <div id="ds-tab-inv">
+          <div id="ds-equip-line" style="font-size:10px;color:#ffe600;margin-bottom:4px;">SLOTS (0/3): Empty</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:5px;">
+            <button type="button" class="pink" style="font-size:10px;padding:3px 6px;" onclick="forgeCrystalRank()">OFFER 5 LOOT -&gt; +1 CRYSTAL &amp; RANK</button>
+            <button type="button" class="cyan" style="font-size:10px;padding:3px 6px;" onclick="pawnBatchLoot()">PAWN 3 LOOT (+$12)</button>
+          </div>
+          <div id="ds-inv-list" style="height:142px;overflow-y:auto;border:1px solid #1e293b;padding:5px;background:#05070c;font-size:11px;"></div>
+        </div>
+
+        <div id="ds-tab-chat" style="display:none;">
+          <div id="chat-feed" style="height:165px;overflow-y:auto;border:1px solid #1e293b;padding:5px;background:#05070c;font-size:11px;line-height:1.4;"></div>
+          <div style="display:flex;gap:4px;margin-top:5px;">
+            <input type="text" id="chat-input" placeholder="Post to First Society BBS / LoRa Wall..." style="flex:1;" onkeydown="if(event.key==='Enter')postChatMsg()">
+            <button type="button" class="cyan" onclick="postChatMsg()">SEND</button>
+          </div>
+        </div>
+
+        <div id="ds-tab-skotos" style="display:none;">
+          <div style="font-size:10px;color:#50fa7b;margin-bottom:4px;font-weight:bold;">
+            SKOTOS MULTI-ROOM CHAIN (Click any room button below to jump straight in!)
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:4px;">
+            <input type="text" id="sk-room-name" placeholder="Room Name (e.g. Kripke's Basement)">
+            <input type="text" id="sk-npc-name" placeholder="NPC (e.g. Kate Brewster)">
+          </div>
+          <input type="text" id="sk-npc-line" placeholder="NPC Dialogue / Clue..." style="width:100%;margin-bottom:4px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:5px;">
+            <input type="text" id="sk-prop-item" placeholder="Relic Crate Loot">
+            <input type="text" id="sk-boss-name" placeholder="Room Boss Name">
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <button type="button" class="pink" style="flex:1;" onclick="publishSkotosRoom()">+ ADD &amp; ENTER ROOM</button>
+            <button type="button" class="cyan" onclick="exportSkotosModule()">EXPORT CHAIN</button>
+          </div>
+          <div id="skotos-chain-list" style="margin-top:5px;max-height:58px;overflow-y:auto;font-size:10px;color:#8be9fd;"></div>
+        </div>
+      </div>
+    </div>
+  </div><script>
+const RANKS = ["STREET DRIFTER", "ZINE RUNNER", "LANTERN WARDEN", "ARCHON BREAKER", "FLIPSIDE LEGEND"];
+
+const TURFS = [
+  {
+    name: "TURF 1: SAFEHOUSE ALLEY", req: 0, sky: "#181526", road: "#252136",
+    buildings: [
+      { name: "SHEETSTAIN PAWN", npc: "CachePenny", line: "Pawn spare loot for cash or offer 5 items to Norea's Lantern for a Time Crystal!", item: "Zine Foil Stamp", boss: "Compliance Auditor" },
+      { name: "SAFEHOUSE LOUNGE", npc: "Captain_N_LA", line: "Hit T inside any room to switch into Fractured But Whole Tactical Grid combat!", item: "96 Mixtape", boss: "Static Gremlin" },
+      { name: "KRIPKE'S BASEMENT", npc: "Kate Brewster", line: "John Connor stood me up--and he's a terrorist? Still would. Grab his Heart Crate!", item: "John Connor's Heart", boss: "Gatekeeper Bot" }
+    ]
+  },
+  {
+    name: "TURF 2: LOS FELIZ PRS", req: 1, sky: "#102422", road: "#18332f",
+    buildings: [
+      { name: "MANLY P. HALL VAULT", npc: "Archivist_Sol", line: "Every esoteric symbol in Los Feliz is an open-source circuit diagram.", item: "Secret Teachings Folio", boss: "Hooded Censor" },
+      { name: "NOREA SHRINE", npc: "Norea_Lantern", line: "Offer 5 loot items in your DS reader to forge Time Crystals and rank up!", item: "Amber Lantern Lens", boss: "Demiurge Drone" },
+      { name: "BOOK ARCHIVE", npc: "Microfiche_Kid", line: "We backed up the 1990s BBS tapes before the wipe.", item: "14.4k Modem Card", boss: "Illiterati Agent" }
+    ]
+  },
+  {
+    name: "TURF 3: LA CITY HALL 1990", req: 2, sky: "#241d12", road: "#332918",
+    buildings: [
+      { name: "HALE DANCERS PLAZA", npc: "Elder_Bear", line: "Primary-source history lives in the people who stood on these steps.", item: "1990 Eagle Feather Token", boss: "Mandela Eraser" },
+      { name: "PRIMARY RECORD", npc: "Clerk_Zero", line: "Verified receipts beat algorithmic gaslighting every single time.", item: "Certified Microfilm", boss: "Redaction Bot" },
+      { name: "EAGLE MONUMENT", npc: "Scout_Maya", line: "Rank up to Lantern Warden and breach the Videoland Bratpokalips Rift!", item: "Sunburst Medallion", boss: "Turk Enforcer" }
+    ]
+  },
+  {
+    name: "TURF 4: BRATPOKALIPS RIFT", req: 3, sky: "#240d1e", road: "#36122c",
+    buildings: [
+      { name: "MOTHER BRAIN CRT", npc: "Kidd_Video", line: "Flipside frequencies are wide open—play loud enough to shatter the grid!", item: "Master Cartridge", boss: "Mother Brain Core" },
+      { name: "CAPTAIN N WARP", npc: "Princess_Lana", line: "Power Pad calibrated! Use Tactical Grid (T) for boss encounters.", item: "Zapper Capacitor", boss: "Count Dracula Bot" },
+      { name: "TURK CITADEL", npc: "Rebel_Sysop", line: "Free the gig workers and smash the Mechanical Turk mainframe!", item: "Liberation Key", boss: "Turk Overlord" }
+    ]
+  }
+];
+
+const savedSkotos = JSON.parse(localStorage.getItem("flipside_skotos_rooms") || "[]");
+let skotosChain = savedSkotos.length ? savedSkotos : [TURFS[0].buildings[2]];
+
+let roster = JSON.parse(localStorage.getItem("first_society_roster") || "[]");
+let activeIdx = 0;
+let dossier = roster[0] || {
+  schema: "FirstSociety_Char_v2", handle: "Sundance_96", archetype: "ANTAGONY VANGUARD",
+  stats: { daily_turns: 25, grit: 12, lore: 11, signal: 13, ward: 10 },
+  companion: "Static Fox (Anthro-PC)",
+  habitat_state: { bond: 1, rank: 1, time_crystals: 0, rcr_cash: 15, loot: ["Chiquita Sticker", "Norea Lantern"], gear: [] }
+};
+
+let turfIdx = 0, insideBuilding = null, skotosChainIdx = 0, tacticalMode = false, frame = 0, hitStop = 0;
+let keys = {};
+let player = { x: 160, y: 270, z: 0, vz: 0, facing: 1, walk: 0, combo: 0, atk: 0, atkType: "combo", dash: 0, gridC: 1, gridR: 1, shield: 0 };
+let enemies = [], props = [], popups = [];
+const bbsChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("first_society_bbs") : null;
+
+function initRosterPicker() {
+  const sel = document.getElementById("roster-picker");
+  if (!roster.length) roster = [dossier];
+  sel.innerHTML = roster.map((c, i) => `<option value="${i}">${c.handle}</option>`).join("");
+  refreshDsReader();
+  renderSkotosChain();
+}
+
+function switchCharacter(idx) { activeIdx = +idx; dossier = roster[activeIdx]; refreshDsReader(); }
+function getGearBonus() { return (dossier.habitat_state?.gear || []).length * 2; }
+
+function refreshDsReader() {
+  const h = dossier.habitat_state || (dossier.habitat_state = { bond: 1, rank: 1, time_crystals: 0, rcr_cash: 15, loot: [], gear: [] });
+  if (!Array.isArray(h.gear)) h.gear = h.equipped_relic ? [h.equipped_relic] : [];
+  const s = dossier.stats || { grit: 10, lore: 10, signal: 10, ward: 10, daily_turns: 25 };
+  const bonus = getGearBonus();
+  const rank = h.rank || 1;
+  document.getElementById("rank-badge").textContent = `RANK ${rank}: ${RANKS[Math.min(RANKS.length - 1, rank - 1)]}`;
+  document.getElementById("cash-badge").textContent = `CASH: $${h.rcr_cash ?? 15}.00`;
+  document.getElementById("ds-char-name").textContent = `${dossier.handle} // RANK ${rank}`;
+  document.getElementById("ds-pet-name").textContent = `PET: ${dossier.companion || "Static Fox"} (Bond Lv.${h.bond || 1})`;
+  document.getElementById("ds-stats-grid").innerHTML =
+    `GRIT: ${s.grit + bonus} | LORE: ${s.lore + bonus}<br>SIG: ${s.signal + bonus} | WARD: ${s.ward + bonus}<br>CRYSTALS: ${h.time_crystals || 0} | GEAR BONUS: +${bonus}`;
+
+  const loot = h.loot || [];
+  document.getElementById("inv-count").textContent = loot.length;
+  document.getElementById("ds-equip-line").textContent = `SLOTS (${h.gear.length}/3): ` + (h.gear.length ? h.gear.join(" | ") : "Empty");
+  document.getElementById("ds-inv-list").innerHTML = loot.length
+    ? loot.map((it, idx) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:2px 0;border-bottom:1px dashed #1e293b;">
+        <span>${it}</span>
+        <span>
+          <button type="button" class="cyan" style="padding:1px 4px;font-size:9px;" onclick="equipSlotItem(${idx})">EQUIP</button>
+          <button type="button" style="padding:1px 4px;font-size:9px;" onclick="pawnSingleItem(${idx})">$4</button>
+        </span>
+      </div>`).join("")
+    : "<div style='color:#64748b;'>Empty! Smash street crates or defeat bosses for loot.</div>";
+}
+
+function equipSlotItem(idx) {
+  const h = dossier.habitat_state, item = h.loot[idx];
+  if (!item) return;
+  if (!Array.isArray(h.gear)) h.gear = [];
+  if (h.gear.includes(item)) return;
+  if (h.gear.length >= 3) h.gear.shift();
+  h.gear.push(item);
+  saveHudState(); refreshDsReader();
+  document.getElementById("stage-log").textContent = `Equipped '${item}' (+2 ALL STATS per slot)!`;
+}
+
+function pawnSingleItem(idx) {
+  const h = dossier.habitat_state, removed = h.loot.splice(idx, 1)[0];
+  if (!removed) return;
+  h.rcr_cash = (h.rcr_cash ?? 15) + 4;
+  saveHudState(); refreshDsReader();
+  document.getElementById("stage-log").textContent = `Pawned '${removed}' at Sheetstain Pawn for +$4.00!`;
+}
+
+function pawnBatchLoot() {
+  const h = dossier.habitat_state;
+  if ((h.loot || []).length < 3) { document.getElementById("stage-log").textContent = "Need at least 3 loot items to bulk-pawn!"; return; }
+  h.loot.splice(0, 3);
+  h.rcr_cash = (h.rcr_cash ?? 15) + 12;
+  saveHudState(); refreshDsReader();
+  document.getElementById("stage-log").textContent = "Bulk-pawned 3 items at Sheetstain Pawn for +$12.00!";
+}
+
+function forgeCrystalRank() {
+  const h = dossier.habitat_state;
+  if ((h.loot || []).length < 5) { document.getElementById("stage-log").textContent = "Need 5 loot items to offer to Norea's Lantern!"; return; }
+  h.loot.splice(0, 5);
+  h.time_crystals = (h.time_crystals || 0) + 1;
+  h.rank = (h.rank || 1) + 1;
+  dossier.stats.grit += 1; dossier.stats.lore += 1; dossier.stats.signal += 1; dossier.stats.ward += 1;
+  saveHudState(); refreshDsReader();
+  postSystemChat(`${dossier.handle} offered 5 relics to Norea's Lantern -> Forged Time Crystal #${h.time_crystals} & reached RANK ${h.rank}!`);
+  document.getElementById("stage-log").textContent = `LANTERN ASCENSION! +1 Time Crystal, +1 All Stats, now RANK ${h.rank}!`;
+}
+
+function petInteract(kind) {
+  const h = dossier.habitat_state; h.bond = (h.bond || 1) + 1; saveHudState(); refreshDsReader();
+  postSystemChat(`${dossier.handle} ${kind === "feed" ? "fed barcode kibble to" : "jammed on a tube amp with"} ${dossier.companion}! (Bond Lv.${h.bond})`);
+}
+function saveHudState() { roster[activeIdx] = dossier; localStorage.setItem("first_society_roster", JSON.stringify(roster)); }
+
+async function overwriteOriginalJson() {
+  saveHudState();
+  const txt = JSON.stringify(dossier, null, 2);
+  const name = dossier.handle.replace(/[^a-zA-Z0-9_-]/g, "_") + "_FirstSociety.json";
+  if (window.showSaveFilePicker) {
+    try {
+      const handle = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: "JSON", accept: { "application/json": [".json"] } }] });
+      const w = await handle.createWritable(); await w.write(txt); await w.close();
+      document.getElementById("stage-log").textContent = "Overwrote " + handle.name + " on disk!";
+      return;
+    } catch (e) { if (e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "application/json" })); a.download = name; a.click();
+}
+
+function showDsTab(tab) {
+  ["inv", "chat", "skotos"].forEach(t => {
+    document.getElementById("ds-tab-" + t).style.display = tab === t ? "block" : "none";
+    document.getElementById("tab-" + t + "-btn").className = tab === t ? "active" : "";
+  });
+}
+
+function renderChatWall() {
+  const msgs = JSON.parse(localStorage.getItem("first_society_chat_wall") || "[]");
+  if (!msgs.length) {
+    msgs.push({ who: "SYSOP // NOREA", txt: "Use LOOT & FORGE to turn 5 items into Time Crystals & Rank Ups, or hit T for Tactical Grid combat!" });
+    localStorage.setItem("first_society_chat_wall", JSON.stringify(msgs));
+  }
+  const box = document.getElementById("chat-feed");
+  box.innerHTML = msgs.slice(-30).map(m => `<div style="margin-bottom:4px;"><strong style="color:#ff79c6;">[${m.who}]</strong> <span>${m.txt}</span></div>`).join("");
+  box.scrollTop = box.scrollHeight;
+}
+function postChatMsg() {
+  const inp = document.getElementById("chat-input");
+  const txt = inp.value.trim(); if (!txt) return;
+  inp.value = ""; postSystemChat(txt, dossier.handle);
+}
+function postSystemChat(txt, who = "MESH-EVENT") {
+  const msgs = JSON.parse(localStorage.getItem("first_society_chat_wall") || "[]");
+  msgs.push({ who, txt }); localStorage.setItem("first_society_chat_wall", JSON.stringify(msgs.slice(-40)));
+  renderChatWall(); if (bbsChannel) bbsChannel.postMessage({ type: "chat" });
+}
+if (bbsChannel) bbsChannel.onmessage = () => renderChatWall();
+
+function renderSkotosChain() {
+  const el = document.getElementById("skotos-chain-list");
+  if (!el) return;
+  el.innerHTML = "CHAINED ROOMS: " + skotosChain.map((r, i) => `<button type="button" style="padding:1px 4px;font-size:9px;margin:1px;" onclick="jumpToSkotosRoom(${i})">${i+1}. ${r.name}</button>`).join(" -> ");
+}
+
+function publishSkotosRoom() {
+  const rName = (document.getElementById("sk-room-name").value || "DIY Zine Basement").trim().toUpperCase();
+  const npc = (document.getElementById("sk-npc-name").value || "Sysop_Guest").trim();
+  const line = (document.getElementById("sk-npc-line").value || "Welcome to our custom Flipside room!").trim();
+  const item = (document.getElementById("sk-prop-item").value || "Custom Zine Pass").trim();
+  const boss = (document.getElementById("sk-boss-name").value || "Gatekeeper Bot").trim();
+
+  const roomObj = { name: rName, npc, line, item, boss };
+  skotosChain.push(roomObj);
+  localStorage.setItem("flipside_skotos_rooms", JSON.stringify(skotosChain));
+  skotosChainIdx = skotosChain.length - 1;
+  TURFS[turfIdx].buildings[2] = roomObj;
+  insideBuilding = roomObj;
+  enterInteriorSetup();
+  renderSkotosChain();
+  postSystemChat(`Added Room #${skotosChain.length} '${rName}' (NPC: ${npc}) to Skotos Adventure Chain!`, dossier.handle);
+}
+
+function jumpToSkotosRoom(idx) {
+  skotosChainIdx = idx;
+  insideBuilding = skotosChain[idx];
+  enterInteriorSetup();
+}
+
+function exportSkotosModule() {
+  const mod = { schema: "Flipside_Skotos_Chain_v2", rooms: skotosChain };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(mod, null, 2)], { type: "application/json" }));
+  a.download = "Flipside_Skotos_Quest_Chain.json"; a.click();
+}function setTurf(i) {
+  const req = TURFS[i].req;
+  if ((dossier.habitat_state.time_crystals || 0) < req) {
+    document.getElementById("stage-log").textContent = `LOCKED: ${TURFS[i].name} needs ${req} Time Crystal(s)! Offer 5 loot in LOOT & FORGE to craft one.`;
+    return;
+  }
+  turfIdx = i; insideBuilding = null; tacticalMode = false;
+  document.getElementById("tactical-bar").style.display = "none";
+  document.getElementById("turf-badge").textContent = TURFS[i].name;
+  document.getElementById("location-header").textContent = "STREET STAGE // 2.5D BRAWLER";
+  document.getElementById("door-btn").textContent = "ENTER DOOR (E)";
+  spawnWave();
+}
+
+function toggleDoor() {
+  if (insideBuilding) {
+    insideBuilding = null; tacticalMode = false;
+    document.getElementById("tactical-bar").style.display = "none";
+    player.y = 220;
+    document.getElementById("location-header").textContent = "STREET STAGE // 2.5D BRAWLER";
+    document.getElementById("door-btn").textContent = "ENTER DOOR (E)";
+    document.getElementById("stage-log").textContent = `Stepped back onto ${TURFS[turfIdx].name}.`;
+    spawnWave();
+    return;
+  }
+  let nearest = null, bestDist = 999;
+  TURFS[turfIdx].buildings.forEach((b, idx) => {
+    const doorX = 45 + idx * 235 + 97;
+    const d = Math.abs(player.x - doorX);
+    if (d < bestDist) { bestDist = d; nearest = b; }
+  });
+  if (nearest && bestDist <= 90 && player.y <= 240) {
+    insideBuilding = nearest;
+    enterInteriorSetup();
+  } else {
+    document.getElementById("stage-log").textContent = "Walk up to any building doorway near the top curb and press E!";
+  }
+}
+
+function enterInteriorSetup() {
+  player.x = 340; player.y = 305; player.gridC = 1; player.gridR = 1;
+  document.getElementById("location-header").textContent = `INTERIOR // ${insideBuilding.name}`;
+  document.getElementById("door-btn").textContent = "EXIT TO STREET (E)";
+  document.getElementById("stage-log").textContent = `${insideBuilding.npc}: "${insideBuilding.line}" (Press T for Fractured Tactical Grid or Z to brawl!)`;
+  enemies = [{ name: insideBuilding.boss, x: 560, y: 265, hp: 40 + turfIdx * 12, hurt: 0, cash: 14, vx: 0, gridC: 4, gridR: 1 }];
+  props = [{ label: insideBuilding.item, x: 190, y: 255, hp: 1, loot: insideBuilding.item }];
+}
+
+function toggleTacticalMode() {
+  tacticalMode = !tacticalMode;
+  document.getElementById("tactical-bar").style.display = tacticalMode ? "flex" : "none";
+  if (tacticalMode) {
+    snapToGrid(player, player.gridC, player.gridR);
+    enemies.forEach((en, idx) => snapToGrid(en, Math.min(5, 3 + idx), idx % 3));
+    document.getElementById("stage-log").textContent = "TACTICAL GRID ACTIVE: Click any tile to reposition, then fire a stat-scaled ability!";
+  } else {
+    document.getElementById("stage-log").textContent = "Returned to real-time 2.5D Arcade Brawl mode!";
+  }
+}
+
+function snapToGrid(ent, c, r) {
+  ent.gridC = Math.max(0, Math.min(5, c));
+  ent.gridR = Math.max(0, Math.min(2, r));
+  ent.x = 120 + ent.gridC * 104;
+  ent.y = 212 + ent.gridR * 56;
+}
+
+function tacticalSkill(statKey) {
+  if (!tacticalMode) { toggleTacticalMode(); return; }
+  const s = dossier.stats || { grit: 10, lore: 10, signal: 10, ward: 10 };
+  const val = (s[statKey] || 10) + getGearBonus();
+  if (statKey === "ward") {
+    player.shield = 15;
+    popups.push({ x: player.x, y: player.y - 52, text: `WARD SHIELD +${val}!`, life: 36, col: "#00f5d4" });
+    document.getElementById("stage-log").textContent = `Your Anthro-PC & Ward Shield absorbed incoming damage (+${val})!`;
+    return;
+  }
+  const range = statKey === "signal" ? 2 : 1;
+  let hit = false;
+  enemies.forEach(en => {
+    if (Math.abs(en.gridC - player.gridC) <= range && Math.abs(en.gridR - player.gridR) <= 1) {
+      hit = true;
+      const dmg = Math.floor(val * 1.3);
+      en.hp -= dmg; en.hurt = 10;
+      if (statKey === "grit") snapToGrid(en, en.gridC + 1, en.gridR);
+      popups.push({ x: en.x, y: en.y - 48, text: `${statKey.toUpperCase()} HIT -${dmg}!`, life: 34, col: "#ffe600" });
+    }
+  });
+  if (!hit) document.getElementById("stage-log").textContent = `Out of grid range! Click a tile closer to the enemy first.`;
+  cleanupDefeatedEnemies();
+}
+
+function buyFood(name, cost, statKey, boost) {
+  const h = dossier.habitat_state;
+  if ((h.rcr_cash ?? 15) < cost) { document.getElementById("stage-log").textContent = `Need $${cost}.00! Pawn loot in LOOT & FORGE for cash.`; return; }
+  h.rcr_cash -= cost; dossier.stats[statKey] = (dossier.stats[statKey] || 10) + boost;
+  saveHudState(); refreshDsReader();
+  popups.push({ x: player.x, y: player.y - 52, text: `${name.toUpperCase()}! +${boost} ${statKey.toUpperCase()}`, life: 40, col: "#50fa7b" });
+}
+
+function spawnWave() {
+  const names = ["Compliance Punk", "Illiterati Goon", "Turk Bot", "Hall Monitor"];
+  enemies = [0, 1, 2].map(i => ({
+    name: names[(turfIdx + i) % names.length],
+    x: 490 + i * 75, y: 225 + i * 42,
+    hp: 22 + turfIdx * 10, hurt: 0, cash: 5 + turfIdx * 2, vx: 0, gridC: 4, gridR: i
+  }));
+  props = [
+    { label: "TRASH CAN", x: 280, y: 245, hp: 2, loot: "Copper Wire" },
+    { label: "ARCADE CABINET", x: 620, y: 295, hp: 2, loot: "Token Shard" }
+  ];
+}
+
+function doJump() { if (player.z === 0 && !tacticalMode) player.vz = 10.5; }
+function doDash() {
+  if (tacticalMode || player.dash > 0) return;
+  player.dash = 8;
+  player.x = Math.max(28, Math.min(732, player.x + player.facing * 54));
+  popups.push({ x: player.x, y: player.y - 36, text: "DASH!", life: 18, col: "#00f5d4" });
+}
+
+function doAttack(mode) {
+  if (tacticalMode) { tacticalSkill(mode === "special" ? "signal" : "grit"); return; }
+  if (mode === "combo") {
+    player.combo = (player.combo % 3) + 1;
+    player.atkType = player.z > 0 ? "jumpkick" : "combo" + player.combo;
+  } else {
+    player.atkType = "special";
+  }
+  player.atk = 10;
+
+  const baseDmg = Math.floor(((dossier.stats?.grit || 10) + (dossier.stats?.signal || 10)) / 3) + getGearBonus();
+  const dmg = mode === "special" ? baseDmg + 8 : (player.z > 0 ? baseDmg + 6 : baseDmg + player.combo * 2);
+  const reachX = mode === "special" ? 90 : 72;
+  const laneY = mode === "special" ? 34 : 20;
+  const barks = mode === "special" ? ["MEGA SLAM!", "SHELL SHOCK!"] : (player.combo === 3 ? ["FINISHER!", "KRAK-POW!"] : ["BOP!", "SMACK!", "ZAP!"]);
+
+  enemies.forEach(en => {
+    const inFront = mode === "special" ? Math.abs(en.x - player.x) <= reachX : ((en.x - player.x) * player.facing >= -12 && Math.abs(en.x - player.x) <= reachX);
+    const sameLane = Math.abs(en.y - player.y) <= laneY;
+    if (inFront && sameLane) {
+      en.hp -= dmg; en.hurt = 9; hitStop = 2;
+      en.vx = (mode === "special" || player.combo === 3 ? 12 : 5) * (en.x >= player.x ? 1 : -1);
+      popups.push({ x: en.x, y: en.y - 48, text: `${barks[Math.floor(Math.random()*barks.length)]} -${dmg}`, life: 30, col: "#ffe600" });
+    }
+  });
+
+  for (let i = props.length - 1; i >= 0; i--) {
+    const pr = props[i];
+    if (Math.abs(pr.x - player.x) <= reachX && Math.abs(pr.y - player.y) <= laneY + 8) {
+      pr.hp--; hitStop = 1;
+      popups.push({ x: pr.x, y: pr.y - 28, text: "SMASH!", life: 24, col: "#00f5d4" });
+      if (pr.hp <= 0) {
+        props.splice(i, 1);
+        dossier.habitat_state.loot.push(pr.loot);
+        popups.push({ x: pr.x, y: pr.y - 42, text: `GOT ${pr.loot}!`, life: 40, col: "#50fa7b" });
+        saveHudState(); refreshDsReader();
+      }
+    }
+  }
+  cleanupDefeatedEnemies();
+}
+
+function cleanupDefeatedEnemies() {
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    if (enemies[i].hp <= 0) {
+      const dead = enemies.splice(i, 1)[0];
+      dossier.habitat_state.rcr_cash = (dossier.habitat_state.rcr_cash ?? 15) + dead.cash;
+      dossier.habitat_state.loot.push(dead.name + " Pin");
+      popups.push({ x: dead.x, y: dead.y - 30, text: `+$${dead.cash}.00 & PIN!`, life: 42, col: "#50fa7b" });
+      saveHudState(); refreshDsReader();
+    }
+  }
+}
+
+function drawFighter(ctx, x, groundY, z, facing, walk, atk, atkType, head, jacket, prop, label, isEnemy) {
+  const bob = z === 0 ? Math.abs(Math.sin(walk * 0.35)) * 3 : 0;
+  const stride = z === 0 ? Math.sin(walk * 0.35) * 6 : 4;
+  const y = groundY - z;
+
+  ctx.fillStyle = "rgba(0,0,0,0.55)";
+  ctx.beginPath(); ctx.ellipse(x, groundY + 4, Math.max(8, 16 - z * 0.12), 5, 0, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(x - 6 - stride * 0.5, y - 15, 5, 15);
+  ctx.fillRect(x + 1 + stride * 0.5, y - 15, 5, 15);
+
+  ctx.fillStyle = jacket;
+  ctx.fillRect(x - 10, y - 33 - bob, 20, 18);
+
+  ctx.fillStyle = isEnemy ? "#c68642" : "#f1c27d";
+  ctx.fillRect(x - 9, y - 49 - bob, 18, 16);
+  ctx.fillStyle = "#000";
+  ctx.fillRect(x + (facing > 0 ? 2 : -6), y - 43 - bob, 3, 4);
+
+  ctx.fillStyle = isEnemy ? "#ff5555" : "#ffe600";
+  if (head === "spikes") { ctx.fillRect(x - 8, y - 55 - bob, 4, 6); ctx.fillRect(x - 2, y - 57 - bob, 4, 8); ctx.fillRect(x + 4, y - 55 - bob, 4, 6); }
+  else if (head === "visor") { ctx.fillStyle = "#00f5d4"; ctx.fillRect(x - 10, y - 45 - bob, 20, 4); }
+  else { ctx.fillRect(x - 9, y - 54 - bob, 18, 5); }
+
+  const reach = atk > 0 ? 18 * facing : 0;
+  ctx.fillStyle = "#ffe600";
+  ctx.fillRect(x + (facing > 0 ? 6 : -12) + reach, y - 30 - bob, 8, 8);
+  if (atk > 0) {
+    ctx.strokeStyle = atkType === "special" ? "#00f5d4" : "#ffe600";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    if (atkType === "special") ctx.ellipse(x, groundY, 76, 24, 0, 0, Math.PI * 2);
+    else ctx.arc(x + 16 * facing, y - 28 - bob, 22, facing > 0 ? -0.8 : 2.3, facing > 0 ? 0.8 : 3.9);
+    ctx.stroke();
+  }
+  if (prop === "guitar") { ctx.fillStyle = "#ffb86c"; ctx.fillRect(x + (facing > 0 ? 10 : -24) + reach, y - 31 - bob, 18, 8); }
+  else if (prop === "bat") { ctx.fillStyle = "#f1fa8c"; ctx.fillRect(x + (facing > 0 ? 10 : -26) + reach, y - 36 - bob, 20, 4); }
+
+  ctx.fillStyle = isEnemy ? "#ff79c6" : "#fff";
+  ctx.font = "10px monospace";
+  ctx.fillText(label, x - 22, y - 60 - bob);
+}
+
+setInterval(() => {
+  if (hitStop > 0) { hitStop--; return; }
+  frame++;
+  if (player.dash > 0) player.dash--;
+
+  if (!tacticalMode) {
+    let dx = 0, dy = 0;
+    if (keys["ArrowLeft"] || keys["a"] || keys["A"]) { dx -= 1; player.facing = -1; }
+    if (keys["ArrowRight"] || keys["d"] || keys["D"]) { dx += 1; player.facing = 1; }
+    if (keys["ArrowUp"] || keys["w"] || keys["W"]) dy -= 1;
+    if (keys["ArrowDown"] || keys["s"] || keys["S"]) dy += 1;
+    if (dx !== 0 || dy !== 0) {
+      const len = Math.hypot(dx, dy);
+      player.x = Math.max(28, Math.min(732, player.x + (dx / len) * 5.0));
+      player.y = Math.max(188, Math.min(345, player.y + (dy / len) * 3.4));
+      player.walk++;
+    }
+  }
+
+  if (player.z > 0 || player.vz > 0) {
+    player.z += player.vz; player.vz -= 0.95;
+    if (player.z <= 0) { player.z = 0; player.vz = 0; }
+  }
+  if (player.atk > 0) player.atk--;
+
+  const cv = document.getElementById("stage-canvas");
+  if (cv) {
+    const ctx = cv.getContext("2d"), t = TURFS[turfIdx];
+    if (insideBuilding) {
+      ctx.fillStyle = "#161326"; ctx.fillRect(0, 0, 760, 180);
+      ctx.strokeStyle = "#00f5d4"; ctx.lineWidth = 3; ctx.strokeRect(20, 18, 720, 155);
+      ctx.fillStyle = "#ffe600"; ctx.font = "bold 14px monospace";
+      ctx.fillText(`INSIDE: ${insideBuilding.name}`, 40, 44);
+      ctx.fillStyle = "#f8f8f2"; ctx.font = "12px monospace";
+      ctx.fillText(`${insideBuilding.npc}: "${insideBuilding.line}"`, 40, 68);
+      ctx.fillStyle = "#50fa7b"; ctx.fillRect(365, 118, 26, 36);
+      ctx.fillStyle = "#f1c27d"; ctx.fillRect(368, 98, 20, 20);
+      ctx.fillStyle = "#334155"; ctx.fillRect(310, 145, 140, 32);
+      ctx.fillStyle = "#2b211a"; ctx.fillRect(0, 180, 760, 180);
+      ctx.fillStyle = "#ff2a85"; ctx.fillRect(330, 336, 100, 22);
+      ctx.fillStyle = "#000"; ctx.font = "bold 10px monospace"; ctx.fillText("EXIT DOOR [E]", 342, 350);
+    } else {
+      ctx.fillStyle = t.sky; ctx.fillRect(0, 0, 760, 175);
+      t.buildings.forEach((b, idx) => {
+        const bx = 45 + idx * 235;
+        ctx.fillStyle = "#141626"; ctx.fillRect(bx, 42, 195, 133);
+        ctx.strokeStyle = idx % 2 === 0 ? "#ffe600" : "#00f5d4"; ctx.lineWidth = 2; ctx.strokeRect(bx, 42, 195, 133);
+        ctx.fillStyle = idx % 2 === 0 ? "#ffe600" : "#00f5d4"; ctx.fillRect(bx + 12, 54, 171, 22);
+        ctx.fillStyle = "#000"; ctx.font = "bold 11px monospace"; ctx.fillText(b.name, bx + 20, 69);
+        const nearDoor = Math.abs(player.x - (bx + 97)) < 70 && player.y < 240;
+        ctx.fillStyle = nearDoor ? "#50fa7b" : "#080910";
+        ctx.fillRect(bx + 76, 108, 42, 67);
+        if (nearDoor) { ctx.fillStyle = "#000"; ctx.font = "bold 10px monospace"; ctx.fillText("[E]", bx + 88, 142); }
+      });
+      ctx.fillStyle = t.road; ctx.fillRect(0, 175, 760, 185);
+      ctx.strokeStyle = "rgba(255,230,0,0.3)"; ctx.setLineDash([18, 12]);
+      ctx.beginPath(); ctx.moveTo(0, 268); ctx.lineTo(760, 268); ctx.stroke(); ctx.setLineDash([]);
+    }
+
+    if (tacticalMode) {
+      for (let c = 0; c < 6; c++) {
+        for (let r = 0; r < 3; r++) {
+          const gx = 68 + c * 104, gy = 184 + r * 56;
+          ctx.strokeStyle = (c === player.gridC && r === player.gridR) ? "#50fa7b" : "rgba(0,245,212,0.5)";
+          ctx.lineWidth = 2; ctx.strokeRect(gx, gy, 104, 56);
+        }
+      }
+    }
+
+    props.forEach(pr => {
+      ctx.fillStyle = "#ffb86c"; ctx.fillRect(pr.x - 14, pr.y - 24, 28, 24);
+      ctx.strokeStyle = "#000"; ctx.strokeRect(pr.x - 14, pr.y - 24, 28, 24);
+      ctx.fillStyle = "#ffe600"; ctx.font = "9px monospace"; ctx.fillText(pr.label, pr.x - 24, pr.y - 28);
+    });
+
+    const head = document.getElementById("spr-head").value;
+    const jacket = document.getElementById("spr-jacket").value;
+    const prop = document.getElementById("spr-prop").value;
+    const squad = document.getElementById("spr-squad").value;
+
+    if (squad !== "solo") {
+      [0, 1].forEach(m => {
+        drawFighter(ctx, player.x - (38 + m * 32) * player.facing, player.y + (m === 0 ? -16 : 16), 0, player.facing, player.walk + m * 3, player.atk, "combo",
+          m === 0 ? "beanie" : "bun", m === 0 ? "#00f5d4" : "#bd93f9", m === 0 ? "guitar" : "bat", m === 0 ? "Crew_1" : "Crew_2", false);
+      });
+    }
+    const px = player.x - 24 * player.facing, py = player.y + 10;
+    ctx.fillStyle = "#ff2a85"; ctx.fillRect(px - 8, py - 12, 16, 12);
+    ctx.fillStyle = "#ffe600"; ctx.fillRect(px - 7, py - 17, 4, 5); ctx.fillRect(px + 3, py - 17, 4, 5);
+
+    drawFighter(ctx, player.x, player.y, player.z, player.facing, player.walk, player.atk, player.atkType, head, jacket, prop, dossier.handle, false);
+
+    enemies.forEach(en => {
+      if (en.vx) { en.x = Math.max(24, Math.min(736, en.x + en.vx)); en.vx *= 0.72; if (Math.abs(en.vx) < 0.4) en.vx = 0; }
+      if (en.hurt > 0) en.hurt--;
+      else if (!tacticalMode) {
+        const dx = player.x - en.x, dy = player.y - en.y;
+        if (Math.abs(dx) > 42) en.x += Math.sign(dx) * 1.1;
+        if (Math.abs(dy) > 10) en.y += Math.sign(dy) * 0.75;
+      }
+      drawFighter(ctx, en.x, en.y, 0, player.x >= en.x ? 1 : -1, frame, 0, "combo", "visor", en.hurt > 0 ? "#fff" : "#bd93f9", "bat", `${en.name} (${en.hp})`, true);
+    });
+
+    for (let i = popups.length - 1; i >= 0; i--) {
+      const p = popups[i]; p.y -= 0.9; p.life--; ctx.fillStyle = p.col; ctx.font = "bold 12px monospace"; ctx.fillText(p.text, p.x - 20, p.y);
+      if (p.life <= 0) popups.splice(i, 1);
+    }
+  }
+
+  const tcv = document.getElementById("tama-canvas");
+  if (tcv) {
+    const tctx = tcv.getContext("2d");
+    tctx.fillStyle = "#0d131a"; tctx.fillRect(0, 0, 120, 100);
+    tctx.fillStyle = "#1e293b"; tctx.fillRect(0, 72, 120, 28);
+    const hop = Math.abs(Math.round(Math.sin(frame * 0.25) * 4));
+    const px = 44 + Math.round(Math.sin(frame * 0.06) * 18);
+    tctx.fillStyle = "#ff2a85"; tctx.fillRect(px, 50 - hop, 32, 22);
+    tctx.fillStyle = "#ffe600"; tctx.fillRect(px + 2, 41 - hop, 7, 9); tctx.fillRect(px + 23, 41 - hop, 7, 9);
+    tctx.fillStyle = "#000"; tctx.fillRect(px + 7, 57 - hop, 4, 4); tctx.fillRect(px + 21, 57 - hop, 4, 4);
+  }
+}, 28);
+
+const scv = document.getElementById("stage-canvas");
+scv.addEventListener("click", e => {
+  scv.focus();
+  const r = scv.getBoundingClientRect();
+  const cx = (e.clientX - r.left) * (760 / r.width);
+  const cy = (e.clientY - r.top) * (360 / r.height);
+  if (tacticalMode) {
+    const c = Math.floor((cx - 68) / 104);
+    const row = Math.floor((cy - 184) / 56);
+    snapToGrid(player, c, row);
+    document.getElementById("stage-log").textContent = `Moved to Tactical Tile (${player.gridC + 1}, ${player.gridR + 1}). Choose a skill!`;
+  } else {
+    player.x = Math.max(28, Math.min(732, cx));
+    player.y = Math.max(188, Math.min(345, cy));
+  }
+});
+scv.addEventListener("keydown", e => {
+  keys[e.key] = true;
+  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key)) e.preventDefault();
+  if (e.key === "Shift") doDash();
+  if (e.key === " " || e.key === "c" || e.key === "C") doJump();
+  if (e.key === "z" || e.key === "Z") doAttack("combo");
+  if (e.key === "x" || e.key === "X") doAttack("special");
+  if (e.key === "e" || e.key === "E") toggleDoor();
+  if (e.key === "t" || e.key === "T") toggleTacticalMode();
+});
+scv.addEventListener("keyup", e => { keys[e.key] = false; });
+
+initRosterPicker();
+renderChatWall();
+spawnWave();
+</script>
+</body>
+</html>

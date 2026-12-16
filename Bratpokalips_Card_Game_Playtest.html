@@ -1,0 +1,294 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>BRATPOKALIPS: Tabletop Co-Op (5x2 Scholar-Zine)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: repeating-linear-gradient(90deg, rgba(0,0,0,0.06) 0px, rgba(0,0,0,0.06) 2px, transparent 2px, transparent 18px),
+                linear-gradient(180deg, #6e4222 0%, #8c552b 45%, #5c3418 100%);
+    color: #fff; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 20px;
+  }
+  body.bg-concrete { background: radial-gradient(circle at 30% 20%, #8b9098 0%, #686d75 60%, #4e5259 100%); }
+  body.bg-asphalt  { background: radial-gradient(circle at 50% 30%, #3a3d42 0%, #232529 70%, #16181b 100%); }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; max-width: 1220px; width: 100%; margin: 0 auto 10px auto; }
+  .corner-stat { text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
+  .corner-stat h2 { font-size: 21px; font-weight: 800; line-height: 1.08; }
+  .corner-stat p { font-size: 11.5px; font-family: Consolas, monospace; margin-top: 4px; }
+
+  .top-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .btn-red  { background: #dc2626; color: #fff; border: 2px solid #991b1b; padding: 7px 14px; font-weight: 800; border-radius: 6px; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.45); font-size: 12.5px; }
+  .btn-gold { background: #ffd34a; color: #111; border: 2px solid #b45309; padding: 7px 14px; font-weight: 800; border-radius: 6px; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.45); font-size: 12.5px; }
+
+  /* 5x2 Grid matching reference layout */
+  .grid-5x2 { max-width: 1120px; width: 100%; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+
+  .card {
+    border-radius: 8px; padding: 8px 9px; display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.5); transition: transform 0.12s, outline 0.12s; min-height: 196px;
+  }
+  .card.blk { width: 215px; min-height: 224px; background: #0f1116; color: #fff; border: 2px solid #2b303d; }
+  .card.wht { background: #ffffff; color: #111318; border: 2px solid #d4d4d8; cursor: pointer; }
+  .card.fc  { background: #f4f7fb; color: #0f172a; border: 2px solid #2563eb; cursor: pointer; }
+  .card.selected { outline: 3.5px solid #ffd34a; transform: translateY(-4px); z-index: 2; }
+
+  .c-top { display: flex; justify-content: space-between; align-items: center; font-family: Consolas, monospace; font-size: 8px; font-weight: 800; border-bottom: 1px solid rgba(128,128,128,0.3); padding-bottom: 3px; }
+  .pill { color: #fff; padding: 1.5px 5px; border-radius: 3px; }
+  .p-blk { background: #dc2626; } .p-wht { background: #1e293b; } .p-fc { background: #1d4ed8; }
+  .art { height: 32px; border: 1px solid rgba(128,128,128,0.4); margin: 4px 0; position: relative; overflow: hidden; }
+  .art-tag { position: absolute; bottom: 0; right: 2px; font-family: Consolas, monospace; font-size: 6.5px; padding: 0 2px; background: rgba(255,255,255,0.88); color: #111; }
+  .blk .art-tag { background: rgba(15,17,22,0.88); color: #ffd34a; }
+  .c-txt { font-size: 10.5px; font-weight: 800; line-height: 1.24; margin-bottom: 4px; }
+  .c-note { font-size: 8px; line-height: 1.22; opacity: 0.85; border-left: 2px solid #94a3b8; padding-left: 5px; flex-grow: 1; }
+  .blk .c-note { border-left-color: #ffd34a; }
+  .c-bot { border-top: 1px dashed rgba(128,128,128,0.35); padding-top: 2.5px; font-family: Consolas, monospace; font-size: 7.5px; display: flex; justify-content: space-between; opacity: 0.75; }
+
+  .bot-bar { max-width: 1220px; width: 100%; margin: 10px auto 0 auto; display: flex; justify-content: space-between; align-items: flex-end; text-shadow: 0 2px 4px rgba(0,0,0,0.85); }
+  .corner-btn { cursor: pointer; font-weight: 800; font-size: 15px; line-height: 1.1; user-select: none; }
+  .corner-btn:hover { color: #ffd34a; }
+  .footnote { font-size: 10.5px; opacity: 0.9; text-align: center; font-family: Consolas, monospace; }
+
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); align-items: center; justify-content: center; z-index: 20; padding: 16px; }
+  .modal.open { display: flex; }
+  .modal-box { background: #14171f; border: 2px solid #ffd34a; border-radius: 10px; max-width: 520px; width: 100%; padding: 18px; color: #f4f1ea; line-height: 1.45; font-size: 13px; }
+  .modal-box h3 { color: #ffd34a; margin-bottom: 8px; font-size: 16px; text-transform: uppercase; }
+  .modal-box ul { margin: 8px 0 14px 18px; }
+  .modal-box li { margin-bottom: 6px; }
+  @media (max-width: 920px) { .grid-5x2 { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="corner-stat">
+    <h2 id="roundLbl">Round<br>#1</h2>
+    <p>QUIPU KNOTS: <strong id="knotsVal" style="color:#ffd34a">0</strong> / 7</p>
+    <p id="statusLine" style="color:#ffd34a;">Pick 1 Blue FC + 1 White Card</p>
+  </div>
+
+  <div id="blackSlot"></div>
+
+  <div class="top-actions">
+    <button class="btn-red" onclick="resolveTurn(false)">No good plays!</button>
+    <button class="btn-gold" onclick="resolveTurn(true)">Tie Quipu Knot</button>
+    <p style="font-family:Consolas,monospace;font-size:11px;text-shadow:0 1px 3px #000;">TURK LOCKOUTS: <strong id="turkVal" style="color:#fca5a5">0</strong> / 5</p>
+  </div>
+</div>
+
+<div class="grid-5x2" id="tableGrid"></div>
+
+<div class="bot-bar">
+  <div class="corner-btn" onclick="cycleBg()">Change<br>BG</div>
+  <div class="footnote">BRATPOKALIPS: Scholar-Zine 45-Card Table &bull; <span style="text-decoration:underline;cursor:pointer;color:#ffd34a;" onclick="toggleRules()">How to Play / Rules</span> &bull; &ldquo;Not Walls &mdash; Tables&rdquo;</div>
+  <div class="corner-btn" style="text-align:right;" onclick="resetTable()">Reset<br>Table</div>
+</div>
+
+<div class="modal" id="rulesModal" onclick="toggleRules()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <h3>Bratpokalips: 2-Player Co-Op Rules</h3>
+    <ul>
+      <li><strong>The Setup:</strong> 1 Black Anti-Life Prompt sits top-center. Below it are <strong>4 Blue Field Cards (FC)</strong> from <em>Re-Reality 101</em> and <strong>6 White Ribofunk / Dada Counters</strong>.</li>
+      <li><strong>Operator &amp; Heyoka Auditor:</strong> Take turns as Operator. Click <strong>1 Blue Field Card</strong> + <strong>1 White Counter Card</strong> to neutralize the Black Prompt, and pitch aloud how they solve it on a real workbench.</li>
+      <li><strong>Score &amp; Win:</strong> Click <strong>Tie Quipu Knot</strong> if the Auditor passes the pitch (7 Knots wins). If no combo works, click <strong>No good plays!</strong> (+1 Mechanical Turk Lockout; 5 lockouts loses).</li>
+    </ul>
+    <button class="btn-gold" onclick="toggleRules()">Back to Table</button>
+  </div>
+</div>
+
+<script>
+const BLACK_DECK = [
+  { id:"BLK-01", dom:"COMPLIANCE", tag:"ANTAGONY AUDIT", text:"The Compliance Board flagged your unauthorized urge to ________ as Antagony; report to ________." },
+  { id:"BLK-02", dom:"UTILITY", tag:"WATER ENCLOSURE", text:"Darkseid's HR replaced tap water with ________, calling it 'disruptive subscription hydration.'" },
+  { id:"BLK-03", dom:"HARDWARE", tag:"DRM APPLIANCE", text:"Our cloud-locked toaster refuses to brown bread until you verify via ________ and surrender ________." },
+  { id:"BLK-04", dom:"NORMALCY", tag:"PYRAMID SCHEME", text:"Citizens for Normalcy demands you stop teaching ________, because once they learn ________, the pyramid collapses." },
+  { id:"BLK-05", dom:"BOTNET", tag:"TURK SWARM", text:"In a stunning victory for the Mechanical Turk, 40,000 scam-bots convinced the public that ________ is actually ________." },
+  { id:"BLK-06", dom:"DARK GRID", tag:"72-HR BLACKOUT", text:"To survive a 72-hour grid collapse without becoming a Morlock, bring ________, a 5-gallon bucket, and ________." },
+  { id:"BLK-07", dom:"IP RAID", tag:"HAS-BROS RAID", text:"Has-BROS sent Pinkertons to confiscate your garage zine because it contained ________ and ________." },
+  { id:"BLK-08", dom:"MEDIA", tag:"EMPATHY LOOP", text:"Buster Friendly's 24-hour outrage broadcast distracted the block while ________ quietly stole ________." },
+  { id:"BLK-09", dom:"HIERARCHY", tag:"SEVEN PEAKS", text:"The Seven Mountains Mandate planted a flag on ________, forgetting that a horizontal field has ________." },
+  { id:"BLK-10", dom:"INWO PLOT", tag:"FNORD REDACTION", text:"The Conspiracy printed 'FNORD' across the utility bill so you wouldn't notice ________ draining ________." },
+  { id:"BLK-11", dom:"PINK-BOY", tag:"PERMIT THEATER", text:"Middle-management Pink-Boys canceled the community garden because ________ lacked a proper ________ permit." },
+  { id:"BLK-12", dom:"INWO PLOT", tag:"SHELL PYRAMID", text:"Three holding companies in a trench coat bought the local library and replaced the stacks with ________." },
+  { id:"BLK-13", dom:"MORLOCK", tag:"SEALED BOX", text:"Opening the battery door on your own device voids your soul under Section 1201 unless you appease ________." },
+  { id:"BLK-14", dom:"DEMIURGE", tag:"FALSE BINARY", text:"'You can either have ________ or ________,' lied the panelist who owned stock in both." },
+  { id:"BLK-15", dom:"ACADEMIA", tag:"JARGON TOLL", text:"The Ivory Tower Dean insists ________ is 'too pedestrian' until you translate it into ________." },
+  { id:"BLK-16", dom:"THERMAL", tag:"SURGE METER", text:"During the heatwave, the smart thermostat locked the doors and demanded ________ before lowering AC by ________." },
+  { id:"BLK-17", dom:"DADA TRAP", tag:"INFINITE EULA", text:"Page 4,209 of the software update grants the vendor custody of ________ and your grandmother's ________." },
+  { id:"BLK-18", dom:"QUIPU AUDIT", tag:"MISSING KNOTS", text:"The Auditor from Hell smiled when the city budget came up short by ________, right before we pulled out ________." }
+];
+
+const WHITE_DECK = [
+  { id:"WHT-01", dom:"RIBOFUNK", tag:"MILK-CRATE SOLAR", text:"A 200-watt solar panel duct-taped to a milk crate and a grudge." },
+  { id:"WHT-02", dom:"RIBOFUNK", tag:"DRM SOURDOUGH", text:"Weaponized sourdough starter that eats proprietary DRM." },
+  { id:"WHT-03", dom:"LORA MESH", tag:"RACCOON RELAY", text:"Three feral raccoons operating a 915 MHz LoRa repeater in a trench coat." },
+  { id:"WHT-04", dom:"GROUNDING", tag:"440HZ FORK", text:"A 440Hz tuning fork struck metaphorically against a landlord's spreadsheet." },
+  { id:"WHT-05", dom:"ARCHIVE", tag:"1994 MICROFICHE", text:"Shasta Cola, Dollar Tree pickles, and an unredacted 1994 microfiche spool." },
+  { id:"WHT-06", dom:"#2 HDPE", tag:"145C PRESS", text:"Melting 47 detergent jugs at exactly 145C to press a waterproof cyberdeck holster." },
+  { id:"WHT-07", dom:"PACKET", tag:"<220B ASCII", text:"A <220B ASCII packet that just says: 'We fixed the water filter, bring beans.'" },
+  { id:"WHT-08", dom:"HEYOKA", tag:"RUBBER CHICKEN", text:"Walking backward into the boardroom wearing a rubber chicken and reading the fine print aloud." },
+  { id:"WHT-09", dom:"SUBGENIUS", tag:"BOB'S PIPE", text:"Spreading pure, un-monetizable Slack like hot butter across a Pink-Boy performance review." },
+  { id:"WHT-10", dom:"DADAISM", tag:"R. MUTT TANK", text:"Signing 'R. Mutt' on a salvaged 5-gallon gravity filter and entering it into the gallery." },
+  { id:"WHT-11", dom:"SURREALISM", tag:"BENCH SYNTH", text:"The chance meeting of an umbrella and a sewing machine on a cyberdeck soldering bench." },
+  { id:"WHT-12", dom:"INWO COUNTER", tag:"FNORD GOGGLES", text:"Thrifting $3 clip-on welder goggles that make invisible Fnord watermarks glow magenta." },
+  { id:"WHT-13", dom:"BOOK THIEF", tag:"UTF-8 DROP", text:"Ripping a paywalled repair manual into plain UTF-8 text on 14 public library kiosks." },
+  { id:"WHT-14", dom:"SUBGENIUS", tag:"SHORT WOOL", text:"Pulling the wool over your own eyes for 15 minutes so the facial scanner crashes." },
+  { id:"WHT-15", dom:"CH 01 ETHICS", tag:"HALT CHECK", text:"Refusing to argue with a troll until everyone at the table drinks two glasses of salted water." },
+  { id:"WHT-16", dom:"MOD 00", tag:"ZERO & ONE", text:"Pointing out that -1 isn't a god—it's just a cheap minus sign taped onto 1 and 0." },
+  { id:"WHT-17", dom:"QUIPU", tag:"CARAL KNOTS", text:"Handing the Auditor from Hell a knotted cotton cord balanced down to the milliwatt." },
+  { id:"WHT-18", dom:"HOLSTER", tag:"SCHOTTKY DIODE", text:"A 30-cent Schottky diode keeping Norea's Lantern awake while the heavy radio rail browns out." },
+  { id:"WHT-19", dom:"HYDROPONICS", tag:"KRATKY BUCKET", text:"Passive Kratky basil thriving in a bucket while the smart-home cloud server catches fire." },
+  { id:"WHT-20", dom:"CRYPTO", tag:"ECDSA P-256", text:"Signing the neighborhood water schedule with an air-gapped ECDSA P-256 keycard." },
+  { id:"WHT-21", dom:"POTABILITY", tag:"2 DROPS/LITER", text:"Four-stage gravity filtration plus two drops of plain unscented bleach per liter." },
+  { id:"WHT-22", dom:"SCOTTY LAW", tag:"W = V X A", text:"Multiplying 12.8V x Ah x 0.85 on a napkin to debunk an investor's 'perpetual battery.'" },
+  { id:"WHT-23", dom:"SNEAKERNET", tag:"MICROSD COURIER", text:"Strapping a 64GB microSD card to a bike messenger because 915 MHz LoRa is for terse alerts." },
+  { id:"WHT-24", dom:"POLY-CULTURE", tag:"THREE SISTERS", text:"Corn, climbing beans, and prickly squash out-yielding an automated monoculture warehouse." },
+  { id:"WHT-25", dom:"WETWARE", tag:"MYCELIUM FOAM", text:"Growing custom shock-absorbing cyberdeck foam out of hemp hurd and oyster mushroom spawn." },
+  { id:"WHT-26", dom:"MYTHOS", tag:"KIRBY CRACKLE", text:"Jack Kirby's Last Babysitter unplugging the Anti-Life Equation and sending the tyrant to bed." },
+  { id:"BOX-CARD", dom:"OPEN TABLE", tag:"HAS-BROS CHARTER", text:"Print, mod, and run this deck anywhere under the RevolutionEcchs Open Table License ($0 free club/library handouts)." }
+];
+
+const FC_POOL = [
+  { id:"FC-0.0", dom:"MOD 00", tag:"THE TWO", text:"The Two (1 & 0): Presence and Void are co-equal; the Demiurge is only a -1 sign-flip." },
+  { id:"FC-1.3A", dom:"CH 01", tag:"QUIPU", text:"Horizontal Quorum: Zero permanent rulers; Caral Quipu knots audit every claim." },
+  { id:"FC-2.1", dom:"CH 02", tag:"SCOTTY LAW", text:"Scotty Constant (W = V x A): Derate battery capacity by 15% for real inverter math." },
+  { id:"FC-2.2", dom:"CH 02", tag:"HOLSTER", text:"Norea's Holster Split: Isolated core MCU cell + Schottky diode + external LiFePO4 pack." },
+  { id:"FC-2.5", dom:"CH 02", tag:"#2 HDPE", text:"Microgrids & #2 HDPE: 200W apartment solar; melt #2 HDPE cleanly at 130-160C." },
+  { id:"FC-2.6", dom:"CH 02", tag:"POTABILITY", text:"4-Stage Gravity Filter: Sediment, charcoal, 0.1-0.2 um membrane + 2 drops bleach/L." },
+  { id:"FC-3.1", dom:"CH 03", tag:"OPEN FORMAT", text:"Right to Repair: Archive manuals in plain UTF-8 (.md/.txt) and zero-padded PNGs." },
+  { id:"FC-3.4", dom:"CH 03", tag:"LORA MESH", text:"<220B LoRa Rule: Keep 915 MHz ASCII packets terse; move big files via microSD sneakernet." }
+];
+
+const BGS = ["", "bg-concrete", "bg-asphalt"];
+const BG_NAMES = ["1994 Oak Booth", "Park Concrete Table", "1996 School Asphalt"];
+let bgIdx = 0, round = 1, knots = 0, turks = 0;
+let activeBlk = null, fcHand = [], whtHand = [];
+let selFc = null, selWht = null;
+
+function toggleRules() { document.getElementById("rulesModal").classList.toggle("open"); }
+
+function svgArt(seed, dark) {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = ((h << 5) - h) + seed.charCodeAt(i);
+  const a = Math.abs(h % 140) + 30, b = Math.abs((h >> 3) % 20) + 6;
+  const fg = dark ? "#ffd34a" : "#111318", ac = dark ? "#ff4d5e" : "#a84a28";
+  return `<svg viewBox="0 0 220 32" width="100%" height="100%"><rect x="2" y="2" width="216" height="28" fill="none" stroke="${fg}" stroke-width="1" stroke-dasharray="3 2"/><circle cx="${a}" cy="16" r="9" fill="none" stroke="${ac}" stroke-width="1.4"/><polygon points="${b},5 ${210-b},27 ${a},25" fill="none" stroke="${fg}" stroke-width="1"/><circle cx="${a}" cy="16" r="2" fill="${fg}"/></svg>`;
+}
+
+let blkShoe = [], whtShoe = [];
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function nextBlack() {
+  if (!blkShoe.length) blkShoe = shuffle(BLACK_DECK);
+  return blkShoe.pop();
+}
+function nextWhite(excludeIds) {
+  if (!whtShoe.length) whtShoe = shuffle(WHITE_DECK);
+  let idx = whtShoe.findIndex(c => !excludeIds.has(c.id));
+  if (idx === -1) { whtShoe = shuffle(WHITE_DECK); idx = 0; }
+  return whtShoe.splice(idx, 1)[0];
+}
+function pickN(arr, n) {
+  const c = [...arr], out = [];
+  while (out.length < n && c.length) out.push(c.splice(Math.floor(Math.random() * c.length), 1)[0]);
+  return out;
+}
+
+function cycleBg() {
+  bgIdx = (bgIdx + 1) % BGS.length;
+  document.body.className = BGS[bgIdx];
+  document.getElementById("statusLine").textContent = "Surface: " + BG_NAMES[bgIdx];
+}
+
+function resetTable() {
+  round = 1; knots = 0; turks = 0; selFc = null; selWht = null;
+  fcHand = pickN(FC_POOL, 4);
+  whtShoe = shuffle(WHITE_DECK); whtHand = []; for(let i=0;i<6;i++) whtHand.push(nextWhite(new Set()));
+  activeBlk = nextBlack();
+  document.getElementById("statusLine").textContent = "Pick 1 Blue FC + 1 White Card";
+  render();
+}
+
+function resolveTurn(pass) {
+  if (pass) {
+    if (selFc === null || selWht === null) {
+      document.getElementById("statusLine").textContent = "Select 1 Blue FC + 1 White Card first!";
+      return;
+    }
+    knots += 1;
+    document.getElementById("statusLine").textContent = `Tied Knot #${knots}: ${whtHand[selWht].id} + ${fcHand[selFc].id}`;
+
+    const usedW = new Set(whtHand.map(x => x.id));
+    whtHand[selWht] = nextWhite(usedW);
+
+    const usedF = new Set(fcHand.map(x => x.id));
+    const remF = FC_POOL.filter(x => !usedF.has(x.id));
+    if (remF.length) fcHand[selFc] = remF[Math.floor(Math.random() * remF.length)];
+  } else {
+    turks += 1;
+    document.getElementById("statusLine").textContent = `Turk Lockout (+1) on ${activeBlk.id}`;
+  }
+
+  selFc = null; selWht = null;
+  round += 1;
+  activeBlk = nextBlack();
+  render();
+
+  if (knots >= 7) document.getElementById("statusLine").textContent = "VICTORY! 7 Quipu Knots tied!";
+  if (turks >= 5) document.getElementById("statusLine").textContent = "LOCKOUT! 5 Turk failures — Reset Table.";
+}
+
+function render() {
+  document.getElementById("roundLbl").innerHTML = `Round<br>#${round}`;
+  document.getElementById("knotsVal").textContent = knots;
+  document.getElementById("turkVal").textContent = turks;
+
+  const b = activeBlk;
+  document.getElementById("blackSlot").innerHTML = `
+    <div class="card blk">
+      <div>
+        <div class="c-top"><span class="pill p-blk">${b.id}</span><span>${b.dom}</span></div>
+        <div class="art">${svgArt(b.id + b.tag, true)}<span class="art-tag">${b.tag}</span></div>
+        <div class="c-txt">${b.text}</div>
+      </div>
+      <div class="c-note">Pair 1 Blue FC + 1 White Card below.</div>
+      <div class="c-bot"><span>BRATPOKALIPS</span><span>ANTI-LIFE (-1)</span></div>
+    </div>`;
+
+  const fcHtml = fcHand.map((fc, i) => `
+    <div class="card fc ${selFc === i ? "selected" : ""}" onclick="selFc=${i};render();">
+      <div>
+        <div class="c-top"><span class="pill p-fc">${fc.id}</span><span>FIELD CARD</span></div>
+        <div class="art">${svgArt(fc.id + fc.tag, false)}<span class="art-tag">${fc.tag}</span></div>
+        <div class="c-txt">${fc.text}</div>
+      </div>
+      <div class="c-bot"><span>RE-REALITY 101</span><span>PAIR 1</span></div>
+    </div>`).join("");
+
+  const whtHtml = whtHand.map((w, i) => `
+    <div class="card wht ${selWht === i ? "selected" : ""}" onclick="selWht=${i};render();">
+      <div>
+        <div class="c-top"><span class="pill p-wht">${w.id}</span><span>${w.dom}</span></div>
+        <div class="art">${svgArt(w.id + w.tag, false)}<span class="art-tag">${w.tag}</span></div>
+        <div class="c-txt">${w.text}</div>
+      </div>
+      <div class="c-note">Field Check: Verify on bench before logging knot.</div>
+      <div class="c-bot"><span>BRATPOKALIPS</span><span>COUNTER</span></div>
+    </div>`).join("");
+
+  document.getElementById("tableGrid").innerHTML = fcHtml + whtHtml;
+}
+
+resetTable();
+</script>
+</body>
+</html>
+

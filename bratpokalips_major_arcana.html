@@ -1,0 +1,650 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bratpokalips // Major Arcana Card Generator &amp; Viewer (0–XXI)</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #10131c; --card: #181c28; --surface: #10131c; --ink: #f2efe9;
+      --muted: #9aa5be; --accent: #64d2ff; --primary: #0284c7;
+      --pink: #be185d; --gold: #fbbf24; --border: #2e364a;
+      --radius: 10px; --font-main: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    body.skin-crt {
+      --bg: #050805; --card: #0b120b; --surface: #040704; --ink: #39ff14;
+      --muted: #22990d; --accent: #39ff14; --primary: #15803d; --pink: #eab308;
+      --gold: #39ff14; --border: #1e461e; --radius: 2px; --font-main: "Courier New", monospace;
+    }
+    body.skin-zine {
+      --bg: #f4efe6; --card: #fffdf9; --surface: #ebe4d5; --ink: #18181b;
+      --muted: #52525b; --accent: #b91c1c; --primary: #18181b; --pink: #be185d;
+      --gold: #b45309; --border: #18181b; --radius: 0px; --font-main: Georgia, serif;
+    }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: var(--font-main); padding: 16px; line-height: 1.45;
+    }
+    .topbar {
+      max-width: 1280px; margin: 0 auto 14px auto;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 16px;
+    }
+    .nav-links { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    a.nav-btn {
+      color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.86rem;
+      padding: 5px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface);
+    }
+    a.nav-btn:hover { border-color: var(--accent); }
+    h1 { margin: 0; font-size: 1.08rem; color: var(--ink); }
+    .grid {
+      max-width: 1280px; margin: 0 auto;
+      display: grid; grid-template-columns: 310px 1fr 370px; gap: 16px;
+    }
+    @media (max-width: 1080px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px;
+    }
+    .zone-title {
+      font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--accent); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .roster-list {
+      max-height: 680px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
+    }
+    .roster-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left;
+      background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+      border-radius: 6px; padding: 7px 10px; cursor: pointer; font-size: 0.84rem;
+    }
+    .roster-item:hover { border-color: var(--accent); }
+    .roster-item.active { background: var(--primary); border-color: var(--accent); color: #ffffff; }
+    .num-badge {
+      font-weight: 800; min-width: 34px; color: var(--gold); font-family: "Courier New", monospace;
+    }
+    .roster-item.active .num-badge { color: #ffffff; }
+    .art-dot {
+      font-size: 0.68rem; padding: 1px 5px; border-radius: 4px;
+      background: rgba(74, 222, 128, 0.18); color: #4ade80; font-weight: 700;
+    }
+    .stage-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+    canvas#tarotCanvas {
+      width: 100%; max-width: 420px; height: auto;
+      border: 2px solid var(--border); border-radius: 12px; background: #090b10;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; width: 100%; }
+    button {
+      background: #23293a; color: #f2efe9; border: 1px solid #3a445e;
+      border-radius: 7px; padding: 8px 12px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: #2f374d; border-color: var(--accent); }
+    button.primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    button.accent { background: var(--pink); border-color: var(--pink); color: #ffffff; }
+    label { font-size: 0.76rem; color: var(--muted); font-weight: 600; display: block; margin-bottom: 4px; }
+    input[type="text"], textarea, select {
+      width: 100%; background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+      border-radius: 7px; padding: 8px 10px; font-size: 0.86rem; font-family: inherit; margin-bottom: 10px;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+    .spread-grid {
+      display: none; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%;
+    }
+    .spread-grid.open { display: grid; }
+    .spread-slot {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px; text-align: center; cursor: pointer;
+    }
+    .spread-slot:hover { border-color: var(--accent); }
+    .spread-pos { font-size: 0.72rem; font-weight: 700; color: var(--gold); text-transform: uppercase; }
+    .spread-name { font-size: 0.92rem; font-weight: 700; margin: 4px 0; }
+    .spread-sub { font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="nav-links">
+      <button type="button" onclick="cycleSkin()" style="padding:4px 9px;font-size:0.8rem;">Theme</button>
+      <a class="nav-btn" href="/hub.html">&larr; Hub</a>
+      <a class="nav-btn" href="/bbs.html">Webring BBS</a>
+      <a class="nav-btn" href="/feed_transcription_board.html">The Wire</a>
+      <h1>Bratpokalips // Major Arcana Deck Studio (0–XXI)</h1>
+    </div>
+    <span style="font-size:0.82rem;color:var(--gold);font-weight:700;">22 Archetypes • Cards 00 &amp; 01 Linked</span>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT: 22-CARD MAJOR ARCANA INDEX -->
+    <div class="card">
+      <div class="zone-title">
+        <span>Major Arcana (0–XXI)</span>
+        <span id="deckCount">22 Cards</span>
+      </div>
+      <div class="roster-list" id="rosterList"></div>
+    </div>
+
+    <!-- CENTER: LIVE CARD CANVAS & 3-CARD DRAW -->
+    <div class="card stage-wrap">
+      <div class="zone-title" style="width:100%;">
+        <span id="stageHeader">0 — THE FOOL</span>
+        <span id="orientationTag" style="color:var(--gold);">UPRIGHT</span>
+      </div>
+
+      <canvas id="tarotCanvas" width="540" height="860"></canvas>
+
+      <div class="row" style="justify-content:center;">
+        <button type="button" onclick="stepCard(-1)">&larr; Prev</button>
+        <button type="button" onclick="toggleReversed()">Flip Reversed</button>
+        <button type="button" onclick="stepCard(1)">Next &rarr;</button>
+        <button type="button" class="accent" onclick="drawThreeCardSpread()">Draw 3-Card Spread</button>
+      </div>
+
+      <div class="spread-grid" id="spreadGrid"></div>
+    </div>
+
+    <!-- RIGHT: CARD EDITOR, ARTWORK LINKER & EXPORT -->
+    <div class="card">
+      <div class="zone-title"><span>Customize Card &amp; Artwork</span></div>
+
+      <label for="cardStyleSelect">Visual Frame Engine</label>
+      <select id="cardStyleSelect" onchange="renderCard()">
+        <option value="brat1996">1996 -BRATPOKALIPS- Xerox Zine</option>
+        <option value="halftone">Gen ECCH Halftone Pop</option>
+        <option value="grimoire">Illuminated Microfiche Grimoire</option>
+      </select>
+
+      <label for="editImage">Linked Card Artwork (Path or Upload)</label>
+      <div class="row" style="margin-bottom:10px;">
+        <input type="text" id="editImage" placeholder="assets/your_card_art.png" oninput="syncEdits()" style="margin-bottom:0;flex:1;" />
+        <button type="button" onclick="document.getElementById('artFilePicker').click()">Browse</button>
+        <button type="button" onclick="clearCardImage()" title="Remove image">X</button>
+      </div>
+      <input type="file" id="artFilePicker" accept="image/*" style="display:none;" onchange="handleArtUpload(event)" />
+
+      <label for="editTitle">Card Title</label>
+      <input type="text" id="editTitle" oninput="syncEdits()" />
+
+      <label for="editSubject">Archetype / Bearer</label>
+      <input type="text" id="editSubject" oninput="syncEdits()" />
+
+      <label for="editSigil">Fallback ASCII / Vector Emblem</label>
+      <input type="text" id="editSigil" oninput="syncEdits()" />
+
+      <label for="editUpright">Upright Meaning &amp; Visual Scene</label>
+      <textarea id="editUpright" rows="3" oninput="syncEdits()"></textarea>
+
+      <label for="editReversed">Reversed / Shadow Frequency</label>
+      <textarea id="editReversed" rows="2" oninput="syncEdits()"></textarea>
+
+      <div class="row" style="margin-top:6px;">
+        <button type="button" class="primary" onclick="downloadCardPng()">Export Card .PNG</button>
+        <button type="button" onclick="postCardToBbs()">Post to Webring BBS</button>
+        <button type="button" onclick="exportFullDeckJson()">Save Deck .JSON</button>
+      </div>
+      <div id="exportStatus" style="font-size:0.78rem;color:var(--muted);margin-top:8px;">
+        Cards 00 (CachePenny) and 01 (Sundance) are pre-linked to their PNGs in /assets/.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_MAJOR_ARCANA = [
+      {
+        num: "0", title: "THE FOOL", subject: "CachePenny (The Heyoka)",
+        image: "/assets/CachePenny_Heyoka_Ringmaster.png",
+        sigil: "[ (:o) // TAPE-0 ]", color: "#ec4899",
+        upright: "Stepping off a CRT static cliff into the 2012 Point of Break with a taped Walkman, clown-white greasepaint, and a xerox zine bundle.",
+        reversed: "Static paralysis, dropping the cassette deck, or mistaking corporate noise for a sacred detour."
+      },
+      {
+        num: "I", title: "THE MAGICIAN", subject: "Sundance (The Skywalker / Router)",
+        image: "/assets/magician_router_altar.png",
+        sigil: "[ * /\\ * INFINITE HELIX ]", color: "#38bdf8",
+        upright: "Channeling all four Minor Arcana houses above an altar of analog hardware, Lakota star-quilt geometry, and a glowing infinite helix.",
+        reversed: "Overclocked signal feedback, hoarding tools instead of routing power to the ring."
+      },
+      {
+        num: "II", title: "THE HIGH PRIESTESS", subject: "The Microfiche Oracle",
+        image: "", sigil: "[ || (O) || ARCHIVE ]", color: "#6366f1",
+        upright: "Seated between two cobalt-blue microfiche reader pillars, holding an encrypted punch-card scroll of the Invisible College.",
+        reversed: "Redacted pages, gatekept lore, or ignoring intuitive pattern recognition."
+      },
+      {
+        num: "III", title: "THE EMPRESS", subject: "The Living Earth / Ribofunk Grove",
+        image: "", sigil: "[ {V} MYCELIAL BLOOM ]", color: "#22c55e",
+        upright: "Biopunk mycelial networks, California wildflower overgrowth reclaiming brutalist concrete, and living abundance.",
+        reversed: "Sterile concrete sprawl, monoculture burnout, and creative drought."
+      },
+      {
+        num: "IV", title: "THE EMPEROR", subject: "The Kyriarchy / Mainframe Sovereign",
+        image: "", sigil: "[ [#] IRON GRID ]", color: "#ef4444",
+        upright: "Monolithic brutalist server towers, razor-wire bureaucracy, and rigid M-theory structural architecture.",
+        reversed: "Top-down authoritarian overreach, brittle rules, and collapsing hierarchies."
+      },
+      {
+        num: "V", title: "THE HIEROPHANT", subject: "The Pirate Radio Sysop",
+        image: "", sigil: "[ (((!))) FM-88.7 ]", color: "#f59e0b",
+        upright: "Broadcasting pirate dogma and libre lexicon keys from a milk-crate pulpit wired directly into street-corner telephone poles.",
+        reversed: "Empty orthodoxy, credential gatekeeping, and institutional sycophancy."
+      },
+      {
+        num: "VI", title: "THE LOVERS", subject: "The Pact at the Point of Break",
+        image: "", sigil: "[ <3> DUAL HEADSET ]", color: "#f43f5e",
+        upright: "Two shadowrunners sharing a single spliced burner headset beneath the 2012 eclipse—mutual aid chosen freely.",
+        reversed: "Signal drift, divided loyalties, or isolated individualism."
+      },
+      {
+        num: "VII", title: "THE CHARIOT", subject: "Norea's Lantern Rig",
+        image: "", sigil: "[ ==[O]== LANTERN ]", color: "#06b6d4",
+        upright: "A low-tech modular cyberdeck van tearing down Topanga Canyon Blvd with twin spotlights and outer gauntlet battery packs.",
+        reversed: "Blown fuse on the canyon switchbacks, spinning wheels without direction."
+      },
+      {
+        num: "VIII", title: "STRENGTH", subject: "The Echo Park Shadowdancer",
+        image: "", sigil: "[ ~(=^.^)=~ CALM ]", color: "#eab308",
+        upright: "Calmly holding open the jaws of a neon-lit concrete gargoyle in Echo Park without drawing a weapon.",
+        reversed: "Self-doubt, reactive panic, or letting the inner beast dictate the terms."
+      },
+      {
+        num: "IX", title: "THE HERMIT", subject: "Topanga Safe Room Keeper",
+        image: "", sigil: "[ (i) AMBER TUBE ]", color: "#d97706",
+        upright: "Holding a glowing amber vacuum-tube lantern inside a steel-shuttered canyon print shop, indexing primary sources.",
+        reversed: "Bunker isolation, refusing ring contact, or losing touch with the neighborhood."
+      },
+      {
+        num: "X", title: "WHEEL OF FORTUNE", subject: "The Stolen Loom & Chained Destiny",
+        image: "", sigil: "[ /|\\ PIRATED LOOM /|\\ ]", color: "#a855f7",
+        upright: "The Fates' pirated Formic-Spider loom exposed: snapping the iron chains of rigged predestination so Inktomi and Anansi's living probability threads weave freely again.",
+        reversed: "Submission to stolen loom-tech, enforced fatalism, and the Furies punishing anyone who steps off the scripted track."
+      },
+      {
+        num: "XI", title: "JUSTICE", subject: "The Unblinking Ledger",
+        image: "", sigil: "[ _/\\_ FEATHER & WARRANT ]", color: "#14b8a6",
+        upright: "Balanced brass scales weighing a single eagle feather against a stack of redacted corporate warrants.",
+        reversed: "Semantic warfare, crooked dockets, and unverified hearsay."
+      },
+      {
+        num: "XII", title: "THE HANGED MAN", subject: "The Suspended Signal",
+        image: "", sigil: "[ -|- COAX INVERSION ]", color: "#3b82f6",
+        upright: "Hanging upside-down from a tangle of coaxial cables and phone-line jumpers, smiling in sudden 180-degree clarity.",
+        reversed: "Stalling out in limbo, refusing to drop an obsolete frame."
+      },
+      {
+        num: "XIII", title: "DEATH", subject: "Sunset of 1992 (End of Cyberpunk)",
+        image: "", sigil: "[ X_X NEON SWEEP ]", color: "#94a3b8",
+        upright: "A skeletal figure in a thrifted trench coat sweeping away dead neon tubes as real dawn breaks over the hills.",
+        reversed: "Clinging to dead genres, nostalgia loops, and decaying hardware."
+      },
+      {
+        num: "XIV", title: "TEMPERANCE", subject: "Alchemist of the Four Houses",
+        image: "", sigil: "[ [~] -> [~] STATIC ]", color: "#10b981",
+        upright: "Pouring glowing liquid static between two d20 chalices beside a Topanga mountain spring.",
+        reversed: "Volatile chemical mix, extremes without synthesis."
+      },
+      {
+        num: "XV", title: "THE DEVIL", subject: "The Engagement Algorithm",
+        image: "", sigil: "[ >:) FYP FEED ]", color: "#dc2626",
+        upright: "A horned CRT idol chaining doomscrollers with glowing fiber-optic cables and rage-bait notifications.",
+        reversed: "Unplugging the router, walking away from the outrage loop."
+      },
+      {
+        num: "XVI", title: "THE TOWER", subject: "Broadcast Spire Collapse",
+        image: "", sigil: "[ /\\/!\\/\\ SHATTER ]", color: "#f97316",
+        upright: "Lightning shattering a corporate satellite spire as xeroxed zines and cassette tapes rain safely down.",
+        reversed: "Delayed reckoning, patching cracks in a doomed mainframe."
+      },
+      {
+        num: "XVII", title: "THE STAR", subject: "The Night-Sky Navigator",
+        image: "", sigil: "[ * * * PLEIADES ]", color: "#38bdf8",
+        upright: "Kneeling beside a canyon creek, pouring clear water under the Pleiades and Lakota star constellations.",
+        reversed: "Clouded sky, losing bearings when off-grid."
+      },
+      {
+        num: "XVIII", title: "THE MOON", subject: "Werewolves of Los Angeles",
+        image: "", sigil: "[ (C) CANYON HOWL ]", color: "#818cf8",
+        upright: "Twin howling silhouettes flanking Topanga Creek under a blood-orange full moon—wild instinct and hidden trails.",
+        reversed: "Paranoia in the fog, misreading shadows on the boulevard."
+      },
+      {
+        num: "XIX", title: "THE SUN", subject: "The Morning Broadcast",
+        image: "", sigil: "[ \\O/ CLEAR DAYLIGHT ]", color: "#facc15",
+        upright: "A radiant sun rising over an open courtyard, children dancing, and community LoRa antennas humming.",
+        reversed: "Overexposure, temporary burnout after an all-night session."
+      },
+      {
+        num: "XX", title: "JUDGEMENT", subject: "The Unredacted Tape Playback",
+        image: "", sigil: "[ [O==O] PLAYBACK ]", color: "#fb7185",
+        upright: "Magnetic cassette reels spinning open in the sky, waking sleepers to their true unredacted memories.",
+        reversed: "Ignoring the wake-up call, hitting snooze on history."
+      },
+      {
+        num: "XXI", title: "THE WORLD", subject: "The Completed Webring",
+        image: "", sigil: "[ ( * ) SIX DIRECTIONS ]", color: "#4ade80",
+        upright: "A wreath of coaxial cables, sweetgrass, and xeroxed zine borders framing a triumphant dancer at the center of the six directions.",
+        reversed: "One broken link in the ring—almost home, ready to close the loop."
+      }
+    ];
+
+    let deck = JSON.parse(localStorage.getItem("revx_major_arcana_v3") || "null") || DEFAULT_MAJOR_ARCANA;
+    let currentIndex = 0;
+    let isReversed = false;
+    const imageCache = {};
+
+    function saveDeck() {
+      try {
+        localStorage.setItem("revx_major_arcana_v3", JSON.stringify(deck));
+      } catch (e) {}
+    }
+
+    function renderRoster() {
+      const list = document.getElementById("rosterList");
+      list.innerHTML = deck.map((c, idx) => `
+        <button type="button" class="roster-item ${idx === currentIndex ? "active" : ""}" onclick="selectCard(${idx})">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="num-badge">${c.num}</span>
+            <span>${c.title}</span>
+          </div>
+          ${c.image ? '<span class="art-dot">ART</span>' : ""}
+        </button>
+      `).join("");
+    }
+
+    window.selectCard = function (idx) {
+      currentIndex = idx;
+      isReversed = false;
+      loadCardIntoEditor();
+      renderRoster();
+      renderCard();
+    };
+
+    window.stepCard = function (dir) {
+      selectCard((currentIndex + dir + deck.length) % deck.length);
+    };
+
+    window.toggleReversed = function () {
+      isReversed = !isReversed;
+      renderCard();
+    };
+
+    function loadCardIntoEditor() {
+      const c = deck[currentIndex];
+      document.getElementById("editImage").value = c.image || "";
+      document.getElementById("editTitle").value = c.title;
+      document.getElementById("editSubject").value = c.subject;
+      document.getElementById("editSigil").value = c.sigil;
+      document.getElementById("editUpright").value = c.upright;
+      document.getElementById("editReversed").value = c.reversed;
+    }
+
+    window.syncEdits = function () {
+      const c = deck[currentIndex];
+      c.image = document.getElementById("editImage").value.trim();
+      c.title = document.getElementById("editTitle").value;
+      c.subject = document.getElementById("editSubject").value;
+      c.sigil = document.getElementById("editSigil").value;
+      c.upright = document.getElementById("editUpright").value;
+      c.reversed = document.getElementById("editReversed").value;
+      saveDeck();
+      renderRoster();
+      renderCard();
+    };
+
+    window.clearCardImage = function () {
+      document.getElementById("editImage").value = "";
+      syncEdits();
+    };
+
+    window.handleArtUpload = function (event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const tempImg = new Image();
+        tempImg.onload = function () {
+          const scaler = document.createElement("canvas");
+          scaler.width = 410; scaler.height = 410;
+          scaler.getContext("2d").drawImage(tempImg, 0, 0, 410, 410);
+          document.getElementById("editImage").value = scaler.toDataURL("image/jpeg", 0.85);
+          syncEdits();
+        };
+        tempImg.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = (text || "").split(/\s+/);
+      let line = "";
+      let currY = y;
+      for (let i = 0; i < words.length; i++) {
+        const test = line + words[i] + " ";
+        if (ctx.measureText(test).width > maxWidth && i > 0) {
+          ctx.fillText(line.trim(), x, currY);
+          line = words[i] + " ";
+          currY += lineHeight;
+        } else {
+          line = test;
+        }
+      }
+      ctx.fillText(line.trim(), x, currY);
+    }
+
+    function drawCardFace(loadedImg) {
+      const c = deck[currentIndex];
+      const style = document.getElementById("cardStyleSelect").value;
+      document.getElementById("stageHeader").textContent = `${c.num} — ${c.title}`;
+      document.getElementById("orientationTag").textContent = isReversed ? "REVERSED" : "UPRIGHT";
+
+      const canvas = document.getElementById("tarotCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+
+      if (style === "brat1996") {
+        ctx.fillStyle = "#11131a";
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = c.color || "#ec4899";
+        ctx.lineWidth = 10;
+        ctx.strokeRect(18, 18, W - 36, H - 36);
+        ctx.strokeStyle = "#f4f1ea";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(30, 30, W - 60, H - 60);
+      } else if (style === "halftone") {
+        ctx.fillStyle = "#fef08a";
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "rgba(190, 24, 93, 0.14)";
+        for (let gx = 24; gx < W; gx += 22) {
+          for (let gy = 24; gy < H; gy += 22) {
+            ctx.beginPath(); ctx.arc(gx, gy, 3, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        ctx.strokeStyle = "#18181b";
+        ctx.lineWidth = 10;
+        ctx.strokeRect(18, 18, W - 36, H - 36);
+      } else {
+        ctx.fillStyle = "#081426";
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(20, 20, W - 40, H - 40);
+        ctx.setLineDash([8, 6]);
+        ctx.strokeRect(32, 32, W - 64, H - 64);
+        ctx.setLineDash([]);
+      }
+
+      const isLight = (style === "halftone");
+      const fg = isLight ? "#18181b" : "#f8fafc";
+      const accent = isLight ? "#be185d" : (c.color || "#64d2ff");
+
+      ctx.fillStyle = accent;
+      ctx.font = "900 44px 'Courier New', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(c.num, W / 2, 86);
+
+      ctx.fillStyle = fg;
+      ctx.font = "700 13px 'Courier New', monospace";
+      ctx.fillText("BRATPOKALIPS // MAJOR ARCANA", W / 2, 114);
+
+      // Center Art Frame (rotates 180° when Reversed)
+      ctx.save();
+      ctx.translate(W / 2, 355);
+      if (isReversed) ctx.rotate(Math.PI);
+
+      ctx.fillStyle = isLight ? "#18181b" : "#06080f";
+      ctx.fillRect(-205, -205, 410, 410);
+
+      if (loadedImg) {
+        // Cover-fit image cleanly inside the 410x410 art window
+        const iw = loadedImg.naturalWidth || loadedImg.width;
+        const ih = loadedImg.naturalHeight || loadedImg.height;
+        const scale = Math.max(410 / iw, 410 / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(-205, -205, 410, 410);
+        ctx.clip();
+        ctx.drawImage(loadedImg, -dw / 2, -dh / 2, dw, dh);
+        ctx.restore();
+
+        // Bottom caption strip inside artwork
+        ctx.fillStyle = "rgba(8, 10, 16, 0.78)";
+        ctx.fillRect(-205, 162, 410, 43);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 14px system-ui, sans-serif";
+        ctx.fillText(c.subject, 0, 189);
+      } else {
+        ctx.strokeStyle = "rgba(255,255,255,0.12)";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 145, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-175, 0); ctx.lineTo(175, 0); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -175); ctx.lineTo(0, 175); ctx.stroke();
+
+        ctx.fillStyle = accent;
+        ctx.font = "bold 20px 'Courier New', monospace";
+        ctx.fillText(c.sigil, 0, -18);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 17px system-ui, sans-serif";
+        ctx.fillText(c.subject, 0, 26);
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "12px 'Courier New', monospace";
+        ctx.fillText(isReversed ? "[ REVERSED SIGNAL ]" : "[ UPRIGHT SIGNAL ]", 0, 175);
+      }
+
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(-205, -205, 410, 410);
+      ctx.restore();
+
+      // Card Name Banner
+      ctx.fillStyle = accent;
+      ctx.fillRect(46, 586, W - 92, 48);
+      ctx.fillStyle = isLight ? "#ffffff" : "#090b10";
+      ctx.font = "900 24px system-ui, sans-serif";
+      ctx.fillText(c.title + (isReversed ? " (R)" : ""), W / 2, 618);
+
+      // Meaning Text Box
+      ctx.fillStyle = fg;
+      ctx.font = "16px system-ui, sans-serif";
+      const activeText = isReversed ? c.reversed : c.upright;
+      wrapText(ctx, activeText, W / 2, 672, W - 104, 24);
+    }
+
+    window.renderCard = function () {
+      const c = deck[currentIndex];
+      const src = (c.image || "").trim();
+      if (!src) {
+        drawCardFace(null);
+        return;
+      }
+      if (imageCache[src] && imageCache[src].complete && imageCache[src].naturalWidth > 0) {
+        drawCardFace(imageCache[src]);
+        return;
+      }
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = function () {
+        imageCache[src] = img;
+        drawCardFace(img);
+      };
+      img.onerror = function () {
+        drawCardFace(null);
+      };
+      img.src = src;
+    };
+
+    window.drawThreeCardSpread = function () {
+      const grid = document.getElementById("spreadGrid");
+      const indices = [];
+      while (indices.length < 3) {
+        const r = Math.floor(Math.random() * deck.length);
+        if (!indices.includes(r)) indices.push(r);
+      }
+      const labels = ["1. PAST / ROOT", "2. PRESENT / SIGNAL", "3. FUTURE / VECTOR"];
+      grid.innerHTML = indices.map((cardIdx, i) => {
+        const rev = Math.random() < 0.35;
+        const c = deck[cardIdx];
+        return `
+          <div class="spread-slot" onclick="selectCard(${cardIdx}); if(${rev}) toggleReversed();">
+            <div class="spread-pos">${labels[i]}</div>
+            <div class="spread-name">${c.num} — ${c.title} ${rev ? "(Rev)" : ""}</div>
+            <div class="spread-sub">${c.subject}</div>
+          </div>
+        `;
+      }).join("");
+      grid.classList.add("open");
+    };
+
+    window.downloadCardPng = function () {
+      const c = deck[currentIndex];
+      const a = document.createElement("a");
+      a.href = document.getElementById("tarotCanvas").toDataURL("image/png");
+      a.download = `bratpokalips-major-${c.num}-${c.title.toLowerCase().replace(/\s+/g, "-")}.png`;
+      a.click();
+    };
+
+    window.postCardToBbs = function () {
+      const c = deck[currentIndex];
+      const thumb = document.createElement("canvas");
+      thumb.width = 270; thumb.height = 430;
+      thumb.getContext("2d").drawImage(document.getElementById("tarotCanvas"), 0, 0, 270, 430);
+      const dataUrl = thumb.toDataURL("image/jpeg", 0.7);
+      const existing = JSON.parse(localStorage.getItem("revx_wire_posts") || "[]");
+      existing.unshift({
+        id: Date.now(), board: "MEME", tier: "USER", author: "@RouterNode",
+        title: `[MAJOR ARCANA ${c.num}] ${c.title} — ${c.subject}`,
+        body: isReversed ? `REVERSED: ${c.reversed}` : `UPRIGHT: ${c.upright}`,
+        image: dataUrl, votes: 1, quemments: []
+      });
+      localStorage.setItem("revx_wire_posts", JSON.stringify(existing.slice(0, 30)));
+      document.getElementById("exportStatus").textContent = `Posted "${c.num} — ${c.title}" directly to Webring BBS!`;
+    };
+
+    window.exportFullDeckJson = function () {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(deck, null, 2)], { type: "application/json" }));
+      a.download = "bratpokalips_major_arcana_22.json";
+      a.click();
+    };
+
+    const SKINS = ["", "skin-crt", "skin-zine"];
+    let skinIdx = SKINS.indexOf(localStorage.getItem("revx_webring_skin") || "");
+    if (skinIdx < 0) skinIdx = 0;
+    if (SKINS[skinIdx]) document.body.className = SKINS[skinIdx];
+    window.cycleSkin = function () {
+      skinIdx = (skinIdx + 1) % SKINS.length;
+      document.body.className = SKINS[skinIdx];
+      localStorage.setItem("revx_webring_skin", SKINS[skinIdx]);
+    };
+
+    loadCardIntoEditor();
+    renderRoster();
+    renderCard();
+  </script>
+</body>
+</html>
+

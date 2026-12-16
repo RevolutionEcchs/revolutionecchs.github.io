@@ -1,124 +1,948 @@
-<!DOCTYPE html>
-<html lang="en" data-lens="grimoire">
+﻿<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REVOLUTIONECCHS // PROJECT TECHNYE — THE INVISIBLE COLLEGE GATEWAY</title>
-  <script src="assets/technye_lens_engine.js"></script>
-  <style>
-    :root {
-      --dust: #EAE2D3; --rust: #A84A28; --silver: #9BB0C1; --blood: #9E1B24;
-      --paper: #F4EFE6; --ink: #161412; --muted: #4A423B;
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RevolutionEcchs v03.9 - Auto-Finalizing Voice & Sound Workbench</title>
+<style>
+  :root {
+    --bg: #0e0e12;
+    --panel: #17171f;
+    --panel-alt: #1f1f2b;
+    --text: #f4f4f8;
+    --muted: #a6a6bc;
+    --accent: #ff2a85;
+    --accent2: #ffe600;
+    --ok: #00e676;
+    --warn: #ffab00;
+    --danger: #ff3d57;
+    --border: #2e2e3e;
+  }
+  body.soft-landing {
+    --bg: #f4f5f7;
+    --panel: #ffffff;
+    --panel-alt: #eceff4;
+    --text: #1b1f24;
+    --muted: #525d6b;
+    --accent: #1d4ed8;
+    --accent2: #0f766e;
+    --ok: #15803d;
+    --warn: #b45309;
+    --danger: #b91c1c;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding: 16px;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  .topbar {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+    background: var(--panel); border: 2px solid var(--accent); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px;
+  }
+  .brand { font-weight: 800; font-size: 1.1rem; letter-spacing: 0.4px; }
+  .brand span { color: var(--accent2); }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+    font-weight: 700; font-size: 0.85rem; background: var(--panel-alt); border: 1px solid var(--border);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+  .dot.listening { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+  .dot.speaking { background: var(--accent2); box-shadow: 0 0 10px var(--accent2); }
+  .dot.recording { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; margin-bottom: 14px;
+  }
+  .card h2 {
+    margin: 0 0 10px 0; font-size: 1.05rem; display: flex; justify-content: space-between; align-items: center;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+  button, select, input {
+    font: inherit; border-radius: 8px; border: 1px solid var(--border); padding: 9px 13px;
+    background: var(--panel-alt); color: var(--text);
+  }
+  button { cursor: pointer; font-weight: 700; transition: 0.15s ease; }
+  button:hover { filter: brightness(1.1); }
+  button.master {
+    width: 100%; padding: 14px; font-size: 1.05rem; border: 2px solid var(--accent);
+    background: var(--accent); color: #fff;
+  }
+  button.master.active {
+    background: var(--ok); border-color: var(--ok); color: #062110;
+    box-shadow: 0 0 16px rgba(0, 230, 118, 0.35);
+  }
+  button.rec-active {
+    background: var(--danger); border-color: var(--danger); color: #fff;
+  }
+  button.small { padding: 6px 10px; font-size: 0.85rem; }
+
+  .meter-track {
+    width: 100%; height: 14px; background: var(--panel-alt); border-radius: 999px;
+    overflow: hidden; border: 1px solid var(--border); margin: 8px 0;
+  }
+  .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--ok), var(--accent2), var(--danger)); transition: width 0.08s linear; }
+
+  .live-readout {
+    background: var(--panel-alt); border: 2px dashed var(--accent2); border-radius: 10px;
+    padding: 12px; min-height: 76px; font-size: 1.05rem; margin-bottom: 10px;
+  }
+  .live-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--accent2); font-weight: 700; margin-bottom: 4px; }
+  .interim { color: var(--muted); font-style: italic; }
+  .confirmed { color: var(--text); font-weight: 600; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chip {
+    background: var(--accent2); color: #111; border: none; border-radius: 999px;
+    padding: 4px 10px; font-size: 0.82rem; font-weight: 800; cursor: pointer;
+  }
+
+  .vault-list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; }
+  .vault-item {
+    background: var(--panel-alt); border-left: 4px solid var(--ok); border-radius: 8px; padding: 10px 12px;
+  }
+  .vault-meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .vault-you { color: var(--text); font-weight: 700; margin-bottom: 3px; }
+  .vault-ai { color: var(--accent2); font-weight: 600; }
+  details summary { cursor: pointer; font-weight: 700; color: var(--muted); }
+  .badge { font-size: 0.78rem; padding: 3px 8px; border-radius: 6px; background: var(--panel-alt); border: 1px solid var(--border); }
+</style>
+<script src="assets/technye_lens_engine.js"></script><style id="ecchs-master-theme-lock">
+/* Solid explicit backgrounds & borders on ALL buttons and selects so text is NEVER invisible */
+button, .btn, [role="button"] {
+  background-color: #18181b !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid #52525b !important;
+  opacity: 1 !important;
+}
+button.active, .lens-btn.active, .filter-btn.active {
+  background-color: #ffe600 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border: 2px solid #000000 !important;
+  font-weight: bold !important;
+}
+select, input[type="text"], textarea {
+  background-color: #ffffff !important;
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  border: 1px solid #111111 !important;
+}
+/* Keep top nav bar crisp */
+nav, .global-nav, #global-nav { background-color: #0b0d12 !important; }
+nav a, .global-nav a, #global-nav a { color: #39ff14 !important; -webkit-text-fill-color: #39ff14 !important; }
+nav a.active, .global-nav a.active, #global-nav a.active { background-color: #ff2a85 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+/* Clean daylight READER mode */
+[data-lens*="reader" i], [data-theme*="reader" i], [class*="reader" i] {
+  background-color: #f8f9fa !important;
+  color: #111111 !important;
+}
+[data-lens*="reader" i] header, [class*="reader" i] header,
+[data-lens*="reader" i] .hero, [class*="reader" i] .hero {
+  background-color: #ffffff !important;
+  color: #111111 !important;
+}
+[data-lens*="reader" i] header *, [class*="reader" i] header *,
+[data-lens*="reader" i] .hero *, [class*="reader" i] .hero * {
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+}
+</style>
+<script id="ecchs-auto-contrast-js">
+window.addEventListener("DOMContentLoaded", () => {
+  // Remove the bottom LingoJam cipher cross-reference card cleanly in Logo Lab
+  document.querySelectorAll("section, div, fieldset, article").forEach(el => {
+    const h = el.querySelector("h2, h3, .panel-title, strong");
+    if (h && /LINGOJAM 1:1 LETTER-FOR-LETTER/i.test(h.textContent)) {
+      el.remove();
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; padding: 18px; background: var(--dust); color: var(--ink);
-      font-family: "Courier New", Courier, monospace; line-height: 1.55;
-      background-image: radial-gradient(rgba(0,0,0,0.08) 1px, transparent 0); background-size: 14px 14px;
-    }
-    .shell { max-width: 1180px; margin: 0 auto; border: 3px solid var(--ink); background: var(--paper); box-shadow: 8px 8px 0 var(--rust); }
-    header {
-      padding: 22px 24px; border-bottom: 3px solid var(--ink);
-      background: linear-gradient(135deg, rgba(168,74,40,0.14), rgba(158,27,36,0.08));
-      display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px;
-    }
-    .tag { display: inline-block; background: var(--blood); color: #FFF; padding: 3px 9px; font-size: 0.78rem; font-weight: bold; margin-bottom: 8px; }
-    h1 { margin: 0; font-size: 1.65rem; text-transform: uppercase; letter-spacing: 0.5px; }
-    .sub { font-size: 0.88rem; color: var(--muted); margin-top: 6px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; padding: 22px; }
-    .card { border: 2px solid var(--ink); background: var(--dust); display: flex; flex-direction: column; justify-content: space-between; }
-    .card-head { padding: 10px 14px; border-bottom: 2px solid var(--ink); font-weight: bold; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center; background: rgba(155,176,193,0.18); }
-    .pill { font-size: 0.72rem; padding: 2px 6px; border: 1px solid var(--ink); background: var(--paper); }
-    .card-body { padding: 14px; font-size: 0.85rem; color: var(--muted); flex: 1; }
-    .card-foot { padding: 10px 14px; border-top: 2px solid var(--ink); background: var(--paper); }
-    .launch-btn {
-      display: inline-block; width: 100%; text-align: center; padding: 9px 12px;
-      border: 2px solid var(--ink); background: var(--blood); color: #FFF;
-      font-family: inherit; font-weight: bold; font-size: 0.84rem; text-decoration: none;
-    }
-    .launch-btn:hover { background: var(--rust); }
-    footer { padding: 14px 24px; border-top: 2px solid var(--ink); font-size: 0.78rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-  </style>
+  });
+});
+</script>
 </head>
 <body>
-  <div class="shell">
-    <header>
-      <div>
-        <span class="tag">PROJECT TECHNYE // SHEETSTAIN MULTIMEDIA // REVOLUTIONECCHS</span>
-        <h1>The Invisible College // Everyday Grimoire Gateway</h1>
-        <div class="sub">Local-First BBS, Visual Vault, Starship No Limits Zine &amp; Bratpokalips Interactive Nodes • Keep the Receipt; Keep the Joke</div>
-      </div>
-      <div style="font-size:0.8rem; text-align:right;">
-        <div><strong>RELEASE:</strong> v05 Unified Web &amp; Local</div>
-        <div><strong>LENS SYNC:</strong> Active Across All Nodes</div>
-      </div>
-    </header>
-
-    <main class="grid">
-      <article class="card">
-        <div>
-          <div class="card-head"><span>01 // THE WIRE &amp; LIVE NODE</span><span class="pill">CORE BBS</span></div>
-          <div class="card-body">Auto-finalizing voice &amp; sound workbench, live signal ID, margin logs, and portable JSON post vault.</div>
-        </div>
-        <div class="card-foot"><a class="launch-btn" href="index.html">ENTER THE WIRE &amp; WORKBENCH &rarr;</a></div>
-      </article>
-
-      <article class="card">
-        <div>
-          <div class="card-head"><span>02 // INVISIBLE COLLEGE VAULT</span><span class="pill">GALLERY &amp; ROSTER</span></div>
-          <div class="card-body">Browse all visual wings—The Roster (CachePenny, Sundance BeKinnie &amp; SNL Crew), Ecch Multiverse, Sigils &amp; Glyphs, and Pressroom Marks.</div>
-        </div>
-        <div class="card-foot"><a class="launch-btn" href="assets/gallery.html">OPEN VISUAL VAULT &amp; ROSTER &rarr;</a></div>
-      </article>
-
-      <article class="card">
-        <div>
-          <div class="card-head"><span>03 // STARSHIP NO LIMITS #0</span><span class="pill">ZINE &amp; CREW</span></div>
-          <div class="card-body">Complete Issue #0 production zine: 8 Grimoire deck &amp; blueprint plates, 7 crew turnarounds, and Heyoka margin dispatches.</div>
-        </div>
-        <div class="card-foot"><a class="launch-btn" href="assets/starship_no_limits/starship_no_limits_bible.html">READ STARSHIP NO LIMITS ZINE &rarr;</a></div>
-      </article>
-
-      <article class="card">
-        <div>
-          <div class="card-head"><span>04 // BRATPOKALIPS ARCADE</span><span class="pill">PLAYABLE</span></div>
-          <div class="card-body">Top-bar side-scrolling arcade node and procedural 1-bit browser stage bridged straight to the Bratpokalips lens.</div>
-        </div>
-        <div class="card-foot"><a class="launch-btn" href="assets/bratpokalips_arcade.html">LAUNCH BRATPOKALIPS ARCADE &rarr;</a></div>
-      </article>
-
-      <article class="card">
-        <div>
-          <div class="card-head"><span>05 // BASE44 RING-PET HATCHER</span><span class="pill">PROTOTYPE</span></div>
-          <div class="card-body">44-character portable URL/string pet hatcher with 15-field stat &amp; lore schema and Soft Landing toggle.</div>
-        </div>
-        <div class="card-foot"><a class="launch-btn" href="assets/bratpokalips_ring_pet_prototype.html">OPEN RING-PET HATCHER &rarr;</a></div>
-      </article>
-
-      <article class="card">
-        <div>
-          <div class="card-head"><span>06 // PRESSROOM SIGIL MAKER</span><span class="pill">STUDIO TOOL</span></div>
-          <div class="card-body">Sheetstain Multimedia emblem, stamp, and zine mark generator plus raw Everyday Grimoire JSON lorebook access.</div>
-        </div>
-        <div class="card-foot"><a class="launch-btn" href="assets/revolution_ecchs_logo_generator.html">OPEN PRESSROOM SIGIL MAKER &rarr;</a></div>
-      </article>
-          <article class="card">
-        <div>
-          <div class="card-head"><span>07 // FEED &amp; PODCAST READER</span><span class="pill">TIKTOK / YT / TWITCH</span></div>
-          <div class="card-body">Share TikTok, YouTube, or Twitch feeds, auto-pull titles/captions, and export straight to Norea TTS podcast reader queues.</div>
-        </div>
-        <div class="card-foot"><a class="launch-btn" href="assets/feed_transcription_board.html">OPEN FEED &amp; PODCAST BOARD &rarr;</a></div>
-      </article>
-    </main>
-
-    <footer>
-      <span>EVERYDAY GRIMOIRE PROVENANCE LAYER • ZERO CLOUD DEPENDENCY</span>
-      <span>REVOLUTIONECCHS.COM // SHEETSTAIN MULTIMEDIA</span>
-    </footer>
+<!-- TECHNYE ASSET & ZINE SHELF -->
+<div id="technye-zine-shelf" style="margin:12px auto; padding:10px 14px; border:2px solid #9E1B24; background:#161412; color:#EAE2D3; font-family:'Courier New',monospace; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+  <strong style="color:#00E5FF;">// THE INVISIBLE COLLEGE // EVERYDAY GRIMOIRE GATEWAY: <a href="tarot.html" target="_blank" style="background:#5a2a82;color:#fff;padding:7px 12px;border-radius:4px;font-weight:800;font-size:11px;text-decoration:none;border:1px solid #c084fc;">78-CARD TAROT AUDIT</a> <a href="assets/gallery.html" style="background:#EAE2D3; color:#161412; padding:5px 10px; text-decoration:none; font-weight:bold; border:1px solid #161412;">ALL NODES HUB</a> <a href="assets/bratpokalips_arcade.html" style="background:#D9FF00; color:#161412; padding:5px 10px; text-decoration:none; font-weight:bold; border:1px solid #161412;">ARCADE</a></strong>
+  <div style="display:flex; flex-wrap:wrap; gap:8px;">
+    <a href="assets/starship_no_limits/starship_no_limits_bible.html" target="_blank" style="background:#9E1B24; color:#FFF; padding:5px 10px; text-decoration:none; font-weight:bold; border:1px solid #EAE2D3;">SNL GRIMOIRE &amp; ROSTER (00-07)</a> <a href="tarot.html" target="_blank" style="background:#5a2a82;color:#fff;padding:7px 12px;border-radius:4px;font-weight:800;font-size:11px;text-decoration:none;border:1px solid #c084fc;">78-CARD TAROT AUDIT</a> <a href="assets/gallery.html" target="_blank" style="background:#00E5FF; color:#161412; padding:5px 10px; text-decoration:none; font-weight:bold; border:1px solid #161412;">VISUAL VAULT &amp; THE ROSTER</a>
+    <a href="assets/bratpokalips_arcade.html" target="_blank" style="background:#A84A28; color:#FFF; padding:5px 10px; text-decoration:none; font-weight:bold; border:1px solid #EAE2D3;">BRATPOKALIPS ARCADE</a>
+    <a href="assets/bratpokalips_ring_pet_prototype.html" target="_blank" style="background:#1F2937; color:#00E5FF; padding:5px 10px; text-decoration:none; font-weight:bold; border:1px solid #00E5FF;">RING PET PROTOTYPE</a>
+    <a href="assets/revolution_ecchs_logo_generator.html" target="_blank" style="background:#1F2937; color:#EAE2D3; padding:5px 10px; text-decoration:none; font-weight:bold; border:1px solid #9BB0C1;">PRESSROOM SIGIL MAKER</a>
   </div>
-<script src="./assets/webring_nav.js"></script>
+</div>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">REVOLUTION<span>ECCHS</span> v03.9</div>
+    <div class="row" style="margin:0;">
+      <div class="pill"><span id="statusDot" class="dot"></span><span id="statusText">IDLE - READY</span></div>
+      <span class="badge" id="watchdogBadge">Watchdog: 0</span>
+      <button class="small" id="themeBtn">Soft Landing</button>
+    </div>
+  </div>
+
+  <!-- CARD 1: TWO-WAY VOICE & AUTO-FINALIZING READ SCREEN -->
+  <div class="card">
+    <h2>
+      <span>1. Live Voice Read &amp; Auto-Finalize</span>
+      <span class="badge" id="countdownBadge">Pause Auto-Send: Ready</span>
+    </h2>
+
+    <div class="row">
+      <button id="masterBtn" class="master">START LISTENING &amp; AUTO-FINALIZE (OFF)</button>
+    </div>
+
+    <div class="live-readout">
+      <div class="live-label">On-Screen Speech Readout (Auto-finalizes on 1.8s pause or stop)</div>
+      <span id="confirmedText" class="confirmed"></span>
+      <span id="interimText" class="interim">Click Start above and speak - your words appear here live...</span>
+    </div>
+
+    <div class="chips" id="chipBox"></div>
+
+    <div class="row">
+      <button id="forceSendBtn">Finalize &amp; Save Now</button>
+      <button id="clearDraftBtn" class="small">Clear Buffer</button>
+      <select id="voiceSelect" title="TTS Voice"></select>
+      <label class="badge"><input type="checkbox" id="ttsToggle" checked /> Speak Reply (TTS)</label>
+      <label class="badge"><input type="checkbox" id="autoResumeToggle" checked /> Auto-Resume Mic</label>
+    </div>
+
+    <details>
+      <summary>Autocorrect Rules &amp; Local AI Endpoint (Optional)</summary>
+      <div style="margin-top:10px;">
+        <div class="row">
+          <input id="badWord" placeholder="Misheard word (e.g. techie)" />
+          <input id="goodWord" placeholder="Replacement (e.g. Technye)" />
+          <button id="addRuleBtn" class="small">Add Fix</button>
+        </div>
+        <div id="rulesList" class="badge" style="display:block; margin-bottom:10px;">Rules: techieâ†’Technye, tech kneeâ†’Technye, revolution xâ†’RevolutionEcchs</div>
+        <div class="row">
+          <select id="aiMode">
+            <option value="builtin">Built-In Offline Responder (Default)</option>
+            <option value="openai">OpenAI-Compatible Local Server</option>
+          </select>
+          <input id="aiUrl" value="http://localhost:11434/v1/chat/completions" style="flex:1; min-width:220px;" />
+          <input id="aiModel" value="llama3.2" style="width:130px;" />
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- CARD 2: MULTI-SOURCE AUDIO & SOUND ID -->
+  <div class="card">
+    <h2>
+      <span>2. Audio Source Mixer &amp; Sound ID</span>
+      <span class="badge" id="soundIdBadge">Signal: 0% | 0 Hz (Silence)</span>
+    </h2>
+    <div class="row">
+      <select id="sourceMode">
+        <option value="mic">Microphone Only</option>
+        <option value="system">System / Tab Audio</option>
+        <option value="mix">Dual Mix (Mic + System/Tab)</option>
+      </select>
+      <button id="monitorBtn">Start Sound ID &amp; Record Clip</button>
+      <button id="stopRecBtn" disabled>Stop &amp; Save Audio</button>
+      <button id="toneBtn" class="small">440Hz Test Tone</button>
+    </div>
+    <div class="meter-track"><div id="meterFill" class="meter-fill"></div></div>
+  </div>
+
+  <!-- CARD 3: AUTO-SAVED POST SCREEN / FINAL VAULT -->
+  <div class="card">
+    <h2>
+      <span>3. Final Post Log &amp; Saved Vault (<span id="vaultCount">0</span>)</span>
+      <div class="row" style="margin:0;">
+        <button id="exportTxtBtn" class="small">Download .TXT</button>
+        <button id="exportJsonBtn" class="small">Download .JSON</button>
+        <button id="clearVaultBtn" class="small">Clear Log</button>
+      </div>
+    </h2>
+    <div id="vaultList" class="vault-list">
+      <div class="vault-item"><div class="vault-meta">Waiting for first finalized exchange...</div></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+
+  // State
+  let loopActive = false;
+  let isSpeaking = false;
+  let recognition = null;
+  let watchdogTimer = null;
+  let silenceTimer = null;
+  let watchdogRestarts = 0;
+
+  let confirmedBuffer = "";
+  let interimBuffer = "";
+  let currentLevel = 0;
+  let currentHz = 0;
+  let currentSoundLabel = "Silence";
+
+  let lexicon = JSON.parse(localStorage.getItem("re_lexicon_v39") || '{"techie":"Technye","tech knee":"Technye","revolution x":"RevolutionEcchs","brat pocalypse":"BRATPOKALIPS"}');
+  let vault = JSON.parse(localStorage.getItem("re_vault_v39") || "[]");
+
+  // Audio capture state
+  let audioCtx = null, analyser = null, rafId = null, mediaRecorder = null, recordedChunks = [], activeStreams = [];
+
+  // Theme toggle
+  $("themeBtn").onclick = () => {
+    document.body.classList.toggle("soft-landing");
+    $("themeBtn").textContent = document.body.classList.contains("soft-landing") ? "BRATPOKALIPS" : "Soft Landing";
+  };
+
+  function setStatus(state, label) {
+    $("statusText").textContent = label;
+    const dot = $("statusDot");
+    dot.className = "dot";
+    if (state === "listening") dot.classList.add("listening");
+    if (state === "speaking") dot.classList.add("speaking");
+    if (state === "recording") dot.classList.add("recording");
+  }
+
+  function applyLexicon(str) {
+    let out = str;
+    for (const [bad, good] of Object.entries(lexicon)) {
+      const re = new RegExp("\\b" + bad.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "gi");
+      out = out.replace(re, good);
+    }
+    return out;
+  }
+
+  function renderRules() {
+    const pairs = Object.entries(lexicon).map(([k, v]) => `${k}â†’${v}`);
+    $("rulesList").textContent = "Rules: " + (pairs.length ? pairs.join(", ") : "None");
+  }
+  renderRules();
+
+  $("addRuleBtn").onclick = () => {
+    const b = $("badWord").value.trim().toLowerCase();
+    const g = $("goodWord").value.trim();
+    if (!b || !g) return;
+    lexicon[b] = g;
+    localStorage.setItem("re_lexicon_v39", JSON.stringify(lexicon));
+    $("badWord").value = ""; $("goodWord").value = "";
+    renderRules();
+    confirmedBuffer = applyLexicon(confirmedBuffer);
+    updateReadout();
+  };
+
+  function updateReadout() {
+    $("confirmedText").textContent = confirmedBuffer ? confirmedBuffer + " " : "";
+    $("interimText").textContent = interimBuffer || (confirmedBuffer ? "" : (loopActive ? "Listening... speak now." : "Click Start above and speak - your words appear here live..."));
+    renderWordChips((confirmedBuffer + " " + interimBuffer).trim());
+  }
+
+  function renderWordChips(text) {
+    const box = $("chipBox");
+    box.innerHTML = "";
+    if (!text) return;
+    const words = [...new Set(text.split(/\s+/).map(w => w.replace(/[^a-zA-Z0-9'-]/g, "")).filter(w => w.length > 2))].slice(-8);
+    words.forEach(w => {
+      const btn = document.createElement("button");
+      btn.className = "chip";
+      btn.textContent = `Fix "${w}"`;
+      btn.onclick = () => {
+        $("badWord").value = w.toLowerCase();
+        $("goodWord").focus();
+      };
+      box.appendChild(btn);
+    });
+  }
+
+  function renderVault() {
+    $("vaultCount").textContent = vault.length;
+    const list = $("vaultList");
+    if (!vault.length) {
+      list.innerHTML = `<div class="vault-item"><div class="vault-meta">Waiting for first finalized exchange...</div></div>`;
+      return;
+    }
+    list.innerHTML = "";
+    vault.slice().reverse().forEach(item => {
+      const div = document.createElement("div");
+      div.className = "vault-item";
+      div.innerHTML = `
+        <div class="vault-meta"><span>${item.time}</span><span>${item.meta || ""}</span></div>
+        <div class="vault-you">[YOU]: ${escapeHtml(item.you)}</div>
+        ${item.ai ? `<div class="vault-ai">[AI]: ${escapeHtml(item.ai)}</div>` : ""}
+        ${item.audioUrl ? `<audio controls src="${item.audioUrl}" style="width:100%; height:32px; margin-top:6px;"></audio>` : ""}
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  }
+
+  function saveToVault(entry) {
+    vault.push(entry);
+    // Keep persistent text entries in localStorage (strip temporary blob URLs before saving)
+    const persistable = vault.map(({ audioUrl, ...rest }) => rest);
+    localStorage.setItem("re_vault_v39", JSON.stringify(persistable));
+    renderVault();
+  }
+  renderVault();
+
+  // Auto-finalize timer whenever speech arrives
+  function armSilenceFinalize() {
+    clearTimeout(silenceTimer);
+    $("countdownBadge").textContent = "Pause Auto-Send: 1.8s...";
+    silenceTimer = setTimeout(() => {
+      finalizeCurrentTurn(false);
+    }, 1800);
+  }
+
+  async function finalizeCurrentTurn(fromStopButton) {
+    clearTimeout(silenceTimer);
+    $("countdownBadge").textContent = "Pause Auto-Send: Ready";
+
+    // Combine BOTH confirmed AND unfinalized interim text so nothing on screen is ever lost!
+    const combined = applyLexicon((confirmedBuffer + " " + interimBuffer).trim());
+    confirmedBuffer = "";
+    interimBuffer = "";
+    updateReadout();
+
+    if (!combined) return;
+
+    // Immediately write user text to the final post screen BEFORE waiting on AI/TTS
+    const entry = {
+      time: new Date().toLocaleTimeString(),
+      you: combined,
+      ai: "Thinking...",
+      meta: `${currentSoundLabel} (${currentHz}Hz)`
+    };
+    saveToVault(entry);
+
+    const reply = await generateReply(combined);
+    entry.ai = reply;
+    const persistable = vault.map(({ audioUrl, ...rest }) => rest);
+    localStorage.setItem("re_vault_v39", JSON.stringify(persistable));
+    renderVault();
+
+    if ($("ttsToggle").checked && "speechSynthesis" in window) {
+      speakReply(reply);
+    } else if (loopActive && !fromStopButton) {
+      setStatus("listening", "LISTENING - SPEAK NOW");
+    }
+  }
+
+  async function generateReply(userText) {
+    if ($("aiMode").value === "openai") {
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 4500);
+        const res = await fetch($("aiUrl").value.trim(), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: ctrl.signal,
+          body: JSON.stringify({
+            model: $("aiModel").value.trim() || "llama3.2",
+            messages: [
+              { role: "system", content: "You are the RevolutionEcchs voice workbench assistant. Keep answers concise, clear, and conversational." },
+              { role: "user", content: userText }
+            ]
+          })
+        });
+        clearTimeout(t);
+        const data = await res.json();
+        const msg = data?.choices?.[0]?.message?.content;
+        if (msg) return msg.trim();
+      } catch (e) {
+        return `[Local AI Offline - Saved Transcript] I captured: "${userText}".`;
+      }
+    }
+
+    // Built-in offline responder
+    const lower = userText.toLowerCase();
+    if (lower.includes("sound") || lower.includes("hear") || lower.includes("mic") || lower.includes("signal")) {
+      return `Signal level is ${currentLevel} percent at ${currentHz} Hertz, classified as ${currentSoundLabel}. Your transcript is saved in the post log.`;
+    }
+    return `Locked into the post log: "${userText}". Ready for your next line.`;
+  }
+
+  function speakReply(text) {
+    isSpeaking = true;
+    setStatus("speaking", "AI SPEAKING...");
+    try { recognition && recognition.stop(); } catch (_) {}
+    window.speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance(text);
+    const voices = window.speechSynthesis.getVoices();
+    const idx = parseInt($("voiceSelect").value, 10);
+    if (!isNaN(idx) && voices[idx]) utt.voice = voices[idx];
+    utt.onend = () => {
+      isSpeaking = false;
+      if (loopActive) {
+        setStatus("listening", "LISTENING - SPEAK NOW");
+        startRecognitionSafe();
+      } else {
+        setStatus("idle", "IDLE - READY");
+      }
+    };
+    utt.onerror = () => {
+      isSpeaking = false;
+      if (loopActive) startRecognitionSafe();
+    };
+    window.speechSynthesis.speak(utt);
+  }
+
+  function populateVoices() {
+    if (!("speechSynthesis" in window)) return;
+    const voices = window.speechSynthesis.getVoices();
+    const sel = $("voiceSelect");
+    const prev = sel.value;
+    sel.innerHTML = "";
+    voices.forEach((v, i) => {
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = `${v.name} (${v.lang})`;
+      sel.appendChild(opt);
+    });
+    if (prev) sel.value = prev;
+  }
+  if ("speechSynthesis" in window) {
+    populateVoices();
+    window.speechSynthesis.onvoiceschanged = populateVoices;
+  }
+
+  function initRecognition() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      $("interimText").textContent = "SpeechRecognition API not supported in this browser. Type or use Audio Capture.";
+      return null;
+    }
+    const r = new SR();
+    r.continuous = true;
+    r.interimResults = true;
+    r.lang = "en-US";
+
+    r.onstart = () => {
+      if (!isSpeaking) setStatus("listening", "LISTENING - SPEAK NOW");
+    };
+
+    r.onresult = (e) => {
+      let freshInterim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const transcript = e.results[i][0].transcript;
+        if (e.results[i].isFinal) {
+          confirmedBuffer = applyLexicon((confirmedBuffer + " " + transcript).trim());
+        } else {
+          freshInterim += transcript;
+        }
+      }
+      interimBuffer = applyLexicon(freshInterim.trim());
+      updateReadout();
+      if (confirmedBuffer || interimBuffer) {
+        armSilenceFinalize();
+      }
+    };
+
+    r.onerror = (e) => {
+      if (e.error === "not-allowed") {
+        loopActive = false;
+        updateMasterBtn();
+        setStatus("idle", "MIC PERMISSION BLOCKED");
+      }
+    };
+
+    r.onend = () => {
+      if (loopActive && !isSpeaking) {
+        watchdogRestarts++;
+        $("watchdogBadge").textContent = `Watchdog: ${watchdogRestarts}`;
+        setTimeout(() => startRecognitionSafe(), 200);
+      }
+    };
+    return r;
+  }
+
+  function startRecognitionSafe() {
+    if (!loopActive || isSpeaking) return;
+    if (!recognition) recognition = initRecognition();
+    if (!recognition) return;
+    try { recognition.start(); } catch (_) {}
+  }
+
+  function updateMasterBtn() {
+    const btn = $("masterBtn");
+    if (loopActive) {
+      btn.classList.add("active");
+      btn.textContent = "LISTENING LIVE - CLICK TO STOP & FINALIZE SCREEN";
+    } else {
+      btn.classList.remove("active");
+      btn.textContent = "START LISTENING & AUTO-FINALIZE (OFF)";
+    }
+  }
+
+  $("masterBtn").onclick = async () => {
+    loopActive = !loopActive;
+    updateMasterBtn();
+
+    if (loopActive) {
+      watchdogRestarts = 0;
+      $("watchdogBadge").textContent = "Watchdog: 0";
+      setStatus("listening", "LISTENING - SPEAK NOW");
+      startRecognitionSafe();
+      clearInterval(watchdogTimer);
+      watchdogTimer = setInterval(() => {
+        if (loopActive && !isSpeaking) startRecognitionSafe();
+      }, 1500);
+    } else {
+      clearInterval(watchdogTimer);
+      clearTimeout(silenceTimer);
+      try { recognition && recognition.stop(); } catch (_) {}
+      setStatus("idle", "FINALIZING & SAVED");
+      // Auto-finalize anything currently displayed on the read screen when stopping!
+      await finalizeCurrentTurn(true);
+      setStatus("idle", "IDLE - READY");
+    }
+  };
+
+  $("forceSendBtn").onclick = () => finalizeCurrentTurn(false);
+  $("clearDraftBtn").onclick = () => {
+    confirmedBuffer = ""; interimBuffer = "";
+    clearTimeout(silenceTimer);
+    updateReadout();
+  };
+
+  // Export & Vault controls
+  $("exportTxtBtn").onclick = () => {
+    const lines = vault.map(v => `[${v.time}] (${v.meta || ""})\nYOU: ${v.you}\nAI: ${v.ai || ""}\n`).join("\n---\n");
+    downloadBlob(new Blob([lines || "No entries yet."], { type: "text/plain" }), "RevolutionEcchs_Log.txt");
+  };
+  $("exportJsonBtn").onclick = () => {
+    const clean = vault.map(({ audioUrl, ...rest }) => rest);
+    downloadBlob(new Blob([JSON.stringify(clean, null, 2)], { type: "application/json" }), "RevolutionEcchs_Vault.json");
+  };
+  $("clearVaultBtn").onclick = () => {
+    vault = [];
+    localStorage.removeItem("re_vault_v39");
+    renderVault();
+  };
+
+  function downloadBlob(blob, filename) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+  }
+
+  // Multi-source Audio & Sound ID
+  $("monitorBtn").onclick = async () => {
+    try {
+      stopAudioPipeline();
+      const mode = $("sourceMode").value;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const dest = audioCtx.createMediaStreamDestination();
+
+      if (mode === "mic" || mode === "mix") {
+        const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+        activeStreams.push(mic);
+        audioCtx.createMediaStreamSource(mic).connect(dest);
+      }
+      if (mode === "system" || mode === "mix") {
+        const sys = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+        activeStreams.push(sys);
+        if (sys.getAudioTracks().length) {
+          audioCtx.createMediaStreamSource(sys).connect(dest);
+        }
+      }
+
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 2048;
+      const mixSource = audioCtx.createMediaStreamSource(dest.stream);
+      mixSource.connect(analyser);
+
+      recordedChunks = [];
+      mediaRecorder = new MediaRecorder(dest.stream);
+      mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: "audio/webm" });
+        const url = URL.createObjectURL(blob);
+        saveToVault({
+          time: new Date().toLocaleTimeString(),
+          you: `[Audio Clip Recorded - ${mode.toUpperCase()}]`,
+          ai: "Saved playable audio clip to post log.",
+          meta: `${Math.round(blob.size / 1024)} KB`,
+          audioUrl: url
+        });
+      };
+      mediaRecorder.start();
+
+      $("monitorBtn").classList.add("rec-active");
+      $("monitorBtn").textContent = "RECORDING & IDENTIFYING...";
+      $("stopRecBtn").disabled = false;
+      runMeterLoop();
+    } catch (err) {
+      $("soundIdBadge").textContent = "Audio Error: " + err.message;
+    }
+  };
+
+  $("stopRecBtn").onclick = () => {
+    stopAudioPipeline();
+    $("monitorBtn").classList.remove("rec-active");
+    $("monitorBtn").textContent = "Start Sound ID & Record Clip";
+    $("stopRecBtn").disabled = true;
+  };
+
+  function stopAudioPipeline() {
+    cancelAnimationFrame(rafId);
+    if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+    activeStreams.forEach(s => s.getTracks().forEach(t => t.stop()));
+    activeStreams = [];
+    if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+    $("meterFill").style.width = "0%";
+  }
+
+  function runMeterLoop() {
+    if (!analyser || !audioCtx) return;
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteFrequencyData(data);
+    let sum = 0, maxVal = 0, maxIdx = 0;
+    for (let i = 0; i < data.length; i++) {
+      sum += data[i];
+      if (data[i] > maxVal) { maxVal = data[i]; maxIdx = i; }
+    }
+    currentLevel = Math.min(100, Math.round((sum / data.length) * 2.2));
+    currentHz = Math.round(maxIdx * (audioCtx.sampleRate / analyser.fftSize));
+
+    if (currentLevel < 4) currentSoundLabel = "Silence";
+    else if (Math.abs(currentHz - 440) <= 15) currentSoundLabel = "440Hz Calibration Tone";
+    else if (currentHz >= 85 && currentHz <= 300) currentSoundLabel = "Human Voice Fundamental";
+    else if (currentHz > 300 && currentHz <= 3400) currentSoundLabel = "Speech Harmonics";
+    else currentSoundLabel = "Ambient / High Band";
+
+    $("meterFill").style.width = currentLevel + "%";
+    $("soundIdBadge").textContent = `Signal: ${currentLevel}% | ${currentHz} Hz (${currentSoundLabel})`;
+    rafId = requestAnimationFrame(runMeterLoop);
+  }
+
+  $("toneBtn").onclick = () => {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    osc.frequency.value = 440;
+    osc.connect(ctx.destination);
+    osc.start();
+    setTimeout(() => { osc.stop(); ctx.close(); }, 600);
+  };
+})();
+</script>
 <script src="/assets/technye_global_nav.js" defer></script>
+<div id="site-meme-reel" style="margin-top:14px;border:2px solid #111;background:#f4f1ea;padding:12px;color:#111;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <strong style="font-size:12px;color:#111;">SITE ASSET MEME REEL (CLICK ANY PNG / JPG / GIF TO STAMP INTO CANVAS)</strong>
+    <span style="font-size:11px;color:#333;">SCROLL &rarr;</span>
+  </div>
+  <div id="meme-strip" style="display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;"></div>
+</div>
+<script>
+(function buildMemeReel() {
+  const assets = ["assets/concepts_and_promo/alibi_for_a_penny.jpg","assets/concepts_and_promo/antagony_skull.jpg","assets/concepts_and_promo/CachePenny_Heyoka_Ringmaster.png","assets/concepts_and_promo/coupfeathers.jpg","assets/concepts_and_promo/spell_craft.jpg","assets/concepts_and_promo/Sundance_BeKinnie_Lost_Angels_Operator.png","assets/concepts_and_promo/the_first_society.jpg","assets/ecch_multiverse/Bratpokalips.jpg","assets/ecch_multiverse/CachePenny_Heyoka_Ringmaster.png","assets/ecch_multiverse/gen_ecch_gold.jpg","assets/ecch_multiverse/gen_ecch_pink.jpg","assets/ecch_multiverse/revolution_ecchs.jpg","assets/ecch_multiverse/rev_ecch.jpg","assets/fonts/klingon font.jpg","assets/logos_and_merch/GenEcch.jpg","assets/logos_and_merch/logo_gen_ecch_brush.png","assets/logos_and_merch/logo_gen_ecch_clean.png","assets/logos_and_merch/logo_gen_ecch_early.png","assets/logos_and_merch/logo_revelation_ecch_master.png","assets/logos_and_merch/logo_revelation_ecch_stacked.png","assets/logos_and_merch/RevelationEcch.jpg","assets/logos_and_merch/revolutionecchs.png","assets/logos_and_merch/RevolutionEcchs2.png","assets/logos_and_merch/revolutionx.png","assets/logos_and_merch/revolution_ecchs_bratpokalips_print.png","assets/logos_and_merch/Tattoo.jpg","assets/logos_and_merch/tshirt.jpg","assets/logos_and_merch/tshirtclean.jpg","assets/misc_art/2h254n.jpg","assets/misc_art/520653011_4138034313191362_6051151218030615718_n.jpg","assets/misc_art/540460681_4181591685502291_3853735404860647974_n.jpg","assets/misc_art/815187771_4596443650683757_5877037086209802316_n.jpg","assets/misc_art/893460043_4658128327848622_8179871762523305336_n.jpg","assets/misc_art/896978883_4658033051191483_8884924610751980080_n.jpg","assets/misc_art/902160400_4663819790612809_1078979578173299578_n.jpg","assets/misc_art/904563951_4666977116963743_1330197233170698778_n.jpg","assets/misc_art/9609f76e-db3a-4b81-88cd-185face384bb.png","assets/misc_art/antagony.jpg","assets/misc_art/bratpokalips_digiworld markup.jpg","assets/misc_art/clipsnap-edit-10-27-2026.jpeg","assets/misc_art/genrevxtest.jpg","assets/misc_art/image_21f31fa7.jpg","assets/misc_art/image_54edab39.jpg","assets/misc_art/image_66cf4709.jpg","assets/misc_art/image_7d1fbbdd.jpg","assets/misc_art/image_8750c36b.jpg","assets/misc_art/image_8af5a72d.jpg","assets/misc_art/image_9362d7ea.jpg","assets/misc_art/image_a9a6b381.jpg","assets/misc_art/image_b09d5ff3.jpg","assets/misc_art/image_c208e885.jpeg","assets/misc_art/sundance.jpg","assets/starship_no_limits/Bonus_Missy_In_Flight.jpg","assets/starship_no_limits/Char_01_Toussaint_WhiteSun.jpg","assets/starship_no_limits/Char_02_Michelle_WhiteSun.png","assets/starship_no_limits/Char_03B_Doorthee_Evolution.png","assets/starship_no_limits/Char_03_Doorthee.png","assets/starship_no_limits/Char_03_Doorthee_Gold.png","assets/starship_no_limits/Char_04_Georges.jpg","assets/starship_no_limits/Char_05_Big_Mek.jpg","assets/starship_no_limits/Char_06B_Sarah_Rig_Pack.jpg","assets/starship_no_limits/Char_06_Sarah.jpg","assets/starship_no_limits/Char_07_Missy_Beaudry.png","assets/starship_no_limits/Char_08b_doc_west_doorthee_apothecary.jpeg","assets/starship_no_limits/Char_08_doc_west_turnaround_sheet.jpeg","assets/starship_no_limits/Plate_00_Zine_Cover.jpg","assets/starship_no_limits/Plate_01_Main_Bridge_FINAL.jpg","assets/starship_no_limits/Plate_02_Medbay_Lab.jpg","assets/starship_no_limits/Plate_03_Ship_Blueprint_FINAL.jpg","assets/starship_no_limits/Plate_04_Mech_Hangar_FINAL.jpg","assets/starship_no_limits/Plate_05_Space_Flight_FINAL.jpg","assets/starship_no_limits/Plate_06_Backup_Bridge.jpg","assets/starship_no_limits/Plate_07_Elk_Lodge_Bar.jpg","assets/thunderbird_kryptonian/deck03_doc_west_doorthee_apothecary.png.jpeg","assets/thunderbird_kryptonian/doc_west_turnaround_sheet.png.jpeg","assets/thunderbird_kryptonian/monochrome_thunderbird_medallion_tattoo.png","assets/thunderbird_kryptonian/neon_kryptonian_thunderbird_emblem.png","assets/thunderbird_kryptonian/neon_kryptonian_thunderbird_emblem_final.jpg","assets/thunderbird_kryptonian/quicksnap-2026-12-13_03-34-05.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-18-37.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-18-51.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-18-56.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-03.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-11.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-18.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-24.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-31.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-37.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-44.png","assets/thunderbird_kryptonian/SundanceBeKinnie-Emblem-FullText-Poster.jpg","assets/thunderbird_kryptonian/SundanceBeKinnie-Tattoo-Stencil-Vector.jpg","assets/thunderbird_kryptonian/sundance_kryptonian.jpg","assets/thunderbird_kryptonian/sundance_kryptonian_lore_reference_wob.png.jpg","assets/thunderbird_kryptonian/thunderbird_english_language.jpg","assets/thunderbird_kryptonian/thunderbird_omega_medallion_emblem.png","assets/thunderbird_kryptonian/thunderbird_symbol_two.jpg","assets/CachePenny.jpg","assets/Sundance.jpg","live_node/assets/concepts_and_promo/alibi_for_a_penny.jpg","live_node/assets/concepts_and_promo/antagony_skull.jpg","live_node/assets/concepts_and_promo/CachePenny_Heyoka_Ringmaster.png","live_node/assets/concepts_and_promo/coupfeathers.jpg","live_node/assets/concepts_and_promo/spell_craft.jpg","live_node/assets/concepts_and_promo/Sundance_BeKinnie_Lost_Angels_Operator.png","live_node/assets/concepts_and_promo/the_first_society.jpg","live_node/assets/ecch_multiverse/Bratpokalips.jpg","live_node/assets/ecch_multiverse/CachePenny_Heyoka_Ringmaster.png","live_node/assets/ecch_multiverse/gen_ecch_gold.jpg","live_node/assets/ecch_multiverse/gen_ecch_pink.jpg","live_node/assets/ecch_multiverse/revolution_ecchs.jpg","live_node/assets/ecch_multiverse/rev_ecch.jpg","live_node/assets/fonts/klingon font.jpg","live_node/assets/logos_and_merch/GenEcch.jpg","live_node/assets/logos_and_merch/logo_gen_ecch_brush.png","live_node/assets/logos_and_merch/logo_gen_ecch_clean.png","live_node/assets/logos_and_merch/logo_gen_ecch_early.png","live_node/assets/logos_and_merch/logo_revelation_ecch_master.png","live_node/assets/logos_and_merch/logo_revelation_ecch_stacked.png","live_node/assets/logos_and_merch/RevelationEcch.jpg","live_node/assets/logos_and_merch/revolutionecchs.png","live_node/assets/logos_and_merch/RevolutionEcchs2.png","live_node/assets/logos_and_merch/revolutionx.png","live_node/assets/logos_and_merch/revolution_ecchs_bratpokalips_print.png","live_node/assets/logos_and_merch/Tattoo.jpg","live_node/assets/logos_and_merch/tshirt.jpg","live_node/assets/logos_and_merch/tshirtclean.jpg","live_node/assets/misc_art/2h254n.jpg","live_node/assets/misc_art/520653011_4138034313191362_6051151218030615718_n.jpg","live_node/assets/misc_art/540460681_4181591685502291_3853735404860647974_n.jpg","live_node/assets/misc_art/815187771_4596443650683757_5877037086209802316_n.jpg","live_node/assets/misc_art/893460043_4658128327848622_8179871762523305336_n.jpg","live_node/assets/misc_art/896978883_4658033051191483_8884924610751980080_n.jpg","live_node/assets/misc_art/902160400_4663819790612809_1078979578173299578_n.jpg","live_node/assets/misc_art/904563951_4666977116963743_1330197233170698778_n.jpg","live_node/assets/misc_art/9609f76e-db3a-4b81-88cd-185face384bb.png","live_node/assets/misc_art/antagony.jpg","live_node/assets/misc_art/bratpokalips_digiworld markup.jpg","live_node/assets/misc_art/clipsnap-edit-10-27-2026.jpeg","live_node/assets/misc_art/genrevxtest.jpg","live_node/assets/misc_art/image_21f31fa7.jpg","live_node/assets/misc_art/image_54edab39.jpg","live_node/assets/misc_art/image_66cf4709.jpg","live_node/assets/misc_art/image_7d1fbbdd.jpg","live_node/assets/misc_art/image_8750c36b.jpg","live_node/assets/misc_art/image_8af5a72d.jpg","live_node/assets/misc_art/image_9362d7ea.jpg","live_node/assets/misc_art/image_a9a6b381.jpg","live_node/assets/misc_art/image_b09d5ff3.jpg","live_node/assets/misc_art/image_c208e885.jpeg","live_node/assets/misc_art/sundance.jpg","live_node/assets/starship_no_limits/Bonus_Missy_In_Flight.jpg","live_node/assets/starship_no_limits/Char_01_Toussaint_WhiteSun.jpg","live_node/assets/starship_no_limits/Char_02_Michelle_WhiteSun.png","live_node/assets/starship_no_limits/Char_03B_Doorthee_Evolution.png","live_node/assets/starship_no_limits/Char_03_Doorthee.png","live_node/assets/starship_no_limits/Char_03_Doorthee_Gold.png","live_node/assets/starship_no_limits/Char_04_Georges.jpg","live_node/assets/starship_no_limits/Char_05_Big_Mek.jpg","live_node/assets/starship_no_limits/Char_06B_Sarah_Rig_Pack.jpg","live_node/assets/starship_no_limits/Char_06_Sarah.jpg","live_node/assets/starship_no_limits/Char_07_Missy_Beaudry.png","live_node/assets/starship_no_limits/Char_08b_doc_west_doorthee_apothecary.jpeg","live_node/assets/starship_no_limits/Char_08_doc_west_turnaround_sheet.jpeg","live_node/assets/starship_no_limits/Plate_00_Zine_Cover.jpg","live_node/assets/starship_no_limits/Plate_01_Main_Bridge_FINAL.jpg","live_node/assets/starship_no_limits/Plate_02_Medbay_Lab.jpg","live_node/assets/starship_no_limits/Plate_03_Ship_Blueprint_FINAL.jpg","live_node/assets/starship_no_limits/Plate_04_Mech_Hangar_FINAL.jpg","live_node/assets/starship_no_limits/Plate_05_Space_Flight_FINAL.jpg","live_node/assets/starship_no_limits/Plate_06_Backup_Bridge.jpg","live_node/assets/starship_no_limits/Plate_07_Elk_Lodge_Bar.jpg","live_node/assets/thunderbird_kryptonian/deck03_doc_west_doorthee_apothecary.png.jpeg","live_node/assets/thunderbird_kryptonian/doc_west_turnaround_sheet.png.jpeg","live_node/assets/thunderbird_kryptonian/monochrome_thunderbird_medallion_tattoo.png","live_node/assets/thunderbird_kryptonian/neon_kryptonian_thunderbird_emblem.png","live_node/assets/thunderbird_kryptonian/neon_kryptonian_thunderbird_emblem_final.jpg","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_03-34-05.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-18-37.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-18-51.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-18-56.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-03.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-11.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-18.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-24.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-31.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-37.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-44.png","live_node/assets/thunderbird_kryptonian/SundanceBeKinnie-Emblem-FullText-Poster.jpg","live_node/assets/thunderbird_kryptonian/SundanceBeKinnie-Tattoo-Stencil-Vector.jpg","live_node/assets/thunderbird_kryptonian/sundance_kryptonian.jpg","live_node/assets/thunderbird_kryptonian/sundance_kryptonian_lore_reference_wob.png.jpg","live_node/assets/thunderbird_kryptonian/thunderbird_english_language.jpg","live_node/assets/thunderbird_kryptonian/thunderbird_omega_medallion_emblem.png","live_node/assets/thunderbird_kryptonian/thunderbird_symbol_two.jpg","live_node/assets/CachePenny.jpg","live_node/assets/Sundance.jpg"];
+  const prefix = "../";
+  const strip = document.getElementById("meme-strip");
+  if (!strip || !Array.isArray(assets)) return;
+  strip.innerHTML = assets.map(p => {
+    const src = prefix + p;
+    const name = p.split("/").pop();
+    return '<div style="flex:0 0 110px;border:1px solid #111;background:#fff;padding:4px;text-align:center;cursor:pointer;" onclick="window.open(\'' + src + '\',\'_blank\')">' +
+           '<img src="' + src + '" style="width:100px;height:78px;object-fit:cover;display:block;margin:0 auto;">' +
+           '<div style="font-size:9px;color:#111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;">' + name + '</div></div>';
+  }).join("");
+})();
+</script>
+<script id="anansi-blob-autosave">
+(function hookAudioAutoSaveAndWhisper() {
+  // Intercept Blob creation so any recorded audio clip auto-downloads & transcribes via Anansi Wire
+  const origCreateObjectURL = URL.createObjectURL.bind(URL);
+  URL.createObjectURL = function(obj) {
+    const url = origCreateObjectURL(obj);
+    if (obj instanceof Blob && obj.type && obj.type.startsWith("audio/")) {
+      const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+      const dl = document.createElement("a");
+      dl.href = url;
+      dl.download = `signal_capture_${stamp}.webm`;
+      document.body.appendChild(dl);
+      dl.click();
+      dl.remove();
+
+      const reader = new FileReader();
+      reader.onloadend = async () => {
+        try {
+          const res = await fetch("http://127.0.0", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ audio_b64: reader.result })
+          });
+          const data = await res.json();
+          if (data.ok && window.AnansiFeed) {
+            const soundTag = data.song_title ? ` [SOUND ID: ${data.song_artist} - ${data.song_title}]` : "";
+            await window.AnansiFeed.ingest({
+              platform: "SIGNALS_AUDIO", role: "SYSOP", creator: "@sundance",
+              title: `Stream / Mic Capture (${stamp})`,
+              text: `${data.transcript}${soundTag}`
+            });
+            const digest = await window.AnansiFeed.loadDigest();
+            if (digest && digest.digest) {
+              window.AnansiFeed.renderFlipboard("signals-digest-mirror", digest.digest.slice(0, 6));
+            }
+          }
+        } catch (e) { console.warn("Anansi Wire offline:", e); }
+      };
+      reader.readAsDataURL(obj);
+    }
+    return url;
+  };
+})();
+</script>
+<section id="wire-hub" style="margin:18px 0;padding:16px;border:2px solid #00f0ff;background:#10141d;color:#f1f5f9;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+    <h2 style="margin:0;font-size:15px;color:#ffe600;">4. THE WIRE // QUICK LANTERN CITER &amp; FLIPBOARD RSS DIGEST</h2>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <a href="eggdrop_basilisk_node.html" style="background:#00f0ff;color:#000;padding:5px 10px;font-weight:bold;text-decoration:none;font-size:11px;">UNDERBOARD // BASILISK BBS (SIDE B) &rarr;</a>
+      <a href="http://127.0.0" target="_blank" style="background:#ffe600;color:#000;padding:5px 10px;font-weight:bold;text-decoration:none;font-size:11px;">SPELL LOOM (:8787)</a>
+    </div>
+  </div>
+
+  <!-- Quick Lantern Citation & Audio File Upload Fallback (Works even when device has no mic) -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:8px;">
+    <input type="text" id="wire-url" placeholder="Paste TikTok, YouTube, Twitch, or RSS feed URL..." style="padding:8px;background:#07090e;color:#fff;border:1px solid #475569;">
+    <input type="text" id="wire-title" placeholder="Episode / Clip Title or Lantern Node..." style="padding:8px;background:#07090e;color:#fff;border:1px solid #475569;">
+    <input type="text" id="wire-creator" value="@sundance" placeholder="@creator" style="padding:8px;background:#07090e;color:#fff;border:1px solid #475569;">
+  </div>
+  <textarea id="wire-notes" rows="2" placeholder="Live podcast quote, field note, or auto-transcribed caption..." style="width:100%;padding:8px;background:#07090e;color:#fff;border:1px solid #475569;margin-bottom:8px;"></textarea>
+
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;">
+    <button id="btn-wire-ingest" style="background:#ff2a85;color:#fff;padding:8px 12px;font-weight:bold;border:none;cursor:pointer;">+ ADD TO WIRE DIGEST &amp; AUTO-CAPTION</button>
+    <button id="btn-quick-lantern" style="background:#ffe600;color:#000;padding:8px 12px;font-weight:bold;border:none;cursor:pointer;">COPY LANTERN CITATION</button>
+    <label style="background:#1e293b;color:#00f0ff;padding:8px 12px;border:1px solid #00f0ff;cursor:pointer;font-size:12px;font-weight:bold;">
+      TRANSCRIBE AUDIO FILE (.MP3/.WAV/.WEBM)
+      <input type="file" id="wire-audio-file" accept="audio/*,video/mp4,video/webm" style="display:none;">
+    </label>
+  </div>
+
+  <div id="lantern-cite-preview" style="display:none;background:#07090e;border:1px dashed #39ff14;color:#39ff14;padding:8px;font-size:12px;margin-bottom:10px;"></div>
+  <div id="wire-media-stage" style="margin-bottom:10px;background:#07090e;border:1px solid #334155;padding:8px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+    <span style="font-size:11px;color:#00f0ff;font-weight:bold;">IN-FRAME STREAM / LOCAL VIDEO MONITOR (NO MIC REQUIRED)</span>
+    <label style="background:#ffe600;color:#000;padding:4px 8px;font-size:11px;font-weight:bold;cursor:pointer;">
+      LOAD VIDEO / AUDIO IN FRAME
+      <input type="file" id="wire-frame-file" accept="video/*,audio/*" style="display:none;">
+    </label>
+  </div>
+  <video id="wire-video-frame" controls style="width:100%;max-height:260px;background:#000;display:block;"></video>
+</div>
+<script>
+document.getElementById("wire-frame-file")?.addEventListener("change", (e) => {
+  const f = e.target.files?.[0];
+  const vid = document.getElementById("wire-video-frame");
+  if (f && vid) { vid.src = URL.createObjectURL(f); vid.play().catch(()=>{}); }
+});
+</script>
+  <div id="unified-flipboard-cards"></div>
+</section>
+
+<script id="unified-wire-signals-js">
+(function initUnifiedSignalsWire() {
+  const ANANSI = "http://127.0.0.1:8787";
+
+  async function loadUnifiedDigest() {
+    try {
+      const res = await fetch(`${ANANSI}/feed/digest`);
+      const data = await res.json();
+      if (data.ok && window.AnansiFeed) {
+        window.AnansiFeed.renderFlipboard("unified-flipboard-cards", data.digest || []);
+      }
+    } catch (e) {}
+  }
+
+  document.getElementById("btn-wire-ingest")?.addEventListener("click", async () => {
+    const payload = {
+      url: document.getElementById("wire-url")?.value || "",
+      title: document.getElementById("wire-title")?.value || "Lantern Field Dispatch",
+      creator: document.getElementById("wire-creator")?.value || "@sundance",
+      role: "SYSOP",
+      text: document.getElementById("wire-notes")?.value || ""
+    };
+    if (!window.AnansiFeed) return;
+    const out = await window.AnansiFeed.ingest(payload);
+    if (out && out.digest) window.AnansiFeed.renderFlipboard("unified-flipboard-cards", out.digest);
+  });
+
+  // One-click Quick Lantern Citation formatter for phone/podcast use
+  document.getElementById("btn-quick-lantern")?.addEventListener("click", async () => {
+    const title = document.getElementById("wire-title")?.value || "Field Signal";
+    const url = document.getElementById("wire-url")?.value || "local://lantern-node";
+    const note = document.getElementById("wire-notes")?.value || document.querySelector("[id*='speech'], [style*='dashed']")?.innerText || "";
+    const stamp = new Date().toISOString().slice(0, 16).replace("T", " ");
+    const cite = `[LANTERN CITE // ${stamp} UTC] "${title}" — ${note.trim().slice(0, 180)} (${url})`;
+    const box = document.getElementById("lantern-cite-preview");
+    if (box) { box.style.display = "block"; box.textContent = "COPIED: " + cite; }
+    try { await navigator.clipboard.writeText(cite); } catch (e) {}
+  });
+
+  // Direct audio file upload -> Whisper + Shazam transcription fallback when mic is blocked/unplugged
+  document.getElementById("wire-audio-file")?.addEventListener("change", (ev) => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    const notesBox = document.getElementById("wire-notes");
+    if (notesBox) notesBox.value = "Transcribing " + file.name + " via Anansi Wire...";
+    const reader = new FileReader();
+    reader.onloadend = async () => {
+      try {
+        const res = await fetch(`${ANANSI}/transcribe-blob`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ audio_b64: reader.result })
+        });
+        const data = await res.json();
+        if (data.ok && notesBox) {
+          const song = data.song_title ? ` [SOUND: ${data.song_artist} - ${data.song_title}]` : "";
+          notesBox.value = `${data.transcript}${song}`;
+        }
+      } catch (e) {
+        if (notesBox) notesBox.value = "Could not reach Anansi Wire on :8787.";
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+
+  setTimeout(loadUnifiedDigest, 450);
+})();
+</script>
+<!-- BRATPOKALIPS_DECK_LAUNCHER_START -->
+<div id="bratpokalips-deck-dock" style="margin:14px auto;max-width:1180px;padding:12px 16px;border:2px solid #a84a28;background:#14171f;color:#faf7ef;border-radius:8px;font-family:Consolas,monospace;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+  <div>
+    <strong style="color:#ffd34a;font-size:13px;">BRATPOKALIPS // OPEN TABLE &amp; TAROT ARCHIVE</strong>
+    <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">Not Walls &mdash; Tables &bull; 45-Card Scholar-Zine Deck + Everyday Grimoire Field Cards + 78-Card Tarot</div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    <a href="Bratpokalips_Card_Game_Playtest.html" target="_blank" style="background:#ffd34a;color:#111;padding:7px 12px;border-radius:5px;font-weight:800;font-size:11.5px;text-decoration:none;">PLAY 5x2 TABLETOP</a>
+    <a href="Bratpokalips_Card_Game_PrintDeck_v1_2.html" target="_blank" style="background:#b51d29;color:#fff;padding:7px 12px;border-radius:5px;font-weight:800;font-size:11.5px;text-decoration:none;">PRINT DECK v1.2 (45)</a>
+    <a href="Everyday_Grimoire_Field_Cards_v2_0.html" target="_blank" style="background:#1e6b52;color:#fff;padding:7px 12px;border-radius:5px;font-weight:800;font-size:11.5px;text-decoration:none;">FIELD CARDS v2.0</a>
+    <a href="tarot.html" target="_blank" style="background:#5a2a82;color:#fff;padding:7px 12px;border-radius:4px;font-weight:800;font-size:11px;text-decoration:none;border:1px solid #c084fc;">78-CARD TAROT AUDIT</a> <a href="assets/gallery.html" target="_blank" style="background:#2d3548;color:#faf7ef;border:1px solid #525d78;padding:7px 12px;border-radius:5px;font-weight:800;font-size:11.5px;text-decoration:none;">TAROT &amp; GALLERY</a>
+  </div>
+</div>
+<!-- BRATPOKALIPS_DECK_LAUNCHER_END -->
 </body>
 </html>
+
+
+
+
+
+
+
+
 
 

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECCHS FONT MAKER // BRATPOKALIPS & ERA VECTOR STUDIO</title>
+<script src="https://jsdelivr.net"></script>
+<style>
+  :root {
+    --bg: #0b0c10; --panel: #14171f; --border: #2e3545;
+    --pink: #ff2a85; --yellow: #ffe600; --cyan: #00f0ff; --gold: #e5b84b; --text: #eef2f7;
+  }
+  * { box-sizing: border-box; font-family: 'Courier New', Courier, monospace; }
+  body { margin: 0; background: var(--bg); color: var(--text); display: grid; grid-template-columns: 360px 1fr; min-height: 100vh; }
+  @media (max-width: 920px) { body { grid-template-columns: 1fr; } }
+  aside { background: var(--panel); border-right: 3px solid var(--pink); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  main { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  h1 { margin: 0; font-size: 1.05rem; color: var(--yellow); letter-spacing: 1px; }
+  .sub { font-size: 11px; color: #94a3b8; }
+  label { display: block; font-size: 11px; font-weight: bold; color: var(--cyan); margin-bottom: 4px; text-transform: uppercase; }
+  input[type="text"], select { width: 100%; background: #07080c; color: #fff; border: 1px solid #475569; padding: 8px; font-size: 13px; }
+  input[type="range"] { width: 100%; accent-color: var(--pink); }
+  .era-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  .era-btn {
+    text-align: left; padding: 9px 10px; background: #0c0e14; color: #e2e8f0;
+    border: 1px solid #334155; cursor: pointer; font-size: 12px; font-weight: bold;
+  }
+  .era-btn.active { border-color: var(--yellow); background: #241922; color: var(--yellow); box-shadow: 3px 3px 0 var(--pink); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn-primary {
+    background: var(--yellow); color: #000; border: 2px solid #000; padding: 11px;
+    font-weight: bold; cursor: pointer; font-size: 12px; box-shadow: 3px 3px 0 var(--pink);
+  }
+  .btn-primary:hover { background: var(--pink); color: #fff; }
+  .btn-sec {
+    background: #132229; color: var(--cyan); border: 1px solid var(--cyan);
+    padding: 10px; font-weight: bold; cursor: pointer; font-size: 12px;
+  }
+  .btn-sec:hover { background: var(--cyan); color: #000; }
+  .stage {
+    border: 2px solid var(--border); background-image: linear-gradient(45deg, #161922 25%, transparent 25%),
+    linear-gradient(-45deg, #161922 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #161922 75%),
+    linear-gradient(-45deg, transparent 75%, #161922 75%); background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  canvas { width: 100%; height: 260px; display: block; border: 1px solid #334155; }
+  .glyph-strip {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 6px;
+    background: #0e1118; border: 1px solid var(--border); padding: 12px;
+  }
+  .g-cell { background: #07090d; border: 1px solid #263042; padding: 6px 2px; text-align: center; }
+  .g-cell canvas { width: 48px; height: 48px; margin: 0 auto; border: none; }
+  .g-lbl { font-size: 10px; color: #94a3b8; margin-top: 2px; }
+</style>
+</head>
+<body>
+<aside>
+  <div>
+    <h1>ECCHS VECTOR FONT MAKER</h1>
+    <div class="sub">REAL .OTF COMPILER // 5 CANONICAL BRAND ERAS</div>
+  </div>
+
+  <div>
+    <label>1. Select Brand Era & Distress Shader</label>
+    <div class="era-grid" id="era-list">
+      <button class="era-btn active" data-era="brat1996">1996 -BRATPOKALIPS- (Xerox Zine &amp; Dry Brush)</button>
+      <button class="era-btn" data-era="gen2012pop">2012 Gen ECCH (Halftone Pop &amp; Extrude)</button>
+      <button class="era-btn" data-era="gen2012shred">2012 GEN ECCH (Shredded Punk Razor Cut)</button>
+      <button class="era-btn" data-era="rev2099gold">2099 REVELATION ECCH (Cracked Gold Reliquary)</button>
+      <button class="era-btn" data-era="revo2026slash">2026 REVOLUTION ECCHS (Yellow Anarchy Slash)</button>
+    </div>
+  </div>
+
+  <div>
+    <label>2. Font Family Name (For Installable .OTF)</label>
+    <input type="text" id="font-name" value="Bratpokalips1996">
+  </div>
+
+  <div>
+    <label>3. Live Specimen Text</label>
+    <input type="text" id="sample-text" value="-BRATPOKALIPS- // SHEETSTAIN">
+  </div>
+
+  <div class="row2">
+    <div>
+      <label>Distress Grit (<span id="v-grit">65</span>%)</label>
+      <input type="range" id="grit" min="0" max="100" value="65">
+    </div>
+    <div>
+      <label>Slant / Kinetic Skew (<span id="v-slant">8</span>)</label>
+      <input type="range" id="slant" min="-15" max="22" value="8">
+    </div>
+  </div>
+
+  <div class="row2">
+    <div>
+      <label>Stroke Weight (<span id="v-weight">110</span>)</label>
+      <input type="range" id="weight" min="70" max="155" value="110">
+    </div>
+    <div>
+      <label>Seed (Variant)</label>
+      <input type="range" id="seed" min="1" max="99" value="17">
+    </div>
+  </div>
+
+  <button class="btn-primary" onclick="exportOTF()">COMPILE &amp; DOWNLOAD .OTF FONT</button>
+  <button class="btn-sec" onclick="exportBannerPNG()">EXPORT TRANSPARENT LOGO PNG</button>
+</aside>
+
+<main>
+  <div class="stage">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:12px;color:var(--yellow);font-weight:bold;" id="era-title">ERA: 1996 -BRATPOKALIPS- // XEROX ZINE &amp; DRY-BRUSH PUNK</span>
+      <span style="font-size:11px;color:#94a3b8;">A-Z, 0-9 &amp; PUNCTUATION VECTORIZED</span>
+    </div>
+    <canvas id="preview" width="1100" height="260"></canvas>
+  </div>
+
+  <div>
+    <label>Full Character Specimen Matrix (Compiled Into Your .OTF)</label>
+    <div class="glyph-strip" id="glyph-grid"></div>
+  </div>
+</main>
+
+<script>
+const ERAS = {
+  brat1996:     { name: "Bratpokalips1996", title: "1996 -BRATPOKALIPS- // XEROX ZINE & DRY-BRUSH PUNK", fill: "#ff2a85", stroke: "#ffe600", shadow: "#000000", grit: 72, slant: -6, weight: 118 },
+  gen2012pop:   { name: "GenEcchPop2012",   title: "2012 Gen ECCH // HALFTONE POP & COMIC EXTRUDE",       fill: "#ffe600", stroke: "#ff2a85", shadow: "#00f0ff", grit: 35, slant: 14, weight: 126 },
+  gen2012shred: { name: "GenEcchShred2012", title: "2012 GEN ECCH // SHREDDED PUNK RAZOR CUT",           fill: "#ffffff", stroke: "#ff2a85", shadow: "#ff2a85", grit: 85, slant: 10, weight: 112 },
+  rev2099gold:  { name: "Revelation2099",   title: "2099 REVELATION ECCH // CRACKED GOLD RELIQUARY",      fill: "#e5b84b", stroke: "#5c3d08", shadow: "#1c1204", grit: 55, slant: 0,  weight: 105 },
+  revo2026slash:{ name: "Revolution2026",   title: "2026 REVOLUTION ECCHS // YELLOW ANARCHY SLASH",       fill: "#ffe600", stroke: "#111111", shadow: "#ff2a85", grit: 60, slant: 12, weight: 122 }
+};
+
+let currentEra = "brat1996";
+
+// Deterministic pseudo-random helper so each glyph distresses consistently
+function rng(seed) {
+  let x = Math.sin(seed * 9999.91) * 10000;
+  return x - Math.floor(x);
+}
+
+// Vector stroke definitions on a 0..1000 UPM grid (x: 80..540, y: 0..720)
+const GLYPH_STROKES = {
+  A: [[[80,0],[310,720],[540,0]], [[165,260],[455,260]]],
+  B: [[[110,0],[110,720],[390,720],[470,630],[470,440],[380,370],[110,370]], [[380,370],[500,290],[500,90],[400,0],[110,0]]],
+  C: [[[500,600],[400,720],[210,720],[100,600],[100,120],[210,0],[400,0],[500,120]]],
+  D: [[[110,0],[110,720],[360,720],[500,580],[500,140],[360,0],[110,0]]],
+  E: [[[480,720],[110,720],[110,0],[490,0]], [[110,370],[420,370]]],
+  F: [[[480,720],[110,720],[110,0]], [[110,370],[410,370]]],
+  G: [[[500,600],[390,720],[200,720],[100,590],[100,130],[200,0],[420,0],[500,110],[500,340],[320,340]]],
+  H: [[[110,720],[110,0]], [[500,720],[500,0]], [[110,370],[500,370]]],
+  I: [[[170,720],[450,720]], [[310,720],[310,0]], [[170,0],[450,0]]],
+  J: [[[460,720],[460,140],[360,0],[200,0],[110,120]]],
+  K: [[[110,720],[110,0]], [[500,720],[130,350],[510,0]]],
+  L: [[[110,720],[110,0],[490,0]]],
+  M: [[[90,0],[90,720],[310,310],[530,720],[530,0]]],
+  N: [[[100,0],[100,720],[510,0],[510,720]]],
+  O: [[[210,720],[410,720],[510,600],[510,120],[410,0],[210,0],[110,120],[110,600],[210,720]]],
+  P: [[[110,0],[110,720],[400,720],[500,610],[500,440],[400,340],[110,340]]],
+  Q: [[[210,720],[410,720],[510,600],[510,140],[400,0],[210,0],[110,120],[110,600],[210,720]], [[360,180],[540,-30]]],
+  R: [[[110,0],[110,720],[400,720],[500,610],[500,440],[400,350],[110,350]], [[340,350],[510,0]]],
+  S: [[[480,620],[380,720],[200,720],[110,620],[110,480],[210,390],[410,330],[500,230],[500,90],[390,0],[190,0],[100,100]]],
+  T: [[[80,720],[540,720]], [[310,720],[310,0]]],
+  U: [[[110,720],[110,130],[210,0],[410,0],[510,130],[510,720]]],
+  V: [[[90,720],[310,0],[530,720]]],
+  W: [[[70,720],[190,0],[310,420],[430,0],[550,720]]],
+  X: [[[90,720],[530,0]], [[530,720],[90,0]]],
+  Y: [[[90,720],[310,360],[530,720]], [[310,360],[310,0]]],
+  Z: [[[100,720],[510,720],[100,0],[510,0]]],
+  "0": [[[210,720],[410,720],[500,600],[500,120],[410,0],[210,0],[120,120],[120,600],[210,720]], [[150,150],[470,570]]],
+  "1": [[[180,590],[310,720],[310,0]], [[160,0],[460,0]]],
+  "2": [[[110,590],[210,720],[410,720],[500,600],[500,450],[100,0],[510,0]]],
+  "3": [[[110,620],[210,720],[410,720],[490,610],[490,450],[370,380],[490,300],[490,110],[400,0],[200,0],[100,100]]],
+  "4": [[[410,0],[410,720],[90,230],[530,230]]],
+  "5": [[[490,720],[130,720],[110,410],[390,430],[500,320],[500,110],[390,0],[190,0],[100,100]]],
+  "6": [[[470,630],[370,720],[210,720],[110,580],[110,120],[210,0],[410,0],[500,110],[500,290],[400,390],[110,390]]],
+  "7": [[[100,720],[510,720],[230,0]]],
+  "8": [[[210,380],[120,460],[120,610],[210,720],[410,720],[500,610],[500,460],[410,380],[210,380],[110,280],[110,110],[210,0],[410,0],[510,110],[510,280],[410,380]]],
+  "9": [[[500,350],[210,350],[110,450],[110,610],[210,720],[410,720],[500,600],[500,130],[390,0],[200,0],[110,90]]],
+  "-": [[[120,360],[480,360]]],
+  "/": [[[140,0],[460,720]]],
+  "!": [[[310,720],[310,210]], [[310,90],[310,0]]],
+  "?": [[[120,580],[220,720],[410,720],[500,600],[500,460],[310,330],[310,210]], [[310,90],[310,0]]],
+  ".": [[[270,0],[350,0],[350,80],[270,80],[270,0]]],
+  ":": [[[270,480],[350,480],[350,560],[270,560],[270,480]], [[270,120],[350,120],[350,200],[270,200],[270,120]]]
+};
+
+// Convert a polyline into a distressed closed polygon contour (UPM space: y=0 baseline, y=720 cap)
+function buildDistressedPolygons(char, era, grit, slant, weight, seed) {
+  const strokes = GLYPH_STROKES[char] || [];
+  const halfW = weight * 0.5;
+  const g = grit / 100;
+  const shear = Math.tan((slant * Math.PI) / 180);
+  const polys = [];
+
+  strokes.forEach((pts, sIdx) => {
+    for (let i = 0; i < pts.length - 1; i++) {
+      let [x1, y1] = pts[i];
+      let [x2, y2] = pts[i + 1];
+      const k = char.charCodeAt(0) * 31 + sIdx * 13 + i * 7 + seed;
+
+      // Era-specific structural mutations
+      if (era === "brat1996") {
+        x1 += (rng(k + 1) - 0.5) * 36 * g;
+        y1 += (rng(k + 2) - 0.5) * 36 * g;
+        x2 += (rng(k + 3) - 0.5) * 36 * g;
+        y2 += (rng(k + 4) - 0.5) * 36 * g;
+      } else if (era === "gen2012shred") {
+        const slice = (rng(k + 5) > 0.45 ? 1 : -1) * 44 * g;
+        x1 += slice;
+      } else if (era === "rev2099gold") {
+        y1 *= 1.08; y2 *= 1.08;
+      }
+
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = (-dy / len) * halfW;
+      const ny = (dx / len) * halfW;
+
+      // Add mid-segment notch/tooth for Xerox grit or cracked gold fractures
+      const mx = (x1 + x2) * 0.5 + (rng(k + 9) - 0.5) * 28 * g;
+      const my = (y1 + y2) * 0.5 + (rng(k + 10) - 0.5) * 28 * g;
+      const notch = (era === "rev2099gold" || era === "brat1996") ? (0.45 + 0.55 * rng(k + 11)) : 1.0;
+
+      let ring = [
+        [x1 + nx, y1 + ny],
+        [mx + nx * notch, my + ny * notch],
+        [x2 + nx, y2 + ny],
+        [x2 - nx, y2 - ny],
+        [mx - nx * notch, my - ny * notch],
+        [x1 - nx, y1 - ny]
+      ];
+
+      // Apply kinetic slant shear
+      ring = ring.map(([px, py]) => [px + py * shear, py]);
+      polys.push(ring);
+    }
+  });
+
+  // Era 2026 Anarchy Slash bar across glyph
+  if (era === "revo2026slash" && strokes.length > 0) {
+    const slash = [[60, 140], [540, 560], [565, 525], [85, 105]].map(([px, py]) => [px + py * shear, py]);
+    polys.push(slash);
+  }
+  return polys;
+}
+
+function renderAll() {
+  const grit = +document.getElementById("grit").value;
+  const slant = +document.getElementById("slant").value;
+  const weight = +document.getElementById("weight").value;
+  const seed = +document.getElementById("seed").value;
+  document.getElementById("v-grit").textContent = grit;
+  document.getElementById("v-slant").textContent = slant;
+  document.getElementById("v-weight").textContent = weight;
+
+  const cfg = ERAS[currentEra];
+  document.getElementById("era-title").textContent = "ERA: " + cfg.title;
+
+  // 1. Render main specimen banner
+  const cv = document.getElementById("preview");
+  const ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+
+  const text = (document.getElementById("sample-text").value || "BRATPOKALIPS").toUpperCase();
+  const scale = Math.min(0.22, (cv.width - 80) / Math.max(1, text.length * 620));
+  const totalW = text.length * 620 * scale;
+  let curX = (cv.width - totalW) * 0.5;
+  const baseY = 205;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === " ") { curX += 340 * scale; continue; }
+    const polys = buildDistressedPolygons(ch, currentEra, grit, slant, weight, seed + i);
+    const jitterY = currentEra === "brat1996" ? (rng(i + seed) - 0.5) * 14 : 0;
+
+    // Hard offset shadow
+    ctx.fillStyle = cfg.shadow;
+    polys.forEach(ring => {
+      ctx.beginPath();
+      ring.forEach(([px, py], idx) => {
+        const sx = curX + px * scale + 6;
+        const sy = baseY + jitterY - py * scale + 6;
+        idx === 0 ? ctx.moveTo(sx, sy) : ctx.lineTo(sx, sy);
+      });
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Main fill + outline
+    ctx.fillStyle = cfg.fill;
+    ctx.strokeStyle = cfg.stroke;
+    ctx.lineWidth = 2.5;
+    polys.forEach(ring => {
+      ctx.beginPath();
+      ring.forEach(([px, py], idx) => {
+        const sx = curX + px * scale;
+        const sy = baseY + jitterY - py * scale;
+        idx === 0 ? ctx.moveTo(sx, sy) : ctx.lineTo(sx, sy);
+      });
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // Halftone overlay dots for 2012 Gen ECCH Pop
+    if (currentEra === "gen2012pop") {
+      ctx.fillStyle = "rgba(255,42,133,0.45)";
+      for (let dx = 120; dx < 500; dx += 85) {
+        for (let dy = 80; dy < 680; dy += 85) {
+          ctx.beginPath();
+          ctx.arc(curX + dx * scale, baseY - dy * scale, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    curX += 620 * scale;
+  }
+
+  // 2. Render full A-Z / 0-9 character matrix
+  const chars = Object.keys(GLYPH_STROKES);
+  const grid = document.getElementById("glyph-grid");
+  grid.innerHTML = chars.map(c => `<div class="g-cell"><canvas id="gc-${c.charCodeAt(0)}" width="48" height="48"></canvas><div class="g-lbl">${c}</div></div>`).join("");
+  chars.forEach(c => {
+    const gcv = document.getElementById("gc-" + c.charCodeAt(0));
+    const gctx = gcv.getContext("2d");
+    const polys = buildDistressedPolygons(c, currentEra, grit, slant, weight, seed);
+    gctx.fillStyle = cfg.fill;
+    polys.forEach(ring => {
+      gctx.beginPath();
+      ring.forEach(([px, py], idx) => {
+        const sx = 6 + px * 0.055;
+        const sy = 42 - py * 0.052;
+        idx === 0 ? gctx.moveTo(sx, sy) : gctx.lineTo(sx, sy);
+      });
+      gctx.closePath();
+      gctx.fill();
+    });
+  });
+}
+
+// Compile real OpenType (.OTF) font file via opentype.js and trigger download
+function exportOTF() {
+  if (typeof opentype === "undefined") {
+    alert("opentype.js is still loading—check your connection and click again.");
+    return;
+  }
+  const grit = +document.getElementById("grit").value;
+  const slant = +document.getElementById("slant").value;
+  const weight = +document.getElementById("weight").value;
+  const seed = +document.getElementById("seed").value;
+  const familyName = (document.getElementById("font-name").value || "EcchsCustom").replace(/[^A-Za-z0-9_-]/g, "");
+
+  const notdefPath = new opentype.Path();
+  notdefPath.moveTo(100, 0); notdefPath.lineTo(100, 700); notdefPath.lineTo(450, 700); notdefPath.lineTo(450, 0); notdefPath.close();
+
+  const glyphs = [
+    new opentype.Glyph({ name: ".notdef", unicode: 0, advanceWidth: 550, path: notdefPath }),
+    new opentype.Glyph({ name: "space", unicode: 32, advanceWidth: 340, path: new opentype.Path() })
+  ];
+
+  Object.keys(GLYPH_STROKES).forEach(ch => {
+    const polys = buildDistressedPolygons(ch, currentEra, grit, slant, weight, seed);
+    const p = new opentype.Path();
+    polys.forEach(ring => {
+      ring.forEach(([px, py], idx) => {
+        idx === 0 ? p.moveTo(Math.round(px), Math.round(py)) : p.lineTo(Math.round(px), Math.round(py));
+      });
+      p.close();
+    });
+    glyphs.push(new opentype.Glyph({
+      name: ch,
+      unicode: ch.charCodeAt(0),
+      advanceWidth: 620,
+      path: p
+    }));
+    // Map lowercase a-z to same uppercase vector glyph so typing any case works everywhere
+    if (ch >= "A" && ch <= "Z") {
+      glyphs.push(new opentype.Glyph({
+        name: ch.toLowerCase(),
+        unicode: ch.toLowerCase().charCodeAt(0),
+        advanceWidth: 620,
+        path: p
+      }));
+    }
+  });
+
+  const font = new opentype.Font({
+    familyName: familyName,
+    styleName: "Regular",
+    unitsPerEm: 1000,
+    ascender: 800,
+    descender: -200,
+    glyphs: glyphs
+  });
+  font.download(`${familyName}.otf`);
+}
+
+function exportBannerPNG() {
+  const link = document.createElement("a");
+  link.download = `${document.getElementById("font-name").value || "ecchs_banner"}.png`;
+  link.href = document.getElementById("preview").toDataURL("image/png");
+  link.click();
+}
+
+document.querySelectorAll(".era-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".era-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentEra = btn.dataset.era;
+    const cfg = ERAS[currentEra];
+    document.getElementById("font-name").value = cfg.name;
+    document.getElementById("grit").value = cfg.grit;
+    document.getElementById("slant").value = cfg.slant;
+    document.getElementById("weight").value = cfg.weight;
+    renderAll();
+  });
+});
+
+["sample-text", "grit", "slant", "weight", "seed"].forEach(id => {
+  document.getElementById(id).addEventListener("input", renderAll);
+});
+
+renderAll();
+</script>
+</body>
+</html>

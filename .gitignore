@@ -1,2 +1,11 @@
+﻿*.bak
+*.bak_*
+*.ps1
+*.log
+_ARCHIVE_SUPERSEDED/
+_release_stage/
+Thumbs.db
+.DS_Store
 
-*.zip
+# Large print/archive binaries (>25MB) hosted externally
+assets/fonts/fonts-main (1).zip

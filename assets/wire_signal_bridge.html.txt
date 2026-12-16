@@ -1,0 +1,69 @@
+// D:\RevolutionEcchs\assets\wire_signal_bridge.js
+(function () {
+  const ANANSI = "http://127.0.0.1:8787";
+
+  // 1. Enforce dark ink on all cream/light cards across Microfiche, Ribofunk, and Bratpokalips
+  const style = document.createElement("style");
+  style.textContent = `
+    .digest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; margin-top: 14px; }
+    .digest-card { background: #f3ebd9 !important; color: #111111 !important; border: 2px solid #111111; padding: 12px; box-shadow: 4px 4px 0 #ff2a85; }
+    .digest-card * { color: #111111 !important; -webkit-text-fill-color: #111111 !important; text-shadow: none !important; }
+    .digest-badge { display: inline-block; background: #111111 !important; color: #ffe600 !important; -webkit-text-fill-color: #ffe600 !important; padding: 2px 6px; font-size: 10px; font-weight: bold; }
+    .underboard-bar { background: #12091c; border: 2px solid #00f0ff; padding: 10px 14px; margin: 12px 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .underboard-btn { background: #00f0ff; color: #000 !important; -webkit-text-fill-color: #000 !important; font-weight: bold; padding: 6px 12px; text-decoration: none; border: 2px solid #000; font-size: 12px; }
+  `;
+  document.head.appendChild(style);
+
+  // 2. Inject direct link to Side B Underboard (Eggdrop / Basilisk Node) so top board stays clean
+  const navAnchor = document.querySelector("header, .top-bar, nav") || document.body.firstElementChild;
+  if (navAnchor && !document.getElementById("underboard-bridge")) {
+    const bar = document.createElement("div");
+    bar.id = "underboard-bridge";
+    bar.className = "underboard-bar";
+    bar.innerHTML = `
+      <span style="color:#00f0ff;font-size:12px;font-weight:bold;">
+        ANTI-DOOMSCROLL ROUTER // SORCERER RINGS ON TOP • EGGDROP &amp; BASILISK STREAMS BELOW
+      </span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="underboard-btn" href="eggdrop_basilisk_node.html">OPEN UNDERBOARD // BASILISK BBS (SIDE B) &rarr;</a>
+        <a class="underboard-btn" style="background:#ffe600;" href="http://127.0.0" target="_blank">SPELL LOOM READER (:8787)</a>
+      </div>
+    `;
+    navAnchor.insertAdjacentElement("afterend", bar);
+  }
+
+  // 3. Shared Flipboard / RSS Digest sync between THE WIRE and SIGNALS
+  window.AnansiFeed = {
+    async ingest(payload) {
+      const res = await fetch(`${ANANSI}/feed/ingest`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    },
+    async loadDigest() {
+      const res = await fetch(`${ANANSI}/feed/digest`);
+      return await res.json();
+    },
+    renderFlipboard(containerId, items) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = `<div class="digest-grid">` + items.map(it => `
+        <article class="digest-card">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span class="digest-badge">${it.role || "SYSOP"} // ${it.source || "WIRE"}</span>
+            <span style="font-size:11px;font-weight:bold;">${it.creator || "@operator"}</span>
+          </div>
+          <h3 style="margin:0 0 6px 0;font-size:14px;">${it.title}</h3>
+          ${it.url ? `<div style="font-size:11px;margin-bottom:6px;word-break:break-all;"><a href="${it.url}" target="_blank">${it.url}</a></div>` : ""}
+          <p style="margin:0 0 8px 0;font-size:12px;line-height:1.4;">${it.caption}</p>
+          <button onclick="speechSynthesis.speak(new SpeechSynthesisUtterance(${JSON.stringify(it.title + '. ' + it.caption)}))"
+                  style="background:#111;color:#ffe600 !important;-webkit-text-fill-color:#ffe600 !important;border:none;padding:4px 8px;font-size:11px;cursor:pointer;">
+            &#9654; READ ALOUD (TTS)
+          </button>
+        </article>
+      `).join("") + `</div>`;
+    }
+  };
+})();

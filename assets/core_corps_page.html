@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CORE CORPS PAGE // Ring Node Template</title>
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --surface: #ffffff;
+    --ink: #1b1e23;
+    --muted: #5a6270;
+    --accent: #9e1b24;
+    --accent2: #2b5b84;
+    --border: #1b1e23;
+    --badge: #eae2d3;
+    --font-main: system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  body.theme-arcade {
+    --bg: #0b0d10;
+    --surface: #141820;
+    --ink: #eae2d3;
+    --muted: #9bb0c1;
+    --accent: #f5d142;
+    --accent2: #26c6da;
+    --border: #9bb0c1;
+    --badge: #1f2633;
+  }
+  body.theme-grimoire {
+    --bg: #eae2d3;
+    --surface: #fbf8f1;
+    --ink: #2b2118;
+    --muted: #6e5a47;
+    --accent: #a84a28;
+    --accent2: #9e1b24;
+    --border: #2b2118;
+    --badge: #dfd3be;
+  }
+  body.theme-soft {
+    --bg: #eef3f9;
+    --surface: #ffffff;
+    --ink: #1e293b;
+    --muted: #475569;
+    --accent: #2563eb;
+    --accent2: #7c3aed;
+    --border: #94a3b8;
+    --badge: #e2e8f0;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-main);
+    line-height: 1.5;
+    transition: background 0.2s, color 0.2s;
+  }
+  .shell { max-width: 1120px; margin: 0 auto; padding: 16px; }
+
+  /* Top Bar */
+  .topbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; padding: 12px 16px; background: var(--surface);
+    border: 2px solid var(--border); margin-bottom: 16px;
+  }
+  .brand { font-family: var(--font-mono); font-weight: 800; letter-spacing: 0.05em; font-size: 0.95rem; }
+  .brand span { color: var(--accent); }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  button, .btn {
+    font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700;
+    padding: 6px 10px; border: 2px solid var(--border);
+    background: var(--surface); color: var(--ink); cursor: pointer;
+  }
+  button:hover { background: var(--badge); }
+  button.active, .btn-primary {
+    background: var(--accent); color: var(--bg); border-color: var(--accent);
+  }
+
+  /* Face Switcher Banner */
+  .face-bar {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px;
+  }
+  .face-tab {
+    padding: 12px; text-align: center; font-family: var(--font-mono);
+    font-size: 0.9rem; font-weight: 800; border: 2px solid var(--border);
+    background: var(--surface); cursor: pointer;
+  }
+  .face-tab.active {
+    background: var(--ink); color: var(--bg);
+  }
+
+  /* Layout Grid */
+  .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface); border: 2px solid var(--border);
+    padding: 16px; margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 10px 0; font-family: var(--font-mono); font-size: 1rem;
+    text-transform: uppercase; border-bottom: 2px solid var(--border); padding-bottom: 6px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .tag {
+    font-family: var(--font-mono); font-size: 0.72rem; padding: 2px 6px;
+    background: var(--badge); border: 1px solid var(--border);
+  }
+
+  /* Hero / Node Identity */
+  .hero-title { margin: 0 0 6px 0; font-size: 1.65rem; line-height: 1.2; }
+  .hero-sub { margin: 0 0 12px 0; color: var(--muted); font-size: 0.95rem; }
+  .ring-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* Wire (256-char limit) */
+  .wire-item {
+    padding: 8px 10px; border-left: 3px solid var(--accent);
+    background: var(--badge); margin-bottom: 8px; font-size: 0.88rem;
+  }
+  .wire-meta { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
+
+  /* Dispatches */
+  .post { padding: 12px 0; border-bottom: 1px dashed var(--border); }
+  .post:last-child { border-bottom: none; }
+  .post h3 { margin: 0 0 4px 0; font-size: 1.1rem; }
+  .post p { margin: 4px 0 8px 0; font-size: 0.92rem; }
+
+  /* Ring Directory */
+  .ring-link {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px; border: 1px solid var(--border); margin-bottom: 6px;
+    text-decoration: none; color: var(--ink); font-size: 0.85rem;
+  }
+  .ring-link:hover { background: var(--badge); }
+
+  /* Forms in Workshop */
+  label { display: block; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; margin: 10px 0 4px; }
+  input[type="text"], textarea, select {
+    width: 100%; padding: 8px; border: 2px solid var(--border);
+    background: var(--bg); color: var(--ink); font-family: var(--font-main); font-size: 0.9rem;
+  }
+  .hidden { display: none !important; }
+  .cost-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
+  .cost-table th, .cost-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+  .cost-table th { background: var(--badge); font-family: var(--font-mono); }
+</style>
+<style id="ecchs-master-theme-lock">
+/* Solid explicit backgrounds & borders on ALL buttons and selects so text is NEVER invisible */
+button, .btn, [role="button"] {
+  background-color: #18181b !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid #52525b !important;
+  opacity: 1 !important;
+}
+button.active, .lens-btn.active, .filter-btn.active {
+  background-color: #ffe600 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border: 2px solid #000000 !important;
+  font-weight: bold !important;
+}
+select, input[type="text"], textarea {
+  background-color: #ffffff !important;
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  border: 1px solid #111111 !important;
+}
+/* Keep top nav bar crisp */
+nav, .global-nav, #global-nav { background-color: #0b0d12 !important; }
+nav a, .global-nav a, #global-nav a { color: #39ff14 !important; -webkit-text-fill-color: #39ff14 !important; }
+nav a.active, .global-nav a.active, #global-nav a.active { background-color: #ff2a85 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+/* Clean daylight READER mode */
+[data-lens*="reader" i], [data-theme*="reader" i], [class*="reader" i] {
+  background-color: #f8f9fa !important;
+  color: #111111 !important;
+}
+[data-lens*="reader" i] header, [class*="reader" i] header,
+[data-lens*="reader" i] .hero, [class*="reader" i] .hero {
+  background-color: #ffffff !important;
+  color: #111111 !important;
+}
+[data-lens*="reader" i] header *, [class*="reader" i] header *,
+[data-lens*="reader" i] .hero *, [class*="reader" i] .hero * {
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+}
+</style>
+<script id="ecchs-auto-contrast-js">
+window.addEventListener("DOMContentLoaded", () => {
+  // Remove the bottom LingoJam cipher cross-reference card cleanly in Logo Lab
+  document.querySelectorAll("section, div, fieldset, article").forEach(el => {
+    const h = el.querySelector("h2, h3, .panel-title, strong");
+    if (h && /LINGOJAM 1:1 LETTER-FOR-LETTER/i.test(h.textContent)) {
+      el.remove();
+    }
+  });
+});
+</script>
+</head>
+<body class="theme-grimoire">
+<div class="shell">
+
+  <!-- Top Navigation & Theme Lens Switcher -->
+  <div class="topbar">
+    <div class="brand">CORE CORPS PAGE // <span id="navNodeId">NODE-01</span></div>
+    <div class="controls">
+      <span class="tag">LENS:</span>
+      <button onclick="setTheme('theme-grimoire')" id="btn-theme-grimoire" class="active">GRIMOIRE</button>
+      <button onclick="setTheme('theme-arcade')" id="btn-theme-arcade">ARCADE</button>
+      <button onclick="setTheme('theme-soft')" id="btn-theme-soft">SOFT</button>
+      <button onclick="setTheme('')" id="btn-theme-clean">READER</button>
+    </div>
+  </div>
+
+  <!-- Dual-Face Switcher: Public Face vs Workshop Face -->
+  <div class="face-bar">
+    <div class="face-tab active" id="tabPublic" onclick="switchFace('public')">1. PUBLIC FACE (The Home &amp; Ring)</div>
+    <div class="face-tab" id="tabWorkshop" onclick="switchFace('workshop')">2. WORKSHOP FACE (Make Your Own Copy)</div>
+  </div>
+
+  <!-- ==================== FACE A: PUBLIC NODE ==================== -->
+  <div id="facePublic">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
+        <div>
+          <span class="tag" id="viewRoleBadge">CREATOR &amp; ZINE NODE</span>
+          <h1 class="hero-title" id="viewTitle">RevolutionEcchs // Central Raft</h1>
+          <p class="hero-sub" id="viewTagline">The world ended in the 90s. Nobody bothered to tell anybody. Make something. Make a copy. Make it yours.</p>
+        </div>
+        <button class="btn-primary" onclick="downloadSelfClone()">â¬‡ CLONE THIS PAGE (.HTML)</button>
+      </div>
+      <div class="ring-pills" id="viewRings"></div>
+    </div>
+
+    <div class="grid">
+      <!-- Left Column: Dispatches & Bulletin Board -->
+      <div>
+        <div class="card">
+          <h2><span>The Pressroom // Dispatches</span> <span class="tag" id="postCount">0 ENTRIES</span></h2>
+          <div id="dispatchList"></div>
+        </div>
+
+        <div class="card">
+          <h2><span>Quick Dispatch &amp; Quemments</span> <span class="tag">LOCAL STORAGE</span></h2>
+          <input type="text" id="newPostTitle" placeholder="Dispatch headline (e.g., Issue #01 Zine Drop)..." />
+          <textarea id="newPostBody" rows="3" placeholder="Write a dispatch, project note, or source link..."></textarea>
+          <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
+            <span class="wire-meta">Saved locally in your browser; included when you export or clone.</span>
+            <button class="btn-primary" onclick="addDispatch()">+ PUBLISH TO NODE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: 256-Char Wire & Connected Rings -->
+      <div>
+        <div class="card">
+          <h2><span>The Wire</span> <span class="tag" id="wireCounter">256 LEFT</span></h2>
+          <div id="wireList"></div>
+          <input type="text" id="wireInput" maxlength="256" oninput="updateWireCount()" placeholder="256-char mesh pulse..." />
+          <button style="width:100%; margin-top:6px;" onclick="addWire()">SEND PULSE</button>
+        </div>
+
+        <div class="card">
+          <h2><span>Connected Rings (Top 8)</span> <span class="tag">NO LOCK-IN</span></h2>
+          <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">
+            Membership in one ring never surrenders control of your home page.
+          </p>
+          <div id="ringDirectory"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FACE B: WORKSHOP & REPRODUCIBILITY ==================== -->
+  <div id="faceWorkshop" class="hidden">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2><span>1. Customize Your Node Identity</span> <span class="tag">SYSOP EDITOR</span></h2>
+          <label>Node ID / Handle</label>
+          <input type="text" id="editNodeId" />
+          <label>Node Type (Person, Creator, Project, Game, Place, Ring)</label>
+          <input type="text" id="editRole" />
+          <label>Page Title</label>
+          <input type="text" id="editTitle" />
+          <label>Manifesto / Tagline</label>
+          <textarea id="editTagline" rows="2"></textarea>
+          <label>Affiliated Rings (comma-separated)</label>
+          <input type="text" id="editRings" />
+          <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-primary" onclick="saveIdentity()">SAVE &amp; PREVIEW PUBLIC FACE</button>
+            <button onclick="resetDefault()">RESET TO TEMPLATE DEFAULTS</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2><span>2. Add a Ring Link (Webring / Neighbor Node)</span> <span class="tag">JSON PORTABLE</span></h2>
+          <label>Neighbor Node Name</label>
+          <input type="text" id="ringName" placeholder="e.g., Starship No Limits Zine" />
+          <label>URL or Local Path</label>
+          <input type="text" id="ringUrl" placeholder="https://... or ./starship_no_limits_bible.html" />
+          <label>Ring Type</label>
+          <select id="ringType">
+            <option value="Creator Ring">Creator Ring</option>
+            <option value="Project Ring">Project Ring</option>
+            <option value="Community Ring">Community Ring</option>
+            <option value="Exchange Ring">Exchange Ring</option>
+          </select>
+          <button style="margin-top:10px;" onclick="addRingLink()">+ ADD TO RING DIRECTORY</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2><span>3. Self-Extract &amp; Portable Manifest</span> <span class="tag">$0 HOSTING</span></h2>
+          <p style="font-size:0.86rem;">
+            <strong>Nothing here is a dead-end product.</strong> Clicking below packages your current edits, posts, wire pulses, and ring links into a brand-new standalone <code>.html</code> file you can host anywhere for $0 or hand to a friend on a USB stick.
+          </p>
+          <button class="btn-primary" style="width:100%; padding:10px; margin-bottom:8px;" onclick="downloadSelfClone()">â¬‡ DOWNLOAD MY SELF-CONTAINED NODE (.HTML)</button>
+          <button style="width:100%; margin-bottom:12px;" onclick="downloadRingJson()">â¬‡ EXPORT RING MANIFEST (.JSON)</button>
+
+          <h3 style="font-family:var(--font-mono); font-size:0.85rem; margin:12px 0 4px;">TRANSPARENT OPERATING COST</h3>
+          <table class="cost-table">
+            <tr><th>Layer</th><th>Tool</th><th>Cost</th></tr>
+            <tr><td>Source &amp; Backup</td><td>GitHub / Local Disk</td><td>$0/mo</td></tr>
+            <tr><td>Public Hosting</td><td>Cloudflare Pages / GitHub Pages</td><td>$0/mo</td></tr>
+            <tr><td>User Data</td><td>Browser LocalStorage + JSON Export</td><td>$0/mo</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Embedded Default State (Overwritten automatically inside Cloned HTML exports) -->
+<script id="NODE_SEED_DATA" type="application/json">
+{
+  "theme": "theme-grimoire",
+  "nodeId": "REV-ECCHS-01",
+  "role": "CREATOR & ZINE RING NODE",
+  "title": "RevolutionEcchs // Core Corps Page",
+  "tagline": "Rings, not forks. Some become chainmail, some become Corps, and some stay in hobbit pockets. Make something. Make a copy. Make it yours.",
+  "rings": ["Invisible College", "Starship No Limits", "Bratpokalips", "Everyday Grimoire"],
+  "posts": [
+    {
+      "title": "Why Rings Instead of Forks?",
+      "date": "2026-12-13",
+      "tag": "DOCTRINE",
+      "body": "A fork splits a tree; a ring links independent homes together without surrendering ownership. Join a Creator Ring, an Exchange Ring, or a neighborhood raft-and carry your own JSON manifest wherever you go."
+    },
+    {
+      "title": "Starship No Limits - Issue #01 Zine Drop",
+      "date": "2026-12-13",
+      "tag": "PRESSROOM",
+      "body": "Four-deck silver-titanium cross-section and Scene 04 ('Four Decks Before Drop') are archived in the Pressroom. Click the Workshop tab above to clone this page and launch your own ring node."
+    }
+  ],
+  "wire": [
+    { "author": "Toussaint", "time": "03:40", "text": "Not walls-tables. Welcome to the raft." },
+    { "author": "Doorthee", "time": "03:41", "text": "Swapped to Port-Negotiator head. Bandwidth nominal at 256 bytes." }
+  ],
+  "neighbors": [
+    { "name": "Starship No Limits Bible", "url": "./starship_no_limits_bible.html", "type": "Project Ring" },
+    { "name": "Bratpokalips Arcade", "url": "./bratpokalips_arcade.html", "type": "Exchange Ring" },
+    { "name": "Pressroom Sigil Maker", "url": "./revolution_ecchs_logo_generator.html", "type": "Creator Ring" }
+  ]
+}
+</script>
+
+<script>
+  const STORAGE_KEY = 'core_corps_node_v1';
+  const seedState = JSON.parse(document.getElementById('NODE_SEED_DATA').textContent);
+  let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || seedState;
+
+  function persist() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function setTheme(themeClass) {
+    state.theme = themeClass;
+    document.body.className = themeClass;
+    document.querySelectorAll('.topbar button').forEach(b => b.classList.remove('active'));
+    const map = { 'theme-grimoire': 'btn-theme-grimoire', 'theme-arcade': 'btn-theme-arcade', 'theme-soft': 'btn-theme-soft', '': 'btn-theme-clean' };
+    if (map[themeClass]) document.getElementById(map[themeClass]).classList.add('active');
+    persist();
+  }
+
+  function switchFace(face) {
+    const isPub = face === 'public';
+    document.getElementById('facePublic').classList.toggle('hidden', !isPub);
+    document.getElementById('faceWorkshop').classList.toggle('hidden', isPub);
+    document.getElementById('tabPublic').classList.toggle('active', isPub);
+    document.getElementById('tabWorkshop').classList.toggle('active', !isPub);
+    if (!isPub) syncWorkshopInputs();
+  }
+
+  function render() {
+    document.body.className = state.theme || '';
+    document.getElementById('navNodeId').textContent = state.nodeId;
+    document.getElementById('viewRoleBadge').textContent = state.role;
+    document.getElementById('viewTitle').textContent = state.title;
+    document.getElementById('viewTagline').textContent = state.tagline;
+
+    // Rings badges
+    document.getElementById('viewRings').innerHTML = state.rings
+      .map(r => `<span class="tag">â-Ž ${escapeHtml(r)}</span>`).join('');
+
+    // Dispatches
+    document.getElementById('postCount').textContent = `${state.posts.length} ENTRIES`;
+    document.getElementById('dispatchList').innerHTML = state.posts.map(p => `
+      <div class="post">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3>${escapeHtml(p.title)}</h3>
+          <span class="tag">${escapeHtml(p.tag || 'NOTE')} Â· ${escapeHtml(p.date)}</span>
+        </div>
+        <p>${escapeHtml(p.body)}</p>
+      </div>
+    `).join('');
+
+    // 256-char Wire
+    document.getElementById('wireList').innerHTML = state.wire.map(w => `
+      <div class="wire-item">
+        <div>${escapeHtml(w.text)}</div>
+        <div class="wire-meta">@${escapeHtml(w.author)} Â· ${escapeHtml(w.time)}</div>
+      </div>
+    `).join('');
+
+    // Connected Rings (Top 8)
+    document.getElementById('ringDirectory').innerHTML = state.neighbors.slice(0, 8).map(n => `
+      <a class="ring-link" href="${escapeHtml(n.url)}">
+        <span><strong>${escapeHtml(n.name)}</strong></span>
+        <span class="tag">${escapeHtml(n.type)}</span>
+      </a>
+    `).join('');
+  }
+
+  function syncWorkshopInputs() {
+    document.getElementById('editNodeId').value = state.nodeId;
+    document.getElementById('editRole').value = state.role;
+    document.getElementById('editTitle').value = state.title;
+    document.getElementById('editTagline').value = state.tagline;
+    document.getElementById('editRings').value = state.rings.join(', ');
+  }
+
+  function saveIdentity() {
+    state.nodeId = document.getElementById('editNodeId').value.trim() || state.nodeId;
+    state.role = document.getElementById('editRole').value.trim() || state.role;
+    state.title = document.getElementById('editTitle').value.trim() || state.title;
+    state.tagline = document.getElementById('editTagline').value.trim() || state.tagline;
+    state.rings = document.getElementById('editRings').value.split(',').map(s => s.trim()).filter(Boolean);
+    persist();
+    render();
+    switchFace('public');
+  }
+
+  function addDispatch() {
+    const t = document.getElementById('newPostTitle').value.trim();
+    const b = document.getElementById('newPostBody').value.trim();
+    if (!t || !b) return;
+    const today = new Date().toISOString().slice(0, 10);
+    state.posts.unshift({ title: t, date: today, tag: 'DISPATCH', body: b });
+    document.getElementById('newPostTitle').value = '';
+    document.getElementById('newPostBody').value = '';
+    persist();
+    render();
+  }
+
+  function updateWireCount() {
+    const left = 256 - document.getElementById('wireInput').value.length;
+    document.getElementById('wireCounter').textContent = `${left} LEFT`;
+  }
+
+  function addWire() {
+    const inp = document.getElementById('wireInput');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    const now = new Date().toTimeString().slice(0, 5);
+    state.wire.unshift({ author: state.nodeId, time: now, text: txt.slice(0, 256) });
+    if (state.wire.length > 12) state.wire.pop();
+    inp.value = '';
+    updateWireCount();
+    persist();
+    render();
+  }
+
+  function addRingLink() {
+    const name = document.getElementById('ringName').value.trim();
+    const url = document.getElementById('ringUrl').value.trim() || '#';
+    const type = document.getElementById('ringType').value;
+    if (!name) return;
+    state.neighbors.unshift({ name, url, type });
+    document.getElementById('ringName').value = '';
+    document.getElementById('ringUrl').value = '';
+    persist();
+    render();
+    switchFace('public');
+  }
+
+  function resetDefault() {
+    localStorage.removeItem(STORAGE_KEY);
+    state = JSON.parse(JSON.stringify(seedState));
+    render();
+    syncWorkshopInputs();
+  }
+
+  // Self-Extracting Clone: bakes current state directly into a fresh standalone HTML file
+  function downloadSelfClone() {
+    const cloneDoc = document.documentElement.cloneNode(true);
+    cloneDoc.querySelector('#NODE_SEED_DATA').textContent = '\n' + JSON.stringify(state, null, 2) + '\n';
+    const blob = new Blob(['<!DOCTYPE html>\n' + cloneDoc.outerHTML], { type: 'text/html;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${state.nodeId.toLowerCase().replace(/[^a-z0-9-_]/g, '_')}_node.html`;
+    a.click();
+  }
+
+  function downloadRingJson() {
+    const manifest = {
+      protocol: 'CORE_CORPS_RING_V1',
+      exportedAt: new Date().toISOString(),
+      nodeId: state.nodeId,
+      title: state.title,
+      rings: state.rings,
+      neighbors: state.neighbors,
+      posts: state.posts
+    };
+    const blob = new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${state.nodeId.toLowerCase().replace(/[^a-z0-9-_]/g, '_')}_ring_manifest.json`;
+    a.click();
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  render();
+</script>
+<core-corps-ring manifest="https://YOUR-HUB-URL/webring.json" node-id="rev-ecchs-01"></core-corps-ring>
+<script src="https://YOUR-HUB-URL/ring_bar.js"></script>
+
+<script src="/assets/technye_global_nav.js" defer></script>
+<div id="site-meme-reel" style="margin-top:14px;border:2px solid #111;background:#f4f1ea;padding:12px;color:#111;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <strong style="font-size:12px;color:#111;">SITE ASSET MEME REEL (CLICK ANY PNG / JPG / GIF TO STAMP INTO CANVAS)</strong>
+    <span style="font-size:11px;color:#333;">SCROLL &rarr;</span>
+  </div>
+  <div id="meme-strip" style="display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;"></div>
+</div>
+<script>
+(function buildMemeReel() {
+  const assets = ["assets/concepts_and_promo/alibi_for_a_penny.jpg","assets/concepts_and_promo/antagony_skull.jpg","assets/concepts_and_promo/CachePenny_Heyoka_Ringmaster.png","assets/concepts_and_promo/coupfeathers.jpg","assets/concepts_and_promo/spell_craft.jpg","assets/concepts_and_promo/Sundance_BeKinnie_Lost_Angels_Operator.png","assets/concepts_and_promo/the_first_society.jpg","assets/ecch_multiverse/Bratpokalips.jpg","assets/ecch_multiverse/CachePenny_Heyoka_Ringmaster.png","assets/ecch_multiverse/gen_ecch_gold.jpg","assets/ecch_multiverse/gen_ecch_pink.jpg","assets/ecch_multiverse/revolution_ecchs.jpg","assets/ecch_multiverse/rev_ecch.jpg","assets/fonts/klingon font.jpg","assets/logos_and_merch/GenEcch.jpg","assets/logos_and_merch/logo_gen_ecch_brush.png","assets/logos_and_merch/logo_gen_ecch_clean.png","assets/logos_and_merch/logo_gen_ecch_early.png","assets/logos_and_merch/logo_revelation_ecch_master.png","assets/logos_and_merch/logo_revelation_ecch_stacked.png","assets/logos_and_merch/RevelationEcch.jpg","assets/logos_and_merch/revolutionecchs.png","assets/logos_and_merch/RevolutionEcchs2.png","assets/logos_and_merch/revolutionx.png","assets/logos_and_merch/revolution_ecchs_bratpokalips_print.png","assets/logos_and_merch/Tattoo.jpg","assets/logos_and_merch/tshirt.jpg","assets/logos_and_merch/tshirtclean.jpg","assets/misc_art/2h254n.jpg","assets/misc_art/520653011_4138034313191362_6051151218030615718_n.jpg","assets/misc_art/540460681_4181591685502291_3853735404860647974_n.jpg","assets/misc_art/815187771_4596443650683757_5877037086209802316_n.jpg","assets/misc_art/893460043_4658128327848622_8179871762523305336_n.jpg","assets/misc_art/896978883_4658033051191483_8884924610751980080_n.jpg","assets/misc_art/902160400_4663819790612809_1078979578173299578_n.jpg","assets/misc_art/904563951_4666977116963743_1330197233170698778_n.jpg","assets/misc_art/9609f76e-db3a-4b81-88cd-185face384bb.png","assets/misc_art/antagony.jpg","assets/misc_art/bratpokalips_digiworld markup.jpg","assets/misc_art/clipsnap-edit-10-27-2026.jpeg","assets/misc_art/genrevxtest.jpg","assets/misc_art/image_21f31fa7.jpg","assets/misc_art/image_54edab39.jpg","assets/misc_art/image_66cf4709.jpg","assets/misc_art/image_7d1fbbdd.jpg","assets/misc_art/image_8750c36b.jpg","assets/misc_art/image_8af5a72d.jpg","assets/misc_art/image_9362d7ea.jpg","assets/misc_art/image_a9a6b381.jpg","assets/misc_art/image_b09d5ff3.jpg","assets/misc_art/image_c208e885.jpeg","assets/misc_art/sundance.jpg","assets/starship_no_limits/Bonus_Missy_In_Flight.jpg","assets/starship_no_limits/Char_01_Toussaint_WhiteSun.jpg","assets/starship_no_limits/Char_02_Michelle_WhiteSun.png","assets/starship_no_limits/Char_03B_Doorthee_Evolution.png","assets/starship_no_limits/Char_03_Doorthee.png","assets/starship_no_limits/Char_03_Doorthee_Gold.png","assets/starship_no_limits/Char_04_Georges.jpg","assets/starship_no_limits/Char_05_Big_Mek.jpg","assets/starship_no_limits/Char_06B_Sarah_Rig_Pack.jpg","assets/starship_no_limits/Char_06_Sarah.jpg","assets/starship_no_limits/Char_07_Missy_Beaudry.png","assets/starship_no_limits/Char_08b_doc_west_doorthee_apothecary.jpeg","assets/starship_no_limits/Char_08_doc_west_turnaround_sheet.jpeg","assets/starship_no_limits/Plate_00_Zine_Cover.jpg","assets/starship_no_limits/Plate_01_Main_Bridge_FINAL.jpg","assets/starship_no_limits/Plate_02_Medbay_Lab.jpg","assets/starship_no_limits/Plate_03_Ship_Blueprint_FINAL.jpg","assets/starship_no_limits/Plate_04_Mech_Hangar_FINAL.jpg","assets/starship_no_limits/Plate_05_Space_Flight_FINAL.jpg","assets/starship_no_limits/Plate_06_Backup_Bridge.jpg","assets/starship_no_limits/Plate_07_Elk_Lodge_Bar.jpg","assets/thunderbird_kryptonian/deck03_doc_west_doorthee_apothecary.png.jpeg","assets/thunderbird_kryptonian/doc_west_turnaround_sheet.png.jpeg","assets/thunderbird_kryptonian/monochrome_thunderbird_medallion_tattoo.png","assets/thunderbird_kryptonian/neon_kryptonian_thunderbird_emblem.png","assets/thunderbird_kryptonian/neon_kryptonian_thunderbird_emblem_final.jpg","assets/thunderbird_kryptonian/quicksnap-2026-12-13_03-34-05.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-18-37.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-18-51.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-18-56.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-03.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-11.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-18.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-24.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-31.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-37.png","assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-44.png","assets/thunderbird_kryptonian/SundanceBeKinnie-Emblem-FullText-Poster.jpg","assets/thunderbird_kryptonian/SundanceBeKinnie-Tattoo-Stencil-Vector.jpg","assets/thunderbird_kryptonian/sundance_kryptonian.jpg","assets/thunderbird_kryptonian/sundance_kryptonian_lore_reference_wob.png.jpg","assets/thunderbird_kryptonian/thunderbird_english_language.jpg","assets/thunderbird_kryptonian/thunderbird_omega_medallion_emblem.png","assets/thunderbird_kryptonian/thunderbird_symbol_two.jpg","assets/CachePenny.jpg","assets/Sundance.jpg","live_node/assets/concepts_and_promo/alibi_for_a_penny.jpg","live_node/assets/concepts_and_promo/antagony_skull.jpg","live_node/assets/concepts_and_promo/CachePenny_Heyoka_Ringmaster.png","live_node/assets/concepts_and_promo/coupfeathers.jpg","live_node/assets/concepts_and_promo/spell_craft.jpg","live_node/assets/concepts_and_promo/Sundance_BeKinnie_Lost_Angels_Operator.png","live_node/assets/concepts_and_promo/the_first_society.jpg","live_node/assets/ecch_multiverse/Bratpokalips.jpg","live_node/assets/ecch_multiverse/CachePenny_Heyoka_Ringmaster.png","live_node/assets/ecch_multiverse/gen_ecch_gold.jpg","live_node/assets/ecch_multiverse/gen_ecch_pink.jpg","live_node/assets/ecch_multiverse/revolution_ecchs.jpg","live_node/assets/ecch_multiverse/rev_ecch.jpg","live_node/assets/fonts/klingon font.jpg","live_node/assets/logos_and_merch/GenEcch.jpg","live_node/assets/logos_and_merch/logo_gen_ecch_brush.png","live_node/assets/logos_and_merch/logo_gen_ecch_clean.png","live_node/assets/logos_and_merch/logo_gen_ecch_early.png","live_node/assets/logos_and_merch/logo_revelation_ecch_master.png","live_node/assets/logos_and_merch/logo_revelation_ecch_stacked.png","live_node/assets/logos_and_merch/RevelationEcch.jpg","live_node/assets/logos_and_merch/revolutionecchs.png","live_node/assets/logos_and_merch/RevolutionEcchs2.png","live_node/assets/logos_and_merch/revolutionx.png","live_node/assets/logos_and_merch/revolution_ecchs_bratpokalips_print.png","live_node/assets/logos_and_merch/Tattoo.jpg","live_node/assets/logos_and_merch/tshirt.jpg","live_node/assets/logos_and_merch/tshirtclean.jpg","live_node/assets/misc_art/2h254n.jpg","live_node/assets/misc_art/520653011_4138034313191362_6051151218030615718_n.jpg","live_node/assets/misc_art/540460681_4181591685502291_3853735404860647974_n.jpg","live_node/assets/misc_art/815187771_4596443650683757_5877037086209802316_n.jpg","live_node/assets/misc_art/893460043_4658128327848622_8179871762523305336_n.jpg","live_node/assets/misc_art/896978883_4658033051191483_8884924610751980080_n.jpg","live_node/assets/misc_art/902160400_4663819790612809_1078979578173299578_n.jpg","live_node/assets/misc_art/904563951_4666977116963743_1330197233170698778_n.jpg","live_node/assets/misc_art/9609f76e-db3a-4b81-88cd-185face384bb.png","live_node/assets/misc_art/antagony.jpg","live_node/assets/misc_art/bratpokalips_digiworld markup.jpg","live_node/assets/misc_art/clipsnap-edit-10-27-2026.jpeg","live_node/assets/misc_art/genrevxtest.jpg","live_node/assets/misc_art/image_21f31fa7.jpg","live_node/assets/misc_art/image_54edab39.jpg","live_node/assets/misc_art/image_66cf4709.jpg","live_node/assets/misc_art/image_7d1fbbdd.jpg","live_node/assets/misc_art/image_8750c36b.jpg","live_node/assets/misc_art/image_8af5a72d.jpg","live_node/assets/misc_art/image_9362d7ea.jpg","live_node/assets/misc_art/image_a9a6b381.jpg","live_node/assets/misc_art/image_b09d5ff3.jpg","live_node/assets/misc_art/image_c208e885.jpeg","live_node/assets/misc_art/sundance.jpg","live_node/assets/starship_no_limits/Bonus_Missy_In_Flight.jpg","live_node/assets/starship_no_limits/Char_01_Toussaint_WhiteSun.jpg","live_node/assets/starship_no_limits/Char_02_Michelle_WhiteSun.png","live_node/assets/starship_no_limits/Char_03B_Doorthee_Evolution.png","live_node/assets/starship_no_limits/Char_03_Doorthee.png","live_node/assets/starship_no_limits/Char_03_Doorthee_Gold.png","live_node/assets/starship_no_limits/Char_04_Georges.jpg","live_node/assets/starship_no_limits/Char_05_Big_Mek.jpg","live_node/assets/starship_no_limits/Char_06B_Sarah_Rig_Pack.jpg","live_node/assets/starship_no_limits/Char_06_Sarah.jpg","live_node/assets/starship_no_limits/Char_07_Missy_Beaudry.png","live_node/assets/starship_no_limits/Char_08b_doc_west_doorthee_apothecary.jpeg","live_node/assets/starship_no_limits/Char_08_doc_west_turnaround_sheet.jpeg","live_node/assets/starship_no_limits/Plate_00_Zine_Cover.jpg","live_node/assets/starship_no_limits/Plate_01_Main_Bridge_FINAL.jpg","live_node/assets/starship_no_limits/Plate_02_Medbay_Lab.jpg","live_node/assets/starship_no_limits/Plate_03_Ship_Blueprint_FINAL.jpg","live_node/assets/starship_no_limits/Plate_04_Mech_Hangar_FINAL.jpg","live_node/assets/starship_no_limits/Plate_05_Space_Flight_FINAL.jpg","live_node/assets/starship_no_limits/Plate_06_Backup_Bridge.jpg","live_node/assets/starship_no_limits/Plate_07_Elk_Lodge_Bar.jpg","live_node/assets/thunderbird_kryptonian/deck03_doc_west_doorthee_apothecary.png.jpeg","live_node/assets/thunderbird_kryptonian/doc_west_turnaround_sheet.png.jpeg","live_node/assets/thunderbird_kryptonian/monochrome_thunderbird_medallion_tattoo.png","live_node/assets/thunderbird_kryptonian/neon_kryptonian_thunderbird_emblem.png","live_node/assets/thunderbird_kryptonian/neon_kryptonian_thunderbird_emblem_final.jpg","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_03-34-05.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-18-37.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-18-51.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-18-56.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-03.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-11.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-18.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-24.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-31.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-37.png","live_node/assets/thunderbird_kryptonian/quicksnap-2026-12-13_12-19-44.png","live_node/assets/thunderbird_kryptonian/SundanceBeKinnie-Emblem-FullText-Poster.jpg","live_node/assets/thunderbird_kryptonian/SundanceBeKinnie-Tattoo-Stencil-Vector.jpg","live_node/assets/thunderbird_kryptonian/sundance_kryptonian.jpg","live_node/assets/thunderbird_kryptonian/sundance_kryptonian_lore_reference_wob.png.jpg","live_node/assets/thunderbird_kryptonian/thunderbird_english_language.jpg","live_node/assets/thunderbird_kryptonian/thunderbird_omega_medallion_emblem.png","live_node/assets/thunderbird_kryptonian/thunderbird_symbol_two.jpg","live_node/assets/CachePenny.jpg","live_node/assets/Sundance.jpg"];
+  const prefix = "";
+  const strip = document.getElementById("meme-strip");
+  if (!strip || !Array.isArray(assets)) return;
+  strip.innerHTML = assets.map(p => {
+    const src = prefix + p;
+    const name = p.split("/").pop();
+    return '<div style="flex:0 0 110px;border:1px solid #111;background:#fff;padding:4px;text-align:center;cursor:pointer;" onclick="window.open(\'' + src + '\',\'_blank\')">' +
+           '<img src="' + src + '" style="width:100px;height:78px;object-fit:cover;display:block;margin:0 auto;">' +
+           '<div style="font-size:9px;color:#111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;">' + name + '</div></div>';
+  }).join("");
+})();
+</script>
+</body>
+</html>
+
+

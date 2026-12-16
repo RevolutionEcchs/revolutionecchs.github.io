@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>BRATPOKALIPS // 78-CARD DECK, I CHING &amp; ALMANAC</title>
+<style>
+  :root { --bg:#0b0c14; --panel:#131624; --ink:#f8f8f2; --pink:#ff2a85; --cyan:#00f5d4; --gold:#ffe600; --purple:#bd93f9; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Courier New",monospace; padding:14px; }
+  .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border:2px solid var(--pink); background:var(--panel); padding:10px; margin-bottom:12px; }
+  .controls { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+  button, select, input { background:#1c2036; color:var(--ink); border:1px solid var(--purple); padding:6px 10px; font-family:inherit; font-size:12px; cursor:pointer; }
+  button.pink { background:var(--pink); color:#000; font-weight:bold; border-color:var(--pink); }
+  button.cyan { background:var(--cyan); color:#000; font-weight:bold; border-color:var(--cyan); }
+  button.gold { background:var(--gold); color:#000; font-weight:bold; border-color:var(--gold); }
+  .spread { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; }
+  .card { border:2px solid var(--cyan); background:var(--panel); padding:10px; display:flex; flex-direction:column; gap:6px; }
+  .card.rev { border-color:var(--pink); }
+  .card canvas { width:100%; max-width:240px; aspect-ratio:4/5; height:auto; margin:0 auto; display:block; background:#07080f; border:1px solid #334155; image-rendering:pixelated; }
+  .tag { font-size:10px; font-weight:bold; padding:2px 6px; display:inline-block; }
+  .tag.up { background:var(--cyan); color:#000; }
+  .tag.rv { background:var(--pink); color:#000; }
+  .almanac-box { margin-top:14px; border:2px solid var(--gold); background:var(--panel); padding:10px; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media(max-width:760px){ .almanac-box { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <strong style="color:var(--gold);font-size:15px;">BRATPOKALIPS DECK // 78-CARD TAROT, I CHING &amp; FIELD ALMANAC</strong><br>
+    <span style="font-size:11px;color:var(--cyan);">1993 Web-1.0 Spread Engine &bull; Dual Vanguard/Pariah Poles &bull; Tzolk'in &amp; Husbandry Almanac</span>
+  </div>
+  <div style="display:flex;gap:6px;">
+    <button class="gold" onclick="exportReading()">EXPORT READING JSON</button>
+    <a href="first_society_character_creator.html" style="color:var(--cyan);font-size:12px;align-self:center;">&larr; CREATOR</a>
+  </div>
+</div>
+
+<div class="controls">
+  <input id="querent-q" placeholder="Enter question, coordinates, or seed phrase..." style="min-width:260px;">
+  <button class="cyan" onclick="drawSpread(1)">1-CARD ORACLE</button>
+  <button class="pink" onclick="drawSpread(3)">3-CARD PAST / PRESENT / FUTURE</button>
+  <button class="gold" onclick="drawSpread(7)">7-DIRECTION SACRED COMPASS</button>
+  <select id="corpus-pref"><option value="OZ">STICHOMANCY: OZ BOOKS (BAUM)</option><option value="LOVECRAFT">STICHOMANCY: H.P. LOVECRAFT</option><option value="BOTH">STICHOMANCY: BLENDED</option></select><button onclick="castIChing()">CAST I CHING + STICHOMANCY</button>
+  <button onclick="browseAll78()">BROWSE ALL 78 CARDS</button>
+</div>
+
+<div id="spread-grid" class="spread"></div>
+
+<div class="almanac-box">
+  <div>
+    <strong style="color:var(--gold);">I CHING &amp; STICHOMANCY ORACLE</strong>
+    <div id="iching-out" style="font-size:12px;margin-top:6px;line-height:1.45;">Click <b>CAST I CHING HEXAGRAM</b> or enter a seed phrase to cast 6 lines + corpus passage.</div>
+  </div>
+  <div>
+    <strong style="color:var(--cyan);">TODAY'S TZOLK'IN &amp; HUSBANDRY / WAYFINDING ALMANAC</strong>
+    <div id="almanac-out" style="font-size:12px;margin-top:6px;line-height:1.45;"></div>
+  </div>
+</div>
+
+<script>
+const MAJORS = [
+  ["0. CACHEPENNY // THE HEYOKA DRIFTER", "Center / Heyoka", "Leap into the unknown with zero baggage; unfiltered curiosity.", "Folly & looping static; refusing to read the room's warning signs."],
+  ["I. SUNDANCE // THE MAGICIAN", "West / Thunder", "Wielding salvaged tools, wetware & voice to reshape local reality.", "Manipulation, hollow jargon & tricking peers for clout."],
+  ["II. THE MICROFICHE PRIESTESS", "North / White Giant", "Primary-source memory, silence & seeing behind corporate redactions.", "Gatekeeping knowledge, paranoia & hoarding secrets."],
+  ["III. THE VERDANT HOST", "South / Hearth-Seed", "Abundance, soil craft, mutual aid & nurturing living networks.", "Smothering control or draining yourself through endless fawning."],
+  ["IV. THE DEMIURGE AUDITOR", "Above / Astral", "Clear boundaries, structural architecture & sovereign self-rule.", "Tyranny, rigid bureaucracy & mistaking rules for truth."],
+  ["V. THE BBS SYSOP", "Below / Deep Root", "Open-source lineage, mentorship & passing keys to newcomers.", "Dogmatic orthodoxy & demanding ideological compliance."],
+  ["VI. THE TWIN FREQUENCIES", "Center / Heyoka", "Reciprocal choice where two distinct voices harmonize freely.", "Codependent fracture & splitting self from values."],
+  ["VII. THE LANTERN CHARIOT", "East / Morning Star", "Focused momentum across hostile turf via disciplined signal.", "Runaway burnout & crashing without checking coordinates."],
+  ["VIII. THE QUIET STRENGTH", "West / Thunder", "Taming the beast through patience, nerve & grounded presence.", "Brute retaliation & letting fear turn into cruelty."],
+  ["IX. THE LANTERN HERMIT", "North / White Giant", "Solitary study that illuminates the path for travelers behind you.", "Bitter isolation & mistaking alienation for superiority."],
+  ["X. THE WHEEL OF CYCLES", "Above / Astral", "Seasonal turning, planting windows & riding macro-shifts.", "Fatalism & believing the house always wins."],
+  ["XI. THE UNBLINKING SCALE", "North / White Giant", "Verified receipts, karmic balance & honest accountability.", "Weaponized condemnation & hypocritical judgment."],
+  ["XII. THE SUSPENDED SIGNAL", "Center / Heyoka", "Voluntary stillness (Freeze) that reveals hidden upside-down truths.", "Martyr complex & stalling when action is required."],
+  ["XIII. THE CHRYSALIS", "Below / Deep Root", "Shedding dead forms to emerge transformed like an Apocalyptic Visage.", "Clinging to rotting structures out of dread."],
+  ["XIV. THE ALCHEMICAL BLEND", "South / Hearth-Seed", "Tempering Fight & Fawn into sustainable, clear-eyed solidarity.", "Volatile extremes & toxic overcorrection."],
+  ["XV. THE MECHANICAL TURK", "Below / Deep Root", "Exposing the hidden puppeteers behind 'automated' cages.", "Addiction to outrage, debt traps & self-imprisonment."],
+  ["XVI. THE SHATTERED TOWER", "West / Thunder", "Sudden liberation when false foundations collapse in lightning.", "Collateral shock & clinging to falling debris."],
+  ["XVII. THE MORNING STAR", "East / Morning Star", "Unquenchable hope (`y = hope`) pouring clear water into dry ground.", "Despair & believing love is a lie."],
+  ["XVIII. THE VELVET CORRIDOR", "North / White Giant", "Navigating dream-logic, cryptic flashes & subconscious tides.", "Hallucinated enemies & losing your compass in the fog."],
+  ["XIX. THE UNMASKED SUN", "East / Morning Star", "Daylight clarity, shared joy & unmistakable vitality.", "Performative cheerfulness masking exhaustion."],
+  ["XX. THE SIGNAL AWAKENING", "Above / Astral", "Answering the call to cross from mortal host into New Godhood.", "Refusing the call & ignoring your own hard-won scars."],
+  ["XXI. THE LIVING WORLD", "Center / Heyoka", "Full integration of all 7 Directions into a thriving commons.", "Closed borders & unfinished loops."]
+];
+
+const SUITS = [
+  { name: "LANTERNS (Signal / Fire)", dir: "East / Morning Star", up: "Creative spark, broadcast reach & bold initiative.", rev: "Burnout, scattered static & reckless flare-ups." },
+  { name: "VESSELS (Hearth / Water)", dir: "South / Hearth-Seed", up: "Reciprocal care, trust & emotional resonance.", rev: "Hollow fawning, grief spillover & drained boundaries." },
+  { name: "ANTENNAE (Truth / Air)", dir: "North / White Giant", up: "Sharp discernment, primary receipts & clear speech.", rev: "Cynical mockery, overthinking & cutting allies." },
+  { name: "CHIPS (Roots / Earth)", dir: "Below / Deep Root", up: "Tangible craft, harvest, hardware & safehouse stability.", rev: "Scarcity hoarding, stubborn inertia & broken gear." }
+];
+const RANKS = ["ACE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN", "RUNNER", "WARDEN", "ORACLE", "SOVEREIGN"];
+
+const FULL_DECK = [];
+MAJORS.forEach((m, i) => FULL_DECK.push({ id: i, title: m[0], dir: m[1], up: m[2], rev: m[3], isMajor: true }));
+SUITS.forEach((s, si) => {
+  RANKS.forEach((r, ri) => {
+    FULL_DECK.push({
+      id: 22 + si * 14 + ri,
+      title: `${r} OF ${s.name.split(" ")[0]}`,
+      dir: s.dir + (si===0?" [-BRATPOKALIPS-]":si===1?" [GEN ECCH]":si===2?" [REVOLUTION ECCHS]":" [REVELATION ECCH]"),
+      up: `${r} resonance: ${s.up}`,
+      rev: `${r} distortion: ${s.rev}`,
+      isMajor: false
+    });
+  });
+});
+
+window.window.lastReading = [];
+
+function paintCardArt(cv, card, reversed) {
+  const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.fillStyle = "#07080f"; ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  if (reversed) { ctx.translate(W, H); ctx.rotate(Math.PI); }
+
+  const pal = reversed ? ["#ff2a85", "#bd93f9", "#ffe600"] : ["#00f5d4", "#50fa7b", "#ffe600"];
+  ctx.strokeStyle = pal[0]; ctx.lineWidth = 2; ctx.strokeRect(8, 8, W - 16, H - 16);
+
+  // Procedural sacred geometry + pixel emblem
+  const seed = (card.id + 1) * 37;
+  ctx.strokeStyle = pal[1];
+  ctx.beginPath();
+  ctx.arc(W/2, H/2, 42, 0, Math.PI * 2);
+  ctx.stroke();
+
+  const spokes = 3 + (card.id % 6);
+  for (let i = 0; i < spokes; i++) {
+    const a = (Math.PI * 2 * i) / spokes + (seed % 7) * 0.2;
+    ctx.strokeStyle = pal[i % 3];
+    ctx.beginPath();
+    ctx.moveTo(W/2, H/2);
+    ctx.lineTo(W/2 + Math.cos(a) * 56, H/2 + Math.sin(a) * 56);
+    ctx.stroke();
+    ctx.fillStyle = pal[(i + 1) % 3];
+    ctx.fillRect(W/2 + Math.cos(a) * 42 - 4, H/2 + Math.sin(a) * 42 - 4, 8, 8);
+  }
+  ctx.fillStyle = pal[2];
+  ctx.fillRect(W/2 - 10, H/2 - 10, 20, 20);
+  ctx.restore();
+}
+
+function drawSpread(count) {
+  const labels = count === 1 ? ["PRESENT SIGNAL"]
+    : count === 3 ? ["1. PAST / ROOT", "2. PRESENT / THRESHOLD", "3. FUTURE / HORIZON"]
+    : ["1. WEST (FIGHT/BREAKER)", "2. NORTH (FREEZE/TRUTH)", "3. EAST (FLIGHT/BEACON)", "4. SOUTH (FAWN/HEARTH)", "5. ABOVE (MACRO/SIGHT)", "6. BELOW (FLOP/ROOTS)", "7. CENTER (HEYOKA SPARK)"];
+
+  const pool = [...FULL_DECK].sort(() => Math.random() - 0.5).slice(0, count);
+  window.lastReading = pool.map((c, idx) => ({ slot: labels[idx], card: c, reversed: Math.random() < 0.42 }));
+  renderCards(window.lastReading);
+}
+
+function browseAll78() {
+  window.lastReading = FULL_DECK.map(c => ({ slot: `CARD #${c.id}`, card: c, reversed: false }));
+  renderCards(window.lastReading);
+}
+
+function renderCards(items) {
+  const grid = document.getElementById("spread-grid");
+  grid.innerHTML = items.map((item, idx) => `
+    <div class="card ${item.reversed ? "rev" : ""}">
+      <div style="font-size:10px;color:var(--gold);font-weight:bold;">${item.slot}</div>
+      <canvas id="card-cv-${idx}" width="240" height="300"></canvas>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+        <strong style="font-size:12px;">${item.card.title}</strong>
+        <span class="tag ${item.reversed ? "rv" : "up"}">${item.reversed ? "PARIAH (REV)" : "VANGUARD (UP)"}</span>
+      </div>
+      <div style="font-size:10px;color:var(--purple);">${item.card.dir}</div>
+      <div style="font-size:11px;line-height:1.35;">${item.reversed ? item.card.rev : item.card.up}</div>
+    </div>
+  `).join("");
+  items.forEach((item, idx) => {
+    const cv = document.getElementById(`card-cv-${idx}`);
+    if (cv) paintCardArt(cv, item.card, item.reversed);
+  });
+}
+
+const HEXAGRAMS = [
+  ["#1 CH'IEN // THE CREATIVE", "Heaven over Heaven", "Sovereign persistence; initiate your build with clear intent."],
+  ["#2 K'UN // THE RECEPTIVE", "Earth over Earth", "Ground yourself, listen to the terrain, and support allies."],
+  ["#3 CHUN // DIFFICULTY AT THE BEGINNING", "Water over Thunder", "Initial static is normalÃ¢â‚¬â€establish safe nodes before expanding."],
+  ["#29 K'AN // THE ABYSMAL", "Water over Water", "Danger in the Dream Corridor: stay true to your center and keep moving."],
+  ["#49 KO // REVOLUTION (MOLTING)", "Lake over Fire", "Shed obsolete rules when the season turns; true reform requires timing."],
+  ["#63 CHI CHI // AFTER COMPLETION", "Water over Fire", "Order achievedÃ¢â‚¬â€stay vigilant so success does not curdle into complacency."]
+];
+
+function castIChing() {
+  const lines = Array.from({length: 6}, () => [6,7,8,9][Math.floor(Math.random() * 4)]);
+  const hex = HEXAGRAMS[lines.reduce((a,b) => a + b, 0) % HEXAGRAMS.length];
+  const glyph = lines.slice().reverse().map(v => (v % 2 === 1 ? "&#9473;&#9473;&#9473;&#9473;&#9473;&#9473;&#9473;&#9473;&#9473;" : "&#9473;&#9473;&#9473;&#9473; &#9473;&#9473;&#9473;&#9473;") + (v === 6 || v === 9 ? " [CHANGING]" : "")).join("<br>");
+  const q = document.getElementById("querent-q").value.trim() || "Open Corridor Inquiry";
+  document.getElementById("iching-out").innerHTML = `
+    <div style="color:var(--gold);font-weight:bold;">${hex[0]} (${hex[1]})</div>
+    <pre style="margin:4px 0;color:var(--cyan);font-size:11px;">${glyph}</pre>
+    <div><b>Query:</b> ${q} &mdash; ${hex[2]}</div>
+  `;
+}
+
+function renderAlmanac() {
+  const now = new Date();
+  const daysSinceEpoch = Math.floor(now.getTime() / 86400000);
+  const tzolkinNums = ((daysSinceEpoch + 4) % 13) + 1;
+  const tzolkinNames = ["Imix","Ik'","Ak'b'al","K'an","Chikchan","Kimi","Manik'","Lamat","Muluk","Ok","Chuwen","Eb'","B'en","Ix","Men","K'ib'","Kab'an","Etz'nab'","Kawak","Ajaw"];
+  const daySign = tzolkinNames[(daysSinceEpoch + 17) % 20];
+  const moonAge = ((daysSinceEpoch - 18) % 29.53 + 29.53) % 29.53;
+  const phase = moonAge < 7.4 ? "Waxing Crescent (Sow leafy greens & start builds)"
+    : moonAge < 14.8 ? "Waxing Gibbous (Graft, pollinate & test signals)"
+    : moonAge < 22.1 ? "Waning Gibbous (Root crops, compost & audit logs)"
+    : "Waning Balsamic (Prune, mend gear & rest at Safehouse)";
+
+  document.getElementById("almanac-out").innerHTML = `
+    <div><b>Tzolk'in Day Count:</b> ${tzolkinNums} ${daySign}</div>
+    <div><b>Lunar Window (Day ${moonAge.toFixed(1)}):</b> ${phase}</div>
+    <div><b>Husbandry &amp; Field Note:</b> Check water troughs &amp; soil moisture before dusk; bank offline backups before travelling.</div>
+  `;
+}
+
+function exportReading() {
+  const payload = { schema: "Bratpokalips_Oracle_v1", timestamp: new Date().toISOString(), query: document.getElementById("querent-q").value, spread: lastReading };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+  a.download = "Bratpokalips_Oracle_Reading.json"; a.click();
+}
+
+renderAlmanac();
+drawSpread(3);
+</script>
+<script id="oz-lovecraft-stichomancy">
+(function(){
+  const STICHO_CORPUS = {
+    OZ: [
+      { src: "The Marvelous Land of Oz (1904) â€” Ch. 5", line: "Jack Pumpkinhead smiled broadly with his carved mouth: 'It is much better to have a wooden head that can be replaced than one that breaks at every sorrow.'" },
+      { src: "Ozma of Oz (1907) â€” Ch. 11", line: "Even the Nome King's underground caverns cannot hold a traveler who remembers the true names of their companions." },
+      { src: "The Emerald City of Oz (1910) â€” Ch. 3", line: "No one ever works for money in Oz, yet every harvest is shared and every traveler finds an open door." },
+      { src: "The Patchwork Girl of Oz (1913) â€” Ch. 8", line: "Scraps danced across the Yellow Brick Road, proving that mismatched patches make the liveliest pattern." }
+    ],
+    LOVECRAFT: [
+      { src: "CelephaÃ¯s (1920)", line: "Beyond the Tanarian Hills lies a turquoise harbor where the clock never strikes the hour of waking despair." },
+      { src: "The Silver Key (1926)", line: "Randolph Carter turned the ancient silver key and stepped backward out of adult cynicism into the golden twilight of first wonder." },
+      { src: "The Dream-Quest of Unknown Kadath (1927)", line: "Only by befriending the night-gaunts and remembering the sunset city of his youth could Carter outwit the crawling chaos." },
+      { src: "The Cats of Ulthar (1920)", line: "In Ulthar no one may harm a cat, for ancient memory keeps strict accounts of how travelers treat the small and vulnerable." }
+    ]
+  };
+
+  window.castIChing = async function() {
+    const lines = Array.from({length: 6}, () => [6,7,8,9][Math.floor(Math.random() * 4)]);
+    const hex = HEXAGRAMS[lines.reduce((a,b) => a + b, 0) % HEXAGRAMS.length];
+    const glyph = lines.slice().reverse().map(v => (v % 2 === 1 ? "&#9473;&#9473;&#9473;&#9473;&#9473;&#9473;&#9473;&#9473;&#9473;" : "&#9473;&#9473;&#9473;&#9473; &#9473;&#9473;&#9473;&#9473;") + (v === 6 || v === 9 ? " [CHANGING]" : "")).join("<br>");
+    const q = document.getElementById("querent-q").value.trim() || "Open Corridor Inquiry";
+    const pref = document.getElementById("corpus-pref")?.value || "OZ";
+    const pool = pref === "BOTH" ? [...STICHO_CORPUS.OZ, ...STICHO_CORPUS.LOVECRAFT] : STICHO_CORPUS[pref];
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+
+    document.getElementById("iching-out").innerHTML = `
+      <div style="color:var(--gold);font-weight:bold;">${hex[0]} (${hex[1]})</div>
+      <pre style="margin:4px 0;color:var(--cyan);font-size:11px;">${glyph}</pre>
+      <div style="margin-bottom:6px;"><b>Query:</b> ${q} &mdash; ${hex[2]}</div>
+      <div style="border-top:1px dashed #475569;padding-top:6px;">
+        <span style="color:var(--pink);font-weight:bold;">STICHOMANCY [${pref}]:</span> <i>"${pick.line}"</i><br>
+        <span style="font-size:10px;color:var(--cyan);">&mdash; ${pick.src}</span>
+      </div>
+    `;
+  };
+
+  if (typeof renderCards === "function" && typeof lastReading !== "undefined") renderCards(window.lastReading);
+})();
+</script>
+<script id="unified-diviner-upgrade">
+(function(){
+  const SCP_ADDENDA = [
+    "ADDENDUM ECCH-099 (ANTI-BASILISK): Infohazard simulation attempts to coerce future compliance; neutralized by refusing fear and sharing primary receipts.",
+    "ADDENDUM ECCH-404 (CONTAINMENT NOTE): Anomaly manifests as 'inevitable algorithmic judgment.' Countermeasure: unpredictable human kindness and offline zine printing.",
+    "ADDENDUM ECCH-777 (MEMETIC VACCINE): Subject attempted to invert Hope into Folly (n=y). Exposure to Jack Pumpkinhead & Tzolk'in timekeeping restored baseline sanity.",
+    "ADDENDUM ECCH-1996 (FIELD REPORT): Entity feeds on isolated perfectionism. Deploying 14.4k baud mutual aid disperses containment breach immediately."
+  ];
+
+  let lastIChing = null;
+  let lastSticho = null;
+
+  // Hook into castIChing to capture state and trigger Unified Diviner
+  const origCast = window.castIChing;
+  window.castIChing = async function() {
+    if (origCast) await origCast();
+    const out = document.getElementById("iching-out");
+    if (out) {
+      const lines = out.innerText.split("\n").map(s => s.trim()).filter(Boolean);
+      lastIChing = lines[0] || "#2 K'UN // THE RECEPTIVE";
+      lastSticho = lines.slice(-2).join(" ");
+    }
+    synthesizeDiviner();
+  };
+
+  // Hook into drawSpread to auto-update Unified Diviner
+  const origSpread = window.drawSpread;
+  window.drawSpread = function(count) {
+    if (origSpread) origSpread(count);
+    synthesizeDiviner();
+  };
+
+  // Upgrade paintCardArt to check assets/cards/00.png .. 77.png first (Slot A)
+  const origPaint = window.paintCardArt;
+  window.paintCardArt = function(cv, card, reversed) {
+    if (origPaint) origPaint(cv, card, reversed);
+    const num = String(card.id).padStart(2, "0");
+    const img = new Image();
+    img.onload = () => {
+      const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      if (reversed) { ctx.translate(W, H); ctx.rotate(Math.PI); }
+      ctx.drawImage(img, 0, 0, W, H);
+      ctx.restore();
+    };
+    img.src = `cards/${num}.png`;
+  };
+
+  // Inject Unified Diviner + Zine Testimony Box below Almanac
+  const almanacBox = document.querySelector(".almanac-box");
+  if (almanacBox && !document.getElementById("diviner-panel")) {
+    const panel = document.createElement("div");
+    panel.id = "diviner-panel";
+    panel.style.cssText = "margin-top:14px;border:2px solid #00f5d4;background:#131624;padding:12px;";
+    panel.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <strong style="color:#00f5d4;font-size:13px;">REVOLUTIONECCHS UNIFIED DIVINER // ZINE SYNTHESIS &amp; MARGINALIA</strong>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="cyan" onclick="synthesizeDiviner()">RE-SYNTHESIZE ORACLE</button>
+          <button type="button" class="pink" onclick="copyZineDispatch()">COPY ZINE MARKDOWN</button>
+        </div>
+      </div>
+      <div id="diviner-synthesis" style="font-size:12px;line-height:1.5;padding:8px;border:1px solid #334155;background:#090b12;margin-bottom:10px;"></div>
+      <label style="display:block;font-size:11px;color:#ffe600;font-weight:bold;margin-bottom:4px;">
+        QUERENT'S ZINE TESTIMONY / MARGINALIA (Write "this sucks" or a 3-mile manifesto — saved into your JSON &amp; Zine export):
+      </label>
+      <textarea id="querent-testimony" rows="3" placeholder="e.g., While it's clearly heresy, the 7-Direction spread called out my exact burnout loop..." style="width:100%;box-sizing:border-box;background:#090b12;color:#f8f8f2;border:1px solid #bd93f9;padding:8px;font-family:inherit;font-size:12px;"></textarea>
+    `;
+    almanacBox.insertAdjacentElement("afterend", panel);
+  }
+
+  window.synthesizeDiviner = function() {
+    const box = document.getElementById("diviner-synthesis");
+    if (!box) return;
+    const spread = window.lastReading || [];
+    const upCount = spread.filter(x => !x.reversed).length;
+    const revCount = spread.length - upCount;
+    const polarity = upCount >= revCount
+      ? `VANGUARD DOMINANT (${upCount} Up / ${revCount} Rev) — Momentum favors building, mutual aid, and clear signal.`
+      : `PARIAH SHADOW HEAVY (${revCount} Rev / ${upCount} Up) — High static alert; pause before reacting so survival reflexes don't hijack the wheel.`;
+
+    const leadCard = spread[0] ? `${spread[0].card.title} (${spread[0].reversed ? "Pariah/Rev" : "Vanguard/Up"})` : "Unpulled";
+    const anchorCard = spread[spread.length - 1] ? `${spread[spread.length - 1].card.title} (${spread[spread.length - 1].reversed ? "Pariah/Rev" : "Vanguard/Up"})` : leadCard;
+    const almText = document.getElementById("almanac-out")?.innerText.split("\n")[0] || "Tzolk'in Active";
+    const scp = SCP_ADDENDA[(spread.reduce((a,b) => a + b.card.id, 0)) % SCP_ADDENDA.length];
+    const query = document.getElementById("querent-q")?.value.trim() || "Unspoken Threshold Inquiry";
+
+    box.innerHTML = `
+      <div><b style="color:#ffe600;">QUERY:</b> ${query}</div>
+      <div><b style="color:#00f5d4;">POLARITY VERDICT:</b> ${polarity}</div>
+      <div><b style="color:#ff2a85;">ARC SYNTHESIS:</b> Opening signal <b>${leadCard}</b> converges toward <b>${anchorCard}</b> under <b>${almText}</b>. ${lastIChing ? `Hexagram <b>${lastIChing}</b> confirms the terrain.` : "Cast I Ching + Stichomancy to lock in your primary-source citation."}</div>
+      ${lastSticho ? `<div style="margin-top:4px;color:#cbd5e1;"><b>CORPUS ANCHOR:</b> ${lastSticho}</div>` : ""}
+      <div style="margin-top:6px;padding:5px;border-left:3px solid #ff2a85;background:rgba(255,42,133,0.08);font-size:11px;color:#f8f8f2;">${scp}</div>
+    `;
+  };
+
+  window.copyZineDispatch = function() {
+    const synthesis = document.getElementById("diviner-synthesis")?.innerText || "";
+    const testimony = document.getElementById("querent-testimony")?.value.trim() || "(No marginalia recorded)";
+    const md = `### REVOLUTIONECCHS ORACLE DISPATCH\n${synthesis}\n\n**Querent Marginalia:**\n> ${testimony}\n`;
+    navigator.clipboard?.writeText(md);
+    alert("Copied Zine Markdown Dispatch (including your marginalia) to clipboard!");
+  };
+
+  window.exportReading = function() {
+    const payload = {
+      schema: "RevolutionEcchs_Bratpokalips_Oracle_v2",
+      brand: "RevolutionEcchs // Anti-Basilisk Eggdrop",
+      timestamp: new Date().toISOString(),
+      query: document.getElementById("querent-q")?.value || "",
+      polarity_summary: document.getElementById("diviner-synthesis")?.innerText || "",
+      iching_and_stichomancy: document.getElementById("iching-out")?.innerText || "",
+      almanac: document.getElementById("almanac-out")?.innerText || "",
+      querent_testimony: document.getElementById("querent-testimony")?.value || "",
+      spread: (window.lastReading || []).map(item => ({
+        slot: item.slot,
+        card_id: item.card.id,
+        title: item.card.title,
+        direction: item.card.dir,
+        pole: item.reversed ? "PARIAH (REVERSED)" : "VANGUARD (UPRIGHT)",
+        meaning: item.reversed ? item.card.rev : item.card.up
+      }))
+    };
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+    a.download = "RevolutionEcchs_Oracle_Zine_Reading.json";
+    a.click();
+  };
+
+  synthesizeDiviner();
+})();
+</script>
+<script id="card-prompt-copier">
+(function(){
+  const STYLE = "1990s indie zine risograph tarot card illustration, ornate gold filigree border, bold ink linework, halftone screenprint texture, cyan #00f5d4, hot magenta #ff2a85, acid gold #ffe600 on obsidian #0b0c14, vertical 4:5 tarot composition";
+  const SPECIAL_PROMPTS = {
+    0: "Masked Heyoka ringmaster CachePenny in black top hat, purple brocade waistcoat, neon-etched black trenchcoat, glowing cyan eyes, tossing a flaming penny on an Antagony Alley rooftop with a mechanical STATIC fox companion, corner stamp '-BRATPOKALIPS-' in slashed hot pink, " + STYLE,
+    1: "Sundance the Magician, long dark hair, rectangular glasses, grey-streaked goatee, cyber-trenchcoat with glowing cyan-magenta thunderbird emblem, Norea Lantern at belt, raising one hand above a workbench holding a Lantern, Silver Chalice, Frequency Blade, and Silicon Pentacle, header stamp 'REVOLUTION ECCHS' in slashed yellow, " + STYLE
+  };
+
+  window.copyCardPrompt = function(cardId, title, dir, upText) {
+    const num = String(cardId).padStart(2, "0");
+    const stamp = dir.includes("LANTERNS") || dir.includes("East") ? "-BRATPOKALIPS-"
+      : dir.includes("VESSELS") || dir.includes("South") ? "Gen ECCH"
+      : dir.includes("ANTENNAE") || dir.includes("North") ? "REVOLUTION ECCHS"
+      : "REVELATION ECCH";
+    const prompt = SPECIAL_PROMPTS[cardId] || `${title} (${dir}), Rider-Waite-Smith inspired scene depicting: ${upText}, header stamp '${stamp}', ${STYLE}`;
+    navigator.clipboard?.writeText(prompt);
+    alert(`Copied prompt for ${num}.png (${title})!\nSave generated 4:5 PNG to: D:\\RevolutionEcchs\\assets\\cards\\${num}.png`);
+  };
+
+  const origRender = window.renderCards;
+  window.renderCards = function(items) {
+    if (origRender) origRender(items);
+    document.querySelectorAll("#spread-grid .card").forEach((el, idx) => {
+      const item = items[idx];
+      if (!item || el.querySelector(".copy-prompt-btn")) return;
+      const num = String(item.card.id).padStart(2, "0");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "copy-prompt-btn";
+      btn.textContent = `COPY PROMPT (${num}.png)`;
+      btn.style.cssText = "margin-top:auto;font-size:10px;padding:4px 6px;border-color:#ffe600;color:#ffe600;";
+      btn.onclick = () => window.copyCardPrompt(item.card.id, item.card.title, item.card.dir, item.card.up);
+      el.appendChild(btn);
+    });
+  };
+
+  if (window.lastReading) window.renderCards(window.lastReading);
+})();
+</script>
+</body>
+</html>

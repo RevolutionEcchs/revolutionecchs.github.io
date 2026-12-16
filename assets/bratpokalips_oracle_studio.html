@@ -1,0 +1,888 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bratpokalips Oracle Studio // Complete 78-Card Deck &amp; 5-System Engine</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #10131c; --card: #181c28; --surface: #10131c; --ink: #f2efe9;
+      --muted: #9aa5be; --accent: #64d2ff; --primary: #0284c7;
+      --pink: #be185d; --gold: #fbbf24; --border: #2e364a;
+      --radius: 10px; --font-main: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    body.skin-crt {
+      --bg: #050805; --card: #0b120b; --surface: #040704; --ink: #39ff14;
+      --muted: #22990d; --accent: #39ff14; --primary: #15803d; --pink: #eab308;
+      --gold: #39ff14; --border: #1e461e; --radius: 2px; --font-main: "Courier New", monospace;
+    }
+    body.skin-zine {
+      --bg: #f4efe6; --card: #fffdf9; --surface: #ebe4d5; --ink: #18181b;
+      --muted: #52525b; --accent: #b91c1c; --primary: #18181b; --pink: #be185d;
+      --gold: #b45309; --border: #18181b; --radius: 0px; --font-main: Georgia, serif;
+    }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: var(--font-main); padding: 14px; line-height: 1.45;
+    }
+    .topbar {
+      max-width: 1340px; margin: 0 auto 12px auto;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px;
+    }
+    .nav-links { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    a.nav-btn {
+      color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.84rem;
+      padding: 5px 9px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface);
+    }
+    h1 { margin: 0; font-size: 1.04rem; }
+    .mode-bar {
+      max-width: 1340px; margin: 0 auto 12px auto; display: flex; gap: 8px; flex-wrap: wrap;
+    }
+    .mode-btn {
+      background: var(--card); color: var(--ink); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 13px; font-weight: 700; font-size: 0.84rem; cursor: pointer;
+    }
+    .mode-btn.active { background: var(--primary); border-color: var(--accent); color: #fff; }
+    .grid {
+      max-width: 1340px; margin: 0 auto;
+      display: grid; grid-template-columns: 320px 1fr 370px; gap: 14px;
+    }
+    @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px;
+    }
+    .zone-title {
+      font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--accent); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .filter-pills { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+    .pill {
+      font-size: 0.74rem; padding: 4px 8px; border-radius: 5px; background: var(--surface);
+      color: var(--muted); border: 1px solid var(--border); cursor: pointer; font-weight: 700;
+    }
+    .pill.active { background: var(--pink); color: #fff; border-color: var(--pink); }
+    .roster-list {
+      max-height: 620px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
+    }
+    .roster-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: left;
+      background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+      border-radius: 6px; padding: 6px 9px; cursor: pointer; font-size: 0.82rem;
+    }
+    .roster-item.active { background: var(--primary); border-color: var(--accent); color: #fff; }
+    .num-badge { font-weight: 800; min-width: 34px; color: var(--gold); font-family: "Courier New", monospace; }
+    .roster-item.active .num-badge { color: #fff; }
+    .art-dot { font-size: 0.66rem; padding: 1px 5px; border-radius: 4px; background: rgba(74, 222, 128, 0.2); color: #4ade80; font-weight: 700; }
+    .stage-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    canvas#tarotCanvas {
+      width: 100%; max-width: 400px; height: auto;
+      border: 2px solid var(--border); border-radius: 12px; background: #090b10;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; width: 100%; }
+    button {
+      background: #23293a; color: #f2efe9; border: 1px solid #3a445e;
+      border-radius: 7px; padding: 7px 11px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    button.accent { background: var(--pink); border-color: var(--pink); color: #fff; }
+    label { font-size: 0.75rem; color: var(--muted); font-weight: 600; display: block; margin-bottom: 3px; }
+    input[type="text"], textarea, select {
+      width: 100%; background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+      border-radius: 7px; padding: 7px 9px; font-size: 0.84rem; font-family: inherit; margin-bottom: 8px;
+    }
+    .spread-grid { display: none; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+    .spread-grid.open { display: grid; }
+    .spread-slot {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; cursor: pointer;
+    }
+    .oracle-panel { display: none; max-width: 1340px; margin: 0 auto; }
+    .oracle-panel.open { display: block; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="nav-links">
+      <button type="button" onclick="cycleSkin()" style="padding:4px 8px;font-size:0.78rem;">Theme</button>
+      <a class="nav-btn" href="/hub.html">&larr; Hub</a>
+      <a class="nav-btn" href="/bratpokalips_major_arcana.html">Major 22 View</a>
+      <a class="nav-btn" href="/bbs.html">Webring BBS</a>
+      <h1>Bratpokalips Oracle // Master Architecture v1.0 (78 Cards + 5 Systems)</h1>
+    </div>
+    <span style="font-size:0.8rem;color:var(--gold);font-weight:700;">Pull a card. Flip the signal. Break the loom.</span>
+  </div>
+
+  <div class="mode-bar">
+    <button type="button" class="mode-btn active" onclick="switchModule('tarot', this)">1. 78-Card Tarot Core</button>
+    <button type="button" class="mode-btn" onclick="switchModule('iching', this)">2. I Ching (64 Hexagrams)</button>
+    <button type="button" class="mode-btn" onclick="switchModule('stichomancy', this)">3. Stichomancy</button>
+    <button type="button" class="mode-btn" onclick="switchModule('tzolkin', this)">4. Tzolk'in &amp; Almanac</button>
+    <button type="button" class="mode-btn" onclick="switchModule('bible', this)">5. Card Bible Checklist</button>
+  </div>
+
+  <!-- MODULE 1: COMPLETE 78-CARD DECK -->
+  <div id="mod-tarot" class="grid">
+    <div class="card">
+      <div class="zone-title">
+        <span>78-Card Index</span>
+        <span id="deckCount">78 Cards</span>
+      </div>
+      <div class="filter-pills" id="houseFilters">
+        <span class="pill active" onclick="setHouseFilter('ALL', this)">All (78)</span>
+        <span class="pill" onclick="setHouseFilter('MAJOR', this)">Major (22)</span>
+        <span class="pill" onclick="setHouseFilter('LANTERNS', this)">Lanterns (14)</span>
+        <span class="pill" onclick="setHouseFilter('VESSELS', this)">Vessels (14)</span>
+        <span class="pill" onclick="setHouseFilter('ANTENNAE', this)">Antennae (14)</span>
+        <span class="pill" onclick="setHouseFilter('CHIPS', this)">Chips (14)</span>
+      </div>
+      <div class="roster-list" id="rosterList"></div>
+    </div>
+
+    <div class="card stage-wrap">
+      <div class="zone-title" style="width:100%;">
+        <span id="stageHeader">0 — THE FOOL</span>
+        <span id="orientationTag" style="color:var(--gold);">UPRIGHT</span>
+      </div>
+      <canvas id="tarotCanvas" width="540" height="860"></canvas>
+      <div class="row" style="justify-content:center;">
+        <button type="button" onclick="stepCard(-1)">&larr; Prev</button>
+        <button type="button" onclick="toggleReversed()">Flip Reversed</button>
+        <button type="button" onclick="stepCard(1)">Next &rarr;</button>
+        <button type="button" class="accent" onclick="drawThreeCardSpread()">Draw 3-Card Spread (78)</button>
+      </div>
+      <div class="spread-grid" id="spreadGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="zone-title"><span>Card Bible &amp; Visual Lens Editor</span></div>
+      <label for="cardStyleSelect">Visual Frame Engine</label>
+      <select id="cardStyleSelect" onchange="renderCard()">
+        <option value="brat1996">1996 -BRATPOKALIPS- Xerox Zine</option>
+        <option value="halftone">Gen ECCH Halftone Pop</option>
+        <option value="grimoire">Illuminated Microfiche Grimoire</option>
+      </select>
+
+      <label for="editImage">Linked Artwork (Path or Upload)</label>
+      <div class="row" style="margin-bottom:8px;">
+        <input type="text" id="editImage" placeholder="/assets/card_art.png" oninput="syncEdits()" style="margin-bottom:0;flex:1;" />
+        <button type="button" onclick="document.getElementById('artFilePicker').click()">Browse</button>
+      </div>
+      <input type="file" id="artFilePicker" accept="image/*" style="display:none;" onchange="handleArtUpload(event)" />
+
+      <label for="editTitle">Card Title</label>
+      <input type="text" id="editTitle" oninput="syncEdits()" />
+
+      <label for="editSubject">Archetype / House Principle</label>
+      <input type="text" id="editSubject" oninput="syncEdits()" />
+
+      <label for="editUpright">Upright Meaning</label>
+      <textarea id="editUpright" rows="2" oninput="syncEdits()"></textarea>
+
+      <label for="editReversed">Reversed Meaning</label>
+      <textarea id="editReversed" rows="2" oninput="syncEdits()"></textarea>
+
+      <label for="editSymbolism">Visual Symbolism Matrix (Setting / Objects / Motifs)</label>
+      <textarea id="editSymbolism" rows="2" placeholder="Central figure, setting, required elemental symbols..." oninput="syncEdits()"></textarea>
+
+      <div class="row" style="margin-top:4px;">
+        <button type="button" class="primary" onclick="downloadCardPng()">Export .PNG</button>
+        <button type="button" onclick="postCardToBbs()">Post to BBS</button>
+        <button type="button" onclick="exportFullDeckJson()">Export 78-Card .JSON</button>
+      </div>
+      <div id="exportStatus" style="font-size:0.76rem;color:var(--muted);margin-top:6px;">
+        All 78 cards from Master Architecture v1.0 loaded.
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 2: I CHING -->
+  <div id="mod-iching" class="oracle-panel">
+    <div class="card">
+      <div class="zone-title"><span>I Ching — 64 Hexagrams (Three-Coin Method)</span></div>
+      <p style="font-size:0.88rem;color:var(--muted);">Toss three coins six times from bottom line to top line to cast a primary hexagram and changing lines.</p>
+      <button type="button" class="primary" onclick="castIChing()">Cast 6-Line Hexagram</button>
+      <pre id="ichingOut" style="margin-top:12px;background:var(--surface);padding:12px;border-radius:8px;border:1px solid var(--border);font-size:0.9rem;white-space:pre-wrap;">Ready to toss...</pre>
+    </div>
+  </div>
+
+  <!-- MODULE 3: STICHOMANCY -->
+  <div id="mod-stichomancy" class="oracle-panel">
+    <div class="card">
+      <div class="zone-title"><span>Stichomancy — Corpus Bibliomancy</span></div>
+      <p style="font-size:0.88rem;color:var(--muted);">Focus on your question and pull a randomized passage from the Fundamental Magick / Bratpokalips lore corpus.</p>
+      <button type="button" class="accent" onclick="castStichomancy()">Pull Random Passage</button>
+      <div id="stichoOut" style="margin-top:12px;background:var(--surface);padding:14px;border-radius:8px;border:1px solid var(--border);font-size:0.95rem;"></div>
+    </div>
+  </div>
+
+  <!-- MODULE 4: TZOLKIN & ALMANAC -->
+  <div id="mod-tzolkin" class="oracle-panel">
+    <div class="card">
+      <div class="zone-title"><span>Tzolk'in (260-Day Harmonic Count) &amp; 365-Day Almanac</span></div>
+      <p style="font-size:0.82rem;color:var(--muted);">Note: Documents Maya 20 Day Signs &times; 13 Galactic Tones separately from Bratpokalips seasonal field notes.</p>
+      <div id="tzolkinOut" style="background:var(--surface);padding:14px;border-radius:8px;border:1px solid var(--border);"></div>
+    </div>
+  </div>
+
+  <!-- MODULE 5: CARD BIBLE CHECKLIST -->
+  <div id="mod-bible" class="oracle-panel">
+    <div class="card">
+      <div class="zone-title"><span>Master Production Tracker (Card Bible v1.0)</span></div>
+      <div id="checklistWrap" style="display:flex;flex-direction:column;gap:8px;font-size:0.88rem;"></div>
+    </div>
+  </div>
+
+  <script>
+    const MAJOR_22 = [
+      { house: "MAJOR", num: "0", title: "THE FOOL", subject: "CachePenny, The Heyoka", image: "/assets/CachePenny_Heyoka_Ringmaster.png", color: "#ec4899", upright: "Stepping off the CRT static cliff into unscripted freedom; sacred disruption.", reversed: "Static paralysis or mistaking corporate noise for a sacred detour.", symbolism: "CRT cliff edge, clown-white greasepaint, taped Walkman, xerox zine bundle." },
+      { house: "MAJOR", num: "I", title: "THE MAGICIAN", subject: "The Router", image: "/assets/magician_router_altar.png", color: "#38bdf8", upright: "Routing power across all four houses with technical and spiritual mastery.", reversed: "Overclocked feedback or hoarding tools instead of routing to the ring.", symbolism: "Altar of analog hardware, Lakota star-quilt geometry, infinite helix, four house emblems." },
+      { house: "MAJOR", num: "II", title: "THE HIGH PRIESTESS", subject: "The Microfiche Oracle", image: "", color: "#6366f1", upright: "Accessing forbidden archives, deep intuition, encrypted truth.", reversed: "Redacted pages, gatekept lore, ignoring inner pattern recognition.", symbolism: "Cobalt-blue microfiche reader pillars, encrypted punch-card scroll." },
+      { house: "MAJOR", num: "III", title: "THE EMPRESS", subject: "The Ribofunk Grove", image: "", color: "#22c55e", upright: "Ecological and biological reciprocity, living abundance, mycelial growth.", reversed: "Sterile concrete sprawl, creative drought, monoculture burnout.", symbolism: "Biopunk mycelial networks and California wildflowers overtaking concrete." },
+      { house: "MAJOR", num: "IV", title: "THE EMPEROR", subject: "The Mainframe Sovereign", image: "", color: "#ef4444", upright: "Structural architecture, centralized order, boundary enforcement.", reversed: "Authoritarian overreach, rigid Kyriarchy gridlines, brittle rules.", symbolism: "Monolithic black server towers, razor wire, M-theory gridlines." },
+      { house: "MAJOR", num: "V", title: "THE HIEROPHANT", subject: "The Invisible College", image: "", color: "#f59e0b", upright: "Shared lineage, underground pedagogy, libre keys and transmission.", reversed: "Empty orthodoxy, credential gatekeeping, institutional dogma.", symbolism: "Milk-crate pirate radio pulpit wired to telephone poles, cipher keys." },
+      { house: "MAJOR", num: "VI", title: "THE LOVERS", subject: "The Consent Protocol", image: "", color: "#f43f5e", upright: "Mutual aid chosen freely, reciprocal alliance, harmonic alignment.", reversed: "Signal drift, divided loyalties, coerced agreement.", symbolism: "Two shadowrunners sharing a spliced burner headset under an eclipse." },
+      { house: "MAJOR", num: "VII", title: "THE CHARIOT", subject: "Norea's Lantern Rig", image: "", color: "#06b6d4", upright: "Focused momentum, mobile underground infrastructure, triumph on the road.", reversed: "Blown fuse on the canyon switchbacks, spinning wheels without direction.", symbolism: "Low-tech cyberdeck camper van with twin spotlights and gauntlet battery packs." },
+      { house: "MAJOR", num: "VIII", title: "STRENGTH", subject: "The Gentle Insurrection", image: "", color: "#eab308", upright: "Quiet courage, calm mastery over raw force without drawing a weapon.", reversed: "Self-doubt, reactive panic, letting fear dictate the terms.", symbolism: "Echo Park shadowdancer calmly holding open the jaws of a neon concrete gargoyle." },
+      { house: "MAJOR", num: "IX", title: "THE HERMIT", subject: "Topanga Safe Room Keeper", image: "", color: "#d97706", upright: "Solitary preservation of primary sources, inner lantern guidance.", reversed: "Bunker isolation, refusing ring contact, losing touch with community.", symbolism: "Steel-shuttered Topanga Canyon print shop, glowing amber vacuum-tube lantern." },
+      { house: "MAJOR", num: "X", title: "WHEEL OF FORTUNE", subject: "The Stolen Loom & Chained Destiny", image: "", color: "#a855f7", upright: "Exposing the Fates' pirated Formic-Spider loom; snapping chains so living probability weaves freely.", reversed: "Submission to stolen loom-tech, enforced fatalism, the Furies enforcing a scripted track.", symbolism: "Brass-and-iron mechanical loom snapping chains, luminous Inktomi & Anansi threads." },
+      { house: "MAJOR", num: "XI", title: "JUSTICE", subject: "The Open Ledger", image: "", color: "#14b8a6", upright: "Unblinking accountability, truth weighed fairly against institutional lies.", reversed: "Semantic warfare, crooked dockets, unverified hearsay.", symbolism: "Brass scales weighing an eagle feather against redacted corporate warrants." },
+      { house: "MAJOR", num: "XII", title: "THE HANGED MAN", subject: "The Signal Intercept", image: "", color: "#3b82f6", upright: "Voluntary inversion, 180-degree clarity, seeing the whole wiring diagram.", reversed: "Stalling out in limbo, refusing to drop an obsolete frame.", symbolism: "Hacker suspended upside-down from coaxial cables and phone-line jumpers." },
+      { house: "MAJOR", num: "XIII", title: "DEATH", subject: "Sunset of 1992", image: "", color: "#94a3b8", upright: "End of dead cyberpunk tropes, clearing out obsolete shells so dawn breaks.", reversed: "Clinging to dead genres, nostalgia loops, decaying hardware.", symbolism: "Skeletal figure in thrifted trench coat sweeping shattered neon tubes at sunrise." },
+      { house: "MAJOR", num: "XIV", title: "TEMPERANCE", subject: "The Reciprocal Circuit", image: "", color: "#10b981", upright: "Alchemical synthesis across the four houses, balanced flow.", reversed: "Volatile mix, extremes without synthesis, signal clipping.", symbolism: "Alchemist pouring glowing liquid static between two d20 vessels by a spring." },
+      { house: "MAJOR", num: "XV", title: "THE DEVIL", subject: "The Engagement Algorithm", image: "", color: "#dc2626", upright: "Recognizing manufactured dependency, fiber-optic outrage loops, and rage-bait.", reversed: "Unplugging the router, walking away from the algorithmic trap.", symbolism: "Horned CRT idol chaining doomscrollers with glowing fiber-optic cables." },
+      { house: "MAJOR", num: "XVI", title: "THE TOWER", subject: "The Mainframe Collapse", image: "", color: "#f97316", upright: "Sudden liberation as centralized control towers shatter; zines rain down.", reversed: "Delayed reckoning, patching cracks in a doomed mainframe.", symbolism: "Lightning shattering a corporate satellite spire as zines and tapes rain down." },
+      { house: "MAJOR", num: "XVII", title: "THE STAR", subject: "The Pirate Broadcast", image: "", color: "#38bdf8", upright: "Clear open-frequency hope, navigating by the Pleiades and community beacons.", reversed: "Clouded sky, losing bearings when off-grid.", symbolism: "Navigator pouring water by a canyon stream under the Pleiades and star constellations." },
+      { house: "MAJOR", num: "XVIII", title: "THE MOON", subject: "The Shadow Frequency", image: "", color: "#818cf8", upright: "Wild instinct, nocturnal canyon paths, navigating subconscious fog.", reversed: "Paranoia in the static, misreading shadows on the boulevard.", symbolism: "Twin howling wolf silhouettes flanking Topanga Creek under a blood-orange moon." },
+      { house: "MAJOR", num: "XIX", title: "THE SUN", subject: "The Unscripted Dawn", image: "", color: "#facc15", upright: "Radiant collective awakening, open courtyard joy, clear daylight signal.", reversed: "Overexposure, temporary burnout after an all-night broadcast.", symbolism: "Golden sun over an open courtyard, dancing figures, humming LoRa antennas." },
+      { house: "MAJOR", num: "XX", title: "JUDGEMENT", subject: "The Point of Break", image: "", color: "#fb7185", upright: "Unredacted tape playback waking sleepers to their true authored memories.", reversed: "Ignoring the wake-up call, hitting snooze on history.", symbolism: "Giant magnetic cassette reels spinning open in the sky over waking sleepers." },
+      { house: "MAJOR", num: "XXI", title: "THE WORLD", subject: "The Completed Webring", image: "", color: "#4ade80", upright: "The living web restored; all six directions harmonized and the ring unbroken.", reversed: "One broken link in the ring—almost home, ready to close the loop.", symbolism: "Oval wreath of coaxial cables, sweetgrass, and zine borders framing a dancer." }
+    ];
+
+    const MINOR_DATA = [
+      // LANTERNS (Fire / Wands)
+      ["LANTERNS", "A-L", "Ace of Lanterns", "The First Spark (Fire · Will)", "#f97316", "Creative ignition, inspiration, new mission, independent will.", "Blocked inspiration, false starts, suppressed initiative."],
+      ["LANTERNS", "2-L", "Two of Lanterns", "Lanterns · Planning", "#f97316", "Planning, foresight, choosing a direction, expanding horizons.", "Fear of expansion, indecision, narrow perspective."],
+      ["LANTERNS", "3-L", "Three of Lanterns", "Lanterns · Transmission", "#f97316", "Progress, collaboration, successful transmission, looking outward.", "Delays, failed coordination, limited vision."],
+      ["LANTERNS", "4-L", "Four of Lanterns", "Lanterns · Safe House", "#f97316", "Celebration, safe houses, community solidarity, homecoming.", "Unstable foundations, exclusion, interrupted celebration."],
+      ["LANTERNS", "5-L", "Five of Lanterns", "Lanterns · Competing Signals", "#f97316", "Creative rivalry, competing signals, constructive struggle.", "Avoidance, destructive competition, unresolved conflict."],
+      ["LANTERNS", "6-L", "Six of Lanterns", "Lanterns · Recognition", "#f97316", "Recognition, victory, public success, leadership through service.", "Ego, stolen credit, hollow victory, dependence on applause."],
+      ["LANTERNS", "7-L", "Seven of Lanterns", "Lanterns · Holding Ground", "#f97316", "Defending principles, resistance, holding one's ground.", "Exhaustion, compromised boundaries, surrendering too easily."],
+      ["LANTERNS", "8-L", "Eight of Lanterns", "Lanterns · Propagation", "#f97316", "Rapid movement, incoming messages, momentum, broadcast propagation.", "Signal interference, delays, scattered energy."],
+      ["LANTERNS", "9-L", "Nine of Lanterns", "Lanterns · Resilience", "#f97316", "Resilience, guarded independence, persistence after struggle.", "Burnout, paranoia, excessive defensiveness."],
+      ["LANTERNS", "10-L", "Ten of Lanterns", "Lanterns · Obligations", "#f97316", "Responsibility, achievement, accumulated obligations.", "Overload, unsustainable labor, refusing to delegate."],
+      ["LANTERNS", "RN-L", "Runner of Lanterns", "Lanterns · Page Rank", "#f97316", "Enthusiasm, exploration, creative messages, a new calling.", "Impulsiveness, unreliable promises, scattered ambition."],
+      ["LANTERNS", "CO-L", "Courier / Operator of Lanterns", "Lanterns · Knight Rank", "#f97316", "Adventure, bold action, mission-driven movement, passionate pursuit.", "Recklessness, impatience, abandoned missions."],
+      ["LANTERNS", "WV-L", "Weaver / Architect of Lanterns", "Lanterns · Queen Rank", "#f97316", "Confidence, charisma, independent creative leadership, nurturing others' fire.", "Jealousy, manipulation, insecurity, dominating creativity."],
+      ["LANTERNS", "SV-L", "Sovereign / Router of Lanterns", "Lanterns · King Rank", "#f97316", "Visionary leadership, entrepreneurial will, directing collective energy.", "Authoritarian ambition, arrogance, coercive leadership."],
+
+      // VESSELS (Water / Cups)
+      ["VESSELS", "A-V", "Ace of Vessels", "The First Offering (Water · Memory)", "#06b6d4", "Emotional awakening, compassion, new connection, intuitive opening.", "Emotional blockage, withheld affection, creative emptiness."],
+      ["VESSELS", "2-V", "Two of Vessels", "Vessels · Reciprocity", "#06b6d4", "Mutual attraction, partnership, trust, reciprocal exchange.", "Disconnection, imbalance, broken agreements, separation."],
+      ["VESSELS", "3-V", "Three of Vessels", "Vessels · Chosen Family", "#06b6d4", "Friendship, celebration, chosen family, mutual support.", "Isolation, gossip, social exclusion, excess."],
+      ["VESSELS", "4-V", "Four of Vessels", "Vessels · Contemplation", "#06b6d4", "Contemplation, emotional withdrawal, reassessment of desires.", "Renewed interest, emerging opportunities, emotional reawakening."],
+      ["VESSELS", "5-V", "Five of Vessels", "Vessels · Grief", "#06b6d4", "Grief, disappointment, loss, mourning what cannot be recovered.", "Acceptance, healing, forgiveness, finding what remains."],
+      ["VESSELS", "6-V", "Six of Vessels", "Vessels · Ancestral Memory", "#06b6d4", "Nostalgia, childhood memory, generosity, ancestral connection.", "Living in the past, unresolved history, difficulty growing."],
+      ["VESSELS", "7-V", "Seven of Vessels", "Vessels · Possibilities", "#06b6d4", "Imagination, choices, dreams, temptation, competing possibilities.", "Clarity, grounded decisions, escaping illusion."],
+      ["VESSELS", "8-V", "Eight of Vessels", "Vessels · Departure", "#06b6d4", "Leaving behind what no longer nourishes, seeking deeper meaning.", "Fear of departure, aimless escape, emotional stagnation."],
+      ["VESSELS", "9-V", "Nine of Vessels", "Vessels · Gratitude", "#06b6d4", "Satisfaction, emotional fulfillment, gratitude, earned pleasure.", "Overindulgence, dissatisfaction, superficial gratification."],
+      ["VESSELS", "10-V", "Ten of Vessels", "Vessels · Belonging", "#06b6d4", "Emotional harmony, chosen family, belonging, collective fulfillment.", "Family conflict, broken trust, fractured community."],
+      ["VESSELS", "RN-V", "Runner of Vessels", "Vessels · Page Rank", "#06b6d4", "Sensitivity, creative messages, emotional curiosity, intuitive beginnings.", "Emotional immaturity, escapism, unreliable expressions."],
+      ["VESSELS", "CO-V", "Courier / Operator of Vessels", "Vessels · Knight Rank", "#06b6d4", "Romantic pursuit, idealism, artistic movement, following the heart.", "Moodiness, unrealistic promises, emotional manipulation."],
+      ["VESSELS", "WV-V", "Weaver / Architect of Vessels", "Vessels · Queen Rank", "#06b6d4", "Compassion, emotional intelligence, intuition, nurturing reciprocity.", "Emotional dependency, martyrdom, manipulation through care."],
+      ["VESSELS", "SV-V", "Sovereign / Router of Vessels", "Vessels · King Rank", "#06b6d4", "Emotional maturity, diplomacy, calm stewardship, compassionate authority.", "Emotional repression, detachment, covert emotional control."],
+
+      // ANTENNAE (Air / Swords)
+      ["ANTENNAE", "A-A", "Ace of Antennae", "The First Signal (Air · Truth)", "#a855f7", "Mental clarity, breakthrough, truth revealed, decisive communication.", "Confusion, misinformation, distorted reasoning."],
+      ["ANTENNAE", "2-A", "Two of Antennae", "Antennae · Stalemate", "#a855f7", "Difficult choice, stalemate, competing truths, guarded neutrality.", "Indecision breaking, information overload, avoidance."],
+      ["ANTENNAE", "3-A", "Three of Antennae", "Antennae · Painful Truth", "#a855f7", "Heartbreak, painful truth, betrayal, separation.", "Recovery, forgiveness, processing grief."],
+      ["ANTENNAE", "4-A", "Four of Antennae", "Antennae · Strategic Silence", "#a855f7", "Rest, retreat, strategic silence, mental recovery.", "Burnout, restlessness, premature return to conflict."],
+      ["ANTENNAE", "5-A", "Five of Antennae", "Antennae · Semantic Conflict", "#a855f7", "Conflict, hollow victory, hostile debate, weaponized language.", "Reconciliation, ending conflict, lingering resentment."],
+      ["ANTENNAE", "6-A", "Six of Antennae", "Antennae · Clearer Waters", "#a855f7", "Transition, moving away from conflict, passage to clearer waters.", "Resistance to change, unresolved baggage, delayed departure."],
+      ["ANTENNAE", "7-A", "Seven of Antennae", "Antennae · OpSec Strategy", "#a855f7", "Strategy, secrecy, independent thinking, protecting information.", "Exposure, deception uncovered, self-sabotage."],
+      ["ANTENNAE", "8-A", "Eight of Antennae", "Antennae · Censorship", "#a855f7", "Restriction, censorship, mental imprisonment, perceived powerlessness.", "Breaking restrictions, liberation, reclaiming perspective."],
+      ["ANTENNAE", "9-A", "Nine of Antennae", "Antennae · Signal Distress", "#a855f7", "Anxiety, nightmares, guilt, information-induced distress.", "Healing anxiety, confronting fears, seeking support."],
+      ["ANTENNAE", "10-A", "Ten of Antennae", "Antennae · System Limit", "#a855f7", "Collapse, betrayal, painful endings, the limit of an old system.", "Recovery, survival, regeneration after collapse."],
+      ["ANTENNAE", "RN-A", "Runner of Antennae", "Antennae · Page Rank", "#a855f7", "Curiosity, observation, investigation, questioning assumptions.", "Rumors, surveillance, impulsive communication."],
+      ["ANTENNAE", "CO-A", "Courier / Operator of Antennae", "Antennae · Knight Rank", "#a855f7", "Direct action, intellectual courage, decisive communication.", "Aggression, reckless words, hostile confrontation."],
+      ["ANTENNAE", "WV-A", "Weaver / Architect of Antennae", "Antennae · Queen Rank", "#a855f7", "Independent judgment, discernment, boundaries, clear communication.", "Cynicism, cruelty, bitterness, excessive detachment."],
+      ["ANTENNAE", "SV-A", "Sovereign / Router of Antennae", "Antennae · King Rank", "#a855f7", "Intellectual authority, strategic clarity, ethical judgment.", "Dogmatism, propaganda, manipulation through information."],
+
+      // CHIPS (Earth / Pentacles)
+      ["CHIPS", "A-C", "Ace of Chips", "The First Seed (Earth · Hardware)", "#22c55e", "Material opportunity, new resources, practical beginnings, tangible potential.", "Missed opportunity, poor planning, unstable foundations."],
+      ["CHIPS", "2-C", "Two of Chips", "Chips · Balancing Resources", "#22c55e", "Adaptability, balancing resources, flexibility, managing competing demands.", "Financial disorganization, imbalance, overcommitment."],
+      ["CHIPS", "3-C", "Three of Chips", "Chips · Skilled Labor", "#22c55e", "Craftsmanship, collaboration, skilled labor, building infrastructure.", "Poor teamwork, unrecognized labor, inadequate planning."],
+      ["CHIPS", "4-C", "Four of Chips", "Chips · Conservation", "#22c55e", "Security, conservation, protecting resources, maintaining stability.", "Hoarding, possessiveness, material insecurity."],
+      ["CHIPS", "5-C", "Five of Chips", "Chips · Scarcity", "#22c55e", "Hardship, scarcity, exclusion, material vulnerability.", "Recovery, mutual aid, assistance, rebuilding stability."],
+      ["CHIPS", "6-C", "Six of Chips", "Chips · Redistribution", "#22c55e", "Generosity, fair exchange, resource redistribution, reciprocity.", "Unequal exchange, dependency, conditional generosity."],
+      ["CHIPS", "7-C", "Seven of Chips", "Chips · Cultivation", "#22c55e", "Patience, long-term investment, evaluating progress, cultivation.", "Impatience, wasted effort, abandoning worthwhile work."],
+      ["CHIPS", "8-C", "Eight of Chips", "Chips · Technical Mastery", "#22c55e", "Apprenticeship, disciplined craft, technical mastery, repetition.", "Poor workmanship, perfectionism, lack of commitment."],
+      ["CHIPS", "9-C", "Nine of Chips", "Chips · Self-Sufficiency", "#22c55e", "Independence, self-sufficiency, earned comfort, material freedom.", "Financial dependency, isolation, fragile security."],
+      ["CHIPS", "10-C", "Ten of Chips", "Chips · Community Wealth", "#22c55e", "Legacy, community wealth, generational stability, sustainable infrastructure.", "Inherited dysfunction, unstable legacy, family or community disputes."],
+      ["CHIPS", "RN-C", "Runner of Chips", "Chips · Page Rank", "#22c55e", "Practical learning, new skills, apprenticeship, grounded opportunities.", "Procrastination, lack of discipline, unrealistic plans."],
+      ["CHIPS", "CO-C", "Courier / Operator of Chips", "Chips · Knight Rank", "#22c55e", "Reliability, patience, methodical work, practical commitment.", "Stagnation, complacency, stubbornness, missed momentum."],
+      ["CHIPS", "WV-C", "Weaver / Architect of Chips", "Chips · Queen Rank", "#22c55e", "Resourcefulness, ecological stewardship, material competence, sustainable care.", "Material anxiety, overwork, neglect of self or community."],
+      ["CHIPS", "SV-C", "Sovereign / Router of Chips", "Chips · King Rank", "#22c55e", "Material stewardship, economic independence, infrastructure leadership.", "Greed, exploitation, possessiveness, corrupt resource control."]
+    ].map(m => ({
+      house: m[0], num: m[1], title: m[2].toUpperCase(), subject: m[3], image: "", color: m[4],
+      upright: m[5], reversed: m[6], symbolism: `${m[0]} house sigil, underground hardware/print motif.`
+    }));
+
+    const FULL_78 = [...MAJOR_22, ...MINOR_DATA];
+    let deck = JSON.parse(localStorage.getItem("revx_full78_v2") || "null") || FULL_78;
+    let currentHouse = "ALL";
+    let currentIndex = 0;
+    let isReversed = false;
+    const imageCache = {};
+
+    function saveDeck() {
+      try { localStorage.setItem("revx_full78_v2", JSON.stringify(deck)); } catch (e) {}
+    }
+
+    window.switchModule = function (mod, btn) {
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("mod-tarot").style.display = (mod === "tarot") ? "grid" : "none";
+      ["iching", "stichomancy", "tzolkin", "bible"].forEach(id => {
+        document.getElementById("mod-" + id).classList.toggle("open", mod === id);
+      });
+    };
+
+    window.setHouseFilter = function (house, el) {
+      currentHouse = house;
+      document.querySelectorAll("#houseFilters .pill").forEach(p => p.classList.remove("active"));
+      el.classList.add("active");
+      renderRoster();
+    };
+
+    function renderRoster() {
+      const list = document.getElementById("rosterList");
+      const filtered = deck.map((c, idx) => ({ c, idx })).filter(x => currentHouse === "ALL" || x.c.house === currentHouse);
+      document.getElementById("deckCount").textContent = `${filtered.length} Shown / 78 Total`;
+      list.innerHTML = filtered.map(({ c, idx }) => `
+        <button type="button" class="roster-item ${idx === currentIndex ? "active" : ""}" onclick="selectCard(${idx})">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="num-badge">${c.num}</span>
+            <span>${c.title}</span>
+          </div>
+          ${c.image ? '<span class="art-dot">ART</span>' : ""}
+        </button>
+      `).join("");
+    }
+
+    window.selectCard = function (idx) {
+      currentIndex = idx;
+      isReversed = false;
+      loadCardIntoEditor();
+      renderRoster();
+      renderCard();
+    };
+
+    window.stepCard = function (dir) {
+      selectCard((currentIndex + dir + deck.length) % deck.length);
+    };
+
+    window.toggleReversed = function () {
+      isReversed = !isReversed;
+      renderCard();
+    };
+
+    function loadCardIntoEditor() {
+      const c = deck[currentIndex];
+      document.getElementById("editImage").value = c.image || "";
+      document.getElementById("editTitle").value = c.title;
+      document.getElementById("editSubject").value = c.subject;
+      document.getElementById("editUpright").value = c.upright;
+      document.getElementById("editReversed").value = c.reversed;
+      document.getElementById("editSymbolism").value = c.symbolism || "";
+    }
+
+    window.syncEdits = function () {
+      const c = deck[currentIndex];
+      c.image = document.getElementById("editImage").value.trim();
+      c.title = document.getElementById("editTitle").value;
+      c.subject = document.getElementById("editSubject").value;
+      c.upright = document.getElementById("editUpright").value;
+      c.reversed = document.getElementById("editReversed").value;
+      c.symbolism = document.getElementById("editSymbolism").value;
+      saveDeck();
+      renderRoster();
+      renderCard();
+    };
+
+    window.handleArtUpload = function (event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const tempImg = new Image();
+        tempImg.onload = function () {
+          const scaler = document.createElement("canvas");
+          scaler.width = 410; scaler.height = 410;
+          scaler.getContext("2d").drawImage(tempImg, 0, 0, 410, 410);
+          document.getElementById("editImage").value = scaler.toDataURL("image/jpeg", 0.85);
+          syncEdits();
+        };
+        tempImg.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = (text || "").split(/\s+/);
+      let line = "", currY = y;
+      for (let i = 0; i < words.length; i++) {
+        const test = line + words[i] + " ";
+        if (ctx.measureText(test).width > maxWidth && i > 0) {
+          ctx.fillText(line.trim(), x, currY);
+          line = words[i] + " ";
+          currY += lineHeight;
+        } else { line = test; }
+      }
+      ctx.fillText(line.trim(), x, currY);
+    }
+
+    function drawCardFace(loadedImg) {
+      const c = deck[currentIndex];
+      const style = document.getElementById("cardStyleSelect").value;
+      document.getElementById("stageHeader").textContent = `${c.num} — ${c.title}`;
+      document.getElementById("orientationTag").textContent = isReversed ? "REVERSED" : "UPRIGHT";
+
+      const canvas = document.getElementById("tarotCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+
+      if (style === "brat1996") {
+        ctx.fillStyle = "#11131a"; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = c.color || "#ec4899"; ctx.lineWidth = 10; ctx.strokeRect(18, 18, W - 36, H - 36);
+        ctx.strokeStyle = "#f4f1ea"; ctx.lineWidth = 2; ctx.strokeRect(30, 30, W - 60, H - 60);
+      } else if (style === "halftone") {
+        ctx.fillStyle = "#fef08a"; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "rgba(190, 24, 93, 0.14)";
+        for (let gx = 24; gx < W; gx += 22) for (let gy = 24; gy < H; gy += 22) {
+          ctx.beginPath(); ctx.arc(gx, gy, 3, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.strokeStyle = "#18181b"; ctx.lineWidth = 10; ctx.strokeRect(18, 18, W - 36, H - 36);
+      } else {
+        ctx.fillStyle = "#081426"; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 6; ctx.strokeRect(20, 20, W - 40, H - 40);
+        ctx.setLineDash([8, 6]); ctx.strokeRect(32, 32, W - 64, H - 64); ctx.setLineDash([]);
+      }
+
+      const isLight = (style === "halftone");
+      const fg = isLight ? "#18181b" : "#f8fafc";
+      const accent = isLight ? "#be185d" : (c.color || "#64d2ff");
+
+      ctx.fillStyle = accent;
+      ctx.font = "900 40px 'Courier New', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(c.num, W / 2, 84);
+
+      ctx.fillStyle = fg;
+      ctx.font = "700 13px 'Courier New', monospace";
+      ctx.fillText(`BRATPOKALIPS // ${c.house}`, W / 2, 112);
+
+      ctx.save();
+      ctx.translate(W / 2, 355);
+      if (isReversed) ctx.rotate(Math.PI);
+
+      ctx.fillStyle = isLight ? "#18181b" : "#06080f";
+      ctx.fillRect(-205, -205, 410, 410);
+
+      if (loadedImg) {
+        const iw = loadedImg.naturalWidth || loadedImg.width;
+        const ih = loadedImg.naturalHeight || loadedImg.height;
+        const scale = Math.max(410 / iw, 410 / ih);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(-205, -205, 410, 410); ctx.clip();
+        ctx.drawImage(loadedImg, -(iw * scale) / 2, -(ih * scale) / 2, iw * scale, ih * scale);
+        ctx.restore();
+        ctx.fillStyle = "rgba(8, 10, 16, 0.78)";
+        ctx.fillRect(-205, 162, 410, 43);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 14px system-ui, sans-serif";
+        ctx.fillText(c.subject, 0, 189);
+      } else {
+        ctx.strokeStyle = "rgba(255,255,255,0.12)";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 140, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = accent;
+        ctx.font = "bold 17px system-ui, sans-serif";
+        ctx.fillText(c.subject, 0, -10);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "13px 'Courier New', monospace";
+        wrapText(ctx, c.symbolism || "", 0, 26, 360, 20);
+      }
+
+      ctx.strokeStyle = accent; ctx.lineWidth = 4; ctx.strokeRect(-205, -205, 410, 410);
+      ctx.restore();
+
+      ctx.fillStyle = accent;
+      ctx.fillRect(46, 586, W - 92, 48);
+      ctx.fillStyle = isLight ? "#ffffff" : "#090b10";
+      ctx.font = "900 21px system-ui, sans-serif";
+      ctx.fillText(c.title + (isReversed ? " (R)" : ""), W / 2, 617);
+
+      ctx.fillStyle = fg;
+      ctx.font = "16px system-ui, sans-serif";
+      wrapText(ctx, isReversed ? c.reversed : c.upright, W / 2, 672, W - 104, 24);
+    }
+
+    window.renderCard = function () {
+      const src = (deck[currentIndex].image || "").trim();
+      if (!src) return drawCardFace(null);
+      if (imageCache[src] && imageCache[src].complete && imageCache[src].naturalWidth > 0) return drawCardFace(imageCache[src]);
+      const img = new Image();
+      img.onload = () => { imageCache[src] = img; drawCardFace(img); };
+      img.onerror = () => {
+        if (src.startsWith("/assets/")) {
+          const rel = src.slice(1);
+          const img2 = new Image();
+          img2.onload = () => { imageCache[src] = img2; drawCardFace(img2); };
+          img2.onerror = () => drawCardFace(null);
+          img2.src = rel;
+        } else {
+          drawCardFace(null);
+        }
+      };
+      img.src = src;
+    };
+
+    window.drawThreeCardSpread = function () {
+      const grid = document.getElementById("spreadGrid");
+      const indices = [];
+      while (indices.length < 3) {
+        const r = Math.floor(Math.random() * deck.length);
+        if (!indices.includes(r)) indices.push(r);
+      }
+      const labels = ["1. PAST / ROOT", "2. PRESENT / SIGNAL", "3. FUTURE / VECTOR"];
+      grid.innerHTML = indices.map((cardIdx, i) => {
+        const rev = Math.random() < 0.35;
+        const c = deck[cardIdx];
+        return `<div class="spread-slot" onclick="selectCard(${cardIdx}); if(${rev}) toggleReversed();">
+          <div style="font-size:0.7rem;color:var(--gold);font-weight:700;">${labels[i]}</div>
+          <div style="font-size:0.88rem;font-weight:700;margin:3px 0;">${c.title} ${rev ? "(R)" : ""}</div>
+          <div style="font-size:0.75rem;color:var(--muted);">${c.house}</div>
+        </div>`;
+      }).join("");
+      grid.classList.add("open");
+    };
+
+    window.downloadCardPng = function () {
+      const c = deck[currentIndex];
+      const a = document.createElement("a");
+      a.href = document.getElementById("tarotCanvas").toDataURL("image/png");
+      a.download = `bratpokalips-${c.num.toLowerCase()}-${c.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
+      a.click();
+    };
+
+    window.postCardToBbs = function () {
+      const c = deck[currentIndex];
+      const thumb = document.createElement("canvas");
+      thumb.width = 270; thumb.height = 430;
+      thumb.getContext("2d").drawImage(document.getElementById("tarotCanvas"), 0, 0, 270, 430);
+      const existing = JSON.parse(localStorage.getItem("revx_wire_posts") || "[]");
+      existing.unshift({
+        id: Date.now(), board: "MEME", tier: "USER", author: "@RouterNode",
+        title: `[${c.house} · ${c.num}] ${c.title}`,
+        body: isReversed ? `REVERSED: ${c.reversed}` : `UPRIGHT: ${c.upright}`,
+        image: thumb.toDataURL("image/jpeg", 0.7), votes: 1, quemments: []
+      });
+      localStorage.setItem("revx_wire_posts", JSON.stringify(existing.slice(0, 30)));
+      document.getElementById("exportStatus").textContent = `Posted "${c.title}" to Webring BBS!`;
+    };
+
+    window.exportFullDeckJson = function () {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(deck, null, 2)], { type: "application/json" }));
+      a.download = "bratpokalips_complete_78_cards.json";
+      a.click();
+    };
+
+    // Module 2: I Ching
+    window.castIChing = function () {
+      const lines = [];
+      for (let i = 0; i < 6; i++) {
+        const sum = [2,3][Math.floor(Math.random()*2)] + [2,3][Math.floor(Math.random()*2)] + [2,3][Math.floor(Math.random()*2)];
+        const map = {
+          6: "6 — —  (Old Yin · Changing to Yang)",
+          7: "7 ———  (Young Yang · Stable)",
+          8: "8 — —  (Young Yin · Stable)",
+          9: "9 ———  (Old Yang · Changing to Yin)"
+        };
+        lines.unshift(`Line ${6 - i}: ${map[sum]}`);
+      }
+      document.getElementById("ichingOut").textContent = lines.join("\n");
+    };
+
+    // Module 3: Stichomancy
+    const CORPUS_QUOTES = [
+      "Living, consensual creation versus imposed, weaponized predestination. — Bratpokalips Card Bible v1.0",
+      "The spark belongs to the community. Creative force becomes liberation when people can transmit, share, and act upon it. — House of Lanterns",
+      "Connection is not ownership. Emotional power grows through reciprocity, empathy, shared memory, and freely given consent. — House of Vessels",
+      "Information is not neutral when power controls its distribution. Truth requires discernment and the courage to challenge manufactured narratives. — House of Antennae",
+      "Freedom requires material foundations. Land, shelter, tools, food, technical skills, and shared resources are part of the infrastructure of autonomy. — House of Chips",
+      "The Sovereign is not automatically a tyrant. The distinction is whether power is hoarded or routed in service of the living network. — Face Card Hierarchy"
+    ];
+    window.castStichomancy = function () {
+      const pick = CORPUS_QUOTES[Math.floor(Math.random() * CORPUS_QUOTES.length)];
+      document.getElementById("stichoOut").textContent = pick;
+    };
+
+    // Module 4: Tzolk'in & Almanac
+    const DAY_SIGNS = ["Imix","Ik'","Ak'b'al","K'an","Chikchan","Kimi","Manik'","Lamat","Muluk","Ok","Chuwen","Eb'","B'en","Ix","Men","K'ib'","Kaban","Etz'nab'","Kawak","Ajaw"];
+    function initTzolkin() {
+      const now = new Date();
+      const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+      const tone = (dayOfYear % 13) + 1;
+      const sign = DAY_SIGNS[dayOfYear % 20];
+      document.getElementById("tzolkinOut").innerHTML = `
+        <strong>Today's Harmonic Count:</strong> Tone ${tone} · ${sign}<br/>
+        <strong>Almanac Day ${dayOfYear} / 365:</strong> Point of Break Webring Field Log — check local signal clarity and tend material infrastructure.
+      `;
+    }
+
+    // Module 5: Card Bible Checklist
+    const CHECKLIST_ITEMS = [
+      "Approve the 22 Major Arcana identities (Confirm proposed names against existing canon)",
+      "Approve all 56 Minor Arcana meanings (Review upright and reversed interpretations)",
+      "Lock the four Face-card names (Runner, Courier / Operator, Weaver / Architect, Sovereign / Router)",
+      "Create the 78-card symbolism matrix (Objects, characters, environments, and recurring motifs)",
+      "Finalize the three visual templates (Xerox Zine, Gen ECCH, Illuminated Microfiche)",
+      "Create the card-generation specifications (Composition, typography, dimensions, bleed, print safety)",
+      "Develop the companion guidebook (Full interpretations and reading instructions)",
+      "Connect the digital divination modules (Tarot, I Ching, Stichomancy, Tzolk'in, Almanac)"
+    ];
+    function initChecklist() {
+      const saved = JSON.parse(localStorage.getItem("revx_bible_checks") || "[]");
+      const wrap = document.getElementById("checklistWrap");
+      wrap.innerHTML = CHECKLIST_ITEMS.map((item, i) => `
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink);font-size:0.86rem;">
+          <input type="checkbox" ${saved[i] ? "checked" : ""} onchange="toggleCheck(${i}, this.checked)" />
+          <span>${item}</span>
+        </label>
+      `).join("");
+    }
+    window.toggleCheck = function (idx, val) {
+      const saved = JSON.parse(localStorage.getItem("revx_bible_checks") || "[]");
+      saved[idx] = val;
+      localStorage.setItem("revx_bible_checks", JSON.stringify(saved));
+    };
+
+    const SKINS = ["", "skin-crt", "skin-zine"];
+    let skinIdx = SKINS.indexOf(localStorage.getItem("revx_webring_skin") || "");
+    if (skinIdx < 0) skinIdx = 0;
+    if (SKINS[skinIdx]) document.body.className = SKINS[skinIdx];
+    window.cycleSkin = function () {
+      skinIdx = (skinIdx + 1) % SKINS.length;
+      document.body.className = SKINS[skinIdx];
+      localStorage.setItem("revx_webring_skin", SKINS[skinIdx]);
+    };
+
+    loadCardIntoEditor();
+    renderRoster();
+    renderCard();
+    initTzolkin();
+    initChecklist();
+  </script>
+<!-- REVOLUTIONECCHS // ALMANAC FIELD & OPEN-SCIENCE MODULE v0.2 -->
+<style>
+  .alm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+  .alm-box { background: rgba(8, 12, 20, 0.85); border: 1px solid #00f5d444; border-radius: 6px; padding: 10px; font-size: 0.88rem; }
+  .alm-box h4 { margin: 0 0 6px 0; color: #ffd34a; font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; }
+  .alm-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; padding: 8px; background: #0c101a; border: 1px solid #ff009055; border-radius: 6px; }
+  .alm-controls select, .alm-controls input { background: #141a29; color: #f1e9d7; border: 1px solid #00f5d466; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem; }
+  .alm-alert-ok { color: #12b66a; font-weight: bold; }
+  .alm-alert-warn { color: #ffb52e; font-weight: bold; }
+  .alm-alert-danger { color: #f04a38; font-weight: bold; }
+  .alm-tag { display: inline-block; background: #1b2438; border: 1px solid #00f5d455; color: #00f5d4; padding: 2px 6px; border-radius: 4px; font-size: 0.78rem; margin: 2px 4px 2px 0; }
+</style>
+<script>
+(function initAlmanacFieldModule() {
+  const BIOME_PRESETS = {
+    satx: {
+      name: "San Antonio, TX (Balcones Escarpment)",
+      lat: 29.4241, lon: -98.4936, bortle: "Class 6 (Class 4 at Gov. Canyon)",
+      biome: "Edwards Plateau / Blackland Prairie Ecotone",
+      geology: "Cretaceous Edwards Limestone karst, Balcones Fault Zone, chert/flint nodules, high-permeability recharge aquifer.",
+      waterHazard: "Rapid flash-flood runoff in low-water crossings; natural spring seeps along fault fractures.",
+      flora: "Live Oak, Ashe Juniper, Agarita, Prickly Pear (Opuntia), Winter Chickweed & Dandelion greens.",
+      nutrients: "Vitamin D3 (low winter sun angle), Vitamin C (agarita/juniper tea), Magnesium & Potassium electrolytes.",
+      natureSpots: "Government Canyon SNA (dark-sky horizon), Friedrich Wilderness Park (karst ridge), Mission Reach (riparian winter birds).",
+      stars: "Orion, Taurus (Pleiades), Sirius, Jupiter high ESE; Geminid/Ursid winter meteor window.",
+      zimTopics: ["Edwards Aquifer", "Balcones Fault", "Opuntia", "Karst topography", "Flash flood safety"]
+    },
+    lax: {
+      name: "Los Angeles / Topanga, CA (Santa Monica Mtns)",
+      lat: 34.0900, lon: -118.6059, bortle: "Class 7 (Class 4 coastal ridge)",
+      biome: "Coastal Sage Scrub & Chaparral",
+      geology: "Miocene Topanga Formation sandstone & Modelo marine shale; active coastal thrust faults & steep canyon walls.",
+      waterHazard: "Post-fire debris flow risk on steep slopes; seasonal winter creek surges in Topanga Canyon.",
+      flora: "California Sagebrush, Toyon (winter berries), Coast Live Oak, Laurel Sumac, Miner's Lettuce (after winter rains).",
+      nutrients: "Vitamin D3, Bioflavonoids & Vitamin C, Trace minerals & hydration for dry Santa Ana wind shifts.",
+      natureSpots: "Topanga State Park (Eagle Rock ridge), Griffith Observatory West Ridge, Malibu Lagoon tidal estuary.",
+      stars: "Orion, Pleiades, Aldebaran, Jupiter; clear post-Santa Ana transparency over Pacific horizon.",
+      zimTopics: ["Santa Monica Mountains", "Chaparral", "Topanga Formation", "Marine layer", "Debris flow"]
+    }
+  };
+
+  function toMaidenhead(lat, lon) {
+    const adjLon = lon + 180, adjLat = lat + 90;
+    const f1 = String.fromCharCode(65 + Math.floor(adjLon / 20));
+    const f2 = String.fromCharCode(65 + Math.floor(adjLat / 10));
+    const s1 = Math.floor((adjLon % 20) / 2);
+    const s2 = Math.floor(adjLat % 10);
+    const sub1 = String.fromCharCode(97 + Math.floor(((adjLon % 2) / 2) * 24));
+    const sub2 = String.fromCharCode(97 + Math.floor((adjLat % 1) * 24));
+    return `${f1}${f2}${s1}${s2}${sub1}${sub2}`;
+  }
+
+  function calcLST(dateObj, lon) {
+    const jd = (dateObj.getTime() / 86400000) + 2440587.5;
+    const d = jd - 2451545.0;
+    let gmst = (18.697374558 + 24.06570982441908 * d) % 24;
+    if (gmst < 0) gmst += 24;
+    let lst = (gmst + lon / 15.0) % 24;
+    if (lst < 0) lst += 24;
+    const hrs = Math.floor(lst);
+    const mins = Math.floor((lst - hrs) * 60);
+    return `${String(hrs).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m`;
+  }
+
+  function evalBarometer(nowHpa, prevHpa) {
+    if (!nowHpa || !prevHpa) return { cls: "alm-alert-ok", text: "Enter current & 3h-ago hPa (e.g., 1018 -> 1013) for storm-drop check." };
+    const delta = +(nowHpa - prevHpa).toFixed(1);
+    if (delta <= -3.5) return { cls: "alm-alert-danger", text: `RAPID DROP (${delta} hPa/3h): Gale/storm front incoming. Avoid karst washes & canyon floors.` };
+    if (delta <= -1.5) return { cls: "alm-alert-warn", text: `MODERATE DROP (${delta} hPa/3h): Weather shift building. Secure gear & check wind exposure.` };
+    if (delta >= 1.5) return { cls: "alm-alert-ok", text: `RISING (+${delta} hPa/3h): High pressure clearing skies — prime stellar observance window.` };
+    return { cls: "alm-alert-ok", text: `STEADY (${delta >= 0 ? "+" : ""}${delta} hPa/3h): Stable microclimate baseline.` };
+  }
+
+  function buildStarSvg(lstStr) {
+    const deg = (parseInt(lstStr, 10) || 0) * 15;
+    return `<svg viewBox="0 0 180 180" width="150" height="150" style="display:block;margin:6px auto;background:#050811;border:1px solid #00f5d455;border-radius:50%;">
+      <circle cx="90" cy="90" r="82" fill="none" stroke="#00f5d433" stroke-width="1"/>
+      <circle cx="90" cy="90" r="54" fill="none" stroke="#00f5d422" stroke-dasharray="3,3"/>
+      <circle cx="90" cy="90" r="26" fill="none" stroke="#ffd34a33"/>
+      <line x1="90" y1="6" x2="90" y2="174" stroke="#00f5d422"/>
+      <line x1="6" y1="90" x2="174" y2="90" stroke="#00f5d422"/>
+      <text x="90" y="16" fill="#ffd34a" font-size="9" text-anchor="middle">N</text>
+      <text x="90" y="172" fill="#00f5d4" font-size="9" text-anchor="middle">S</text>
+      <text x="14" y="93" fill="#00f5d4" font-size="9" text-anchor="middle">E</text>
+      <text x="166" y="93" fill="#00f5d4" font-size="9" text-anchor="middle">W</text>
+      <g transform="rotate(${deg} 90 90)">
+        <ellipse cx="90" cy="90" rx="68" ry="38" fill="none" stroke="#ff009066" stroke-width="1.2"/>
+        <circle cx="62" cy="58" r="2.5" fill="#ffd34a"/><text x="66" y="56" fill="#f1e9d7" font-size="7">Orion</text>
+        <circle cx="115" cy="64" r="2.2" fill="#00f5d4"/><text x="119" y="62" fill="#f1e9d7" font-size="7">Pleiades</text>
+        <circle cx="122" cy="112" r="2.8" fill="#ffd34a"/><text x="126" y="115" fill="#f1e9d7" font-size="7">Jupiter</text>
+        <circle cx="55" cy="118" r="2.3" fill="#00f5d4"/><text x="59" y="121" fill="#f1e9d7" font-size="7">Sirius</text>
+      </g>
+    </svg>`;
+  }
+
+  window.renderFieldAlmanac = function() {
+    const headings = Array.from(document.querySelectorAll("h2, h3"));
+    const almHeading = headings.find(h => /Almanac/i.test(h.textContent));
+    if (!almHeading) return;
+    const container = almHeading.parentElement;
+
+    let panel = document.getElementById("revx-almanac-field");
+    if (!panel) {
+      panel = document.createElement("div");
+      panel.id = "revx-almanac-field";
+      panel.innerHTML = `
+        <div class="alm-controls">
+          <label><strong>Sector:</strong>
+            <select id="alm-preset">
+              <option value="satx">San Antonio, TX (Balcones Karst)</option>
+              <option value="lax">Los Angeles / Topanga, CA</option>
+            </select>
+          </label>
+          <label>Lat: <input id="alm-lat" type="number" step="0.0001" value="29.4241" style="width:82px"></label>
+          <label>Lon: <input id="alm-lon" type="number" step="0.0001" value="-98.4936" style="width:86px"></label>
+          <button type="button" id="alm-gps-btn" style="background:#1b2438;color:#00f5d4;border:1px solid #00f5d4;padding:4px 8px;border-radius:4px;cursor:pointer;">Use Device GPS</button>
+          <label>Baro Now (hPa): <input id="alm-baro-now" type="number" step="0.1" placeholder="1018" style="width:68px"></label>
+          <label>3h Ago: <input id="alm-baro-prev" type="number" step="0.1" placeholder="1020" style="width:68px"></label>
+        </div>
+        <div id="alm-output" class="alm-grid"></div>
+      `;
+      container.appendChild(panel);
+
+      const presetEl = document.getElementById("alm-preset");
+      presetEl.addEventListener("change", () => {
+        const p = BIOME_PRESETS[presetEl.value];
+        document.getElementById("alm-lat").value = p.lat;
+        document.getElementById("alm-lon").value = p.lon;
+        window.renderFieldAlmanac();
+      });
+      ["alm-lat", "alm-lon", "alm-baro-now", "alm-baro-prev"].forEach(id => {
+        document.getElementById(id).addEventListener("input", window.renderFieldAlmanac);
+      });
+      document.getElementById("alm-gps-btn").addEventListener("click", () => {
+        if (!navigator.geolocation) return alert("Geolocation unavailable in this browser.");
+        navigator.geolocation.getCurrentPosition(pos => {
+          document.getElementById("alm-lat").value = pos.coords.latitude.toFixed(4);
+          document.getElementById("alm-lon").value = pos.coords.longitude.toFixed(4);
+          window.renderFieldAlmanac();
+        });
+      });
+    }
+
+    const pKey = document.getElementById("alm-preset").value;
+    const p = BIOME_PRESETS[pKey];
+    const lat = parseFloat(document.getElementById("alm-lat").value) || p.lat;
+    const lon = parseFloat(document.getElementById("alm-lon").value) || p.lon;
+    const dateInput = document.querySelector('input[type="date"]');
+    const activeDate = (dateInput && dateInput.value) ? new Date(dateInput.value + "T21:00:00") : new Date();
+    const grid = toMaidenhead(lat, lon);
+    const lst = calcLST(activeDate, lon);
+    const baro = evalBarometer(
+      parseFloat(document.getElementById("alm-baro-now").value),
+      parseFloat(document.getElementById("alm-baro-prev").value)
+    );
+
+    const zimLinks = p.zimTopics.map(t =>
+      `<span class="alm-tag" title="Search offline Kiwix ZIM or :8787 Corpus">ZIM: ${t}</span>`
+    ).join("");
+
+    document.getElementById("alm-output").innerHTML = `
+      <div class="alm-box">
+        <h4>1. Rockd Geology & Hydro-Risk</h4>
+        <div><strong>Biome:</strong> ${p.biome}</div>
+        <div style="margin-top:4px;"><strong>Stratigraphy:</strong> ${p.geology}</div>
+        <div style="margin-top:4px;color:#ffb52e;"><strong>Water / Terrain Note:</strong> ${p.waterHazard}</div>
+        <div style="margin-top:6px;font-size:0.8rem;">Open-Science Ref: <a href="https://macrostrat.org{lon}&y=${lat}&z=11" target="_blank" rel="noopener" style="color:#00f5d4;">Macrostrat / Rockd (${lat.toFixed(3)}, ${lon.toFixed(3)})</a></div>
+      </div>
+      <div class="alm-box">
+        <h4>2. Barometer & Microclimate</h4>
+        <div class="${baro.cls}">${baro.text}</div>
+        <div style="margin-top:6px;"><strong>Geocache / LoRa Grid:</strong> <code>${grid}</code> (${lat.toFixed(4)}°, ${lon.toFixed(4)}°)</div>
+        <div style="margin-top:4px;"><strong>Sky Quality:</strong> ${p.bortle}</div>
+      </div>
+      <div class="alm-box">
+        <h4>3. Zenith Star Map (LST ${lst})</h4>
+        ${buildStarSvg(lst)}
+        <div style="font-size:0.82rem;"><strong>Tonight's Sky:</strong> ${p.stars}</div>
+      </div>
+      <div class="alm-box">
+        <h4>4. PlantNet Flora, Nutrients & ZIM</h4>
+        <div><strong>Seasonal Nutrients:</strong> ${p.nutrients}</div>
+        <div style="margin-top:4px;"><strong>Active Flora (PlantNet):</strong> ${p.flora}</div>
+        <div style="margin-top:4px;"><strong>Nearby Nature & Sky:</strong> ${p.natureSpots}</div>
+        <div style="margin-top:6px;">${zimLinks}</div>
+      </div>
+    `;
+  };
+
+  window.addEventListener("DOMContentLoaded", () => {
+    window.renderFieldAlmanac();
+    document.querySelectorAll("button").forEach(btn => {
+      if (/CAST/i.test(btn.textContent)) btn.addEventListener("click", () => setTimeout(window.renderFieldAlmanac, 50));
+    });
+  });
+})();
+</script>
+</body>
+</html>
+
+

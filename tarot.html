@@ -1,0 +1,336 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-lens="GRIMOIRE">
+<head>
+<meta charset="UTF-8">
+<title>BRATPOKALIPS: 78-Card Revolution Ecchs Tarot & Disk Audit</title>
+<style>
+  :root {
+    --bg: #111318; --panel: #181c24; --ink: #f4f1ea; --muted: #94a3b8;
+    --accent: #ffd34a; --border: #a84a28; --card-bg: #181c24;
+  }
+  html[data-lens="READER"]       { --bg: #f4efe6; --panel: #ebe3d5; --ink: #1c1917; --muted: #57534e; --accent: #9e1b24; --border: #a84a28; --card-bg: #fffdf9; }
+  html[data-lens="MICROFICHE"]   { --bg: #071318; --panel: #0c222b; --ink: #a5f3fc; --muted: #67e8f9; --accent: #22d3ee; --border: #0891b2; --card-bg: #0a1b22; }
+  html[data-lens="INDIE WEB"]    { --bg: #1a1025; --panel: #261738; --ink: #fdf4ff; --muted: #d8b4fe; --accent: #f472b6; --border: #c084fc; --card-bg: #211330; }
+  html[data-lens="GRIMOIRE"]     { --bg: #111318; --panel: #181c24; --ink: #f4f1ea; --muted: #94a3b8; --accent: #ffd34a; --border: #a84a28; --card-bg: #181c24; }
+  html[data-lens="RIBOFUNK"]     { --bg: #0d1712; --panel: #14241c; --ink: #ecfdf5; --muted: #6ee7b7; --accent: #34d399; --border: #059669; --card-bg: #111f18; }
+  html[data-lens="BRATPOKALIPS"] { --bg: #18090c; --panel: #260e13; --ink: #fff1f2; --muted: #fda4af; --accent: #ff2a5f; --border: #e11d48; --card-bg: #210b10; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: "Segoe UI", system-ui, sans-serif; padding: 16px; transition: background 0.15s, color 0.15s; }
+
+  .lens-dock { max-width: 1280px; margin: 0 auto 12px auto; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-family: Consolas, monospace; font-size: 11px; }
+  .lens-group { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .lbtn { background: transparent; color: var(--ink); border: 1px solid var(--muted); padding: 4px 9px; border-radius: 4px; font-family: Consolas, monospace; font-size: 10.5px; font-weight: 700; cursor: pointer; }
+  .lbtn.active { background: var(--accent); color: #111; border-color: var(--accent); }
+  .nav-back { color: var(--accent); text-decoration: none; font-weight: 800; border: 1px solid var(--accent); padding: 4px 9px; border-radius: 4px; }
+
+  .hdr { max-width: 1280px; margin: 0 auto 14px auto; background: var(--panel); border: 2px solid var(--border); border-radius: 8px; padding: 14px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+  .hdr h1 { font-size: 16px; color: var(--accent); letter-spacing: 0.04em; text-transform: uppercase; }
+  .hdr p { font-size: 11.5px; color: var(--muted); margin-top: 3px; font-family: Consolas, monospace; }
+  .stats { display: flex; flex-wrap: wrap; gap: 8px; font-family: Consolas, monospace; font-size: 11.5px; }
+  .stat { background: rgba(0,0,0,0.28); border: 1px solid var(--border); padding: 6px 10px; border-radius: 6px; }
+  .stat strong { color: var(--accent); }
+  .stat.ok strong { color: #34d399; }
+  .stat.q strong { color: #f87171; }
+
+  .controls { max-width: 1280px; margin: 0 auto 14px auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tab { background: var(--panel); color: var(--ink); border: 1px solid var(--border); padding: 6px 10px; border-radius: 5px; font-family: Consolas, monospace; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .tab.active { background: var(--accent); color: #111; border-color: var(--accent); }
+  .draw-btn { background: #5a2a82; color: #fff; border: 1px solid #c084fc; padding: 6px 12px; border-radius: 5px; font-family: Consolas, monospace; font-size: 11px; font-weight: 800; cursor: pointer; }
+  .search { background: var(--panel); border: 1px solid var(--border); color: var(--ink); padding: 6px 10px; border-radius: 5px; font-size: 12px; min-width: 220px; }
+
+  .spread-bar { display: none; max-width: 1280px; margin: 0 auto 16px auto; background: var(--panel); border: 2px dashed var(--accent); border-radius: 8px; padding: 14px; }
+  .spread-bar.open { display: block; }
+  .spread-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 10px; }
+  .scard { background: rgba(0,0,0,0.25); border: 1px solid var(--border); border-radius: 6px; padding: 10px; font-size: 12px; }
+  .scard h4 { color: var(--accent); font-family: Consolas, monospace; font-size: 11px; margin-bottom: 4px; }
+
+  .grid { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 12px; }
+  .tcard { background: var(--card-bg); border: 1.5px solid var(--border); border-radius: 8px; padding: 9px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; transition: transform 0.12s, border-color 0.12s; }
+  .tcard:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .tcard.queued { border-style: dashed; opacity: 0.88; }
+
+  .ctop { display: flex; justify-content: space-between; align-items: center; font-family: Consolas, monospace; font-size: 9.5px; font-weight: 800; margin-bottom: 6px; }
+  .badge-ok { background: #1e6b52; color: #fff; padding: 1.5px 5px; border-radius: 3px; }
+  .badge-q  { background: #991b1b; color: #fff; padding: 1.5px 5px; border-radius: 3px; }
+
+  .art-box { width: 100%; aspect-ratio: 2/3; background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 5px; overflow: hidden; display: flex; align-items: center; justify-content: center; margin-bottom: 7px; }
+  .art-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .q-placeholder { padding: 12px; text-align: center; font-family: Consolas, monospace; font-size: 10px; color: var(--muted); line-height: 1.4; }
+  .q-placeholder strong { display: block; color: var(--accent); font-size: 13px; margin-bottom: 4px; }
+
+  .ctitle { font-size: 12px; font-weight: 800; line-height: 1.25; margin-bottom: 2px; }
+  .csub { font-size: 10px; color: var(--muted); font-family: Consolas, monospace; margin-bottom: 6px; }
+  .cbot { border-top: 1px dashed var(--border); padding-top: 4px; font-family: Consolas, monospace; font-size: 8.5px; color: var(--muted); display: flex; justify-content: space-between; }
+
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+  .modal.open { display: flex; }
+  .mbox { background: var(--panel); border: 2px solid var(--accent); border-radius: 10px; max-width: 720px; width: 100%; padding: 18px; display: grid; grid-template-columns: 210px 1fr; gap: 16px; color: var(--ink); max-height: 90vh; overflow-y: auto; }
+  .mbox h2 { color: var(--accent); font-size: 16px; margin-bottom: 4px; }
+  .mmeta { font-family: Consolas, monospace; font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+  .mlist { list-style: none; font-size: 12px; line-height: 1.45; }
+  .mlist li { margin-bottom: 6px; padding-left: 10px; border-left: 2px solid var(--border); }
+  .mbtn { background: var(--accent); color: #111; border: none; padding: 7px 14px; font-weight: 800; border-radius: 5px; cursor: pointer; margin-top: 8px; }
+  @media (max-width: 640px) { .mbox { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="lens-dock">
+  <div class="lens-group" id="lensBar">
+    <span>LENS:</span>
+    <button class="lbtn" data-l="READER">READER</button>
+    <button class="lbtn" data-l="MICROFICHE">MICROFICHE</button>
+    <button class="lbtn" data-l="INDIE WEB">INDIE WEB</button>
+    <button class="lbtn active" data-l="GRIMOIRE">GRIMOIRE</button>
+    <button class="lbtn" data-l="RIBOFUNK">RIBOFUNK</button>
+    <button class="lbtn" data-l="BRATPOKALIPS">BRATPOKALIPS</button>
+  </div>
+  <a class="nav-back" href="index.html">&larr; ALL NODES HUB</a>
+</div>
+
+<div class="hdr">
+  <div>
+    <h1>The Revolution Ecchs Tarot &mdash; 78-Card Master Bible &amp; Disk Audit</h1>
+    <p id="jsonStatus">Edition 1.1 &bull; Sequence 00.png&ndash;77.png &bull; &ldquo;Not Walls &mdash; Tables. Mitakuye Oyasin.&rdquo;</p>
+  </div>
+  <div class="stats">
+    <div class="stat">TOTAL: <strong>78</strong></div>
+    <div class="stat ok">VERIFIED ON DISK: <strong id="cntOk">44</strong></div>
+    <div class="stat q">QUEUED RENDER: <strong id="cntQ">34</strong></div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="tabs" id="tabBar">
+    <button class="tab active" data-f="ALL">ALL (78)</button>
+    <button class="tab" data-f="PRESENT">PRESENT (44)</button>
+    <button class="tab" data-f="QUEUED">QUEUED (34)</button>
+    <button class="tab" data-f="MAJOR">MAJOR (00-21)</button>
+    <button class="tab" data-f="Lanterns">LANTERNS (22-35)</button>
+    <button class="tab" data-f="Vessels">VESSELS (36-49)</button>
+    <button class="tab" data-f="Antennae">ANTENNAE (50-63)</button>
+    <button class="tab" data-f="Chips">CHIPS (64-77)</button>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button class="draw-btn" onclick="drawSpread()">DRAW 3-CARD LOOM SPREAD</button>
+    <input class="search" id="searchBox" type="text" placeholder="Filter #, title, suit, rank..." oninput="renderGrid()" />
+  </div>
+</div>
+
+<div class="spread-bar" id="spreadBar">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <strong style="font-family:Consolas,monospace;color:var(--accent);">STOCHASTIC ORACLE &mdash; 3-CARD TABLE SPREAD</strong>
+    <button class="lbtn" onclick="document.getElementById('spreadBar').classList.remove('open')">HIDE</button>
+  </div>
+  <div class="spread-grid" id="spreadGrid"></div>
+</div>
+
+<div class="grid" id="cardGrid"></div>
+
+<div class="modal" id="detailModal" onclick="closeModal()">
+  <div class="mbox" onclick="event.stopPropagation()">
+    <div id="mArt"></div>
+    <div>
+      <h2 id="mTitle"></h2>
+      <div class="mmeta" id="mMeta"></div>
+      <ul class="mlist" id="mBody"></ul>
+      <button class="mbtn" onclick="closeModal()">CLOSE CARD</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PRESENT_SET = new Set([
+  "00","01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21",
+  "22","23","24","32","33","34","35",
+  "36","46","47","48","49",
+  "50","60","61","62","63",
+  "64","74","75","76","77"
+]);
+
+const MAJORS = [
+  ["00","The Fool","CachePenny, The Heyoka","Sacred clowning & leap off the scripted cliff."],
+  ["01","The Magician","Sundance, The Skywalker / Router","11D Archetypal routing; As Above, So Below on the bench."],
+  ["02","The High Priestess","The Microfiche Oracle","Unredacted optical memory & quiet intuition."],
+  ["03","The Empress","The Ribofunk Grove","Living wetware, seed kinship & organic abundance."],
+  ["04","The Emperor","The Mainframe Sovereign","Structured architecture, protocols & stern boundaries."],
+  ["05","The Hierophant","The Invisible College","Zero-gate peer transmission & open manuals."],
+  ["06","The Lovers","The Consent Protocol","Mutual reciprocity & voluntary alignment."],
+  ["07","The Chariot","Norea's Lantern Rig","Dual-rail power split & disciplined momentum."],
+  ["08","Strength","The Gentle Insurrection","Steady nervous-system regulation disarming brute force."],
+  ["09","The Hermit","Topanga Safe Room Keeper","Offline lantern light & deliberate solitude."],
+  ["10","Wheel of Fortune","The Stolen Loom & Chained Destiny","Breaking rigged Formic/Spider destiny loops."],
+  ["11","Justice","The Open Ledger","Caral Quipu accounting balanced to the milliwatt."],
+  ["12","The Hanged Man","The Signal Intercept","Inverting the frame to hear hidden frequencies."],
+  ["13","Death","Sunset of 1992 (Female)","Clean compost of dead eras making room for new growth."],
+  ["14","Temperance","The Reciprocal Circuit","Equivalent exchange & balanced current flow."],
+  ["15","The Devil","The Engagement Algorithm","Stolen loom addiction loops & artificial scarcity."],
+  ["16","The Tower","The Mainframe Collapse","Sudden failure of centralized cloud empires."],
+  ["17","The Star","The Pirate Broadcast","Free 915 MHz hope beaming after the blackout."],
+  ["18","The Moon","The Shadow Frequency","Navigating illusion, Fnords & subconscious tides."],
+  ["19","The Sun","The Unscripted Dawn","Open-sky clarity, warmth & shared table vitality."],
+  ["20","Judgement","The Point of Break","Awakening from compliance & answering the real call."],
+  ["21","The World","The Completed Webring","Sovereign federated nodes linked in mutual aid."]
+];
+
+const HOUSES = [
+  { name:"Lanterns", elem:"Fire", trad:"Wands", stamp:"BRATPOKALIPS", start:22, dom:"Creative force, action, solar & thermal ignition" },
+  { name:"Vessels",  elem:"Water", trad:"Cups", stamp:"Gen ECCH", start:36, dom:"Emotion, kinship, potability & somatic intuition" },
+  { name:"Antennae", elem:"Air", trad:"Swords", stamp:"REVOLUTION ECCHS", start:50, dom:"Thought, RF mesh, signal clarity & conflict" },
+  { name:"Chips",    elem:"Earth", trad:"Pentacles", stamp:"REVELATION ECCH", start:64, dom:"Material reality, hardware, salvage & stability" }
+];
+
+const RANKS = [
+  ["Ace","Origin, seed potential & raw voltage"],
+  ["Two","Duality, choice & balanced polarity"],
+  ["Three","Expansion, collaboration & triangulation"],
+  ["Four","Foundation, stability & four-corner frame"],
+  ["Five","Disruption, friction & stress-test"],
+  ["Six","Adjustment, harmony & reciprocal repair"],
+  ["Seven","Strategy, perseverance & bench testing"],
+  ["Eight","Movement, discipline & rapid momentum"],
+  ["Nine","Culmination, autonomy & near-completion"],
+  ["Ten","Completion, consequence & cycle transition"],
+  ["Runner","Page equivalent — scout, courier & field learner"],
+  ["Warden","Knight equivalent — active defender & mobile operator"],
+  ["Oracle","Queen equivalent — deep interpreter & keeper of craft"],
+  ["Sovereign","King equivalent — master architect & quorum anchor"]
+];
+
+let DECK = [];
+
+MAJORS.forEach(([num, trad, title, note]) => {
+  DECK.push({
+    num, file: `${num}.png`, family: "MAJOR", suit: "Major Arcana",
+    stamp: "BRATPOKALIPS", trad, title, note, present: PRESENT_SET.has(num),
+    upright: "Aligned agency & clear transmission.",
+    reversed: "Blocked flow or static interference.",
+    shadow: "Chained to the stolen Formic loom.",
+    liberation: "Breaking deterministic scripts at the table."
+  });
+});
+
+HOUSES.forEach(h => {
+  RANKS.forEach(([rank, fn], idx) => {
+    const n = String(h.start + idx).padStart(2, "0");
+    DECK.push({
+      num: n, file: `${n}.png`, family: h.name, suit: `${h.name} (${h.elem})`,
+      stamp: h.stamp, trad: `${rank} of ${h.trad}`,
+      title: `${rank} of ${h.name}`,
+      note: `${fn}. Domain: ${h.dom}.`, present: PRESENT_SET.has(n),
+      upright: `${fn} operating cleanly in ${h.elem}.`,
+      reversed: `Friction or bottleneck in ${h.name.toLowerCase()}.`,
+      shadow: `Hoarded or weaponized ${h.elem.toLowerCase()} resources.`,
+      liberation: `Shared open-source mastery of ${h.name}.`
+    });
+  });
+});
+
+// Auto-hydrate full four-lens meanings from bratpokalips_tarot_78.json when served via HTTP
+fetch("assets/bratpokalips_tarot_78.json")
+  .then(r => r.ok ? r.json() : null)
+  .then(data => {
+    const items = Array.isArray(data) ? data : (data && data.cards ? data.cards : null);
+    if (!items) return;
+    items.forEach(item => {
+      const id = String(item.id ?? item.number ?? item.num ?? "").padStart(2, "0");
+      const target = DECK.find(d => d.num === id);
+      if (target) {
+        if (item.title || item.name) target.title = item.title || item.name;
+        if (item.upright) target.upright = item.upright;
+        if (item.reversed) target.reversed = item.reversed;
+        if (item.shadow) target.shadow = item.shadow;
+        if (item.liberation) target.liberation = item.liberation;
+      }
+    });
+    document.getElementById("jsonStatus").textContent += " | HYDRATED FROM bratpokalips_tarot_78.json";
+    renderGrid();
+  }).catch(() => {});
+
+document.getElementById("lensBar").addEventListener("click", e => {
+  if (!e.target.classList.contains("lbtn")) return;
+  document.querySelectorAll(".lbtn").forEach(b => b.classList.remove("active"));
+  e.target.classList.add("active");
+  document.documentElement.setAttribute("data-lens", e.target.dataset.l);
+});
+
+let currentFilter = "ALL";
+document.getElementById("tabBar").addEventListener("click", e => {
+  if (!e.target.classList.contains("tab")) return;
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  e.target.classList.add("active");
+  currentFilter = e.target.dataset.f;
+  renderGrid();
+});
+
+function drawSpread() {
+  const pool = [...DECK].sort(() => Math.random() - 0.5).slice(0, 3);
+  const roles = ["I. SIGNAL / ROOT", "II. FRICTION / LOOM", "III. LIBERATION / MOVE"];
+  document.getElementById("spreadGrid").innerHTML = pool.map((c, i) => {
+    const rev = Math.random() < 0.35;
+    return `<div class="scard">
+      <h4>${roles[i]} &bull; ${rev ? "REVERSED" : "UPRIGHT"}</h4>
+      <strong>#${c.num} ${c.title}</strong> (${c.suit})<br>
+      <span style="color:var(--muted);">${rev ? c.reversed : c.upright}</span><br>
+      <em style="color:var(--accent);">Liberation: ${c.liberation}</em>
+    </div>`;
+  }).join("");
+  document.getElementById("spreadBar").classList.add("open");
+}
+
+function openModal(idx) {
+  const c = DECK[idx];
+  document.getElementById("mArt").innerHTML = `<div class="art-box" style="margin:0;">
+    ${c.present
+      ? `<img src="assets/cards/${c.file}" alt="${c.title}" onerror="this.outerHTML='<div class=q-placeholder><strong>${c.file}</strong>assets/cards/${c.file}</div>'">`
+      : `<div class="q-placeholder"><strong>${c.file}</strong>QUEUED FOR RENDER<br>Stamp: ${c.stamp}</div>`}
+  </div>`;
+  document.getElementById("mTitle").textContent = `${c.num} — ${c.title}`;
+  document.getElementById("mMeta").textContent = `${c.suit} | RWS: ${c.trad} | Stamp: ${c.stamp} | Disk: ${c.present ? "PRESENT" : "QUEUED"}`;
+  document.getElementById("mBody").innerHTML = `
+    <li><strong>Core Archetype:</strong> ${c.note}</li>
+    <li><strong>Upright:</strong> ${c.upright}</li>
+    <li><strong>Reversed:</strong> ${c.reversed}</li>
+    <li><strong>Shadow (Stolen Loom):</strong> ${c.shadow}</li>
+    <li><strong>Liberation (Unscripted):</strong> ${c.liberation}</li>
+    <li><strong>Disk Target:</strong> <code>D:\\RevolutionEcchs\\assets\\cards\\${c.file}</code></li>
+  `;
+  document.getElementById("detailModal").classList.add("open");
+}
+
+function closeModal() { document.getElementById("detailModal").classList.remove("open"); }
+
+function renderGrid() {
+  const q = document.getElementById("searchBox").value.trim().toLowerCase();
+  const filtered = DECK.filter(c => {
+    if (currentFilter === "PRESENT" && !c.present) return false;
+    if (currentFilter === "QUEUED" && c.present) return false;
+    if (["MAJOR","Lanterns","Vessels","Antennae","Chips"].includes(currentFilter) && c.family !== currentFilter) return false;
+    if (q && !(`${c.num} ${c.title} ${c.trad} ${c.suit} ${c.stamp}`.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  document.getElementById("cardGrid").innerHTML = filtered.map(c => {
+    const idx = DECK.indexOf(c);
+    return `<div class="tcard ${c.present ? "present" : "queued"}" onclick="openModal(${idx})">
+      <div>
+        <div class="ctop"><span>#${c.num} &bull; ${c.family.toUpperCase()}</span><span class="${c.present ? "badge-ok" : "badge-q"}">${c.present ? "PRESENT" : "QUEUED"}</span></div>
+        <div class="art-box">
+          ${c.present
+            ? `<img src="assets/cards/${c.file}" alt="${c.title}" loading="lazy" onerror="this.outerHTML='<div class=q-placeholder><strong>${c.file}</strong>assets/cards/${c.file}</div>'">`
+            : `<div class="q-placeholder"><strong>${c.file}</strong>QUEUED FOR RENDER<br>${c.stamp}</div>`}
+        </div>
+        <div class="ctitle">${c.title}</div>
+        <div class="csub">${c.trad}</div>
+      </div>
+      <div class="cbot"><span>${c.stamp}</span><span>${c.file}</span></div>
+    </div>`;
+  }).join("");
+}
+
+renderGrid();
+</script>
+</body>
+</html>

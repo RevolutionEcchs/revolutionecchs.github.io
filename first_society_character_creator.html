@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE FIRST SOCIETY // CAPTAIN N / MAD MAZE / ULTIMA INTAKE</title>
+<style>
+:root {
+  --bg: #0c0c12;
+  --panel: #14141f;
+  --ink: #f4f4f8;
+  --accent: #ff2a85;
+  --accent2: #ffe600;
+  --border: #3a3a52;
+  --font-main: "Courier New", Courier, monospace;
+}
+body.era-1996 { --bg: #000080; --panel: #c0c0c0; --ink: #000000; --accent: #ff0080; --accent2: #ffff00; --border: #000000; }
+body.skin-soft { --bg: #1e1b2e; --panel: #2b2640; --ink: #f8f8f2; --accent: #ff79c6; --accent2: #8be9fd; --border: #6272a4; }
+body.skin-rgsafe { --bg: #f6f4ef; --panel: #ffffff; --ink: #18181b; --accent: #d90429; --accent2: #ffb703; --border: #18181b; }
+body.era-2099 { --bg: #050a07; --panel: #0b1912; --ink: #39ff14; --accent: #00f5d4; --accent2: #ffe600; --border: #39ff14; }
+
+body.skin-soft { --bg: #1e222d; --panel: #282c38; --ink: #e5e9f0; --border: #88c0d0; --accent: #d08770; --accent2: #88c0d0; --ds-shell: #2e3440; }
+body.skin-rgsafe { --bg: #0c1220; --panel: #151e32; --ink: #f8fafc; --border: #38bdf8; --accent: #f59e0b; --accent2: #38bdf8; --ds-shell: #1e293b; }
+body.skin-mono { --bg: #000000; --panel: #111111; --ink: #ffffff; --border: #ffffff; --accent: #ffffff; --accent2: #d4d4d4; --ds-shell: #1a1a1a; }
+  * { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-main); margin: 0; padding: 10px; font-size: 13px; line-height: 1.4; }
+.wrap { max-width: 1120px; margin: 0 auto; border: 2px solid var(--border); background: var(--panel); }
+.topbar { background: var(--accent); color: #000; padding: 8px 12px; font-weight: bold; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.navlinks a { color: #000; background: var(--accent2); padding: 3px 7px; text-decoration: none; border: 1px solid #000; font-size: 11px; margin-right: 4px; }
+.era-bar { padding: 8px 12px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
+button, .btn-lbl {
+  background: var(--accent2); color: #000; border: 2px solid #000; padding: 5px 9px;
+  font-family: inherit; font-weight: bold; cursor: pointer; font-size: 11px; display: inline-block;
+}
+button.pink { background: var(--accent); color: #fff; }
+button.cyan { background: #8be9fd; color: #000; }
+button:active { transform: translateY(1px); }
+.grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; padding: 12px; }
+@media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+.card { border: 1px solid var(--border); padding: 10px; margin-bottom: 10px; background: rgba(0,0,0,0.05); }
+.q-title { font-weight: bold; color: var(--accent); margin-bottom: 5px; }
+.opt { display: block; padding: 4px 7px; margin: 3px 0; border: 1px solid var(--border); cursor: pointer; font-size: 12px; }
+.opt:hover { border-color: var(--accent); }
+.opt input { margin-right: 6px; }
+input[type="text"], select {
+  width: 100%; padding: 6px; font-family: inherit; font-size: 12px;
+  border: 1px solid var(--border); background: var(--panel); color: var(--ink); margin-top: 3px;
+}
+.meter-row { margin: 7px 0; }
+.meter-labels { display: flex; justify-content: space-between; font-size: 11px; font-weight: bold; }
+.meter-bar { height: 13px; border: 1px solid var(--border); background: #222; position: relative; margin-top: 2px; }
+.meter-pin { position: absolute; top: 0; bottom: 0; width: 10px; background: var(--accent2); border: 1px solid #000; transition: left 0.2s; }
+table.stat-tbl { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+table.stat-tbl td, table.stat-tbl th { border: 1px solid var(--border); padding: 4px 6px; text-align: left; }
+textarea { width: 100%; height: 95px; font-family: inherit; font-size: 11px; border: 1px solid var(--border); background: #09090d; color: #39ff14; padding: 6px; margin-top: 6px; }
+.timing-track { height: 18px; background: #111; border: 2px solid #000; position: relative; margin: 6px 0; }
+.timing-sweet { position: absolute; top: 0; bottom: 0; left: 40%; width: 20%; background: #50fa7b; }
+.timing-cursor { position: absolute; top: 0; bottom: 0; width: 6px; background: #ff2a85; left: 0%; }
+</style>
+</head>
+<body class="era-1996">
+<div class="wrap">
+  <div class="topbar">
+    <span>THE FIRST SOCIETY // CAPTAIN N &amp; ULTIMA BBS INTAKE + MAD MAZE DREAM CORRIDOR</span>
+    <div class="navlinks">
+      <a href="../index.html">GATEWAY</a>
+      <a href="gallery.html">GALLERY</a>
+      <a href="revolution_ecchs_logo_generator.html">MEME STUDIO</a>
+      <a href="indie_font_foundry.html">FONT FOUNDRY</a> <a href="bratpokalips_25d_arcade.html" style="background:#50fa7b;color:#000;">ENTER THE FLIPSIDE -&gt;</a>
+    </div>
+  </div>
+
+  <div class="era-bar">
+    <div>
+      <strong>WEB ERA SKIN:</strong>
+      <button type="button" onclick="setEra('era-1996')">1996 PRODIGY/BBS</button>
+      <button type="button" onclick="setEra('skin-soft')">SOFT LANDING</button>
+      <button type="button" onclick="setEra('skin-rgsafe')">R/G SAFE</button>
+      <button type="button" onclick="setEra('era-2099')">2099 RIBOFUNK</button>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+      <select id="roster-select" onchange="loadFromRosterDropdown()" style="width:auto;margin:0;padding:4px;font-size:11px;">
+        <option value="">-- SAVED ROSTER (0) --</option>
+      </select>
+      <button type="button" class="pink" onclick="randomizeIdentity()">RANDOMIZE LA DRIFTER</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT COLUMN: 10-QUESTION ULTIMA / CAPTAIN N / FIRST SOCIETY INTAKE -->
+    <div>
+      <div class="card">
+        <strong>STEP 1: HANDLE, CREW &amp; NON-ATLAS EARTH SPAWN</strong>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+          <div>
+            <label>CHARACTER / BBS HANDLE</label>
+            <input type="text" id="char-name" value="Sundance_96" oninput="recalcCharacter()">
+          </div>
+          <div>
+            <label>AFFILIATION / CREW MODE</label>
+            <select id="char-crew" onchange="recalcCharacter()">
+              <option value="Solo Drifter">Solo Drifter (Lone Signal)</option>
+              <option value="Band / Pirate Broadcasters">Band / Pirate Broadcasters</option>
+              <option value="Neighborhood Mutual Aid Gang">Neighborhood Mutual Aid Gang</option>
+              <option value="Found Family / Print &amp; Pawn Crew">Found Family / Print &amp; Pawn Crew</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:6px;">
+          <label>STARTING TURF (LOS ANGELES / VIDEOLAND NODE)</label>
+          <select id="char-turf" onchange="recalcCharacter()">
+            <option value="Los Feliz // Philosophical Research Society Annex">Los Feliz // Philosophical Research Society Annex (Fundamental Magick)</option>
+            <option value="LA City Hall Plaza // Hale Family Memory Node">LA City Hall Plaza (Steve Biko &amp; Hale Family Dancers Memory Node)</option>
+            <option value="Topanga Canyon Bunker">Topanga Canyon Bunker (Off-Grid LoRa &amp; Microfiche Vault)</option>
+            <option value="Pico Rivera Heritage Block">Pico Rivera Heritage Block (Old-Guard Family &amp; Roots)</option>
+            <option value="The LAB Anti-Mall // Sheetstain Print &amp; Pawn">The LAB Anti-Mall // Sheetstain Print &amp; Pawn</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>STEP 2: 10-PART ULTIMA / GYPSY MORAL &amp; VIDEOLAND INTAKE</strong>
+        <div id="quiz-container" style="margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: DOSSIER + COMPANION HABITAT + UPC/QR SPAWNER + MAD MAZE DREAM CORRIDOR -->
+    <div>
+      <div class="card">
+        <strong>LIVE DOSSIER // 4-AXIS PERSONALITY MATRIX</strong>
+        <div id="archetype-banner" style="margin-top:6px;padding:7px;border:2px solid var(--border);background:var(--accent);color:#000;font-weight:bold;">
+          ARCHETYPE: SIGNAL RUNNER
+        </div>
+
+        <div class="meter-row">
+          <div class="meter-labels"><span>CAUTIOUS (-15)</span><span id="lbl-cc">CURIOUS +2</span><span>CURIOUS (+15)</span></div>
+          <div class="meter-bar"><div class="meter-pin" id="pin-cc" style="left:60%;"></div></div>
+        </div>
+
+        <div class="meter-row">
+          <div class="meter-labels"><span>SCHOLAR (-15)</span><span id="lbl-fs">FERAL +2</span><span>FERAL (+15)</span></div>
+          <div class="meter-bar"><div class="meter-pin" id="pin-fs" style="left:60%;"></div></div>
+        </div>
+
+        <table class="stat-tbl" id="stat-table"></table>
+
+        <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:5px;">
+          <button type="button" class="pink" onclick="saveCharacterLocal()">SAVE TO ROSTER</button>
+          <button type="button" onclick="downloadCharacterJson()">EXPORT .JSON ID</button>
+          <label class="btn-lbl" style="background:#8be9fd;">
+            + LOAD .JSON ID
+            <input type="file" accept=".json" onchange="importCharacterJson(this)" style="display:none;">
+          </label>
+          <button type="button" onclick="copyBase44String()">COPY BASE44 SEED</button>
+        </div>
+        <div id="save-msg" style="font-size:11px;font-weight:bold;margin-top:5px;color:var(--accent);"></div>
+        <textarea id="dossier-json" readonly></textarea>
+      </div>
+
+      <!-- STEP 3: ANTHRO-PC COMPANION HABITAT + P-O-X / SKANNERZ UPC/QR/URL SPAWNER -->
+      <div class="card" style="border:2px solid var(--accent);">
+        <strong>STEP 3: ANTHRO-PC COMPANION HABITAT &amp; P-O-X WORLD SPAWNER</strong>
+        <div style="display:grid;grid-template-columns:128px 1fr;gap:10px;align-items:center;margin-top:8px;">
+          <canvas id="pet-canvas" width="128" height="128" style="border:2px solid var(--border);background:#07070c;image-rendering:pixelated;width:128px;height:128px;"></canvas>
+          <div>
+            <div id="pet-title" style="font-weight:bold;color:var(--accent);">STATIC FOX // BOND LVL 1</div>
+            <div id="pet-mood" style="font-size:11px;margin:4px 0;">STATUS: Active | Hunger: 20% | Sync: 65%</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;">
+              <button type="button" onclick="carePet('feed')">FEED BARCODE</button>
+              <button type="button" onclick="carePet('tune')">TUNE LORA</button>
+              <button type="button" class="pink" onclick="carePet('weird')">WEIRD PLATONIC PULSE</button>
+            </div>
+            <div id="pet-log" style="font-size:11px;margin-top:5px;font-style:italic;">"Chirps in 14.4k Prodigy dial-up static."</div>
+          </div>
+        </div>
+
+        <div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);">
+          <strong>P-O-X / SKANNERZ UPC, QR &amp; WEB ADDRESS WORLD SPAWNER</strong>
+          <div style="display:flex;gap:5px;margin-top:5px;flex-wrap:wrap;">
+            <input type="text" id="scan-code-input" placeholder="Type UPC (e.g. 4011), QR code, or https:// URL..." style="flex:1;min-width:170px;margin-top:0;">
+            <button type="button" class="pink" onclick="spawnFromBarcode()">SPAWN WORLD / LOOT</button>
+            <label class="btn-lbl">
+              SCAN QR/BARCODE IMG
+              <input type="file" accept="image/*" onchange="scanQrImageFile(this)" style="display:none;">
+            </label>
+          </div>
+          <div id="spawn-result" style="font-size:11px;margin-top:5px;font-weight:bold;"></div>
+        </div>
+      </div>
+
+      <!-- STEP 4: MAD MAZE + CARMEN SANDIEGO + SUPER MARIO RPG TIMED COMBAT DREAM CORRIDOR -->
+      <div class="card" style="border:2px solid var(--accent2);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <strong>STEP 4: DREAM CORRIDOR (MAD MAZE // CARMEN CLUES // TIMED RPG)</strong>
+          <div><span id="crystal-counter" style="background:var(--accent);color:#fff;padding:2px 6px;font-weight:bold;font-size:11px;margin-right:4px;">CRYSTALS: 0</span><span id="turn-counter" style="background:var(--accent2);color:#000;padding:2px 6px;font-weight:bold;font-size:11px;">TURNS: 25</span></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:160px 1fr;gap:10px;margin-top:8px;align-items:start;">
+          <div>
+            <canvas id="maze-canvas" width="160" height="130" style="border:2px solid var(--border);background:#000;image-rendering:pixelated;width:160px;height:130px;"></canvas>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;margin-top:4px;">
+              <button type="button" onclick="moveMaze('LEFT')" style="padding:4px 2px;">&lt; LEFT</button>
+              <button type="button" class="pink" onclick="moveMaze('FORWARD')" style="padding:4px 2px;">FWD ^</button>
+              <button type="button" onclick="moveMaze('RIGHT')" style="padding:4px 2px;">RIGHT &gt;</button>
+            </div>
+          </div>
+          <div>
+            <div id="case-banner" style="font-size:11px;font-weight:bold;color:var(--accent);">
+              CASE #01: Trace the Rogue Compliance Archon across Videoland LA (Clues: 0/3)
+            </div>
+            <div id="maze-desc" style="font-size:11px;margin:4px 0;">
+              You stand at the Velvet-Static Threshold. Use LEFT / FWD / RIGHT to explore the 1990 Mad Maze!
+            </div>
+
+            <!-- KNIGHTMARE / CRYSTAL MAZE / HIDDEN TEMPLE PUZZLE BOX -->
+            <div id="puzzle-box" style="display:none;border:1px solid #00f5d4;padding:6px;margin-top:5px;background:rgba(0,245,212,0.08);">
+              <div id="puzzle-title" style="font-size:11px;font-weight:bold;color:#00f5d4;">CHAMBER CHALLENGE</div>
+              <div id="puzzle-prompt" style="font-size:11px;margin:4px 0;"></div>
+              <div id="puzzle-opts" style="display:flex;flex-direction:column;gap:4px;"></div>
+            </div>
+            <!-- SUPER MARIO RPG / STICK OF TRUTH TIMED ACTION BAR -->
+            <div id="combat-box" style="display:none;border:1px solid var(--accent);padding:6px;margin-top:5px;background:rgba(0,0,0,0.2);">
+              <div id="enemy-label" style="font-size:11px;font-weight:bold;color:var(--accent2);">ENEMY: Compliance Drone</div>
+              <div class="timing-track">
+                <div class="timing-sweet"></div>
+                <div class="timing-cursor" id="timing-cursor"></div>
+              </div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                <button type="button" class="pink" onclick="executeTimedStrike()">TIMED STRIKE! (HIT GREEN)</button>
+                <button type="button" class="cyan" onclick="executePetAssist()">COMPANION PULSE</button>
+                <button type="button" onclick="fleeCombat()">SLIP AWAY</button>
+              </div>
+            </div>
+
+            <div style="margin-top:5px;display:flex;gap:4px;flex-wrap:wrap;">
+              <button type="button" onclick="restAtHub()">REST AT LA SAFEHOUSE (+5 TURNS)</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="corridor-log" style="margin-top:8px;padding:7px;border:1px solid var(--border);background:#09090d;color:#39ff14;font-size:11px;min-height:80px;max-height:140px;overflow-y:auto;">
+          [PRODIGY MAD MAZE READY] Step forward into the Velvet-Static Corridor to hunt clues and battle Archons...
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  { q: "1. [ULTIMA] CRT static pulls you into Non-Atlas Earth (Captain N / Kid Video). First move:", opts: [
+    { txt: "Tune your Norea Lantern & map the LA skyline.", cc: 3, fs: 1, item: "Norea Lantern" },
+    { txt: "Check primary-source receipts & offline lexicons.", cc: -1, fs: -3, item: "Ansible Lexicon" },
+    { txt: "Hotwire an arcade cabinet for pirate radio.", cc: 2, fs: 3, item: "Zapper Mod" }
+  ]},
+  { q: "2. The Compliance Board asks if you envision a world without guilt:", opts: [
+    { txt: "Broadcast Antagony: 'You are waking up.'", cc: 3, fs: 1, item: "Antagony Mic" },
+    { txt: "Trace the Demiurgic relay frequency.", cc: 1, fs: -2, item: "Freq Scanner" },
+    { txt: "Kill the outer battery & guard perimeter.", cc: -3, fs: 1, item: "Kill-Switch" }
+  ]},
+  { q: "3. Illiterati agents corner you outside Los Feliz Philosophical Research Society:", opts: [
+    { txt: "Cite Manly P. Hall & Spare; turn dogma into fuel.", cc: 1, fs: -3, item: "Los Feliz Grimoire" },
+    { txt: "Weaponize willpower with the Valley Girl Litany.", cc: 2, fs: 2, item: "Chaos Star" },
+    { txt: "Cite the 1992 municipal right-of-way charter.", cc: -2, fs: -2, item: "1992 Charter" }
+  ]},
+  { q: "4. Mechanical Turk scam-bots demand money for compliance:", opts: [
+    { txt: "Gaslight the bot into thinking money isn't real.", cc: 3, fs: 1, item: "Turk-Breaker" },
+    { txt: "Refuse flatly: 'Ehhh. I ain't doin' that.'", cc: -1, fs: 3, item: "RESIST Patch" },
+    { txt: "Route traffic over off-grid LoRa mesh.", cc: -3, fs: -2, item: "LoRa Handset" }
+  ]},
+  { q: "5. At Sheetstain Print & Pawn, you find a Chiquita barcode sticker:", opts: [
+    { txt: "Scan it with your Lantern to spawn a pocket world.", cc: 3, fs: 2, item: "UPC Spawner" },
+    { txt: "Press underground zines in the doomed 3D.", cc: 1, fs: -2, item: "Zine Plate" },
+    { txt: "Salvage copper shielding & brass ring-key.", cc: -2, fs: 2, item: "Brass Key" }
+  ]},
+  { q: "6. Your crew gathers at twilight for Weird Platonic Divine rituals:", opts: [
+    { txt: "Tell platonic friends you love them & warp reality.", cc: 2, fs: 2, item: "Reality Sigil" },
+    { txt: "Embrace monstrous sovereignty (Ginger Snaps / Jennifer's Body).", cc: 1, fs: 3, item: "Void Charm" },
+    { txt: "Anchor the circle with shared runestones.", cc: -2, fs: -1, item: "Crew Stone" }
+  ]},
+  { q: "7. A platform flags your 1990 LA City Hall / Hale Family record:", opts: [
+    { txt: "Mirror primary-source logs onto self-hosted BBS nodes.", cc: 1, fs: -3, item: "Primary Archive" },
+    { txt: "Strike the Magician's Fever stance & wheatpaste LA.", cc: 2, fs: 3, item: "Arcanum I Kit" },
+    { txt: "Share encrypted offline microfiche with mutual aid.", cc: -3, fs: -1, item: "Microfiche" }
+  ]},
+  { q: "8. [SIERRA CHECK] A steel corridor door hums with 60Hz static:", opts: [
+    { txt: "Combine copper wire, tape & barcode to spoof latch.", cc: 2, fs: -2, item: "Bypass Rig" },
+    { txt: "Kick the rusted hinges off the frame.", cc: 0, fs: 3, item: "Steel-Toes" },
+    { txt: "Sketch the patrol rhythm on your notepad.", cc: -3, fs: -1, item: "Recon Pad" }
+  ]},
+  { q: "9. A recruiter offers 'Xavier's Gifted Academy' if you drop your crew:", opts: [
+    { txt: "Laugh: 'Xavier's is juvie!' & stage a jailbreak.", cc: 1, fs: 3, item: "Jailbreak Key" },
+    { txt: "Infiltrate under a fake ID to copy their library.", cc: 2, fs: -3, item: "Forged Pass" },
+    { txt: "Vanish into the dry LA River tunnels.", cc: -3, fs: 1, item: "River Cloak" }
+  ]},
+  { q: "10. [MORROWIND] 'The thread of prophecy is severed...'", opts: [
+    { txt: "Persist in the doomed world with mutual aid & magick.", cc: 2, fs: 1, item: "Thread Medal" },
+    { txt: "Hack the save-state format itself.", cc: 2, fs: -3, item: "Hex Relic" },
+    { txt: "Guard the neighborhood elders through the storm.", cc: -3, fs: 2, item: "Ward Totem" }
+  ]}
+];
+
+const answers = new Array(10).fill(0);
+let petState = { bond: 1, sync: 65, hunger: 20, frame: 0 };
+let safehousePets = [{ name: "Static Fox", body: "#ff2a85", ear: "#ffe600", x: 110, y: 124, vx: 1.1, quirk: "Chirps in 14.4k dial-up static." }];
+let activePetIdx = 0;
+let remainingTurns = 25, corridorDepth = 0, cluesFound = 0, timeCrystals = 0, rcrCash = 15, equipBonus = 0;
+let corridorLoot = [], equippedRelic = null, savedFileHandle = null;
+let inCombat = false, inPuzzle = false, currentEnemy = null, activePuzzle = null, timingPos = 0, timingDir = 1;
+let currentSectorIdx = 0;
+let spriteConfig = { head: "spikes", jacket: "#ff2a85", prop: "fist", squad: "solo" };
+let rcrPlayer = { x: 140, y: 185, tx: 140, ty: 185, facing: 1, walk: 0, atk: 0 };
+let rcrEnemies = [], rcrPopups = [];
+
+const SECTORS = [
+  { name: "TURF 1: SAFEHOUSE ALLEY", req: 0, sky: "#181526", road: "#252136", shop: "SHEETSTAIN PAWN" },
+  { name: "TURF 2: LOS FELIZ PRS", req: 1, sky: "#102422", road: "#18332f", shop: "MANLY P. HALL VAULT" },
+  { name: "TURF 3: LA CITY HALL 1990", req: 2, sky: "#241d12", road: "#332918", shop: "HALE DANCERS PLAZA" },
+  { name: "TURF 4: BRATPOKALIPS RIFT", req: 3, sky: "#240d1e", road: "#36122c", shop: "MOTHER BRAIN CRT" }
+];
+
+function setEra(c) { document.body.className = c; }
+function updateSpriteLook() {
+  spriteConfig = {
+    head: document.getElementById("spr-head").value,
+    jacket: document.getElementById("spr-jacket").value,
+    prop: document.getElementById("spr-prop").value,
+    squad: document.getElementById("spr-squad").value
+  };
+  syncFullPayload();
+}
+
+function renderQuiz() {
+  const h = document.getElementById("quiz-container");
+  h.innerHTML = QUESTIONS.map((item, qi) => `<div style="margin-bottom:8px;"><div class="q-title">${item.q}</div>` +
+    item.opts.map((o, oi) => `<label class="opt"><input type="radio" name="q_${qi}" ${answers[qi]===oi?"checked":""} onchange="answers[${qi}]=${oi};recalcCharacter()">${o.txt}</label>`).join("") + `</div>`).join("");
+}
+
+function recalcCharacter() {
+  let cc = 0, fs = 0, gear = [];
+  answers.forEach((oi, qi) => { const p = QUESTIONS[qi].opts[oi]; cc += p.cc; fs += p.fs; if (!gear.includes(p.item)) gear.push(p.item); });
+  cc = Math.max(-15, Math.min(15, cc)); fs = Math.max(-15, Math.min(15, fs));
+  const arch = cc >= 0 ? (fs >= 0 ? "ANTAGONY VANGUARD (CURIOUS+FERAL)" : "NOREA ARCHIVE WITCH (CURIOUS+SCHOLAR)") : (fs >= 0 ? "HEYOKA GUTTER PALADIN (CAUTIOUS+FERAL)" : "TURK-BREAKER ARCHITECT (CAUTIOUS+SCHOLAR)");
+  const pet = cc >= 0 ? (fs >= 0 ? "Static Fox" : "Microfiche Owl") : (fs >= 0 ? "Junkyard Hound" : "Clockwork Scarab");
+  document.getElementById("archetype-banner").textContent = "ARCHETYPE: " + arch;
+  document.getElementById("lbl-cc").textContent = (cc>=0?"CURIOUS +":"CAUTIOUS ") + cc;
+  document.getElementById("lbl-fs").textContent = (fs>=0?"FERAL +":"SCHOLAR ") + fs;
+  document.getElementById("pin-cc").style.left = Math.round(((cc+15)/30)*92) + "%";
+  document.getElementById("pin-fs").style.left = Math.round(((fs+15)/30)*92) + "%";
+
+  const handle = (document.getElementById("char-name").value || "Drifter").trim();
+  const prevStats = window._currentDossier?.stats;
+  const stats = prevStats || { daily_turns: 25 + (cc>4?5:0), grit: 10+Math.max(0,fs), lore: 10+Math.max(0,-fs), signal: 10+Math.max(0,cc), ward: 10+Math.max(0,-cc) };
+  window._currentDossier = {
+    schema: "FirstSociety_Char_v2", handle, archetype: arch,
+    crew: document.getElementById("char-crew").value, turf: document.getElementById("char-turf").value,
+    answers: answers.slice(), stats, companion: pet + " (Anthro-PC)", starting_gear: gear.slice(0, 4),
+    base44_seed: "FS1-" + btoa(handle + cc + fs).replace(/[^A-Z0-9]/gi, "").slice(0, 14).toUpperCase()
+  };
+  if (safehousePets[0]) safehousePets[0].name = pet;
+  document.getElementById("stat-table").innerHTML = `
+    <tr><th>HANDLE</th><td>${handle} (${window._currentDossier.crew})</td></tr>
+    <tr><th>STATS</th><td>GRIT ${stats.grit} | LORE ${stats.lore} | SIG ${stats.signal} | WARD ${stats.ward}</td></tr>
+    <tr><th>SEED</th><td><code>${window._currentDossier.base44_seed}</code></td></tr>`;
+  renderPetPills();
+  syncFullPayload();
+}
+
+function syncFullPayload() {
+  if (!window._currentDossier) return;
+  window._currentDossier.habitat_state = { bond: petState.bond, sync: petState.sync, hunger: petState.hunger, corridor_depth: corridorDepth, clues_found: cluesFound, time_crystals: timeCrystals, rcr_cash: rcrCash, remaining_turns: remainingTurns, loot: corridorLoot, equipped_relic: equippedRelic, safehouse_pets: safehousePets, sprite: spriteConfig };
+  document.getElementById("dossier-json").value = JSON.stringify(window._currentDossier, null, 2);
+  renderJrpgInventory();
+}
+
+async function overwriteCharacterJson() {
+  if (!window._currentDossier) return;
+  syncFullPayload();
+  const txt = JSON.stringify(window._currentDossier, null, 2);
+  const name = window._currentDossier.handle.replace(/[^a-zA-Z0-9_-]/g, "_") + "_FirstSociety.json";
+  if (window.showSaveFilePicker) {
+    try {
+      if (!savedFileHandle) savedFileHandle = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: "JSON", accept: { "application/json": [".json"] } }] });
+      const w = await savedFileHandle.createWritable(); await w.write(txt); await w.close();
+      document.getElementById("save-msg").textContent = "OVERWROTE '" + savedFileHandle.name + "' IN PLACE!";
+      saveCharacterLocal(); return;
+    } catch (e) { if (e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "application/json" })); a.download = name; a.click();
+}
+
+function saveCharacterLocal() {
+  const r = JSON.parse(localStorage.getItem("first_society_roster") || "[]");
+  const idx = r.findIndex(x => x.handle === window._currentDossier.handle);
+  if (idx >= 0) r[idx] = window._currentDossier; else r.unshift(window._currentDossier);
+  localStorage.setItem("first_society_roster", JSON.stringify(r.slice(0, 20)));
+  const sel = document.getElementById("roster-select");
+  sel.innerHTML = `<option value="">-- SAVED ROSTER (${r.length}) --</option>` + r.map((x, i) => `<option value="${i}">${x.handle}</option>`).join("");
+  document.getElementById("save-msg").textContent = "SAVED TO BROWSER ROSTER!";
+}
+
+function loadFromRosterDropdown() {
+  const idx = document.getElementById("roster-select").value; if (idx === "") return;
+  const r = JSON.parse(localStorage.getItem("first_society_roster") || "[]");
+  if (r[+idx]) applyLoadedDossier(r[+idx]);
+}
+
+function importCharacterJson(inp) {
+  const f = inp.files?.[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = e => { try { applyLoadedDossier(JSON.parse(e.target.result)); saveCharacterLocal(); } catch (err) { alert(err.message); } };
+  rd.readAsText(f); inp.value = "";
+}
+
+function applyLoadedDossier(d) {
+  document.getElementById("char-name").value = d.handle || "Drifter";
+  if (Array.isArray(d.answers) && d.answers.length === 10) { d.answers.forEach((v, i) => answers[i] = v); renderQuiz(); }
+  window._currentDossier = d;
+  if (d.habitat_state) {
+    const h = d.habitat_state;
+    petState.bond = h.bond || 1; petState.sync = h.sync || 65; petState.hunger = h.hunger || 20;
+    corridorDepth = h.corridor_depth || 0; cluesFound = h.clues_found || 0; timeCrystals = h.time_crystals || 0;
+    rcrCash = h.rcr_cash ?? 15; remainingTurns = h.remaining_turns ?? 25;
+    corridorLoot = h.loot || []; equippedRelic = h.equipped_relic || null;
+    if (Array.isArray(h.safehouse_pets) && h.safehouse_pets.length) safehousePets = h.safehouse_pets;
+  }
+  document.getElementById("rcr-cash-badge").textContent = `CASH: $${rcrCash}.00`;
+  document.getElementById("crystal-counter").textContent = `CRYSTALS: ${timeCrystals}`;
+  document.getElementById("turn-counter").textContent = `TURNS: ${remainingTurns}`;
+  recalcCharacter();
+}
+
+function copyBase44String() { navigator.clipboard.writeText(window._currentDossier.base44_seed); document.getElementById("save-msg").textContent = "COPIED SEED!"; }
+function randomizeIdentity() { document.getElementById("char-name").value = ["Sundance_96","CachePenny","CaptainN_LA","NoreaWitch"][Math.floor(Math.random()*4)]; answers.forEach((_,i)=>answers[i]=Math.floor(Math.random()*3)); renderQuiz(); recalcCharacter(); }
+
+function renderPetPills() {
+  const h = document.getElementById("pet-roster-pills"); if (!h) return;
+  if(document.getElementById("hab-count")) document.getElementById("hab-count").textContent = `CREW: ${safehousePets.length} PETS`;
+  h.innerHTML = safehousePets.map((p, i) => `<button type="button" class="${i===activePetIdx?'pink':''}" style="padding:2px 5px;font-size:10px;" onclick="activePetIdx=${i};renderPetPills()">${p.name}</button>`).join("");
+}
+
+function carePet(a) {
+  if (a === "feed") petState.hunger = Math.max(0, petState.hunger - 20);
+  else { petState.bond++; petState.sync = 100; }
+  document.getElementById("pet-title").textContent = `ACTIVE: ${safehousePets[activePetIdx].name.toUpperCase()} // BOND LVL ${petState.bond}`;
+  syncFullPayload();
+}
+
+function hatchStrayCompanion(lbl) {
+  const names = ["Pocket Moth", "Amp Gremlin", "Microfiche Owl", "Junkyard Hound"];
+  safehousePets.push({ name: lbl || names[safehousePets.length % names.length], body: "#8be9fd", ear: "#ffe600", x: 180, y: 124, vx: 1.2, quirk: "Found-family member!" });
+  activePetIdx = safehousePets.length - 1; renderPetPills(); syncFullPayload();
+}
+
+function spawnFromBarcode(forced) {
+  const raw = (forced || document.getElementById("scan-code-input").value || "").trim(); if (!raw) return;
+  corridorLoot.push("UPC Relic [" + raw.slice(0, 10) + "]");
+  document.getElementById("spawn-result").textContent = `Spawned Pocket Rift for '${raw}' -> Looted UPC Relic!`;
+  if (safehousePets.length < 5) hatchStrayCompanion(raw.slice(0, 8) + "-Pet");
+  syncFullPayload();
+}
+
+function scanQrImageFile(inp) { const f = inp.files?.[0]; if (f) spawnFromBarcode("IMG-" + f.size); }
+
+function renderJrpgInventory() {
+  const h = document.getElementById("jrpg-inventory-list"); if (!h) return;
+  document.getElementById("equipped-slot-line").textContent = "EQUIPPED: " + (equippedRelic || "None");
+  h.innerHTML = corridorLoot.length ? corridorLoot.map(it => `<div style="display:flex;justify-content:space-between;margin-bottom:2px;"><span>${it}</span><button type="button" class="cyan" style="padding:1px 4px;font-size:9px;" onclick="equippedRelic='${it.replace(/'/g,"")}';equipBonus=3;renderJrpgInventory()">EQUIP</button></div>`).join("") : "No loot yet.";
+}
+
+function craftZineRelic() { if (corridorLoot.length < 3) return; corridorLoot.splice(0, 3); corridorLoot.push("Fused Zine-Relic (+4)"); equippedRelic = "Fused Zine-Relic (+4)"; equipBonus = 4; syncFullPayload(); }
+function useHealingSnack() { if (!corridorLoot.length) return; corridorLoot.pop(); remainingTurns += 3; document.getElementById("turn-counter").textContent = "TURNS: " + remainingTurns; syncFullPayload(); }
+
+function selectWorldSector(i) {
+  if (timeCrystals < SECTORS[i].req) { document.getElementById("world-status-line").textContent = `Need ${SECTORS[i].req} Time Crystal(s) from Step 4!`; return; }
+  currentSectorIdx = i; document.getElementById("world-zone-badge").textContent = SECTORS[i].name; spawnRcrWave();
+}
+
+function buyRcrFood(n, cost, k, b) {
+  if (rcrCash < cost) { document.getElementById("world-status-line").textContent = `Need $${cost}!`; return; }
+  rcrCash -= cost; document.getElementById("rcr-cash-badge").textContent = `CASH: $${rcrCash}.00`;
+  window._currentDossier.stats[k] += b; recalcCharacter();
+  rcrPopups.push({ x: rcrPlayer.x, y: rcrPlayer.y - 45, text: `${n}! +${b} ${k.toUpperCase()}`, life: 35, col: "#50fa7b" });
+}
+
+function spawnRcrWave() {
+  rcrEnemies = [0, 1, 2].map(i => ({ name: ["Compliance Punk", "Illiterati Goon", "Turk Bot"][i], x: 400 + i * 55, y: 155 + i * 25, hp: 18 + currentSectorIdx * 8, hurt: 0, cash: 5 }));
+}
+
+function rcrAttack(type) {
+  rcrPlayer.atk = 12;
+  const dmg = 8 + equipBonus + (type === "kick" ? 4 : 0);
+  rcrEnemies.forEach(en => {
+    if (Math.abs(en.x - rcrPlayer.x) < 68 && Math.abs(en.y - rcrPlayer.y) < 28) {
+      en.hp -= dmg; en.hurt = 8; en.x += rcrPlayer.facing * 16;
+      rcrPopups.push({ x: en.x, y: en.y - 40, text: `KRAK! -${dmg}`, life: 28, col: "#ffe600" });
+    }
+  });
+  for (let i = rcrEnemies.length - 1; i >= 0; i--) {
+    if (rcrEnemies[i].hp <= 0) {
+      const d = rcrEnemies.splice(i, 1)[0]; rcrCash += d.cash;
+      document.getElementById("rcr-cash-badge").textContent = `CASH: $${rcrCash}.00`;
+      corridorLoot.push(d.name + " Pin"); renderJrpgInventory();
+    }
+  }
+}
+
+function moveMaze(dir) {
+  if (remainingTurns <= 0) return;
+  remainingTurns--; corridorDepth++;
+  document.getElementById("turn-counter").textContent = "TURNS: " + remainingTurns;
+  const box = document.getElementById("corridor-log");
+  if (corridorDepth % 2 === 1) {
+    inPuzzle = true; document.getElementById("puzzle-box").style.display = "block";
+    document.getElementById("puzzle-title").textContent = "CRYSTAL MAZE / HIDDEN TEMPLE TRIAL";
+    document.getElementById("puzzle-prompt").textContent = "Complete the First Society axiom: 'The old gods demanded obedience; the new gods will teach ___.'";
+    document.getElementById("puzzle-opts").innerHTML = `<button type="button" class="cyan" onclick="solvePuzzle(true)">> Consent (+1 Time Crystal)</button><button type="button" onclick="solvePuzzle(false)">> Compliance (Trigger Trap!)</button>`;
+  } else {
+    inCombat = true; currentEnemy = { name: "Hidden Temple Guard", hp: 20 };
+    document.getElementById("combat-box").style.display = "block";
+    document.getElementById("enemy-label").textContent = "GUARDIAN: Hidden Temple Guard (HP 20)";
+  }
+}
+
+function solvePuzzle(ok) {
+  inPuzzle = false; document.getElementById("puzzle-box").style.display = "none";
+  if (ok) { timeCrystals++; document.getElementById("crystal-counter").textContent = "CRYSTALS: " + timeCrystals; corridorLoot.push("Time Crystal #" + timeCrystals); }
+  else { inCombat = true; currentEnemy = { name: "Temple Guard Ambush", hp: 20 }; document.getElementById("combat-box").style.display = "block"; }
+  syncFullPayload();
+}
+
+function executeTimedStrike() {
+  if (!inCombat || !currentEnemy) return;
+  const crit = timingPos >= 36 && timingPos <= 64;
+  currentEnemy.hp -= crit ? 14 : 7;
+  if (currentEnemy.hp <= 0) {
+    inCombat = false; document.getElementById("combat-box").style.display = "none";
+    cluesFound = Math.min(3, cluesFound + 1); corridorLoot.push("Archon Clue #" + cluesFound);
+    document.getElementById("case-banner").textContent = `CASE #01: Clues Found ${cluesFound}/3`;
+  } else document.getElementById("enemy-label").textContent = `GUARDIAN: ${currentEnemy.name} (HP ${currentEnemy.hp})`;
+  syncFullPayload();
+}
+function executePetAssist() { if (currentEnemy) { currentEnemy.hp -= 8; executeTimedStrike(); } }
+function fleeCombat() { inCombat = false; document.getElementById("combat-box").style.display = "none"; }
+function restAtHub() { remainingTurns = Math.min(30, remainingTurns + 5); document.getElementById("turn-counter").textContent = "TURNS: " + remainingTurns; document.getElementById("pet-canvas")?.scrollIntoView({ behavior: "smooth" }); }
+
+// SINGLE UNIFIED RENDER LOOP (LOW CPU)
+setInterval(() => {
+  petState.frame++;
+  // 1. Safehouse Habitat
+  const pcv = document.getElementById("pet-canvas");
+  if (pcv) {
+    const ctx = pcv.getContext("2d");
+    ctx.fillStyle = "#121024"; ctx.fillRect(0, 0, 440, 105);
+    ctx.fillStyle = "#261c2c"; ctx.fillRect(0, 105, 440, 70);
+    ctx.fillStyle = "#33384d"; ctx.fillRect(185, 64, 56, 40);
+    ctx.fillStyle = petState.frame % 10 < 5 ? "#ff2a85" : "#00f5d4"; ctx.fillRect(191, 70, 38, 26);
+    ctx.fillStyle = "#ffb86c"; ctx.fillRect(360, 66, 36, 38);
+    safehousePets.forEach((p, i) => {
+      p.x += p.vx; if (p.x < 16 || p.x > 390) p.vx *= -1;
+      const hop = Math.abs(Math.round(Math.sin((petState.frame + i * 5) * 0.25) * 3));
+      ctx.fillStyle = p.body; ctx.fillRect(p.x, p.y - hop, 28, 20);
+      ctx.fillStyle = p.ear; ctx.fillRect(p.x + 2, p.y - 8 - hop, 6, 8); ctx.fillRect(p.x + 20, p.y - 8 - hop, 6, 8);
+      ctx.fillStyle = "#fff"; ctx.font = "9px monospace"; ctx.fillText(p.name, p.x - 4, p.y + 30);
+    });
+  }
+  // 2. 2.5D River City Ransom Street
+  const icv = document.getElementById("iso-world-canvas");
+  if (icv) {
+    const ctx = icv.getContext("2d"), sec = SECTORS[currentSectorIdx];
+    ctx.fillStyle = sec.sky; ctx.fillRect(0, 0, 580, 120);
+    ctx.fillStyle = "#141626"; ctx.fillRect(60, 30, 150, 90); ctx.strokeStyle = "#ffe600"; ctx.strokeRect(60, 30, 150, 90);
+    ctx.fillStyle = "#ffe600"; ctx.font = "10px monospace"; ctx.fillText(sec.shop, 72, 52);
+    ctx.fillStyle = sec.road; ctx.fillRect(0, 120, 580, 120);
+    if (Math.hypot(rcrPlayer.tx - rcrPlayer.x, rcrPlayer.ty - rcrPlayer.y) > 4) {
+      rcrPlayer.x += (rcrPlayer.tx - rcrPlayer.x) * 0.12; rcrPlayer.y += (rcrPlayer.ty - rcrPlayer.y) * 0.12; rcrPlayer.walk++;
+    }
+    if (rcrPlayer.atk > 0) rcrPlayer.atk--;
+    // Squad + Player
+    const members = spriteConfig.squad === "solo" ? [0] : [0, 1, 2];
+    members.forEach(m => {
+      const sx = rcrPlayer.x - m * 28 * rcrPlayer.facing, sy = rcrPlayer.y + (m === 1 ? -10 : m === 2 ? 10 : 0);
+      ctx.fillStyle = m === 0 ? spriteConfig.jacket : "#00f5d4"; ctx.fillRect(sx - 8, sy - 28, 16, 16);
+      ctx.fillStyle = "#f1c27d"; ctx.fillRect(sx - 7, sy - 42, 14, 14);
+      ctx.fillStyle = "#ffe600"; ctx.fillRect(sx - 7, sy - 47, 14, 5);
+      if (m === 0 && rcrPlayer.atk > 0) { ctx.fillStyle = "#ff2a85"; ctx.fillRect(sx + 10 * rcrPlayer.facing, sy - 25, 16, 7); }
+    });
+    rcrEnemies.forEach(en => {
+      if (en.hurt > 0) en.hurt--;
+      ctx.fillStyle = en.hurt > 0 ? "#fff" : "#bd93f9"; ctx.fillRect(en.x - 8, en.y - 28, 16, 16);
+      ctx.fillStyle = "#c68642"; ctx.fillRect(en.x - 7, en.y - 42, 14, 14);
+      ctx.fillStyle = "#ff79c6"; ctx.font = "9px monospace"; ctx.fillText(`${en.name} (${en.hp})`, en.x - 22, en.y - 48);
+    });
+    for (let i = rcrPopups.length - 1; i >= 0; i--) {
+      const p = rcrPopups[i]; p.y -= 0.7; p.life--; ctx.fillStyle = p.col; ctx.fillText(p.text, p.x - 16, p.y);
+      if (p.life <= 0) rcrPopups.splice(i, 1);
+    }
+  }
+  // 3. Mad Maze + Timed Bar
+  if (inCombat) { timingPos += timingDir * 6; if (timingPos >= 95 || timingPos <= 0) timingDir *= -1; const c = document.getElementById("timing-cursor"); if (c) c.style.left = timingPos + "%"; }
+  const mcv = document.getElementById("maze-canvas");
+  if (mcv) {
+    const ctx = mcv.getContext("2d");
+    ctx.fillStyle = "#080912"; ctx.fillRect(0, 0, 160, 130);
+    ctx.strokeStyle = "#00f5d4"; ctx.strokeRect(42, 28, 76, 74);
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(42,28); ctx.moveTo(160,0); ctx.lineTo(118,28); ctx.moveTo(0,130); ctx.lineTo(42,102); ctx.moveTo(160,130); ctx.lineTo(118,102); ctx.stroke();
+    if (inCombat) { ctx.fillStyle = "#ff2a85"; ctx.fillRect(62, 46, 36, 44); }
+  }
+}, 90);
+
+const icv = document.getElementById("iso-world-canvas");
+icv.addEventListener("click", e => {
+  const r = icv.getBoundingClientRect();
+  rcrPlayer.tx = (e.clientX - r.left) * (580 / r.width);
+  rcrPlayer.ty = Math.max(130, Math.min(230, (e.clientY - r.top) * (240 / r.height)));
+  rcrPlayer.facing = rcrPlayer.tx >= rcrPlayer.x ? 1 : -1;
+});
+icv.addEventListener("keydown", e => {
+  if (["ArrowUp","w","W"].includes(e.key)) { rcrPlayer.ty = Math.max(130, rcrPlayer.ty - 14); e.preventDefault(); }
+  if (["ArrowDown","s","S"].includes(e.key)) { rcrPlayer.ty = Math.min(230, rcrPlayer.ty + 14); e.preventDefault(); }
+  if (["ArrowLeft","a","A"].includes(e.key)) { rcrPlayer.tx = Math.max(24, rcrPlayer.tx - 14); rcrPlayer.facing = -1; e.preventDefault(); }
+  if (["ArrowRight","d","D"].includes(e.key)) { rcrPlayer.tx = Math.min(556, rcrPlayer.tx + 14); rcrPlayer.facing = 1; e.preventDefault(); }
+  if (["z","Z"," "].includes(e.key)) { rcrAttack("punch"); e.preventDefault(); }
+  if (["x","X"].includes(e.key)) { rcrAttack("kick"); e.preventDefault(); }
+});
+
+renderQuiz(); recalcCharacter(); spawnRcrWave();
+</script>
+<script id="mad-maze-door-upgrade">
+(function(){
+  const DIRS = ["N","E","S","W"], DX = [0,1,0,-1], DY = [-1,0,1,0];
+
+  // Unmarked encounters: players learn via Dragon's Lair visual flashes & Knightmare/Skotos MOO verbs!
+  const ENCOUNTERS = [
+    {
+      id: "PRS_FOLIO", flash: "#00f5d4", tell: "A cyan CRT reflection flickers under the doorframe.",
+      title: "DAMP MICROFICHE ALCOVE",
+      scene: "A brass reading lamp hums over a water-stained 1990 folio. Scratch marks lead deeper north.",
+      readTxt: "You decipher the marginalia: 'The Warden fears primary receipts, not fists.' (+1 LORE, Keyphrase: 'NOREA-90')",
+      friendTxt: "Your Anthro-PC sniffs the lamp oil and unearths a hidden Barcode Kibble tin!",
+      fightTxt: "You smash the glass case—alarms wail (-3 Turns), though you grab $4 in loose tokens.",
+      reqKey: null, rewardKey: "NOREA-90"
+    },
+    {
+      id: "STRAY_NODE", flash: "#ffe600", tell: "Warm amber sparks pop softly behind the hinges.",
+      title: "STATIC-COLLARED HOUND",
+      scene: "A half-rendered wireframe hound guards a rusted locker, growling at sudden movements.",
+      readTxt: "Its collar tag reads: 'HUNGRY FOR BARCODE KIBBLE — DO NOT STRIKE.'",
+      friendTxt: "You share Barcode Kibble & a calm handshake! The hound joins your MOO Ally Roster (+1 BOND, +$6).",
+      fightTxt: "The hound snaps back (-4 Turns) and phases into the wall—maybe try READING or FRIENDING next time!",
+      reqKey: null, rewardKey: "HOUND-ALLY"
+    },
+    {
+      id: "WARDEN_GATE", flash: "#ff2a85", tell: "A sharp magenta flash strobes across the threshold!",
+      title: "COMPLIANCE WARDEN THRESHOLD",
+      scene: "An armored Censor Drone blocks the Spiral Stair. A keypad blinks: [PASSKEY OR COMBAT].",
+      readTxt: "The drone's chest plate bears a faded 1990 City Hall seal—only a Lore Keyphrase or heavy Signal Pulse pierces it.",
+      friendTxt: "You speak 'NOREA-90' & flash your MOO Passkey—the Warden powers down peacefully! (+1 TIME CRYSTAL)",
+      fightTxt: "You overload its CRT visor with a Signal Pulse! (+1 TIME CRYSTAL, +$8, -2 Turns)",
+      reqKey: "NOREA-90", rewardKey: "SECTOR-2-KEY"
+    },
+    {
+      id: "SAFE_NOOK", flash: "#50fa7b", tell: "A steady emerald pilot light glows through the keyhole.",
+      title: "VELVET-STATIC SAFEHOUSE",
+      scene: "An offline 14.4k terminal and warm CRT radiator hum quietly away from the patrol grid.",
+      readTxt: "Sysop log on screen: 'Everything you read, friend, or unlock here saves straight to your Flipside Browser Arcade.'",
+      friendTxt: "Your Anthro-PC curls up by the radiator (+1 BOND, +5 Daily Turns restored).",
+      fightTxt: "Nothing to fight here—just quiet vacuum tubes.",
+      reqKey: null, rewardKey: "SAFEHOUSE-LOG"
+    }
+  ];
+
+  let mx = 3, my = 6, mdir = 0, activeRoom = null, flashTick = 0;
+  let visited = new Set(["3,6"]), resolved = new Set();
+
+  function getState() {
+    const list = JSON.parse(localStorage.getItem("first_society_roster") || "[]");
+    const sel = document.getElementById("roster-select");
+    const idx = sel && sel.selectedIndex >= 0 ? sel.selectedIndex : 0;
+    const doc = list[idx] || {
+      handle: document.getElementById("char-name")?.value || "Suryal",
+      companion: "Static Fox (Anthro-PC)",
+      stats: { grit:11, lore:12, signal:13, ward:10, daily_turns:25 },
+      habitat_state: { bond:1, time_crystals:0, rcr_cash:15, loot:[], moo_keys:[], allies:[] }
+    };
+    const h = doc.habitat_state || (doc.habitat_state = {});
+    if (!Array.isArray(h.loot)) h.loot = [];
+    if (!Array.isArray(h.moo_keys)) h.moo_keys = [];
+    if (!Array.isArray(h.allies)) h.allies = [];
+    return { list, idx, doc, h };
+  }
+
+  function persistState(st, note) {
+    if (!st.list.length) st.list = [st.doc];
+    st.list[st.idx] = st.doc;
+    localStorage.setItem("first_society_roster", JSON.stringify(st.list));
+    const jb = document.getElementById("dossier-json");
+    if (jb) jb.value = JSON.stringify(st.doc, null, 2);
+
+    // Shared Skotos/MOO world-state notes for bratpokalips_25d_arcade.html!
+    const journal = JSON.parse(localStorage.getItem("flipside_moo_journal") || "[]");
+    if (note) {
+      journal.unshift({ ts: new Date().toLocaleTimeString(), who: st.doc.handle, note, keys: st.h.moo_keys, allies: st.h.allies });
+      localStorage.setItem("flipside_moo_journal", JSON.stringify(journal.slice(0, 30)));
+    }
+  }
+
+  function isOpen(x, y) {
+    if (x < 0 || y < 0 || x > 6 || y > 6) return false;
+    if (x === 3 && y >= 2) return true;
+    const t = (document.getElementById("char-turf")?.value || "LA").length;
+    return ((x * 73 + y * 137 + t * 19) % 4) !== 0;
+  }
+
+  function doorAt(x, y, dir) {
+    if (!isOpen(x, y)) return null;
+    if (x === 3 && y === 5 && dir === 3) return ENCOUNTERS[0];
+    if (x === 3 && y === 5 && dir === 1) return ENCOUNTERS[1];
+    if (x === 3 && y === 4 && dir === 1) return ENCOUNTERS[3];
+    if (x === 3 && y === 3 && dir === 0) return ENCOUNTERS[2];
+    const aheadOpen = isOpen(x + DX[dir], y + DY[dir]);
+    const h = (x * 29 + y * 17 + dir * 13) % 7;
+    if (h >= 4 || (aheadOpen && h === 2)) return null;
+    return ENCOUNTERS[h];
+  }
+
+  function look() {
+    const f = mdir, l = (mdir + 3) % 4, r = (mdir + 1) % 4;
+    return {
+      fOpen: isOpen(mx + DX[f], my + DY[f]), lOpen: isOpen(mx + DX[l], my + DY[l]), rOpen: isOpen(mx + DX[r], my + DY[r]),
+      fDoor: doorAt(mx, my, f), lDoor: doorAt(mx, my, l), rDoor: doorAt(mx, my, r)
+    };
+  }
+
+  function drawUnmarkedDoor(ctx, x, y, w, h, enc) {
+    const pulse = Math.sin(flashTick * 0.25) > 0.35; // Dragon's Lair brief visual flash!
+    ctx.fillStyle = "#060810"; ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = pulse ? enc.flash : "#475569";
+    ctx.lineWidth = pulse ? 3 : 1.5;
+    ctx.strokeRect(x, y, w, h);
+    // Subtle keyhole / threshold flash instead of spoiler text
+    ctx.fillStyle = pulse ? enc.flash : "#334155";
+    ctx.beginPath(); ctx.arc(x + w * 0.5, y + h * 0.52, pulse ? 4 : 2.5, 0, Math.PI * 2); ctx.fill();
+    if (pulse) {
+      ctx.fillStyle = enc.flash; ctx.font = "bold 8px monospace";
+      ctx.fillText("?", x + w * 0.5 - 3, y + 12);
+    }
+  }
+
+  function drawMaze() {
+    const cv = document.getElementById("maze-canvas"); if (!cv) return;
+    const ctx = cv.getContext("2d"), W = cv.width, H = cv.height, s = look();
+    ctx.fillStyle = "#080a12"; ctx.fillRect(0, 0, W, H);
+
+    if (activeRoom) {
+      ctx.strokeStyle = activeRoom.flash; ctx.lineWidth = 3; ctx.strokeRect(8, 8, W - 16, H - 16);
+      ctx.fillStyle = activeRoom.flash; ctx.font = "bold 10px monospace"; ctx.fillText(activeRoom.title, 12, 22);
+      ctx.fillStyle = "#cbd5e1"; ctx.font = "9px monospace";
+      ctx.fillText("Choose MOO Verb below:", 12, 38);
+      ctx.fillText("[READ] [FRIEND] [FIGHT]", 12, 52);
+      ctx.fillStyle = "#50fa7b"; ctx.fillRect(W/2 - 36, H - 24, 72, 16);
+      ctx.fillStyle = "#000"; ctx.font = "bold 9px monospace"; ctx.fillText("GO BACK [E]", W/2 - 28, H - 13);
+      return;
+    }
+
+    // 3D Corridor Perspective
+    ctx.strokeStyle = "#bd93f9"; ctx.lineWidth = 1.5;
+    ctx.strokeRect(1, 1, W - 2, H - 2);
+    ctx.strokeRect(46, 24, W - 92, H - 48);
+    ctx.beginPath();
+    ctx.moveTo(0,0); ctx.lineTo(46,24); ctx.moveTo(W,0); ctx.lineTo(W-46,24);
+    ctx.moveTo(0,H); ctx.lineTo(46,H-24); ctx.moveTo(W,H); ctx.lineTo(W-46,H-24);
+    ctx.stroke();
+
+    if (s.lOpen) { ctx.fillStyle = "#121629"; ctx.fillRect(5, 18, 36, H - 36); ctx.strokeRect(5, 18, 36, H - 36); }
+    if (s.rOpen) { ctx.fillStyle = "#121629"; ctx.fillRect(W - 41, 18, 36, H - 36); ctx.strokeRect(W - 41, 18, 36, H - 36); }
+    if (s.lDoor) drawUnmarkedDoor(ctx, 7, 30, 32, H - 54, s.lDoor);
+    if (s.rDoor) drawUnmarkedDoor(ctx, W - 39, 30, 32, H - 54, s.rDoor);
+
+    if (!s.fOpen) {
+      ctx.fillStyle = "#171329"; ctx.fillRect(46, 24, W - 92, H - 48);
+      ctx.strokeStyle = "#ff2a85"; ctx.strokeRect(46, 24, W - 92, H - 48);
+    }
+    if (s.fDoor) drawUnmarkedDoor(ctx, W/2 - 28, 30, 56, H - 54, s.fDoor);
+
+    // 7x7 Mini-Map
+    const ms = 5, ox = W - 40, oy = 4;
+    ctx.fillStyle = "rgba(0,0,0,0.85)"; ctx.fillRect(ox - 2, oy - 2, 39, 39);
+    for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) {
+      ctx.fillStyle = !isOpen(x, y) ? "#1e293b" : visited.has(x+","+y) ? "#00f5d4" : "#334155";
+      ctx.fillRect(ox + x * ms, oy + y * ms, ms - 1, ms - 1);
+    }
+    ctx.fillStyle = "#ffe600"; ctx.fillRect(ox + mx * ms, oy + my * ms, ms - 1, ms - 1);
+  }
+
+  function logMoo(msg) {
+    const log = document.getElementById("corridor-log");
+    if (log) log.innerHTML = `<div style="margin-bottom:4px;">&gt; ${msg}</div>` + log.innerHTML;
+  }
+
+  function updateHud() {
+    const st = getState(), s = look();
+    const desc = document.getElementById("maze-desc"), cb = document.getElementById("case-banner");
+    const verbBar = document.getElementById("moo-verb-bar");
+    if (cb) cb.textContent = `MOO KEYS: ${st.h.moo_keys.length ? st.h.moo_keys.join(", ") : "NONE"} | ALLIES: ${st.h.allies.length}`;
+    if (verbBar) verbBar.style.display = activeRoom ? "flex" : "none";
+
+    if (activeRoom) {
+      if (desc) desc.innerHTML = `<b style="color:${activeRoom.flash};">${activeRoom.title}:</b> ${activeRoom.scene}`;
+    } else {
+      const tells = [s.lDoor && ("LEFT: " + s.lDoor.tell), s.fDoor && ("AHEAD: " + s.fDoor.tell), s.rDoor && ("RIGHT: " + s.rDoor.tell)].filter(Boolean);
+      if (desc) desc.innerHTML = `Pos <b>(${mx},${my})</b> [${DIRS[mdir]}] — ${tells.length ? "<span style='color:#ffe600;'>" + tells.join(" ") + "</span> (Click <b>OPEN THRESHOLD [E]</b>)" : "Quiet corridor. Step <b>FWD ^</b> or turn to watch for door flashes."}`;
+    }
+  }
+
+  window.mooVerb = function(verb) {
+    if (!activeRoom) return;
+    const st = getState(), h = st.h, r = activeRoom;
+    const rKey = `${mx},${my},${r.id}`;
+
+    if (verb === "BACK") {
+      activeRoom = null;
+      logMoo(`Backed out of ${r.title} into (${mx},${my}).`);
+      updateHud(); drawMaze();
+      return;
+    }
+    if (verb === "READ") {
+      if (!resolved.has(rKey + ":READ")) {
+        resolved.add(rKey + ":READ");
+        if (r.id === "PRS_FOLIO") {
+          st.doc.stats.lore = (st.doc.stats.lore || 10) + 1;
+          if (!h.moo_keys.includes(r.rewardKey)) h.moo_keys.push(r.rewardKey);
+        }
+        persistState(st, `READ at ${r.title}: ${r.readTxt}`);
+      }
+      logMoo(`[READ] ${r.readTxt}`);
+    } else if (verb === "FRIEND") {
+      if (!resolved.has(rKey + ":DONE")) {
+        if (r.id === "STRAY_NODE" && !h.loot.includes("Barcode Kibble")) {
+          logMoo(`[FRIEND] The hound sniffs your empty pockets—find Barcode Kibble first or GO BACK!`);
+          return;
+        }
+        if (r.id === "WARDEN_GATE" && !h.moo_keys.includes("NOREA-90")) {
+          logMoo(`[FRIEND] Keypad flashes RED: 'PASSKEY REQUIRED'. Try READING other rooms or GO BACK!`);
+          return;
+        }
+        resolved.add(rKey + ":DONE");
+        if (r.id === "PRS_FOLIO") h.loot.push("Barcode Kibble");
+        if (r.id === "STRAY_NODE") { h.bond = (h.bond || 1) + 1; h.rcr_cash = (h.rcr_cash || 15) + 6; if (!h.allies.includes("Static Hound")) h.allies.push("Static Hound"); }
+        if (r.id === "WARDEN_GATE") { h.time_crystals = (h.time_crystals || 0) + 1; const cc = document.getElementById("crystal-counter"); if (cc) cc.textContent = "CRYSTALS: " + h.time_crystals; }
+        if (r.id === "SAFE_NOOK") { h.bond = (h.bond || 1) + 1; st.doc.stats.daily_turns = (st.doc.stats.daily_turns || 20) + 5; const tc = document.getElementById("turn-counter"); if (tc) tc.textContent = "TURNS: " + st.doc.stats.daily_turns; }
+        persistState(st, `FRIENDED at ${r.title}: ${r.friendTxt}`);
+      }
+      logMoo(`[FRIEND] ${r.friendTxt}`);
+    } else if (verb === "FIGHT") {
+      if (!resolved.has(rKey + ":DONE")) {
+        resolved.add(rKey + ":DONE");
+        if (r.id === "WARDEN_GATE") {
+          h.time_crystals = (h.time_crystals || 0) + 1;
+          h.rcr_cash = (h.rcr_cash || 15) + 8;
+          const cc = document.getElementById("crystal-counter"); if (cc) cc.textContent = "CRYSTALS: " + h.time_crystals;
+        } else if (r.id === "PRS_FOLIO") {
+          h.rcr_cash = (h.rcr_cash || 15) + 4;
+        }
+        st.doc.stats.daily_turns = Math.max(1, (st.doc.stats.daily_turns || 20) - 2);
+        const tc = document.getElementById("turn-counter"); if (tc) tc.textContent = "TURNS: " + st.doc.stats.daily_turns;
+        persistState(st, `FOUGHT at ${r.title}: ${r.fightTxt}`);
+      }
+      logMoo(`[FIGHT] ${r.fightTxt}`);
+    }
+    updateHud(); drawMaze();
+  };
+
+  function toggleDoor() {
+    if (activeRoom) { window.mooVerb("BACK"); return; }
+    const s = look(), d = s.fDoor || s.lDoor || s.rDoor;
+    if (!d) { logMoo("No threshold flash here. Click FWD ^ to advance!"); return; }
+    activeRoom = d;
+    logMoo(`Entered ${d.title}. Choose READ, FRIEND, FIGHT, or GO BACK!`);
+    updateHud(); drawMaze();
+  }
+
+  function step(dir) {
+    if (activeRoom) { window.mooVerb("BACK"); return; }
+    if (dir === "LEFT")  { mdir = (mdir + 3) % 4; logMoo("Turned Left -> Facing " + DIRS[mdir]); }
+    if (dir === "RIGHT") { mdir = (mdir + 1) % 4; logMoo("Turned Right -> Facing " + DIRS[mdir]); }
+    if (dir === "FORWARD") {
+      const nx = mx + DX[mdir], ny = my + DY[mdir];
+      if (!isOpen(nx, ny)) logMoo("Solid static wall ahead! Turn LEFT or RIGHT.");
+      else {
+        mx = nx; my = ny; visited.add(mx + "," + my);
+        const s = look();
+        const tell = s.fDoor?.tell || s.lDoor?.tell || s.rDoor?.tell;
+        logMoo(`Stepped to (${mx},${my}) [${DIRS[mdir]}].` + (tell ? " " + tell : ""));
+      }
+    }
+    updateHud(); drawMaze();
+  }
+
+  // Wire buttons + add MOO Verb Bar (READ / FRIEND / FIGHT / GO BACK)
+  const mcv = document.getElementById("maze-canvas");
+  if (mcv) {
+    const btnGrid = mcv.parentElement?.querySelector("div");
+    if (btnGrid) {
+      btnGrid.querySelectorAll("button").forEach(b => {
+        b.removeAttribute("onclick");
+        if (/LEFT/i.test(b.textContent))  b.onclick = () => step("LEFT");
+        if (/FWD/i.test(b.textContent))   b.onclick = () => step("FORWARD");
+        if (/RIGHT/i.test(b.textContent)) b.onclick = () => step("RIGHT");
+      });
+      if (!document.getElementById("enter-door-btn")) {
+        const eb = document.createElement("button");
+        eb.id = "enter-door-btn"; eb.type = "button"; eb.textContent = "OPEN THRESHOLD [E]";
+        eb.style.cssText = "grid-column:1 / -1;background:#00f5d4;color:#000;font-weight:bold;padding:5px;margin-top:3px;";
+        eb.onclick = () => toggleDoor();
+        btnGrid.appendChild(eb);
+      } else {
+        document.getElementById("enter-door-btn").onclick = () => toggleDoor();
+      }
+    }
+    mcv.onclick = e => {
+      const r = mcv.getBoundingClientRect(), cx = (e.clientX - r.left) * (mcv.width / r.width);
+      if (activeRoom) toggleDoor();
+      else if (cx < 44) step("LEFT");
+      else if (cx > mcv.width - 44) step("RIGHT");
+      else toggleDoor();
+    };
+  }
+
+  const descEl = document.getElementById("maze-desc");
+  if (descEl && !document.getElementById("moo-verb-bar")) {
+    const vb = document.createElement("div");
+    vb.id = "moo-verb-bar";
+    vb.style.cssText = "display:none;gap:4px;flex-wrap:wrap;margin:5px 0;";
+    vb.innerHTML = `
+      <button type="button" class="cyan" onclick="mooVerb('READ')">READ / INSPECT</button>
+      <button type="button" style="background:#50fa7b;color:#000;font-weight:bold;" onclick="mooVerb('FRIEND')">FRIEND / OFFER</button>
+      <button type="button" class="pink" onclick="mooVerb('FIGHT')">FIGHT / PULSE</button>
+      <button type="button" onclick="mooVerb('BACK')">GO BACK [E]</button>
+    `;
+    descEl.insertAdjacentElement("afterend", vb);
+  }
+
+  setInterval(() => { flashTick++; drawMaze(); }, 220);
+  window.addEventListener("keydown", e => {
+    if (["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName)) return;
+    if (e.key === "e" || e.key === "E") toggleDoor();
+  });
+
+  updateHud();
+  drawMaze();
+})();
+</script>
+</body>
+</html>

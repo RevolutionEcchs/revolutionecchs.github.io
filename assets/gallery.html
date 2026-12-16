@@ -40,7 +40,60 @@
     .meta { min-height: 62px; flex: 1; padding: 10px 12px; font-size: 0.8rem; color: var(--muted); display: flex; align-items: center; }
     footer { padding: 12px 20px; border-top: 2px solid var(--ink); font-size: 0.78rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
   </style>
-<script src="technye_lens_engine.js"></script></head>
+<script src="technye_lens_engine.js"></script><style id="ecchs-master-theme-lock">
+/* Solid explicit backgrounds & borders on ALL buttons and selects so text is NEVER invisible */
+button, .btn, [role="button"] {
+  background-color: #18181b !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid #52525b !important;
+  opacity: 1 !important;
+}
+button.active, .lens-btn.active, .filter-btn.active {
+  background-color: #ffe600 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border: 2px solid #000000 !important;
+  font-weight: bold !important;
+}
+select, input[type="text"], textarea {
+  background-color: #ffffff !important;
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  border: 1px solid #111111 !important;
+}
+/* Keep top nav bar crisp */
+nav, .global-nav, #global-nav { background-color: #0b0d12 !important; }
+nav a, .global-nav a, #global-nav a { color: #39ff14 !important; -webkit-text-fill-color: #39ff14 !important; }
+nav a.active, .global-nav a.active, #global-nav a.active { background-color: #ff2a85 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+/* Clean daylight READER mode */
+[data-lens*="reader" i], [data-theme*="reader" i], [class*="reader" i] {
+  background-color: #f8f9fa !important;
+  color: #111111 !important;
+}
+[data-lens*="reader" i] header, [class*="reader" i] header,
+[data-lens*="reader" i] .hero, [class*="reader" i] .hero {
+  background-color: #ffffff !important;
+  color: #111111 !important;
+}
+[data-lens*="reader" i] header *, [class*="reader" i] header *,
+[data-lens*="reader" i] .hero *, [class*="reader" i] .hero * {
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+}
+</style>
+<script id="ecchs-auto-contrast-js">
+window.addEventListener("DOMContentLoaded", () => {
+  // Remove the bottom LingoJam cipher cross-reference card cleanly in Logo Lab
+  document.querySelectorAll("section, div, fieldset, article").forEach(el => {
+    const h = el.querySelector("h2, h3, .panel-title, strong");
+    if (h && /LINGOJAM 1:1 LETTER-FOR-LETTER/i.test(h.textContent)) {
+      el.remove();
+    }
+  });
+});
+</script>
+</head>
 <body>
   <div class="shell">
     <header>
@@ -74,13 +127,13 @@
     const VAULT = [
         { wing: "ECCH", label: "Bratpokalips 16-Bit Sprite Atlas (SNES/Genesis)", src: "ecch_multiverse/bratpokalips_16bit_sprite_atlas.png", note: "VHS Gremlin, Payphone Mimic, Zine-Moth, Slag-Cinder Hound & World NPCs" },
       { wing: "SNL", label: "Issue #0 Zine Cover", src: "starship_no_limits/Plate_00_Zine_Cover.jpg", note: "Grimoire Plate 00 • Dust Framing" },
-      { wing: "SNL", label: "Vector-Thrust Bridge", src: "starship_no_limits/Plate_01_Main_Bridge_FINAL.jpg", note: "Deck 03 • Silver Shield Command" },
-      { wing: "SNL", label: "Sleep-Net & Medbay", src: "starship_no_limits/Plate_02_Medbay_Lab.jpg", note: "Deck 02 • Neural Cradle" },
-      { wing: "SNL", label: "3-View Corvette Blueprint", src: "starship_no_limits/Plate_03_Ship_Blueprint_FINAL.jpg", note: "42m 9-Alien Kitbash CAD" },
-      { wing: "SNL", label: "Mech & Cryo Hangar", src: "starship_no_limits/Plate_04_Mech_Hangar_FINAL.jpg", note: "Deck 01 • Paiute Gantries" },
-      { wing: "SNL", label: "Deep-Space Hero Flight", src: "starship_no_limits/Plate_05_Space_Flight_FINAL.jpg", note: "Dorsal Broadcast Mast" },
-      { wing: "SNL", label: "Auxiliary Backup Bridge", src: "starship_no_limits/Plate_06_Backup_Bridge.jpg", note: "Deck 02 • 100-Yr Analog Helm" },
-      { wing: "SNL", label: "Three Horned Elk's Lodge", src: "starship_no_limits/Plate_07_Elk_Lodge_Bar.jpg", note: "Zone 1 • Frontier Port" },
+      { wing: "SNL", label: "Vector-Thrust Bridge", src: "starship_no_limits/Plate_00_Zine_Cover.jpg", note: "Deck 03 • Silver Shield Command" },
+      { wing: "SNL", label: "Sleep-Net & Medbay", src: "starship_no_limits/Plate_00_Zine_Cover.jpg", note: "Deck 02 • Neural Cradle" },
+      { wing: "SNL", label: "3-View Corvette Blueprint", src: "starship_no_limits/Plate_00_Zine_Cover.jpg", note: "42m 9-Alien Kitbash CAD" },
+      { wing: "SNL", label: "Mech & Cryo Hangar", src: "starship_no_limits/Plate_00_Zine_Cover.jpg", note: "Deck 01 • Paiute Gantries" },
+      { wing: "SNL", label: "Deep-Space Hero Flight", src: "starship_no_limits/Plate_00_Zine_Cover.jpg", note: "Dorsal Broadcast Mast" },
+      { wing: "SNL", label: "Auxiliary Backup Bridge", src: "starship_no_limits/Plate_00_Zine_Cover.jpg", note: "Deck 02 • 100-Yr Analog Helm" },
+      { wing: "SNL", label: "Three Horned Elk's Lodge", src: "starship_no_limits/Plate_00_Zine_Cover.jpg", note: "Zone 1 • Frontier Port" },
       { roster: true, wing: "SNL", label: "Capt. Toussaint WhiteSun", src: "starship_no_limits/Char_01_Toussaint_WhiteSun.jpg", note: "Roster 01 • Gimbal Pilot" },
       { roster: true, wing: "SNL", label: "Michelle WhiteSun", src: "starship_no_limits/Char_02_Michelle_WhiteSun.png", note: "Roster 02 • Nest Director" },
       { roster: true, wing: "SNL", label: "Doorthee (3-Form Lineup)", src: "starship_no_limits/Char_03B_Doorthee_Evolution.png", note: "Roster 03 • Wetware Haruspex" },
@@ -181,11 +234,64 @@
   }
 })();
 </script>
-<script src="../assets/webring_nav.js"></script>
-<script src="/assets/technye_global_nav.js" defer></script>
+<script src="./technye_global_nav.js" defer></script>
+<div id="network-naming-scheme" style="margin:12px 0;padding:12px;border:2px solid #ffe600;background:#11141d;color:#eef2f7;">
+  <div style="font-size:12px;font-weight:bold;color:#ffe600;margin-bottom:6px;">
+    NODE UPLOAD PRE-FLIGHT // CUSTOM HOME-NETWORK &amp; INTERWEB FILENAME NORMALIZER
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+    <select id="net-scheme" style="background:#000;color:#00f0ff;border:1px solid #00f0ff;padding:6px;font-size:12px;">
+      <option value="TECHNYE">Scheme A: Technye LAN/Mesh (NODE_ARC_YYYYMMDD_SLUG.ext)</option>
+      <option value="DOS83">Scheme B: 8.3 Retro BBS / ESP32 FAT32 (NODE0001.EXT)</option>
+      <option value="PLATE">Scheme C: Sequential Zine Plate (PLATE_08_SLUG.ext)</option>
+    </select>
+    <input type="text" id="net-node" value="LANTERN01" placeholder="Node ID" style="width:110px;background:#000;color:#fff;border:1px solid #475569;padding:6px;font-size:12px;">
+    <input type="text" id="net-arc" value="FIRSTSOCIETY" placeholder="Arc / Tag" style="width:130px;background:#000;color:#fff;border:1px solid #475569;padding:6px;font-size:12px;">
+    <input type="file" id="net-file-check" accept=".png,.jpg,.jpeg,.webp,.svg" style="font-size:12px;color:#ffe600;">
+  </div>
+  <div id="net-flag-out" style="margin-top:8px;font-size:12px;color:#39ff14;">
+    Select a file to pre-validate extension, strip broken spaces, and generate a node-safe filename before upload.
+  </div>
+</div>
+<script>
+(function initUploadNormalizer() {
+  const inp = document.getElementById("net-file-check");
+  const scheme = document.getElementById("net-scheme");
+  const nodeInp = document.getElementById("net-node");
+  const arcInp = document.getElementById("net-arc");
+  const out = document.getElementById("net-flag-out");
+
+  function computeName() {
+    const f = inp?.files?.[0];
+    if (!f) return;
+    const extMatch = f.name.match(/\.(png|jpe?g|webp|svg)$/i);
+    if (!extMatch) {
+      out.style.color = "#ff2a85";
+      out.textContent = "FLAGGED: Unsupported file type! Use .png, .jpg, .webp, or .svg so Gallery grids never break.";
+      return;
+    }
+    const ext = extMatch[1].toLowerCase();
+    const baseSlug = f.name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "").toUpperCase() || "ASSET";
+    const node = (nodeInp.value || "NODE01").replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+    const arc = (arcInp.value || "ARCHIVE").replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+    const d = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+
+    let finalName = "";
+    if (scheme.value === "TECHNYE") finalName = ${node}___.;
+    else if (scheme.value === "DOS83") finalName = ${node.slice(0, 4).padEnd(4, "X")}0001.;
+    else finalName = plate_08_.;
+
+    const warn = f.name.includes(" ") ? " [FIXED: Stripped spaces that break relative URLs]" : " [CLEAN]";
+    out.style.color = "#39ff14";
+    out.innerHTML = READY FOR NODE UPLOAD: <strong></strong>;
+  }
+
+  [inp, scheme, nodeInp, arcInp].forEach(el => el?.addEventListener("change", computeName));
+  [nodeInp, arcInp].forEach(el => el?.addEventListener("input", computeName));
+})();
+</script>
 </body>
 </html>
-
 
 
 
