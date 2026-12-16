@@ -1,36 +1,21 @@
-RevolutionEcchs // Core Corps Ring
+# RevolutionEcchs // Project Technye
 
-"Rings, not forks. Some become chainmail, some become Corps, and some stay in hobbit pockets. Make something. Make a copy. Make it yours."
-RevolutionEcchs is an independent creator ring, zine pressroom, and zero-cost static node kit hosted simultaneously on GitHub Pages and Cloudflare Pages. Every member owns their own self-contained HTML and local data—joining the ring never surrenders control of your home page.
+> *"Not Walls — Tables. Mitakuye Oyasin."*
 
-Live Hosts & Ring Nodes
+An independent creator ring, zine pressroom, and local-first web toolkit hosted across GitHub Pages and Cloudflare Workers [0.1.3]. Every node runs on static HTML, CSS, and JSON with zero platform lock-in [0.1.3, 0.8.14].
 
-• Primary Mirror (Cloudflare Workers): https://revolutionecchs.workers.dev
-• GitHub Pages Origin: https://revolutionecchs.com
+## Live Mirrors
+- **Primary Domain:** https://revolutionecchs.com [0.1.3]
+- **Cloudflare Mirror:** https://workers.dev [0.1.3]
 
-Node	File	Status	Description
-Node #01 — Central Raft
-	index.html	Live	Public/Workshop switcher, 4 theme lenses (Grimoire, Arcade, Soft, Reader), local storage dispatches, 1-click .html self-cloning, and built-in <core-corps-ring> bar.
-Ring Directory Hub
-	ring_hub.html	Live	Searchable live directory that fetches webring.json, filters nodes by tag, jumps to random nodes, and generates copy-paste embed snippets.
-Node #02 — Starship No Limits
-	starship_no_limits_bible.html	Live	Issue #01 interactive zine reader featuring the four-deck cross-section blueprint, 7-member Data Privateers crew manifest, all 10 interactive scenes.
-Node #04 — Pressroom Sigil Maker
-	revolution_ecchs_logo_generator.html	Live	Pressroom crest & banner generator with PNG/SVG export (custom .ttf/.otf font loader queued for next pass).
-Node #03 — Bratpokalips Arcade
-	bratpokalips_arcade.html	Live	16-bit SNES/Genesis-styled Anthro-PC companion and Base44 pet string world spawner.
+## Active Web Nodes
+- **`index.html` (Central Raft & Gateway):** Six-lens optical switcher, chronological dispatches, voice readout tools, and one-click HTML cloning [0.1.3].
+- **`tarot.html` (78-Card Tarot & Disk Audit):** Interactive deck viewer covering all 78 cards, four-lens readings, and a 3-card spread drawer [0.1.3].
+- **`Bratpokalips_Card_Game_Playtest.html`:** Browser playtest table featuring a no-repeat card shoe [0.1.3].
+- **`ring_hub.html` (Directory & Embed Kit):** Searchable ring directory powered by `webring.json` with a copy-paste badge generator [0.1.3].
+- **`starship_no_limits_bible.html`:** Interactive zine reader with crew manifests and scene plates [0.1.3].
+- **`bratpokalips_arcade.html` & `revolution_ecchs_logo_generator.html`:** Retro pet spawner and pressroom crest maker [0.1.3].
 
-
-Core Infrastructure Files
-
-• webring.json — Single source-of-truth JSON manifest listing all reciprocal ring members.
-• ring_bar.js — Standalone Shadow DOM <core-corps-ring> Web Component for external pages joining the ring.
-
-How to Launch Your Own Cloned Node ($0/mo)
-
-1. Clone the Template: Open the Central Raft (index.html), switch to 2. WORKSHOP FACE (or click ⬇ CLONE THIS PAGE (.HTML)), customize your title, tagline, and dispatches, and download your standalone .html file.
-2. Host Anywhere for Free: Upload your .html file (renamed index.html) to GitHub Pages, Cloudflare Pages, or Neocities—no database, build step, or server required.
-3. Join the Ring: Open ring_hub.html, fill out the Join the Ring // Embed & Manifest Generator at the bottom, and submit your generated JSON block to be added to webring.json.
-Built by SheetStain MultiMedia // RevolutionEcchs.
-
-
+## How to Clone a Node
+1. Open `index.html`, switch to the workshop view, and download your customized standalone `.html` file [0.1.3].
+2. Host it on any static web service and submit your node block via `ring_hub.html` to join `webring.json` [0.1.3].
