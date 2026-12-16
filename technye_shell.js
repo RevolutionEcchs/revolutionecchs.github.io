@@ -1,4 +1,4 @@
-﻿/**
+/**
  * PROJECT TECHNYE // EGGDROP LOCKED SHELL, 9-SKIN ENGINE, WYSIWYG/HTML ZINE DOX & MESH COMMS
  * Anti-corporate, street-level cyberpunk publishing & LoRa packet relay (zero cloud bloat)
  */
@@ -22,7 +22,8 @@
     { href: "tarot.html",                label: "78-CARD TAROT" },
     { href: "ecch_lore_base.html",       label: "ECCH CANON" },
     { href: "minecraft_pack_shelf.html", label: "VOXEL 1.20 SHELF" },
-    { href: "sheetstain_multimedia.html",label: "SHEETSTAIN STUDIO" }
+    { href: "sheetstain_multimedia.html",label: "SHEETSTAIN STUDIO" },
+    { href: "norea_feed_translator_desk.html", label: "FEED + 26-LANG TRANSLATOR" }
   ];
 
   // Apply skin from URL ?skin=... or localStorage (default: clay)

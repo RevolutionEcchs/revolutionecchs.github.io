@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 TECHNYE // SPELL LOOM (:8787) — ANANSI PITH CORPUS, LEXICON & AUTONOMOUS FEEDER
 1. Indexes D:\RevolutionEcchs\pith (including \harvested) into inktomi_anansi_web_index.json
@@ -346,6 +346,22 @@ class SpellLoomHandler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         qs = parse_qs(parsed.query)
 
+                if parsed.path == "/tiktok_feed":
+            idx_p = os.path.join(LIVE_DIR, "tiktok_archive_index.json")
+            if os.path.exists(idx_p):
+                with open(idx_p, "r", encoding="utf-8-sig") as tf:
+                    return self._send_json(json.load(tf))
+            return self._send_json({"count": 0, "records": []})
+
+        if parsed.path == "/translate":
+            txt = (qs.get("text", [""])[0] or "").strip()
+            to_lang = (qs.get("to", ["es"])[0] or "es").strip()
+            try:
+                import argostranslate.translate
+                out = argostranslate.translate.translate(txt, "en", to_lang)
+                return self._send_json({"translated": out, "engine": "Argos Offline Neural"})
+            except Exception:
+                return self._send_json({"translated": f"[{to_lang.upper()}] {txt}", "engine": "Local Syllable Fallback"})
         if parsed.path == "/health":
             log = load_hunger_log()
             hungry_count = sum(1 for v in log["terms"].values() if v.get("status") == "hungry")

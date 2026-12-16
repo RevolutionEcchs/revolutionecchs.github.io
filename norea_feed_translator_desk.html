@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="clay">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Norea Feed Reader &amp; 26-Language Universal Translator // Project Technye</title>
+  <link rel="stylesheet" href="technye_skins.css">
+</head>
+<body>
+  <main style="max-width:1180px;margin:1rem auto;padding:1rem;border:2px solid var(--border);background:var(--surface);">
+    <h1 style="margin-top:0;font-family:var(--font-ui);color:var(--accent);">NOREA FEED READER &amp; 26-LANGUAGE UNIVERSAL TRANSLATOR</h1>
+    <p style="font-size:0.9rem;">Built so AI clients, screen readers, and Norea's voice can hear and parse archived feeds like a human—paired with a 26-language cross-script translator and IPA pronunciation key.</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <!-- LEFT: NOREA FEED READER & LLM DIGEST PARSER -->
+      <section style="padding:0.85rem;border:1px solid var(--accent);background:var(--surface-2);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem;">
+          <h2 style="margin:0;font-size:0.95rem;font-family:var(--font-ui);">1. NOREA VOICE FEED READER</h2>
+          <div style="display:flex;gap:0.35rem;">
+            <button type="button" id="btnReadAllFeed" class="eggdrop-btn eggdrop-btn-accent">READ DIGEST ALOUD</button>
+            <button type="button" id="btnStopFeedTts" class="eggdrop-btn">STOP VOICE</button>
+          </div>
+        </div>
+        <p id="feedSourceStatus" style="font-size:0.78rem;color:var(--ink-muted);margin:0.4rem 0;">Loading feed digest...</p>
+        <div id="feedReaderCards" style="max-height:420px;overflow-y:auto;display:grid;gap:0.5rem;"></div>
+      </section>
+
+      <!-- RIGHT: 26-LANGUAGE UNIVERSAL TRANSLATOR & PRONUNCIATION KEY -->
+      <section style="padding:0.85rem;border:1px solid var(--accent-2);background:var(--surface-2);">
+        <h2 style="margin-top:0;font-size:0.95rem;font-family:var(--font-ui);">2. 26-LANGUAGE UNIVERSAL TRANSLATOR &amp; IPA KEY</h2>
+        <div style="display:flex;gap:0.4rem;margin-bottom:0.5rem;flex-wrap:wrap;">
+          <input id="trInput" type="text" value="Hello" placeholder="Enter word or phrase (try: Hello, Water, Friend, Truth)..." style="flex:1;padding:0.4rem;font-family:var(--font-ui);font-size:0.82rem;">
+          <select id="trLangSelect" style="padding:0.4rem;font-family:var(--font-ui);font-size:0.8rem;"></select>
+          <button type="button" id="btnRunTranslate" class="eggdrop-btn eggdrop-btn-accent">TRANSLATE</button>
+        </div>
+        <div style="display:flex;gap:0.3rem;flex-wrap:wrap;margin-bottom:0.65rem;">
+          <span style="font-size:0.72rem;color:var(--ink-muted);">Quick Roots:</span>
+          <button type="button" class="eggdrop-btn" onclick="quickTr('Hello')">Hello</button>
+          <button type="button" class="eggdrop-btn" onclick="quickTr('Water')">Water</button>
+          <button type="button" class="eggdrop-btn" onclick="quickTr('Friend')">Friend</button>
+          <button type="button" class="eggdrop-btn" onclick="quickTr('Truth')">Truth</button>
+        </div>
+        <div id="trOutputCard" style="padding:0.75rem;border:1px solid var(--border);background:var(--bg);margin-bottom:0.75rem;">
+          <strong style="color:var(--accent);">Ready.</strong> Pick any of the 26 global, Indigenous, or constructed lexicons above.
+        </div>
+        <h3 style="font-size:0.82rem;font-family:var(--font-ui);margin:0.4rem 0;">ALL 26 LANGUAGES AT A GLANCE (MATRIX VIEW)</h3>
+        <div id="trAllGrid" style="max-height:230px;overflow-y:auto;display:grid;gap:0.35rem;font-size:0.78rem;"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="technye_translator.js"></script>
+  <script>
+    // Populate 26 languages
+    const sel = document.getElementById("trLangSelect");
+    TechnyeTranslator.LANGUAGES.forEach(l => {
+      const opt = document.createElement("option");
+      opt.value = l.code;
+      opt.textContent = `[${l.group}] ${l.name}`;
+      sel.appendChild(opt);
+    });
+
+    async function runTranslation() {
+      const txt = document.getElementById("trInput").value.trim();
+      if (!txt) return;
+      const code = sel.value;
+      const res = await TechnyeTranslator.translateText(txt, code);
+      const out = document.getElementById("trOutputCard");
+      out.innerHTML = `
+        <div style="font-size:0.72rem;color:var(--ink-muted);">${res.targetLang} // ${res.engine}</div>
+        <div style="font-size:1.2rem;font-weight:bold;color:var(--accent);margin:0.25rem 0;">${res.translated}</div>
+        <div style="font-family:var(--font-ui);font-size:0.82rem;"><strong>Syllables:</strong> ${res.phonetic} &nbsp;|&nbsp; <strong>IPA:</strong> <code>${res.ipa}</code></div>
+        <button type="button" class="eggdrop-btn eggdrop-btn-alt" style="margin-top:0.45rem;" onclick='TechnyeTranslator.speak(${JSON.stringify(res.translated)}, ${JSON.stringify(res.voice)})'>SPEAK PRONUNCIATION</button>
+      `;
+
+      // Render all 26 side-by-side
+      const grid = document.getElementById("trAllGrid");
+      const rows = await Promise.all(TechnyeTranslator.LANGUAGES.map(l => TechnyeTranslator.translateText(txt, l.code)));
+      grid.innerHTML = rows.map(r => `
+        <div style="padding:0.35rem 0.5rem;border:1px solid var(--border);background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:0.4rem;">
+          <div><strong>${r.targetLang}:</strong> <span style="color:var(--accent);">${r.translated}</span> <small>(${r.phonetic} | ${r.ipa})</small></div>
+          <button type="button" class="eggdrop-btn" onclick='TechnyeTranslator.speak(${JSON.stringify(r.translated)}, ${JSON.stringify(r.voice)})'>TTS</button>
+        </div>
+      `).join("");
+    }
+
+    function quickTr(word) {
+      document.getElementById("trInput").value = word;
+      runTranslation();
+    }
+
+    document.getElementById("btnRunTranslate").addEventListener("click", runTranslation);
+    runTranslation();
+
+    // Load Feed Digest from :8787/tiktok_feed or static tiktok_archive_index.json
+    let loadedRecords = [];
+    async function loadFeed() {
+      const statusEl = document.getElementById("feedSourceStatus");
+      const listEl   = document.getElementById("feedReaderCards");
+      let data = null;
+      try {
+        const r = await fetch("http://127.0.0", { signal: AbortSignal.timeout(1500) });
+        if (r.ok) { data = await r.json(); statusEl.textContent = "Connected to live :8787 Norea Feed Bridge."; }
+      } catch (_) {}
+      if (!data) {
+        const r2 = await fetch("tiktok_archive_index.json");
+        if (r2.ok) { data = await r2.json(); statusEl.textContent = "Loaded static tiktok_archive_index.json (LLM & TTS Ready)."; }
+      }
+      loadedRecords = (data && (data.records || data.items)) || [];
+      listEl.innerHTML = loadedRecords.map((rec, i) => {
+        const cap = (rec.caption || rec.Title || rec.desc || "Archived video entry without text caption.").replace(/</g, "&lt;");
+        return `
+          <div style="padding:0.5rem;border:1px solid var(--border);background:var(--bg);font-size:0.8rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="color:var(--accent);">ENTRY #${i + 1}</strong>
+              <div style="display:flex;gap:0.25rem;">
+                <button type="button" class="eggdrop-btn" onclick='TechnyeTranslator.speak(${JSON.stringify("Entry " + (i + 1) + ". " + cap)}, "en-US")'>HEAR</button>
+                <button type="button" class="eggdrop-btn eggdrop-btn-alt" onclick='quickTr(${JSON.stringify(cap.split(/\s+/)[0] || "Truth")})'>TRANSLATE</button>
+              </div>
+            </div>
+            <div style="margin:0.25rem 0;">${cap}</div>
+            <a href="${rec.url || rec.Link || "#"}" target="_blank" rel="noopener" style="font-size:0.72rem;">${rec.url || rec.Link || ""}</a>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("btnReadAllFeed").addEventListener("click", () => {
+      if (!loadedRecords.length) return;
+      const script = loadedRecords.slice(0, 15).map((r, i) => `Item ${i + 1}. ${r.caption || r.Title || "Video link archived."}`).join(" ");
+      TechnyeTranslator.speak(script, "en-US");
+    });
+    document.getElementById("btnStopFeedTts").addEventListener("click", () => window.speechSynthesis?.cancel());
+    loadFeed();
+  </script>
+  <script src="technye_shell.js"></script>
+</body>
+</html>
