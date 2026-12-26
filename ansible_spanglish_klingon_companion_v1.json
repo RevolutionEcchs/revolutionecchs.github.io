@@ -1,0 +1,342 @@
+{
+  "name": "16-Language Ansible & Spanglish-Klingon Companion Pack (v1.1 Expanded)",
+  "description": "41-term multilingual Ansible lexicon for the Bratpokalips Anthro-PC companion and Norea's Lantern, covering greetings, scouting, BP-78 oracle readings, and LoRa mesh telemetry.",
+  "languageType": "constructed",
+  "scriptName": "Ansible / pIqaD-Inspired Display Cipher",
+  "glyph": {
+    "A": "",
+    "B": "",
+    "C": "",
+    "D": "",
+    "E": "",
+    "F": "",
+    "G": "",
+    "H": "",
+    "I": "",
+    "J": "",
+    "K": "",
+    "L": "",
+    "M": "",
+    "N": "",
+    "O": "",
+    "P": "",
+    "Q": "",
+    "R": "",
+    "S": "",
+    "T": "",
+    "U": "",
+    "V": "",
+    "W": "",
+    "X": "",
+    "Y": "",
+    "Z": ""
+  },
+  "lexicon": {
+    "hello": {
+      "translation": "nuqneH, ¿qué onda?",
+      "variants": ["Háu (Lakota)", "Halito (Choctaw)", "Yá'át'ééh (Navajo)", "Ósiyo (Cherokee)", "Aloha (Hawaiian)", "Saluton (Esperanto)"],
+      "source": "Marc Okrand, The Klingon Dictionary (1992) + Borderlands Spanglish",
+      "notes": "[Spanglish-Klingon] 'nuqneH' (nook-NEKH) + '¿qué onda?' (keh OHN-dah).",
+      "confidence": "invented"
+    },
+    "friend": {
+      "translation": "jup / compa",
+      "variants": ["kȟolá (Lakota)", "ikana (Choctaw)", "sik'is (Navajo)", "hoa (Hawaiian)", "amiko (Esperanto)"],
+      "source": "The Klingon Dictionary (jup) + Borderlands Spanish (compa)",
+      "notes": "[Spanglish-Klingon] 'jup' (joop) + 'compa' (KOM-pah).",
+      "confidence": "invented"
+    },
+    "relations": {
+      "translation": "Mitákuye Oyás’iŋ",
+      "variants": ["All My Relations", "K'é (Navajo)"],
+      "source": "New Lakota Dictionary",
+      "notes": "[Lakota] Pronounced mee-TAH-koo-yeh oh-YAH-see-ng.",
+      "confidence": "attested"
+    },
+    "hello_choctaw": {
+      "translation": "Halito",
+      "variants": ["Haliito"],
+      "source": "Choctaw Nation Language Department",
+      "notes": "[Choctaw] Pronounced hah-LEE-toh.",
+      "confidence": "attested"
+    },
+    "good_navajo": {
+      "translation": "Yá'át'ééh",
+      "variants": ["Ya'at'eeh"],
+      "source": "Young & Morgan, The Navajo Language (1987)",
+      "notes": "[Navajo] Pronounced YAH-ah-TEH.",
+      "confidence": "attested"
+    },
+    "hello_cherokee": {
+      "translation": "ᎣᏏᏲ (Ósiyo)",
+      "variants": ["Siyo (ᏙᏏᏲ)"],
+      "source": "Cherokee Nation Language Program",
+      "notes": "[Cherokee] Pronounced oh-SEE-yoh.",
+      "confidence": "attested"
+    },
+    "hello_apache": {
+      "translation": "Dáanzhó",
+      "variants": ["Dagot'ee (Western Apache)"],
+      "source": "Western Apache language primers",
+      "notes": "[Apache] Pronounced DAHN-zhoh.",
+      "confidence": "attested"
+    },
+    "truth": {
+      "translation": "Ollin / Nelli",
+      "variants": ["ja'chuq (Klingon)", "verdad (Spanish)"],
+      "source": "Karttunen, Analytical Dictionary of Nahuatl (1992)",
+      "notes": "[Nahuatl] 'Ollin' (OH-leen) + 'Nelli' (NEL-lee).",
+      "confidence": "attested"
+    },
+    "heart": {
+      "translation": "puksi'ik'al / yóllotl",
+      "variants": ["tIq (Klingon)", "corazón (Spanish)"],
+      "source": "Cordemex Maya Dictionary + Karttunen Nahuatl Dictionary",
+      "notes": "[Yucatec Maya & Nahuatl] 'puksi'ik'al' (pook-see-ee-KAHL) + 'yóllotl' (YOH-lohtl).",
+      "confidence": "attested"
+    },
+    "spirit": {
+      "translation": "cemí / mana",
+      "variants": ["qa' (Klingon)", "espíritu (Spanish)"],
+      "source": "Taíno ethnohistorical corpus + Pukui & Elbert Hawaiian Dictionary",
+      "notes": "[Taíno & Hawaiian] 'cemí' (seh-MEE) + 'mana' (MAH-nah).",
+      "confidence": "attested"
+    },
+    "peace": {
+      "translation": "dif-tor heh smusma / paco",
+      "variants": ["roj (Klingon)", "paz (Spanish)"],
+      "source": "Star Trek III (Marc Okrand Vulcan) + Zamenhof Unua Libro (Esperanto)",
+      "notes": "[Vulcan & Esperanto] 'dif-tor heh smusma' (dif-TOR heh SMOOS-mah) + 'paco' (PAH-tso).",
+      "confidence": "attested"
+    },
+    "secret": {
+      "translation": "pegh / chisme oculto",
+      "variants": ["mnu (Romulan / Rihannsu)", "secreto (Spanish)"],
+      "source": "The Klingon Dictionary + Diane Duane Rihannsu notes + Spanish",
+      "notes": "[Spanglish-Klingon / Romulan] 'pegh' (pegh) + 'chisme oculto' (CHEES-meh oh-KOOL-toh).",
+      "confidence": "invented"
+    },
+    "danger": {
+      "translation": "¡Qob! ¡Cuidado!",
+      "variants": ["Qob (Klingon)", "peligro (Spanish)"],
+      "source": "The Klingon Dictionary + Borderlands Spanish",
+      "notes": "[Spanglish-Klingon] 'Qob' (khob) + '¡Cuidado!' (kwee-DAH-doh).",
+      "confidence": "invented"
+    },
+    "fight": {
+      "translation": "¡Qapla' y dale!",
+      "variants": ["Suv (Klingon)", "pelear (Spanish)"],
+      "source": "The Klingon Dictionary + Borderlands Spanglish",
+      "notes": "[Spanglish-Klingon] 'Qapla'' (kah-PLAH) + '¡dale!' (DAH-leh).",
+      "confidence": "invented"
+    },
+    "forest": {
+      "translation": "Elan'syl / monte",
+      "variants": ["čháŋ (Lakota)", "bosque (Spanish)"],
+      "source": "Project Technye Sylvan notes + Spanish",
+      "notes": "[Sylvan / Technye Cant] 'Elan'syl' (eh-LAHN-seel) + 'monte' (MOHN-teh).",
+      "confidence": "invented"
+    },
+    "star": {
+      "translation": "Rao / hov",
+      "variants": ["wičháȟpi (Lakota)", "estrella (Spanish)"],
+      "source": "DC Comics Kryptonian canon + The Klingon Dictionary",
+      "notes": "[Kryptonian & Klingon] 'Rao' (RAH-oh) + 'hov' (khov).",
+      "confidence": "attested"
+    },
+    "translator": {
+      "translation": "Ansible / mu'ghom",
+      "variants": ["traductor (Spanish)", "Anthro-PC interface"],
+      "source": "Ursula K. Le Guin + The Klingon Dictionary (mu'ghom)",
+      "notes": "[Technye / Klingon] 'Ansible' (AN-sih-bul) + 'mu'ghom' (moo-GHOM).",
+      "confidence": "invented"
+    },
+    "scout_track": {
+      "translation": "búscalos / yá'át'ééh bikéé'",
+      "variants": ["nej (Klingon - 'search')", "rastrear (Spanish)"],
+      "source": "Navajo 'bikéé'' (tracks/footprint) + Spanish 'búscalos'",
+      "notes": "[Scouting | Spanglish-Navajo] 'búscalos' (BOOS-kah-lohs) + 'bikéé'' (bih-KEH, tracks/trail).",
+      "confidence": "invented"
+    },
+    "scout_water": {
+      "translation": "mní wičhóni / agua limpia",
+      "variants": ["bIQ (Klingon - 'water')", "tó (Navajo - 'water')", "wai (Hawaiian)"],
+      "source": "Lakota 'mní wičhóni' (water is life) + Spanish",
+      "notes": "[Scouting | Lakota] 'mní wičhóni' (muh-NEE wee-CHOH-nee, Water is Life).",
+      "confidence": "attested"
+    },
+    "scout_shelter": {
+      "translation": "thípi / refugio seguro",
+      "variants": ["hooghán (Navajo - 'home')", "chuka (Choctaw - 'house')"],
+      "source": "New Lakota Dictionary + Borderlands Spanish",
+      "notes": "[Scouting | Lakota & Spanish] 'thípi' (THEE-pee, dwelling) + 'refugio seguro' (reh-FOO-hyoh seh-GOO-roh).",
+      "confidence": "invented"
+    },
+    "scout_north": {
+      "translation": "wazíyata / norte",
+      "variants": ["náhookǫs (Navajo)", "chan (Yucatec Maya - 'north/sky')"],
+      "source": "New Lakota Dictionary (wazíyata = north/direction of the pines)",
+      "notes": "[Scouting | Lakota] 'wazíyata' (wah-ZEE-yah-tah, North).",
+      "confidence": "attested"
+    },
+    "scout_trail_clear": {
+      "translation": "tawáčiŋ wašté / camino libre",
+      "variants": ["Heghlu'meH QaQ jajvam (Klingon)", "maluhia (Hawaiian - 'safe/peaceful')"],
+      "source": "Lakota 'wašté' (good) + Spanish 'camino libre'",
+      "notes": "[Scouting | Spanglish-Lakota] 'wašté' (wahsh-TEH, good) + 'camino libre' (kah-MEE-noh LEE-breh).",
+      "confidence": "invented"
+    },
+    "scout_ambush": {
+      "translation": "¡jagh ghoS! ¡Aguas!",
+      "variants": ["jagh (Klingon - 'enemy')", "ghoS (Klingon - 'approach')"],
+      "source": "The Klingon Dictionary + Mexican Spanish slang '¡Aguas!' (Watch out!)",
+      "notes": "[Scouting | Spanglish-Klingon] 'jagh ghoS' (jagh ghosh, enemy approaching) + '¡Aguas!' (AH-gwahs).",
+      "confidence": "invented"
+    },
+    "scout_cache": {
+      "translation": "geocache / tlatquímitl",
+      "variants": ["nImbuS wej (Klingon)", "tesoro escondido (Spanish)"],
+      "source": "Karttunen Nahuatl Dictionary ('tlatquímitl' = bundle/stored goods)",
+      "notes": "[Scouting | Nahuatl] 'tlatquímitl' (tlaht-KEE-meetl, stored bundle/cache).",
+      "confidence": "attested"
+    },
+    "scout_night": {
+      "translation": "haŋhépi / noche oscura",
+      "variants": ["ram (Klingon - 'night')", "tl'éé' (Navajo - 'night')", "pō (Hawaiian)"],
+      "source": "New Lakota Dictionary + Spanish",
+      "notes": "[Scouting | Lakota] 'haŋhépi' (hah-ng-HEH-pee, night).",
+      "confidence": "attested"
+    },
+    "oracle_draw": {
+      "translation": "saca la carta / paq'uch",
+      "variants": ["BP-78 pull", "Rotor 4 draw"],
+      "source": "Bratpokalips Oracle (BP-78) + Klingon 'paq'uch' (sacred book/scroll)",
+      "notes": "[Oracle | Spanglish-Klingon] 'saca la carta' (SAH-kah lah KAR-tah) + 'paq'uch' (pah-KHOOCH).",
+      "confidence": "invented"
+    },
+    "oracle_lanterns": {
+      "translation": "BP-LANTERNS / fuego vivo",
+      "variants": ["pétȟa (Lakota - 'fire')", "k'ǫ' (Navajo - 'fire')", "ahi (Hawaiian)"],
+      "source": "The Bratpokalips Oracle Reference (Dec 15, 2026) Sec. 2",
+      "notes": "[Oracle | Technye] House of Lanterns (Wands/Fire): portable fires of people who refuse to disappear.",
+      "confidence": "invented"
+    },
+    "oracle_vessels": {
+      "translation": "BP-VESSELS / memoria compartida",
+      "variants": ["hi'vje' (Klingon - 'cup/goblet')", "tecomate (Nahuatl/Mexican gourd cup)"],
+      "source": "The Bratpokalips Oracle Reference (Dec 15, 2026) Sec. 2",
+      "notes": "[Oracle | Technye] House of Vessels (Cups/Water): containers for memory, empathy, and reciprocity.",
+      "confidence": "invented"
+    },
+    "oracle_antennae": {
+      "translation": "BP-ANTENNAE / señal abierta",
+      "variants": ["De'wI' (Klingon - 'computer/signal')", "rayo (Spanish)"],
+      "source": "The Bratpokalips Oracle Reference (Dec 15, 2026) Sec. 2",
+      "notes": "[Oracle | Technye] House of Antennae (Swords/Air): instruments of reception, truth, and channel conflict.",
+      "confidence": "invented"
+    },
+    "oracle_chips": {
+      "translation": "BP-CHIPS / red micelial",
+      "variants": ["nIm (Klingon)", "semilla y cobre (Spanish)"],
+      "source": "The Bratpokalips Oracle Reference (Dec 15, 2026) Sec. 2",
+      "notes": "[Oracle | Technye] House of Chips (Pentacles/Earth): silicon, copper traces, seed packets, and mutual aid.",
+      "confidence": "invented"
+    },
+    "oracle_weavers": {
+      "translation": "True Weavers / Tejedores",
+      "variants": ["Formic, Inktomi, Anansi", "Iktómi (Lakota trickster-spider)"],
+      "source": "The Bratpokalips Oracle Reference Sec. 1 + Lakota oral tradition",
+      "notes": "[Oracle | Technye] 'Tejedores' (teh-heh-DOH-rehs): Formic, Inktomi, and Anansi weaving consensual patterns.",
+      "confidence": "invented"
+    },
+    "oracle_usurpers": {
+      "translation": "Usurpers / Kyriarchy",
+      "variants": ["the Fates", "algorithmic empires", "hi'tIq (Klingon - 'dictator')"],
+      "source": "The Bratpokalips Oracle Reference Sec. 1",
+      "notes": "[Oracle | Technye] Imposed predestination and centralized algorithmic control.",
+      "confidence": "invented"
+    },
+    "oracle_reversed": {
+      "translation": "al revés / bIQ'a' Dogh",
+      "variants": ["shadow lens", "blocked channel"],
+      "source": "Bratpokalips Oracle Sec. 7 + Spanglish",
+      "notes": "[Oracle | Spanglish-Klingon] 'al revés' (ahl reh-VEHS, reversed/inverted).",
+      "confidence": "invented"
+    },
+    "mesh_online": {
+      "translation": "TECH1 activo / De'wI' chu'",
+      "variants": ["915MHz LoRa online", "webring linked"],
+      "source": "05_Technye_Live_Stack_and_Hardware_Manifest.md + Klingon 'De'wI' chu'' (computer active)",
+      "notes": "[Mesh | Spanglish-Klingon] 'TECH1 activo' (tek-OON-oh ahk-TEE-voh) + 'De'wI' chu'' (deh-WEE choo).",
+      "confidence": "invented"
+    },
+    "mesh_offline": {
+      "translation": "sin red / Qapbe' lab",
+      "variants": ["air-gapped", "store-and-forward queued"],
+      "source": "The Klingon Dictionary ('Qapbe'' = 'does not work/function') + Spanish",
+      "notes": "[Mesh | Spanglish-Klingon] 'sin red' (seen rehd) + 'Qapbe'' (khahp-BEH, offline/not transmitting).",
+      "confidence": "invented"
+    },
+    "mesh_packet_sent": {
+      "translation": "paquete enviado / lab rIH",
+      "variants": ["sub-220-byte TX complete", "LoRa burst OK"],
+      "source": "05_Technye_Live_Stack_and_Hardware_Manifest.md + Klingon 'lab' (transmit)",
+      "notes": "[Mesh | Spanglish-Klingon] 'paquete enviado' (pah-KEH-teh ehn-VYAH-doh) + 'lab' (lahb, transmit).",
+      "confidence": "invented"
+    },
+    "mesh_low_battery": {
+      "translation": "poca pila / HoS puj",
+      "variants": ["swap holster cell", "Norea internal reserve"],
+      "source": "The Klingon Dictionary ('HoS' = 'energy/power', 'puj' = 'weak') + Spanish",
+      "notes": "[Mesh | Spanglish-Klingon] 'poca pila' (POH-kah PEE-lah) + 'HoS puj' (khosh pooj, weak power).",
+      "confidence": "invented"
+    },
+    "mesh_sos": {
+      "translation": "¡QaH! ¡Auxilio en el nodo!",
+      "variants": ["QaH (Klingon - 'help!')", "wellness check trigger"],
+      "source": "The Klingon Dictionary ('QaH') + Re-Reality 101 Sec. 1.3A",
+      "notes": "[Mesh | Spanglish-Klingon] 'QaH!' (khah, Help!) + '¡Auxilio en el nodo!' (owk-SEE-lyoh ehn ehl NOH-doh).",
+      "confidence": "invented"
+    },
+    "mesh_sync": {
+      "translation": "sincronizando / muv",
+      "variants": ["Rivers-to-Ocean sync", "WebSerial flush"],
+      "source": "05_Technye_Live_Stack_and_Hardware_Manifest.md + Klingon 'muv' (join/connect)",
+      "notes": "[Mesh | Spanglish-Klingon] 'sincronizando' (seen-kroh-nee-SAHN-doh) + 'muv' (moov).",
+      "confidence": "invented"
+    },
+    "mesh_cipher": {
+      "translation": "cifrado / ngoq pegh",
+      "variants": ["ECDSA P-256", "TECHNYE_KEYCARD_V1"],
+      "source": "The Klingon Dictionary ('ngoq' = 'code', 'pegh' = 'secret') + Spanish",
+      "notes": "[Mesh | Spanglish-Klingon] 'cifrado' (see-FRAH-doh) + 'ngoq pegh' (ngohk pegh, secret code).",
+      "confidence": "invented"
+    },
+    "mesh_quorum": {
+      "translation": "Mesa Horizontal / ghom",
+      "variants": ["Not Walls—Tables", "5–12 node cell"],
+      "source": "Re-Reality 101 Sec. 1.3 + Klingon 'ghom' (group/band)",
+      "notes": "[Mesh | Spanglish-Klingon] 'Mesa Horizontal' (MEH-sah oh-ree-sohn-TAHL) + 'ghom' (ghom).",
+      "confidence": "invented"
+    }
+  },
+  "grammar": {
+    "wordOrder": "OVS / SVO",
+    "notes": [
+      "Klingon canonical grammar uses Object-Verb-Subject (OVS) order (attested in Marc Okrand's The Klingon Dictionary).",
+      "Spanglish-Klingon Anthro-PC speech performs lexical code-switching inside a Spanish/English SVO matrix frame.",
+      "Indigenous terms (Lakota, Choctaw, Navajo, Maya, Nahuatl, Taíno, Cherokee, Apache, Hawaiian) are tagged 'attested' with syllable-stress pronunciation keys."
+    ]
+  },
+  "corpusCopies": [
+    {
+      "id": "technye-ansible-16-v1.1",
+      "description": "Project Technye 16-Language Ansible Master Lexicon (41 Terms — Greetings, Scouting, Oracle, Mesh)"
+    },
+    {
+      "id": "bratpokalips-anthro-pc-cant",
+      "description": "Bratpokalips Digital Pet / Norea's Lantern Anthro-PC Dialogue Layer"
+    }
+  ],
+  "notes": "Expanded 41-term pack with strict attested vs. invented provenance tags and phonetic respellings for local TTS synthesis."
+}

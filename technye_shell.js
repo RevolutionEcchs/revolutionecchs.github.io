@@ -23,7 +23,11 @@
     { href: "ecch_lore_base.html",       label: "ECCH CANON" },
     { href: "minecraft_pack_shelf.html", label: "VOXEL 1.20 SHELF" },
     { href: "sheetstain_multimedia.html",label: "SHEETSTAIN STUDIO" },
-    { href: "norea_feed_translator_desk.html", label: "FEED + 26-LANG TRANSLATOR" }
+    { href: "norea_feed_translator_desk.html", label: "FEED + 26-LANG TRANSLATOR" },
+    { href: "anthro_join.html", label: "ANTHRO-PC GATE" },
+    { href: "norea_lantern_sim.html", label: "NOREA LANTERN" },
+    { href: "public_commons_reader.html", label: "PUBLIC COMMONS" },
+    { href: "starship_no_limits_bible.html", label: "STARSHIP BIBLE" }
   ];
 
   // Apply skin from URL ?skin=... or localStorage (default: clay)

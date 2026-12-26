@@ -1,0 +1,193 @@
+{
+  "name": "Bratpokalips Oracle & Technye Cant (BP-78)",
+  "description": "In-world lexical terminology and high-contrast glyph substitution cipher for The Bratpokalips Oracle (BP-78) and Project Technye broadcasts.",
+  "languageType": "constructed",
+  "scriptName": "Zine-Sigil / Technye Glyph Cipher",
+  "glyph": {
+    "A": "Λ",
+    "B": "Ɓ",
+    "C": "Ͼ",
+    "D": "Đ",
+    "E": "Σ",
+    "F": "Ғ",
+    "G": "Ɠ",
+    "H": "Ħ",
+    "I": "Ɨ",
+    "J": "Ɉ",
+    "K": "Ҡ",
+    "L": "Ł",
+    "M": "Ϻ",
+    "N": "И",
+    "O": "Θ",
+    "P": "Ƥ",
+    "Q": "Ɋ",
+    "R": "Я",
+    "S": "Ƨ",
+    "T": "Ŧ",
+    "U": "Ʉ",
+    "V": "Ѵ",
+    "W": "Ш",
+    "X": "Ӿ",
+    "Y": "Ұ",
+    "Z": "Ƶ",
+    "a": "ʌ",
+    "b": "ɓ",
+    "c": "ϲ",
+    "d": "đ",
+    "e": "ɛ",
+    "f": "ƒ",
+    "g": "ɠ",
+    "h": "ħ",
+    "i": "ɨ",
+    "j": "ɉ",
+    "k": "ƙ",
+    "l": "ł",
+    "m": "ϻ",
+    "n": "и",
+    "o": "ɵ",
+    "p": "ƥ",
+    "q": "ɋ",
+    "r": "я",
+    "s": "ƨ",
+    "t": "ŧ",
+    "u": "ʉ",
+    "v": "ѵ",
+    "w": "ɯ",
+    "x": "ӿ",
+    "y": "ұ",
+    "z": "ƶ"
+  },
+  "lexicon": {
+    "wands": {
+      "translation": "Lanterns",
+      "variants": ["BP-LANTERNS", "portable fires", "beacon-wands"],
+      "source": "The Bratpokalips Oracle Working Visual & Symbolic Reference (Dec 15, 2026), Sec. 2",
+      "notes": "Fire suit. Domain: will, creative force, initiative, and collective action.",
+      "confidence": "invented"
+    },
+    "cups": {
+      "translation": "Vessels",
+      "variants": ["BP-VESSELS", "enamel cups", "memory containers"],
+      "source": "The Bratpokalips Oracle Working Visual & Symbolic Reference (Dec 15, 2026), Sec. 2",
+      "notes": "Water suit. Domain: memory, empathy, reciprocity, and emotional infrastructure.",
+      "confidence": "invented"
+    },
+    "swords": {
+      "translation": "Antennae",
+      "variants": ["BP-ANTENNAE", "Yagi arrays", "transmission masts"],
+      "source": "The Bratpokalips Oracle Working Visual & Symbolic Reference (Dec 15, 2026), Sec. 2",
+      "notes": "Air suit. Domain: signal, language, truth, interpretation, and conflict over channels.",
+      "confidence": "invented"
+    },
+    "pentacles": {
+      "translation": "Chips",
+      "variants": ["BP-CHIPS", "silicon-mycelial traces", "copper nodes"],
+      "source": "The Bratpokalips Oracle Working Visual & Symbolic Reference (Dec 15, 2026), Sec. 2",
+      "notes": "Earth suit. Domain: hardware, craft, labor, land, and sustainable mutual-aid prosperity.",
+      "confidence": "invented"
+    },
+    "page": {
+      "translation": "Runner",
+      "variants": ["scout", "apprentice", "messenger"],
+      "source": "The Bratpokalips Oracle Working Visual & Symbolic Reference (Dec 15, 2026), Sec. 3",
+      "notes": "Court rank 1: apprentice, scout, learner, and emerging possibility.",
+      "confidence": "invented"
+    },
+    "knight": {
+      "translation": "Courier",
+      "variants": ["Operator", "field operative"],
+      "source": "The Bratpokalips Oracle Working Visual & Symbolic Reference (Dec 15, 2026), Sec. 3",
+      "notes": "Court rank 2: field operative, adventurer, and active agent of change.",
+      "confidence": "invented"
+    },
+    "queen": {
+      "translation": "Weaver",
+      "variants": ["Architect", "pattern-maker"],
+      "source": "The Bratpokalips Oracle Working Visual & Symbolic Reference (Dec 15, 2026), Sec. 3",
+      "notes": "Court rank 3: experienced creator, strategist, and independent maker of connections.",
+      "confidence": "invented"
+    },
+    "king": {
+      "translation": "Sovereign",
+      "variants": ["Router", "infrastructure keeper"],
+      "source": "The Bratpokalips Oracle Working Visual & Symbolic Reference (Dec 15, 2026), Sec. 3",
+      "notes": "Court rank 4: steward and distributor of power, explicitly non-authoritarian.",
+      "confidence": "invented"
+    },
+    "destiny": {
+      "translation": "living weave",
+      "variants": ["consensual pattern", "shared thread"],
+      "source": "The Bratpokalips Oracle Working Visual & Symbolic Reference (Dec 15, 2026), Sec. 1",
+      "notes": "Contrasts living creation by True Weavers against weaponized predestination.",
+      "confidence": "invented"
+    },
+    "fate": {
+      "translation": "imposed script",
+      "variants": ["usurper thread", "algorithmic predestination"],
+      "source": "The Bratpokalips Oracle Working Visual & Symbolic Reference (Dec 15, 2026), Sec. 1",
+      "notes": "Associated with the Usurpers (the Fates, Kyriarchy, and algorithmic empires).",
+      "confidence": "invented"
+    },
+    "weavers": {
+      "translation": "True Weavers",
+      "variants": ["Formic, Inktomi, and Anansi"],
+      "source": "The Bratpokalips Oracle Working Visual & Symbolic Reference (Dec 15, 2026), Sec. 1",
+      "notes": "Represent living patterns, reciprocal relationships, and creative possibility.",
+      "confidence": "invented"
+    },
+    "empire": {
+      "translation": "Usurpers",
+      "variants": ["Kyriarchy", "algorithmic empires", "the Fates"],
+      "source": "The Bratpokalips Oracle Working Visual & Symbolic Reference (Dec 15, 2026), Sec. 1",
+      "notes": "Represent centralized control, coercive narratives, and futures imposed from above.",
+      "confidence": "invented"
+    },
+    "network": {
+      "translation": "Webring",
+      "variants": ["living infrastructure", "peer mesh"],
+      "source": "The Bratpokalips Oracle Working Visual & Symbolic Reference (Dec 15, 2026), Sec. 2",
+      "notes": "Decentralized community infrastructure built on reciprocal links rather than platforms.",
+      "confidence": "invented"
+    },
+    "zine": {
+      "translation": "Xerox Zine",
+      "variants": ["1996 BRATPOKALIPS print", "field chapbook"],
+      "source": "The Bratpokalips Oracle Working Visual & Symbolic Reference (Dec 15, 2026), Sec. 6",
+      "notes": "Lens A visual mode: high-contrast black ink, cut-and-paste collage, and rough registration.",
+      "confidence": "invented"
+    },
+    "book": {
+      "translation": "Illuminated Microfiche Grimoire",
+      "variants": ["recovered technical manuscript", "cobalt archival film"],
+      "source": "The Bratpokalips Oracle Working Visual & Symbolic Reference (Dec 15, 2026), Sec. 6",
+      "notes": "Lens C visual mode: cyan vector sigils and dashed technical diagrams on cobalt film.",
+      "confidence": "invented"
+    },
+    "tarot": {
+      "translation": "BP-78 Oracle",
+      "variants": ["The Bratpokalips Oracle", "Rotor 4 deck"],
+      "source": "The Bratpokalips Oracle Working Visual & Symbolic Reference (Dec 15, 2026), Sec. 8",
+      "notes": "78-card system (22 Major Arcana + 56 Minor Arcana across Lanterns, Vessels, Antennae, Chips).",
+      "confidence": "invented"
+    }
+  },
+  "grammar": {
+    "wordOrder": "SVO",
+    "notes": [
+      "Lexical mode replaces traditional Rider-Waite-Smith tarot terms and centralized corporate metaphors with Bratpokalips / Technye equivalents.",
+      "Glyph mode performs 1-to-1 Unicode character substitution while preserving spacing, punctuation, and word order.",
+      "Unknown terms remain unflagged in English so live stream captions stay legible."
+    ]
+  },
+  "corpusCopies": [
+    {
+      "id": "bp-oracle-ref-2026-12-15",
+      "description": "The Bratpokalips Oracle — Working Visual & Symbolic Reference (December 15, 2026 edition)"
+    },
+    {
+      "id": "rws-traditional-baseline",
+      "description": "Rider-Waite-Smith traditional tarot correspondence baseline"
+    }
+  ],
+  "notes": "Constructed worldbuilding lexicon and Unicode display cipher for live OBS overlays, card readings, and Technye audio/video broadcasts. Marked 'invented' per Signal Meme Studio provenance rules."
+}

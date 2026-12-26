@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<speak version="1.0" xmlns="http://w3.org" xml:lang="en-US">
+  <!-- Bratpokalips Anthro-PC Companion Voice Lines (41-Term Expanded Pack) -->
+  <p id="hello">
+    <!-- [CORE | Spanglish-Klingon] (invented) Display: nuqneH, ¿qué onda? -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="nook-NEKH, keh OHN-dah?">nuqneH, ¿qué onda?</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="friend">
+    <!-- [CORE | Spanglish-Klingon] (invented) Display: jup / compa -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="joop, KOM-pah">jup / compa</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="relations">
+    <!-- [CORE | Lakota] (attested) Display: Mitákuye Oyás’iŋ -->
+    <prosody rate="92%" pitch="+0st">
+      <sub alias="mee-TAH-koo-yeh oh-YAH-see-ng">Mitákuye Oyás’iŋ</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="hello_choctaw">
+    <!-- [CORE | Choctaw] (attested) Display: Halito -->
+    <prosody rate="92%" pitch="+0st">
+      <sub alias="hah-LEE-toh">Halito</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="good_navajo">
+    <!-- [CORE | Navajo] (attested) Display: Yá'át'ééh -->
+    <prosody rate="92%" pitch="+0st">
+      <sub alias="YAH-ah-TEH">Yá'át'ééh</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="hello_cherokee">
+    <!-- [CORE | Cherokee] (attested) Display: ᎣᏏᏲ (Ósiyo) -->
+    <prosody rate="92%" pitch="+0st">
+      <sub alias="oh-SEE-yoh">ᎣᏏᏲ (Ósiyo)</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="hello_apache">
+    <!-- [CORE | Apache] (attested) Display: Dáanzhó -->
+    <prosody rate="92%" pitch="+0st">
+      <sub alias="DAHN-zhoh">Dáanzhó</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="truth">
+    <!-- [CORE | Nahuatl] (attested) Display: Ollin / Nelli -->
+    <prosody rate="92%" pitch="+0st">
+      <sub alias="OH-leen, NEL-lee">Ollin / Nelli</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="heart">
+    <!-- [CORE | Yucatec Maya &amp; Nahuatl] (attested) Display: puksi'ik'al / yóllotl -->
+    <prosody rate="92%" pitch="+0st">
+      <sub alias="pook-see-ee-KAHL, YOH-lohtl">puksi'ik'al / yóllotl</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="spirit">
+    <!-- [CORE | Taíno &amp; Hawaiian] (attested) Display: cemí / mana -->
+    <prosody rate="92%" pitch="+0st">
+      <sub alias="seh-MEE, MAH-nah">cemí / mana</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="peace">
+    <!-- [CORE | Vulcan &amp; Esperanto] (attested) Display: dif-tor heh smusma / paco -->
+    <prosody rate="92%" pitch="+0st">
+      <sub alias="dif-TOR heh SMOOS-mah, PAH-tso">dif-tor heh smusma / paco</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="secret">
+    <!-- [CORE | Spanglish-Klingon / Romulan] (invented) Display: pegh / chisme oculto -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="pegh, CHEES-meh oh-KOOL-toh">pegh / chisme oculto</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="danger">
+    <!-- [CORE | Spanglish-Klingon] (invented) Display: ¡Qob! ¡Cuidado! -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="khob! kwee-DAH-doh!">¡Qob! ¡Cuidado!</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="fight">
+    <!-- [CORE | Spanglish-Klingon] (invented) Display: ¡Qapla' y dale! -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="kah-PLAH ee DAH-leh!">¡Qapla' y dale!</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="forest">
+    <!-- [CORE | Sylvan / Technye Cant] (invented) Display: Elan'syl / monte -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="eh-LAHN-seel, MOHN-teh">Elan'syl / monte</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="star">
+    <!-- [CORE | Kryptonian &amp; Klingon] (attested) Display: Rao / hov -->
+    <prosody rate="92%" pitch="+0st">
+      <sub alias="RAH-oh, khov">Rao / hov</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="translator">
+    <!-- [CORE | Technye / Klingon] (invented) Display: Ansible / mu'ghom -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="AN-sih-bul, moo-GHOM">Ansible / mu'ghom</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="scout_track">
+    <!-- [SCOUTING | Scouting | Spanglish-Navajo] (invented) Display: búscalos / yá'át'ééh bikéé' -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="BOOS-kah-lohs, bih-KEH">búscalos / yá'át'ééh bikéé'</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="scout_water">
+    <!-- [SCOUTING | Scouting | Lakota] (attested) Display: mní wičhóni / agua limpia -->
+    <prosody rate="92%" pitch="+0st">
+      <sub alias="muh-NEE wee-CHOH-nee, AH-gwah LEEM-pyah">mní wičhóni / agua limpia</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="scout_shelter">
+    <!-- [SCOUTING | Scouting | Lakota &amp; Spanish] (invented) Display: thípi / refugio seguro -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="THEE-pee, reh-FOO-hyoh seh-GOO-roh">thípi / refugio seguro</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="scout_north">
+    <!-- [SCOUTING | Scouting | Lakota] (attested) Display: wazíyata / norte -->
+    <prosody rate="92%" pitch="+0st">
+      <sub alias="wah-ZEE-yah-tah, NOHR-teh">wazíyata / norte</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="scout_trail_clear">
+    <!-- [SCOUTING | Scouting | Spanglish-Lakota] (invented) Display: tawáčiŋ wašté / camino libre -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="tah-WAH-cheeng wahsh-TEH, kah-MEE-noh LEE-breh">tawáčiŋ wašté / camino libre</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="scout_ambush">
+    <!-- [SCOUTING | Scouting | Spanglish-Klingon] (invented) Display: ¡jagh ghoS! ¡Aguas! -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="jagh ghosh! AH-gwahs!">¡jagh ghoS! ¡Aguas!</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="scout_cache">
+    <!-- [SCOUTING | Scouting | Nahuatl] (attested) Display: geocache / tlatquímitl -->
+    <prosody rate="92%" pitch="+0st">
+      <sub alias="JEE-oh-kash, tlaht-KEE-meetl">geocache / tlatquímitl</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="scout_night">
+    <!-- [SCOUTING | Scouting | Lakota] (attested) Display: haŋhépi / noche oscura -->
+    <prosody rate="92%" pitch="+0st">
+      <sub alias="hah-ng-HEH-pee, NOH-cheh ohs-KOO-rah">haŋhépi / noche oscura</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="oracle_draw">
+    <!-- [ORACLE | Oracle | Spanglish-Klingon] (invented) Display: saca la carta / paq'uch -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="SAH-kah lah KAR-tah, pah-KHOOCH">saca la carta / paq'uch</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="oracle_lanterns">
+    <!-- [ORACLE | Oracle | Technye] (invented) Display: BP-LANTERNS / fuego vivo -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="B P Lanterns, FWEH-goh VEE-voh">BP-LANTERNS / fuego vivo</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="oracle_vessels">
+    <!-- [ORACLE | Oracle | Technye] (invented) Display: BP-VESSELS / memoria compartida -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="B P Vessels, meh-MOH-ryah kohm-par-TEE-dah">BP-VESSELS / memoria compartida</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="oracle_antennae">
+    <!-- [ORACLE | Oracle | Technye] (invented) Display: BP-ANTENNAE / señal abierta -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="B P Antennae, seh-NYAHL ah-BYER-tah">BP-ANTENNAE / señal abierta</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="oracle_chips">
+    <!-- [ORACLE | Oracle | Technye] (invented) Display: BP-CHIPS / red micelial -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="B P Chips, rehd mee-seh-LYAHL">BP-CHIPS / red micelial</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="oracle_weavers">
+    <!-- [ORACLE | Oracle | Technye] (invented) Display: True Weavers / Tejedores -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="True Weavers, teh-heh-DOH-rehs">True Weavers / Tejedores</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="oracle_usurpers">
+    <!-- [ORACLE | Oracle | Technye] (invented) Display: Usurpers / Kyriarchy -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="Usurpers, Kyriarchy">Usurpers / Kyriarchy</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="oracle_reversed">
+    <!-- [ORACLE | Oracle | Spanglish-Klingon] (invented) Display: al revés / bIQ'a' Dogh -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="ahl reh-VEHS, beek-AH dogh">al revés / bIQ'a' Dogh</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="mesh_online">
+    <!-- [MESH | Mesh | Spanglish-Klingon] (invented) Display: TECH1 activo / De'wI' chu' -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="tek-OON-oh ahk-TEE-voh, deh-WEE choo">TECH1 activo / De'wI' chu'</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="mesh_offline">
+    <!-- [MESH | Mesh | Spanglish-Klingon] (invented) Display: sin red / Qapbe' lab -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="seen rehd, khahp-BEH lahb">sin red / Qapbe' lab</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="mesh_packet_sent">
+    <!-- [MESH | Mesh | Spanglish-Klingon] (invented) Display: paquete enviado / lab rIH -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="pah-KEH-teh ehn-VYAH-doh, lahb rikh">paquete enviado / lab rIH</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="mesh_low_battery">
+    <!-- [MESH | Mesh | Spanglish-Klingon] (invented) Display: poca pila / HoS puj -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="POH-kah PEE-lah, khosh pooj">poca pila / HoS puj</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="mesh_sos">
+    <!-- [MESH | Mesh | Spanglish-Klingon] (invented) Display: ¡QaH! ¡Auxilio en el nodo! -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="khah! owk-SEE-lyoh ehn ehl NOH-doh!">¡QaH! ¡Auxilio en el nodo!</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="mesh_sync">
+    <!-- [MESH | Mesh | Spanglish-Klingon] (invented) Display: sincronizando / muv -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="seen-kroh-nee-SAHN-doh, moov">sincronizando / muv</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="mesh_cipher">
+    <!-- [MESH | Mesh | Spanglish-Klingon] (invented) Display: cifrado / ngoq pegh -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="see-FRAH-doh, ngohk pegh">cifrado / ngoq pegh</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+  <p id="mesh_quorum">
+    <!-- [MESH | Mesh | Spanglish-Klingon] (invented) Display: Mesa Horizontal / ghom -->
+    <prosody rate="105%" pitch="+2st">
+      <sub alias="MEH-sah oh-ree-sohn-TAHL, ghom">Mesa Horizontal / ghom</sub>
+    </prosody>
+    <break time="450ms"/>
+  </p>
+</speak>

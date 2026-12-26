@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="bratpokalips">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOREA'S LANTERN // ANTHRO-PC CUSTOMIZER & NFC SHARD FORGE</title>
+<link rel="stylesheet" href="technye_skins.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 14px; }
+  .shell-grid { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 330px minmax(0, 1fr) 330px; gap: 14px; }
+  @media (max-width: 1024px) { .shell-grid { grid-template-columns: 1fr; } }
+  .box { background: var(--card); border: var(--border); border-radius: var(--radius); padding: 12px; }
+  .crt-bezel { background: var(--panel); border: 4px solid var(--accent); border-radius: 22px; padding: 16px; box-shadow: 0 8px 0 rgba(0,0,0,0.45); }
+  .crt-screen { background: #090d16; color: #39ff14; border: 3px inset #222; border-radius: 14px; padding: 12px; min-height: 310px; display: flex; flex-direction: column; justify-content: space-between; }
+  .pet-stage { height: 170px; background: repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 4px), #101827; border: 1px solid #2b3a55; display: flex; align-items: center; justify-content: center; flex-direction: column; position: relative; }
+  .sprite-wrap { position: relative; display: inline-block; }
+  .sprite-px { font-size: 64px; line-height: 1; user-select: none; transition: filter 0.15s; }
+  .sprite-acc { position: absolute; top: -14px; right: -18px; font-size: 28px; }
+  .tama-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .tama-btn { height: 42px; border-radius: 999px; border: 2px solid #111; background: var(--accent); color: #090d16; font-weight: 900; font-size: 12px; cursor: pointer; box-shadow: 0 4px 0 #111; }
+  .ctrl-row { margin-bottom: 8px; }
+  .ctrl-row label { display: block; font-size: 11px; font-weight: bold; margin-bottom: 3px; }
+  .ctrl-row select, .ctrl-row input[type="text"], .ctrl-row input[type="range"] { width: 100%; padding: 5px; background: var(--panel); color: var(--ink); border: var(--border); font-weight: bold; }
+  pre { background: var(--bg); color: var(--ink); padding: 8px; border: 1px solid var(--muted); font-size: 11px; overflow-x: auto; min-height: 180px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div class="shell-grid">
+  <aside class="box">
+    <h3 style="margin-top:0;">1. ANTHRO-PC CUSTOMIZER</h3>
+    <div class="ctrl-row">
+      <label>COMPANION CALLSIGN</label>
+      <input type="text" id="petNameIn" value="NOREA-04" oninput="syncCompanion()">
+    </div>
+    <div class="ctrl-row">
+      <label>CHASSIS / ARCHETYPE</label>
+      <select id="chassisSel" onchange="syncCompanion()">
+        <option value="owl">RADAGAST OWL (FOREST ARCHIVIST)</option>
+        <option value="invader">PIXEL INVADER (RETRO BIT)</option>
+        <option value="mech">CHOGOKIN MECH (TIN BOT)</option>
+        <option value="cat">ALLEY CAT (HEARTH FAMILIAR)</option>
+        <option value="ghost">GHOST IN THE WIRE (ECTO-NODE)</option>
+        <option value="wyrm">CYBER WYRM (LORA DRAGON)</option>
+      </select>
+    </div>
+    <div class="ctrl-row">
+      <label>ACCESSORY / TOTEM</label>
+      <select id="accSel" onchange="syncCompanion()">
+        <option value="headphones">DJ HEADPHONES</option>
+        <option value="crown">Y2K TIARA / CROWN</option>
+        <option value="dish">LORA DISH ANTENNA</option>
+        <option value="flame">ASHERAH HEARTH FLAME</option>
+        <option value="die">HEYOKA CHAOS DIE</option>
+        <option value="none">NONE (CLEAN SHELL)</option>
+      </select>
+    </div>
+    <div class="ctrl-row">
+      <label>PHOSPHOR HUE SHIFT (<span id="hueVal">0</span>&deg;)</label>
+      <input type="range" id="hueSlider" min="0" max="340" step="20" value="0" oninput="syncCompanion()">
+    </div>
+    <div class="ctrl-row">
+      <label>TEMPERAMENT &amp; CIPHER DECK</label>
+      <select id="tempSel" onchange="syncCompanion()">
+        <option value="cyber_archivist|DEWEY-92">MICROFICHE ARCHIVIST (CORPUS)</option>
+        <option value="heyoka_trickster|RIHANNSU LVL 1">HEYOKA TRICKSTER (RIHANNSU CIPHER)</option>
+        <option value="asherah_keeper|FIELD SURVIVAL">ASHERAH HEARTH-KEEPER (GRIMOIRE)</option>
+        <option value="arcade_gremlin|HEX-GRID-16">ARCADE GREMLIN (STREAMER HUD)</option>
+      </select>
+    </div>
+    <div class="ctrl-row">
+      <label>TTS VOICE MODEL (FEMALE / MALE / SYSTEM)</label>
+      <select id="voiceSel" onchange="syncCompanion()">
+        <option value="">AUTO (PREFER FEMALE / CLEAR)</option>
+      </select>
+    </div>
+    <div class="ctrl-row">
+      <label>TTS VOICE PITCH (<span id="pitchVal">1.15</span>x)</label>
+      <input type="range" id="pitchSlider" min="0.6" max="1.6" step="0.05" value="1.15" oninput="syncCompanion()">
+    </div>
+    <button class="tama-btn" style="width:100%;border-radius:4px;margin-top:6px;" onclick="downloadManifest()">EXPORT NFC / SHARD JSON</button><a class="tama-btn" style="display:block;text-align:center;line-height:38px;text-decoration:none;border-radius:4px;margin-top:6px;" href="anthro_join.html">JOIN EGGDROP / GROUP HUB &rarr;</a>
+  </aside>
+
+  <main class="crt-bezel">
+    <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:bold;margin-bottom:8px;">
+      <span>NOREA'S LANTERN // ESP32-S3 + NFC SHARD</span>
+      <span id="skinBadge">SKIN: BRATPOKALIPS</span>
+    </div>
+    <div class="crt-screen">
+      <div style="display:flex;justify-content:space-between;font-size:11px;">
+        <span id="petHudName">ANTHRO-PC: NOREA-04</span>
+        <span id="cipherHud">CIPHER: DEWEY-92</span>
+      </div>
+      <div class="pet-stage">
+        <div class="sprite-wrap">
+          <div class="sprite-px" id="petSprite">&#129417;</div>
+          <div class="sprite-acc" id="petAcc">&#127911;</div>
+        </div>
+        <div id="petSpeech" style="margin-top:12px;font-size:12.5px;text-align:center;padding:0 12px;">
+          "Custom Anthro-PC compiled! Ready to write to NFC tape or microSD shard."
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;">
+        <span>STORAGE: FAT32 SHARD</span>
+        <span>SYNC: 100%</span>
+        <span>QR: READY</span>
+      </div>
+    </div>
+    <div class="tama-buttons">
+      <button class="tama-btn" onclick="btnAction('CIPHER')">A: CIPHER DRILL</button>
+      <button class="tama-btn" onclick="btnAction('SPEAK')">B: TEST TTS VOICE</button>
+      <button class="tama-btn" onclick="btnAction('PRINT_QR')">C: PRINT QR FORK</button>
+    </div>
+    <div id="qrReceiptArea"></div>
+  </main>
+
+  <aside class="box">
+    <h3 style="margin-top:0;">2. LIVE NFC / SHARD PAYLOAD</h3>
+    <p style="font-size:11px;">This exact compact JSON writes onto an NTAG215 sticker or <code>/shard_manifest.json</code>:</p>
+    <pre id="ndefBox"></pre>
+    <button class="tama-btn" style="width:100%;border-radius:4px;margin-top:8px;" onclick="copyNdef()">COPY JSON TO CLIPBOARD</button>
+  </aside>
+</div>
+
+<script>
+const SPRITES = {
+  owl: "&#129417;",
+  invader: "&#128126;",
+  mech: "&#129302;",
+  cat: "&#128049;",
+  ghost: "&#128123;",
+  wyrm: "&#128009;"
+};
+const ACCESSORIES = {
+  headphones: "&#127911;",
+  crown: "&#128081;",
+  dish: "&#128225;",
+  flame: "&#128293;",
+  die: "&#127922;",
+  none: ""
+};
+
+let sysVoices = [];
+let currentPayload = {};
+
+function populateVoices() {
+  if (!("speechSynthesis" in window)) return;
+  sysVoices = window.speechSynthesis.getVoices();
+  const sel = document.getElementById("voiceSel");
+  if (!sel || !sysVoices.length) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">AUTO (PREFER FEMALE / CLEAR)</option>' +
+    sysVoices.map((v, i) => `<option value="${i}">${v.name} (${v.lang})</option>`).join("");
+  if (cur) sel.value = cur;
+}
+if ("speechSynthesis" in window) {
+  populateVoices();
+  window.speechSynthesis.onvoiceschanged = populateVoices;
+}
+
+function syncCompanion() {
+  const name = (document.getElementById("petNameIn").value || "NOREA-04").trim();
+  const chassisKey = document.getElementById("chassisSel").value;
+  const accKey = document.getElementById("accSel").value;
+  const hue = Number(document.getElementById("hueSlider").value || 0);
+  const pitch = parseFloat(document.getElementById("pitchSlider").value || 1.15);
+  const [temp, cipher] = document.getElementById("tempSel").value.split("|");
+  const skin = document.documentElement.getAttribute("data-skin") || "bratpokalips";
+
+  document.getElementById("hueVal").textContent = hue;
+  document.getElementById("pitchVal").textContent = pitch.toFixed(2);
+  document.getElementById("petHudName").textContent = "ANTHRO-PC: " + name.toUpperCase();
+  document.getElementById("cipherHud").textContent = "CIPHER: " + cipher;
+  document.getElementById("skinBadge").textContent = "SKIN: " + skin.toUpperCase();
+
+  const spEl = document.getElementById("petSprite");
+  spEl.innerHTML = SPRITES[chassisKey] || "&#129417;";
+  spEl.style.filter = `hue-rotate(${hue}deg) drop-shadow(0 0 8px var(--accent))`;
+  document.getElementById("petAcc").innerHTML = ACCESSORIES[accKey] || "";
+
+  currentPayload = {
+    schema: "TECHNYE_SHARD_V1",
+    theme_skin: skin,
+    companion: {
+      name: name,
+      chassis: chassisKey,
+      accessory: accKey,
+      hue_deg: hue,
+      temperament: temp,
+      tts_pitch: pitch
+    },
+    cipher_deck: cipher,
+    lora_mhz: 906.875
+  };
+  document.getElementById("ndefBox").textContent = JSON.stringify(currentPayload, null, 2);
+}
+
+function btnAction(act) {
+  const msg = document.getElementById("petSpeech");
+  if (act === "CIPHER") {
+    msg.textContent = `"Cipher Drill [${currentPayload.cipher_deck}]: Decode [A9-4F] -> Equivalent Exchange!"`;
+  } else if (act === "SPEAK") {
+    const line = `${currentPayload.companion.name} online. Asherah keeps the hearth lit.`;
+    msg.textContent = `"${line}"`;
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(line);
+      const vIdx = document.getElementById("voiceSel").value;
+      if (vIdx !== "" && sysVoices[Number(vIdx)]) {
+        u.voice = sysVoices[Number(vIdx)];
+      } else {
+        const fem = sysVoices.find(v => /zira|hazel|aria|jenny|samantha|victoria|female|woman/i.test(v.name));
+        if (fem) u.voice = fem;
+      }
+      u.pitch = currentPayload.companion.tts_pitch;
+      window.speechSynthesis.speak(u);
+    }
+  } else if (act === "PRINT_QR") {
+    const compact = encodeURIComponent(JSON.stringify(currentPayload));
+    document.getElementById("qrReceiptArea").innerHTML = `
+      <div style="background:#fdfbf7;color:#111;border:1px dashed #333;padding:8px;margin-top:8px;text-align:center;font-size:11px;">
+        <strong>=== 58MM QR FORK RECEIPT ===</strong><br>
+        ${currentPayload.companion.name} (${currentPayload.companion.chassis.toUpperCase()})<br>
+        <img src="https://qrserver.com{compact}" alt="QR Fork" style="margin:6px auto;display:block;border:1px solid #111;">
+        <em>Scan to clone this Anthro-PC onto any Lantern or Shard</em>
+      </div>`;
+  }
+}
+
+function copyNdef() {
+  navigator.clipboard.writeText(JSON.stringify(currentPayload, null, 2));
+  alert("Copied NFC / Shard JSON payload to clipboard!");
+}
+
+function downloadManifest() {
+  const blob = new Blob([JSON.stringify(currentPayload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "shard_manifest.json";
+  a.click();
+}
+
+syncCompanion();
+</script>
+<script src="technye_shell.js"></script>
+</body>
+</html>

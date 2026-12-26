@@ -1,0 +1,371 @@
+[
+  {
+    "key": "hello",
+    "category": "core",
+    "language_group": "Spanglish-Klingon",
+    "confidence": "invented",
+    "display_text": "nuqneH, ¿qué onda?",
+    "phonetic_tts": "nook-NEKH, keh OHN-dah?",
+    "source": "Marc Okrand, The Klingon Dictionary (1992) + Borderlands Spanglish"
+  },
+  {
+    "key": "friend",
+    "category": "core",
+    "language_group": "Spanglish-Klingon",
+    "confidence": "invented",
+    "display_text": "jup / compa",
+    "phonetic_tts": "joop, KOM-pah",
+    "source": "The Klingon Dictionary (jup) + Borderlands Spanish (compa)"
+  },
+  {
+    "key": "relations",
+    "category": "core",
+    "language_group": "Lakota",
+    "confidence": "attested",
+    "display_text": "Mitákuye Oyás’iŋ",
+    "phonetic_tts": "mee-TAH-koo-yeh oh-YAH-see-ng",
+    "source": "New Lakota Dictionary"
+  },
+  {
+    "key": "hello_choctaw",
+    "category": "core",
+    "language_group": "Choctaw",
+    "confidence": "attested",
+    "display_text": "Halito",
+    "phonetic_tts": "hah-LEE-toh",
+    "source": "Choctaw Nation Language Department"
+  },
+  {
+    "key": "good_navajo",
+    "category": "core",
+    "language_group": "Navajo",
+    "confidence": "attested",
+    "display_text": "Yá'át'ééh",
+    "phonetic_tts": "YAH-ah-TEH",
+    "source": "Young & Morgan, The Navajo Language (1987)"
+  },
+  {
+    "key": "hello_cherokee",
+    "category": "core",
+    "language_group": "Cherokee",
+    "confidence": "attested",
+    "display_text": "ᎣᏏᏲ (Ósiyo)",
+    "phonetic_tts": "oh-SEE-yoh",
+    "source": "Cherokee Nation Language Program"
+  },
+  {
+    "key": "hello_apache",
+    "category": "core",
+    "language_group": "Apache",
+    "confidence": "attested",
+    "display_text": "Dáanzhó",
+    "phonetic_tts": "DAHN-zhoh",
+    "source": "Western Apache language primers"
+  },
+  {
+    "key": "truth",
+    "category": "core",
+    "language_group": "Nahuatl",
+    "confidence": "attested",
+    "display_text": "Ollin / Nelli",
+    "phonetic_tts": "OH-leen, NEL-lee",
+    "source": "Karttunen, Analytical Dictionary of Nahuatl (1992)"
+  },
+  {
+    "key": "heart",
+    "category": "core",
+    "language_group": "Yucatec Maya & Nahuatl",
+    "confidence": "attested",
+    "display_text": "puksi'ik'al / yóllotl",
+    "phonetic_tts": "pook-see-ee-KAHL, YOH-lohtl",
+    "source": "Cordemex Maya Dictionary + Karttunen Nahuatl Dictionary"
+  },
+  {
+    "key": "spirit",
+    "category": "core",
+    "language_group": "Taíno & Hawaiian",
+    "confidence": "attested",
+    "display_text": "cemí / mana",
+    "phonetic_tts": "seh-MEE, MAH-nah",
+    "source": "Taíno ethnohistorical corpus + Pukui & Elbert Hawaiian Dictionary"
+  },
+  {
+    "key": "peace",
+    "category": "core",
+    "language_group": "Vulcan & Esperanto",
+    "confidence": "attested",
+    "display_text": "dif-tor heh smusma / paco",
+    "phonetic_tts": "dif-TOR heh SMOOS-mah, PAH-tso",
+    "source": "Star Trek III (Marc Okrand Vulcan) + Zamenhof Unua Libro (Esperanto)"
+  },
+  {
+    "key": "secret",
+    "category": "core",
+    "language_group": "Spanglish-Klingon / Romulan",
+    "confidence": "invented",
+    "display_text": "pegh / chisme oculto",
+    "phonetic_tts": "pegh, CHEES-meh oh-KOOL-toh",
+    "source": "The Klingon Dictionary + Diane Duane Rihannsu notes + Spanish"
+  },
+  {
+    "key": "danger",
+    "category": "core",
+    "language_group": "Spanglish-Klingon",
+    "confidence": "invented",
+    "display_text": "¡Qob! ¡Cuidado!",
+    "phonetic_tts": "khob! kwee-DAH-doh!",
+    "source": "The Klingon Dictionary + Borderlands Spanish"
+  },
+  {
+    "key": "fight",
+    "category": "core",
+    "language_group": "Spanglish-Klingon",
+    "confidence": "invented",
+    "display_text": "¡Qapla' y dale!",
+    "phonetic_tts": "kah-PLAH ee DAH-leh!",
+    "source": "The Klingon Dictionary + Borderlands Spanglish"
+  },
+  {
+    "key": "forest",
+    "category": "core",
+    "language_group": "Sylvan / Technye Cant",
+    "confidence": "invented",
+    "display_text": "Elan'syl / monte",
+    "phonetic_tts": "eh-LAHN-seel, MOHN-teh",
+    "source": "Project Technye Sylvan notes + Spanish"
+  },
+  {
+    "key": "star",
+    "category": "core",
+    "language_group": "Kryptonian & Klingon",
+    "confidence": "attested",
+    "display_text": "Rao / hov",
+    "phonetic_tts": "RAH-oh, khov",
+    "source": "DC Comics Kryptonian canon + The Klingon Dictionary"
+  },
+  {
+    "key": "translator",
+    "category": "core",
+    "language_group": "Technye / Klingon",
+    "confidence": "invented",
+    "display_text": "Ansible / mu'ghom",
+    "phonetic_tts": "AN-sih-bul, moo-GHOM",
+    "source": "Ursula K. Le Guin + The Klingon Dictionary (mu'ghom)"
+  },
+  {
+    "key": "scout_track",
+    "category": "scouting",
+    "language_group": "Scouting | Spanglish-Navajo",
+    "confidence": "invented",
+    "display_text": "búscalos / yá'át'ééh bikéé'",
+    "phonetic_tts": "BOOS-kah-lohs, bih-KEH",
+    "source": "Navajo 'bikéé'' (tracks/footprint) + Spanish 'búscalos'"
+  },
+  {
+    "key": "scout_water",
+    "category": "scouting",
+    "language_group": "Scouting | Lakota",
+    "confidence": "attested",
+    "display_text": "mní wičhóni / agua limpia",
+    "phonetic_tts": "muh-NEE wee-CHOH-nee, AH-gwah LEEM-pyah",
+    "source": "Lakota 'mní wičhóni' (water is life) + Spanish"
+  },
+  {
+    "key": "scout_shelter",
+    "category": "scouting",
+    "language_group": "Scouting | Lakota & Spanish",
+    "confidence": "invented",
+    "display_text": "thípi / refugio seguro",
+    "phonetic_tts": "THEE-pee, reh-FOO-hyoh seh-GOO-roh",
+    "source": "New Lakota Dictionary + Borderlands Spanish"
+  },
+  {
+    "key": "scout_north",
+    "category": "scouting",
+    "language_group": "Scouting | Lakota",
+    "confidence": "attested",
+    "display_text": "wazíyata / norte",
+    "phonetic_tts": "wah-ZEE-yah-tah, NOHR-teh",
+    "source": "New Lakota Dictionary (wazíyata = north/direction of the pines)"
+  },
+  {
+    "key": "scout_trail_clear",
+    "category": "scouting",
+    "language_group": "Scouting | Spanglish-Lakota",
+    "confidence": "invented",
+    "display_text": "tawáčiŋ wašté / camino libre",
+    "phonetic_tts": "tah-WAH-cheeng wahsh-TEH, kah-MEE-noh LEE-breh",
+    "source": "Lakota 'wašté' (good) + Spanish 'camino libre'"
+  },
+  {
+    "key": "scout_ambush",
+    "category": "scouting",
+    "language_group": "Scouting | Spanglish-Klingon",
+    "confidence": "invented",
+    "display_text": "¡jagh ghoS! ¡Aguas!",
+    "phonetic_tts": "jagh ghosh! AH-gwahs!",
+    "source": "The Klingon Dictionary + Mexican Spanish slang '¡Aguas!' (Watch out!)"
+  },
+  {
+    "key": "scout_cache",
+    "category": "scouting",
+    "language_group": "Scouting | Nahuatl",
+    "confidence": "attested",
+    "display_text": "geocache / tlatquímitl",
+    "phonetic_tts": "JEE-oh-kash, tlaht-KEE-meetl",
+    "source": "Karttunen Nahuatl Dictionary ('tlatquímitl' = bundle/stored goods)"
+  },
+  {
+    "key": "scout_night",
+    "category": "scouting",
+    "language_group": "Scouting | Lakota",
+    "confidence": "attested",
+    "display_text": "haŋhépi / noche oscura",
+    "phonetic_tts": "hah-ng-HEH-pee, NOH-cheh ohs-KOO-rah",
+    "source": "New Lakota Dictionary + Spanish"
+  },
+  {
+    "key": "oracle_draw",
+    "category": "oracle",
+    "language_group": "Oracle | Spanglish-Klingon",
+    "confidence": "invented",
+    "display_text": "saca la carta / paq'uch",
+    "phonetic_tts": "SAH-kah lah KAR-tah, pah-KHOOCH",
+    "source": "Bratpokalips Oracle (BP-78) + Klingon 'paq'uch' (sacred book/scroll)"
+  },
+  {
+    "key": "oracle_lanterns",
+    "category": "oracle",
+    "language_group": "Oracle | Technye",
+    "confidence": "invented",
+    "display_text": "BP-LANTERNS / fuego vivo",
+    "phonetic_tts": "B P Lanterns, FWEH-goh VEE-voh",
+    "source": "The Bratpokalips Oracle Reference (Dec 15, 2026) Sec. 2"
+  },
+  {
+    "key": "oracle_vessels",
+    "category": "oracle",
+    "language_group": "Oracle | Technye",
+    "confidence": "invented",
+    "display_text": "BP-VESSELS / memoria compartida",
+    "phonetic_tts": "B P Vessels, meh-MOH-ryah kohm-par-TEE-dah",
+    "source": "The Bratpokalips Oracle Reference (Dec 15, 2026) Sec. 2"
+  },
+  {
+    "key": "oracle_antennae",
+    "category": "oracle",
+    "language_group": "Oracle | Technye",
+    "confidence": "invented",
+    "display_text": "BP-ANTENNAE / señal abierta",
+    "phonetic_tts": "B P Antennae, seh-NYAHL ah-BYER-tah",
+    "source": "The Bratpokalips Oracle Reference (Dec 15, 2026) Sec. 2"
+  },
+  {
+    "key": "oracle_chips",
+    "category": "oracle",
+    "language_group": "Oracle | Technye",
+    "confidence": "invented",
+    "display_text": "BP-CHIPS / red micelial",
+    "phonetic_tts": "B P Chips, rehd mee-seh-LYAHL",
+    "source": "The Bratpokalips Oracle Reference (Dec 15, 2026) Sec. 2"
+  },
+  {
+    "key": "oracle_weavers",
+    "category": "oracle",
+    "language_group": "Oracle | Technye",
+    "confidence": "invented",
+    "display_text": "True Weavers / Tejedores",
+    "phonetic_tts": "True Weavers, teh-heh-DOH-rehs",
+    "source": "The Bratpokalips Oracle Reference Sec. 1 + Lakota oral tradition"
+  },
+  {
+    "key": "oracle_usurpers",
+    "category": "oracle",
+    "language_group": "Oracle | Technye",
+    "confidence": "invented",
+    "display_text": "Usurpers / Kyriarchy",
+    "phonetic_tts": "Usurpers, Kyriarchy",
+    "source": "The Bratpokalips Oracle Reference Sec. 1"
+  },
+  {
+    "key": "oracle_reversed",
+    "category": "oracle",
+    "language_group": "Oracle | Spanglish-Klingon",
+    "confidence": "invented",
+    "display_text": "al revés / bIQ'a' Dogh",
+    "phonetic_tts": "ahl reh-VEHS, beek-AH dogh",
+    "source": "Bratpokalips Oracle Sec. 7 + Spanglish"
+  },
+  {
+    "key": "mesh_online",
+    "category": "mesh",
+    "language_group": "Mesh | Spanglish-Klingon",
+    "confidence": "invented",
+    "display_text": "TECH1 activo / De'wI' chu'",
+    "phonetic_tts": "tek-OON-oh ahk-TEE-voh, deh-WEE choo",
+    "source": "05_Technye_Live_Stack_and_Hardware_Manifest.md + Klingon 'De'wI' chu'' (computer active)"
+  },
+  {
+    "key": "mesh_offline",
+    "category": "mesh",
+    "language_group": "Mesh | Spanglish-Klingon",
+    "confidence": "invented",
+    "display_text": "sin red / Qapbe' lab",
+    "phonetic_tts": "seen rehd, khahp-BEH lahb",
+    "source": "The Klingon Dictionary ('Qapbe'' = 'does not work/function') + Spanish"
+  },
+  {
+    "key": "mesh_packet_sent",
+    "category": "mesh",
+    "language_group": "Mesh | Spanglish-Klingon",
+    "confidence": "invented",
+    "display_text": "paquete enviado / lab rIH",
+    "phonetic_tts": "pah-KEH-teh ehn-VYAH-doh, lahb rikh",
+    "source": "05_Technye_Live_Stack_and_Hardware_Manifest.md + Klingon 'lab' (transmit)"
+  },
+  {
+    "key": "mesh_low_battery",
+    "category": "mesh",
+    "language_group": "Mesh | Spanglish-Klingon",
+    "confidence": "invented",
+    "display_text": "poca pila / HoS puj",
+    "phonetic_tts": "POH-kah PEE-lah, khosh pooj",
+    "source": "The Klingon Dictionary ('HoS' = 'energy/power', 'puj' = 'weak') + Spanish"
+  },
+  {
+    "key": "mesh_sos",
+    "category": "mesh",
+    "language_group": "Mesh | Spanglish-Klingon",
+    "confidence": "invented",
+    "display_text": "¡QaH! ¡Auxilio en el nodo!",
+    "phonetic_tts": "khah! owk-SEE-lyoh ehn ehl NOH-doh!",
+    "source": "The Klingon Dictionary ('QaH') + Re-Reality 101 Sec. 1.3A"
+  },
+  {
+    "key": "mesh_sync",
+    "category": "mesh",
+    "language_group": "Mesh | Spanglish-Klingon",
+    "confidence": "invented",
+    "display_text": "sincronizando / muv",
+    "phonetic_tts": "seen-kroh-nee-SAHN-doh, moov",
+    "source": "05_Technye_Live_Stack_and_Hardware_Manifest.md + Klingon 'muv' (join/connect)"
+  },
+  {
+    "key": "mesh_cipher",
+    "category": "mesh",
+    "language_group": "Mesh | Spanglish-Klingon",
+    "confidence": "invented",
+    "display_text": "cifrado / ngoq pegh",
+    "phonetic_tts": "see-FRAH-doh, ngohk pegh",
+    "source": "The Klingon Dictionary ('ngoq' = 'code', 'pegh' = 'secret') + Spanish"
+  },
+  {
+    "key": "mesh_quorum",
+    "category": "mesh",
+    "language_group": "Mesh | Spanglish-Klingon",
+    "confidence": "invented",
+    "display_text": "Mesa Horizontal / ghom",
+    "phonetic_tts": "MEH-sah oh-ree-sohn-TAHL, ghom",
+    "source": "Re-Reality 101 Sec. 1.3 + Klingon 'ghom' (group/band)"
+  }
+]

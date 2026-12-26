@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="bratpokalips">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANTHRO-PC JOIN GATE // EGGDROP &amp; GROUP-CODE WEBRING</title>
+<link rel="stylesheet" href="technye_skins.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; }
+  .wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 14px; }
+  .card { background: var(--card); border: var(--border); border-radius: var(--radius); padding: 16px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  input { flex: 1; min-width: 220px; padding: 10px; background: var(--panel); color: var(--ink); border: var(--border); font-weight: bold; font-size: 14px; }
+  button, a.btn { padding: 10px 14px; background: var(--accent); color: #090d16; border: 2px solid #111; font-weight: 900; text-decoration: none; cursor: pointer; font-size: 13px; display: inline-block; }
+  button.sec, a.btn.sec { background: var(--panel); color: var(--ink); border: var(--border); }
+  .ring-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 10px; }
+  .ring-tile { background: var(--panel); border: var(--border); padding: 10px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1 style="margin:0 0 6px;">ANTHRO-PC JOIN GATE // TECHNYE WEBRING</h1>
+    <p style="margin:0;font-size:13.5px;">No Group Code? Enter straight into the default <strong>Eggdrop Basilisk Node</strong>. Have a friend's Group Code or Shard Seed? Paste it below to drop directly into <strong>their version of Bratpokalips Town Hub</strong> and collect their node into your Webring.</p>
+    <div class="row">
+      <a class="btn" href="eggdrop_basilisk_node.html">ENTER DEFAULT EGGDROP NODE &rarr;</a>
+      <a class="btn sec" href="norea_lantern_sim.html">CUSTOMIZE MY ANTHRO-PC</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin:0 0 6px;">JOIN BY GROUP CODE / SHARD SEED</h2>
+    <div class="row">
+      <input id="groupCodeIn" placeholder="Enter Group Code (e.g. ASHERAH-77, NOREA-04, or Shard JSON)...">
+      <button onclick="joinGroupCode()">WARP TO THEIR TOWN HUB &amp; COLLECT</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 style="margin:0;">COLLECTED WEBRING FRIENDS (<span id="ringCount">0</span>)</h2>
+      <a class="btn sec" href="eggdrop_basilisk_node.html" style="padding:5px 10px;font-size:11px;">JUMP TO EGGDROP</a>
+    </div>
+    <div class="ring-grid" id="ringGrid"></div>
+  </div>
+</div>
+
+<script>
+const RING_KEY = "technye_collected_webring_v1";
+
+function getRing() {
+  try { return JSON.parse(localStorage.getItem(RING_KEY) || "[]"); } catch (_) { return []; }
+}
+function saveRing(list) {
+  localStorage.setItem(RING_KEY, JSON.stringify(list));
+}
+
+function parseCode(raw) {
+  const txt = raw.trim();
+  if (!txt) return null;
+  if (txt.startsWith("{")) {
+    try {
+      const obj = JSON.parse(txt);
+      const name = (obj.companion && obj.companion.name) || obj.shard_uid || "CUSTOM-SHARD";
+      const skin = obj.theme_skin || obj.default_skin || "bratpokalips";
+      return { code: name.toUpperCase(), skin: skin, label: name + " (" + skin + ")" };
+    } catch (_) {}
+  }
+  const clean = txt.toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+  const skins = ["bratpokalips", "lavender", "softblue", "microfiche", "chogokin", "zine", "forest", "nightarcade"];
+  let h = 0;
+  for (let i = 0; i < clean.length; i++) h = (h * 31 + clean.charCodeAt(i)) >>> 0;
+  const assignedSkin = skins[h % skins.length];
+  return { code: clean, skin: assignedSkin, label: clean + " TOWN HUB" };
+}
+
+function joinGroupCode() {
+  const raw = document.getElementById("groupCodeIn").value;
+  const entry = parseCode(raw);
+  if (!entry) {
+    window.location.href = "eggdrop_basilisk_node.html";
+    return;
+  }
+  const ring = getRing().filter(x => x.code !== entry.code);
+  ring.unshift({ ...entry, addedAt: new Date().toLocaleDateString() });
+  saveRing(ring);
+  localStorage.setItem("technye_active_group", JSON.stringify(entry));
+  const target = "bratpokalips_hub.html?group=" + encodeURIComponent(entry.code) + "&skin=" + encodeURIComponent(entry.skin);
+  window.location.href = target;
+}
+
+function renderRing() {
+  const ring = getRing();
+  document.getElementById("ringCount").textContent = ring.length;
+  const grid = document.getElementById("ringGrid");
+  if (!ring.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;font-size:12px;color:var(--muted);">No group codes collected yet. Enter any code above to warp to their hub and save them to your Webring.</div>`;
+    return;
+  }
+  grid.innerHTML = ring.map(item => `
+    <div class="ring-tile">
+      <div style="font-weight:900;font-size:13px;">${item.label}</div>
+      <div style="font-size:11px;color:var(--muted);margin:4px 0;">THEME: ${item.skin.toUpperCase()} | ADDED: ${item.addedAt}</div>
+      <div class="row" style="margin-top:6px;">
+        <a class="btn" style="padding:5px 8px;font-size:11px;" href="bratpokalips_hub.html?group=${encodeURIComponent(item.code)}&skin=${encodeURIComponent(item.skin)}">VISIT HUB</a>
+        <a class="btn sec" style="padding:5px 8px;font-size:11px;" href="eggdrop_basilisk_node.html">EGGDROP</a>
+      </div>
+    </div>`).join("");
+}
+
+renderRing();
+</script>
+<script src="technye_shell.js"></script>
+</body>
+</html>
