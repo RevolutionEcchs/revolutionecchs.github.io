@@ -1,0 +1,294 @@
+{
+  "loom_version": "1.1",
+  "bioregion_anchor": "Planet Earth // Adaptive Bioregional Loom",
+  "threads": [
+    {
+      "id": "loom-01",
+      "title": "Riparian Roots, Waterborne Pathogens & Downstream Water Law",
+      "archetype": "Riparian Watershed & Bank-Stabilizing Flora",
+      "examples": {
+        "temperate": "Willow, Alder & Cattail",
+        "arid": "Cottonwood, Tamarisk & Desert Willow",
+        "tropical": "Mangrove, Bamboo & Pandanus",
+        "boreal": "Bog Birch, Sedge & Sphagnum Moss"
+      },
+      "flora_fauna": {
+        "subject": "Bank-Stabilizing Riparian Plants",
+        "observation": "Riparian roots anchor stream banks, filter silt, and mark perennial subsurface water across every watershed on Earth."
+      },
+      "health_survival": {
+        "subject": "Water Purification & Enteric Pathogen Control",
+        "rule": "Never foul or camp directly inside an active springhead; boil or filter downstream draw to prevent dysentery and giardia."
+      },
+      "law_commons": {
+        "subject": "Riparian Water Rights & Public Nuisance Doctrine",
+        "statute": "Customary and common-law riparian rules forbid upstream users from fouling or depleting water needed downstream."
+      },
+      "norea_lesson": "Watch the riparian roots holding the stream bank. Because stagnant or fouled water carries parasites that dehydrate a camp in forty-eight hours, human law made upstream pollution a trespass against every neighbor downstream. The statute is just the root system written into words."
+    },
+    {
+      "id": "loom-02",
+      "title": "Mast & Alkaloid Crops, Leaching & Seasonal Commons Law",
+      "archetype": "Mast & Tannin/Alkaloid Staple Crops",
+      "examples": {
+        "temperate": "Oak Acorns, Beech & Chestnut",
+        "arid": "Mesquite Pods & Pinyon Pine",
+        "tropical": "Cassava (Manioc) & Breadfruit",
+        "boreal": "Hazelnut & Pine Nuts"
+      },
+      "flora_fauna": {
+        "subject": "Tannin- & Cyanide-Bearing Staple Plants",
+        "observation": "Perennial mast trees and root staples pack dense calories alongside bitter tannins or cyanogenic compounds that deter pests."
+      },
+      "health_survival": {
+        "subject": "Water Leaching, Detoxification & Renal Safety",
+        "rule": "Crack, grind, and cold-water leach or ferment bitter mast and roots until clear before cooking to prevent acute toxicity."
+      },
+      "law_commons": {
+        "subject": "Usufructuary Commons & Anti-Girdling Timber Law",
+        "statute": "Commons codes protect mast-bearing trees from felling and set harvest seasons so future winters remain fed."
+      },
+      "norea_lesson": "A raw acorn or bitter root will poison your kidneys, yet properly leached it feeds a community through winter. That is why commons law separates harvesting fruit from cutting down the living tree: survival depends on patience, preparation, and leaving the mast-bearer standing."
+    },
+    {
+      "id": "loom-03",
+      "title": "Slope-Anchoring Scrub, Erosion & Anti-Poaching Ordinances",
+      "archetype": "Slope-Anchoring Aromatic & Medicinal Scrub",
+      "examples": {
+        "temperate": "Juniper, Heather & Bracken",
+        "arid": "Sagebrush, Creosote & Agave",
+        "tropical": "Vetiver Grass & Wild Ginger",
+        "boreal": "Crowberry, Labrador Tea & Dwarf Willow"
+      },
+      "flora_fauna": {
+        "subject": "Deep-Rooted Slope & Pollinator Shrubs",
+        "observation": "Tap-rooted hillside shrubs knit loose soil together on steep inclines and sustain native pollinators through dry seasons."
+      },
+      "health_survival": {
+        "subject": "Medicinal Tip-Harvesting & Landslide Prevention",
+        "rule": "Harvest only upper leaf tips without uprooting the crown; intact roots prevent deadly mudslides above shelters."
+      },
+      "law_commons": {
+        "subject": "Botanical Anti-Poaching & Slope-Grading Law",
+        "statute": "Botanical protection statutes and grading codes penalize root-stripping on fragile slopes to prevent flood liability."
+      },
+      "norea_lesson": "Rip hillside scrub out by the root and the next heavy rain sends the slope sliding onto the shelter below. Anti-poaching and grading laws exist because stripping a medicinal plant's root destroys the soil anchor that keeps neighbors from being buried in mud."
+    },
+    {
+      "id": "loom-04",
+      "title": "Apex Predators, Rodent Vectors & Duty-to-Warn Law",
+      "archetype": "Venomous/Apex Predators & Rodent Vector Control",
+      "examples": {
+        "temperate": "Vipers, Owls & Rat Snakes",
+        "arid": "Rattlesnakes, Scorpions & Kit Fox",
+        "tropical": "Pit Vipers, Monitor Lizards & Cobras",
+        "boreal": "Adders, Lynx & Great Gray Owl"
+      },
+      "flora_fauna": {
+        "subject": "Rodent-Controlling Predators",
+        "observation": "Snakes, raptors, and small carnivores suppress rodent populations that carry hantavirus, leptospirosis, and plague fleas."
+      },
+      "health_survival": {
+        "subject": "Envenomation Triage & Sealed Grain Sanitation",
+        "rule": "Immobilize a bitten limb below heart level without tourniquets or cutting, and store all grain in rodent-proof containers."
+      },
+      "law_commons": {
+        "subject": "Premises Duty-to-Warn & Granary Sanitation Codes",
+        "statute": "Common law requires landholders to warn travelers of concealed hazards and mandates sealed granaries to stop disease vectors."
+      },
+      "norea_lesson": "Predators keep rodents from overrunning your grain, yet a defensive bite breaks down tissue if you panic and run. Good law mirrors that balance: seal your grain so mice stay out, post clear warnings on blind trails, and never wipe out the predator that keeps plague off the ridge."
+    },
+    {
+      "id": "loom-05",
+      "title": "Decomposers, Vector Barriers & Quarantine / Burial Law",
+      "archetype": "Necrophagous Decomposers & Nutrient Recyclers",
+      "examples": {
+        "temperate": "Burying Beetles & Blowflies",
+        "arid": "Dermestid Beetles & Turkey Vultures",
+        "tropical": "Dung Beetles, Ants & Marabou",
+        "boreal": "Carrion Beetles & Ravens"
+      },
+      "flora_fauna": {
+        "subject": "Necrophagous Insects & Scavengers",
+        "observation": "Carrion beetles, flies, and scavengers locate organic waste within minutes and recycle soft tissue back into nitrogen-rich soil."
+      },
+      "health_survival": {
+        "subject": "Vector Isolation & Camp Latrine Sanitation",
+        "rule": "Bury organic waste and carcasses deep and downwind from water sources to block fly-borne cholera and typhoid."
+      },
+      "law_commons": {
+        "subject": "Public Health Quarantine & Burial Ordinances",
+        "statute": "Public health statutes mandate timely, deep interment and strict quarantine perimeters around infectious waste."
+      },
+      "norea_lesson": "Flies do not respect property lines; they carry pathogens straight from an open trench to your cooking pot. Burial and quarantine laws were written because nature's cleanup crew becomes a lethal courier the moment a camp ignores wind and water distance."
+    },
+    {
+      "id": "loom-06",
+      "title": "Water-Storing Flora, Hydration & Law of Necessity",
+      "archetype": "Water-Storing Flora & Emergency Hydration",
+      "examples": {
+        "temperate": "Birch Sap, Maple & Wild Grapevine",
+        "arid": "Prickly Pear, Barrel Cactus & Agave",
+        "tropical": "Water Vines, Coconut & Bamboo Joints",
+        "boreal": "Snowmelt, Lichen & Birch Sap"
+      },
+      "flora_fauna": {
+        "subject": "Mucilaginous & Sap-Storing Plants",
+        "observation": "Drought- and cold-adapted plants store clean cellular water and electrolytes behind protective bark, spines, or fibrous husks."
+      },
+      "health_survival": {
+        "subject": "Emergency Hydration & Spine/Alkaloid Preparation",
+        "rule": "Remove spines, hairs, or bitter outer rinds cleanly before ingesting plant water to prevent throat swelling or diarrhea."
+      },
+      "law_commons": {
+        "subject": "Doctrine of Necessity & Wayfarer Water Access",
+        "statute": "Under common-law necessity and desert waystation custom, travelers in mortal thirst may take emergency water without theft liability."
+      },
+      "norea_lesson": "Spines and thick bark say 'do not waste me,' yet the water inside saves a traveler from heatstroke. That is why the legal doctrine of necessity excuses taking water or food to save a life: no property claim outranks keeping a human heart beating."
+    },
+    {
+      "id": "loom-07",
+      "title": "Pyrophytic Ecosystems, Firebreaks & Burn-Ban Law",
+      "archetype": "Fire-Adapted Ecosystems & Pyro-Succession",
+      "examples": {
+        "temperate": "Pitch Pine & Heathland",
+        "arid": "Chaparral, Mallee Eucalyptus & Sage",
+        "tropical": "Savanna Grasses & Teak",
+        "boreal": "Jack Pine & Black Spruce"
+      },
+      "flora_fauna": {
+        "subject": "Resinous Fire-Adapted Shrubs & Trees",
+        "observation": "Pyrophytic landscapes accumulate volatile oils and dry duff, relying on periodic burns to crack dormant seed coats."
+      },
+      "health_survival": {
+        "subject": "Smoke Triage & Defensible-Space Clearance",
+        "rule": "Clear dead fuel around shelters, filter heavy smoke through damp cloth, and drown embers down to cold ash."
+      },
+      "law_commons": {
+        "subject": "Arson, Negligent Burning & Defensible-Space Codes",
+        "statute": "Fire codes impose strict liability for unattended embers during high-wind conditions and require brush clearance around dwellings."
+      },
+      "norea_lesson": "Resinous brush stores fuel in its leaves waiting for a spark, and dry winds turn a single neglected coal into a firestorm. Arson and defensible-space laws are not arbitrary paperwork\u2014they are the price of living inside an ecosystem built to burn."
+    },
+    {
+      "id": "loom-08",
+      "title": "Pioneer Volunteer Greens, Scurvy & Gleaning Rights",
+      "archetype": "Pioneer Vitamin-Rich Volunteer Greens",
+      "examples": {
+        "temperate": "Dandelion, Nettle & Chickweed",
+        "arid": "Purslane, Amaranth & Saltbush",
+        "tropical": "Moringa, Water Spinach & Amaranth",
+        "boreal": "Fireweed, Sorrel & Spruce Tips"
+      },
+      "flora_fauna": {
+        "subject": "Fast-Germinating Pioneer Annuals",
+        "observation": "After rain or soil disturbance, hardy volunteer greens carpet bare ground with vitamin C, iron, and minerals before slow crops sprout."
+      },
+      "health_survival": {
+        "subject": "Micronutrient Deficiency & Lookalike Safety",
+        "rule": "Harvest young greens away from polluted runoff to prevent scurvy and verify leaf structure against toxic lookalikes."
+      },
+      "law_commons": {
+        "subject": "Ancient Right of Gleaning & Foraging Commons",
+        "statute": "Common-law gleaning traditions protect gathering uncultivated volunteer weeds and post-harvest remnants for household food."
+      },
+      "norea_lesson": "After the first rain, volunteer greens flood the ground with vitamin C before garden crops even emerge. The ancient right of gleaning exists because letting edible wild greens rot while people suffer scurvy violates the oldest covenant of the commons."
+    },
+    {
+      "id": "loom-09",
+      "title": "Filter-Feeding Shellfish, Algal Blooms & Coastal Shellfish Bans",
+      "archetype": "Coastal Littoral & Tidal Estuaries",
+      "examples": {
+        "temperate": "Mussels, Clams & Kelp",
+        "arid": "Mangrove Oysters & Sea Lettuce",
+        "tropical": "Reef Cockles & Sargassum",
+        "boreal": "Blue Mussels & Bladderwrack"
+      },
+      "flora_fauna": {
+        "subject": "Bivalves & Dinoflagellate Red Tides",
+        "observation": "Filter-feeding shellfish concentrate marine biotoxins during warm algal blooms even when the meat smells and tastes fresh."
+      },
+      "health_survival": {
+        "subject": "Paralytic Shellfish Poisoning & Heat Stability",
+        "rule": "Never harvest bivalves during warm-month bloom advisories; boiling does NOT destroy saxitoxin or domoic acid neurotoxins."
+      },
+      "law_commons": {
+        "subject": "Seasonal Shellfish Closures & Coastal Commons Law",
+        "statute": "Maritime and coastal health statutes enforce strict seasonal harvesting bans to prevent mass paralytic poisoning among travelers."
+      },
+      "norea_lesson": "Cooking kills bacteria, not red-tide neurotoxins. Coastal shellfish bans exist because a traveler unfamiliar with seasonal algal blooms cannot smell saxitoxin in a fresh mussel."
+    },
+    {
+      "id": "loom-10",
+      "title": "Saprophytic Fungi, Amatoxins & Foraging Liability",
+      "archetype": "Forest Floor & Mycorrhizal Networks",
+      "examples": {
+        "temperate": "Chanterelles vs. Death Cap (Amanita)",
+        "arid": "Desert Shaggy Mane & Puffballs",
+        "tropical": "Termitomyces vs. Chlorophyllum",
+        "boreal": "Boletes & Fly Agaric"
+      },
+      "flora_fauna": {
+        "subject": "Edible Mycorrhizae vs. Hepatotoxic Amanitas",
+        "observation": "Fungi fruit rapidly after rain, with deadly amatoxin species often sharing the exact same oak or pine root zones as choice edibles."
+      },
+      "health_survival": {
+        "subject": "Spore-Print Verification & Delayed Liver Toxicity",
+        "rule": "Never eat wild gilled mushrooms without a white/colored spore check; amatoxin symptoms hide for 12 hours while destroying the liver."
+      },
+      "law_commons": {
+        "subject": "Market Inspection Codes & Good-Samaritan Foraging Rules",
+        "statute": "Public market ordinances restrict wild mushroom sales to certified identifiers because a single misidentified cap is fatal."
+      },
+      "norea_lesson": "Amatoxin waits twelve hours before showing symptoms, after liver damage has already begun. Market inspection rules exist because foraging knowledge cannot be improvised by a hungry tourist."
+    },
+    {
+      "id": "loom-11",
+      "title": "Migratory Flyways, Zoonotic Spillover & Closed-Season Law",
+      "archetype": "Continental Flyways & Seasonal Wetlands",
+      "examples": {
+        "temperate": "Mallards, Geese & Shorebirds",
+        "arid": "Playa Cranes & Desert Quail",
+        "tropical": "Egrets, Ibises & Fruit Bats",
+        "boreal": "Snow Geese, Ptarmigan & Swans"
+      },
+      "flora_fauna": {
+        "subject": "Migratory Waterfowl & Breeding Rookeries",
+        "observation": "Millions of birds funnel along narrow coastal and river flyways twice a year, nesting densely and carrying influenza strains."
+      },
+      "health_survival": {
+        "subject": "Rookery Hygiene & Cooked-Poultry Biosecurity",
+        "rule": "Keep domestic birds and drinking water separated from wild waterfowl roosts, and never harvest nesting adults."
+      },
+      "law_commons": {
+        "subject": "Migratory Bird Treaties & Closed-Season Game Law",
+        "statute": "Cross-border flyway treaties ban taking nesting birds because over-harvesting at one stopover collapses food supplies 3,000 miles away."
+      },
+      "norea_lesson": "A bird nesting in your marsh feeds a village three thousand miles down the flyway next autumn. Migratory treaties and closed seasons exist because local greed on a shared flyway starves neighbors across entire continents."
+    },
+    {
+      "id": "loom-12",
+      "title": "High-Altitude Radiation, Hypothermia & Mountain Rescue Custom",
+      "archetype": "Alpine Passes & High Plateaus",
+      "examples": {
+        "temperate": "Timberline Pine & Alpine Sedges",
+        "arid": "High-Desert Juniper & Cushion Plants",
+        "tropical": "Paramo Espeletia & Cloud Moss",
+        "boreal": "Arctic Willow & Reindeer Lichen"
+      },
+      "flora_fauna": {
+        "subject": "Krummholz Timberline & Thin-Air Thermoregulation",
+        "observation": "Above treeline, rapid barometric drops, UV radiation, and wind chill strip core body heat within minutes even in summer."
+      },
+      "health_survival": {
+        "subject": "Hypothermia Rewarming & Altitude Acclimatization",
+        "rule": "Ascend gradually, stay dry before sundown, and insulate hypothermic travelers from the ground up before giving warm fluids."
+      },
+      "law_commons": {
+        "subject": "Mountain Waystation Refuge & Duty-to-Assist Law",
+        "statute": "Alpine custom and civil-law rescue codes protect unlocked emergency shelters and penalize abandoning stranded travelers on passes."
+      },
+      "norea_lesson": "Above treeline, weather turns lethal faster than any runner can descend. Mountain refuge laws keep emergency huts unlocked and require travelers to assist the stranded because altitude humbles every solitary walker."
+    }
+  ]
+}
