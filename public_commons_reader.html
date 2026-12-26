@@ -33,6 +33,10 @@
   <div class="loom-head">
     <h1>&#9783; PUBLIC COMMONS LOOM // EARTH-ADAPTIVE PROVENANCE ENGINE</h1>
     <div class="bioregion">WARP (01. FLORA &amp; FAUNA) &rarr; WEFT (02. HEALTH &amp; SURVIVAL) &rarr; SELVAGE (03. LAW &amp; COMMONS)</div>
+    <select id="ageSelect"><option value="all">Age Tier: All Lifespan Stages</option><option value="01_seed_infancy">Age 01 // Seed &amp; Infancy (0-7)</option><option value="02_apprentice_youth">Age 02 // Apprentice &amp; Youth (8-20)</option><option value="03_steward_householder">Age 03 // Steward &amp; Householder (21-49)</option><option value="04_elder_remembrancer">Age 04 // Elder &amp; Remembrancer (50+)</option></select>
+      <select id="devSelect"><option value="all">Development: All Cultural Stages</option><option value="A_forager_wayfarer">Stage A // Forager &amp; Wayfarer</option><option value="B_agrarian_acequia">Stage B // Agrarian &amp; Acequia</option><option value="C_civic_guild">Stage C // Civic Guild &amp; Fiesta</option><option value="D_technye_commons">Stage D // Technye Commons</option></select>
+    </div>
+    <div id="almanacOracleBox" class="norea-box" style="margin-top:8px;"><strong>NOREA GNOSTIC-LEGAL ALMANAC REASONER:</strong><p id="almanacOracleText">Select an Age Tier &amp; Development Stage to view cultural motifs, customary law, and predictive agricultural standards.</p></div>
     <div class="loom-bar">
       <select id="biomeSelect">
         <option value="temperate">Earth Biome: Temperate Forest &amp; Watershed</option>
@@ -109,6 +113,18 @@ document.getElementById("loomSearch").addEventListener("input", e => {
   renderLoom(allThreads.filter(t => JSON.stringify(t).toLowerCase().includes(q)));
 });
 document.getElementById("btnStopVoice").onclick = () => window.speechSynthesis && window.speechSynthesis.cancel();
+let almanacEntries = [];
+function updateAlmanacOracle() {
+  const a = document.getElementById("ageSelect").value;
+  const d = document.getElementById("devSelect").value;
+  const matches = almanacEntries.filter(e => (a === "all" || e.age === a) && (d === "all" || e.dev === d));
+  const box = document.getElementById("almanacOracleText");
+  if (!matches.length) { box.textContent = "No exact Age x Stage match; showing nearest cultural rule."; return; }
+  box.innerHTML = matches.map(m => `<strong>[${m.age_label} &times; ${m.dev_label}]</strong> <em>${m.cultural_motif}</em> &mdash; <strong>Gnostic Kernel:</strong> ${m.gnostic_kernel} <strong>Legal Standard:</strong> ${m.legal_standard} <strong>Predictive Ag:</strong> ${m.predictive_ag} <br><em>Norea: "${m.norea_reasoning}"</em>`).join("<hr style='border-color:var(--border);margin:6px 0;'>");
+}
+document.getElementById("ageSelect").onchange = updateAlmanacOracle;
+document.getElementById("devSelect").onchange = updateAlmanacOracle;
+fetch("almanac_age_dev_index.json").then(r => r.json()).then(d => { almanacEntries = d.entries || []; updateAlmanacOracle(); });
 fetch("commons_weave_index.json").then(r => r.json()).then(d => { allThreads = d.threads || []; renderLoom(allThreads); });
 </script>
 <script src="technye_shell.js"></script>

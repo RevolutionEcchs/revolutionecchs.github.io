@@ -1,0 +1,79 @@
+{
+  "schema": "TECHNYE_GNOSTIC_ALMANAC_V1",
+  "axes": {
+    "age_tiers": [
+      "01_seed_infancy",
+      "02_apprentice_youth",
+      "03_steward_householder",
+      "04_elder_remembrancer"
+    ],
+    "dev_stages": [
+      "A_forager_wayfarer",
+      "B_agrarian_acequia",
+      "C_civic_guild",
+      "D_technye_commons"
+    ]
+  },
+  "entries": [
+    {
+      "id": "alm-01",
+      "age": "01_seed_infancy",
+      "age_label": "Age 01 // Seed & Infancy (0-7 yrs)",
+      "dev": "A_forager_wayfarer",
+      "dev_label": "Stage A // Forager & Wayfarer",
+      "cultural_motif": "Lullabies, Counting Rhymes & First-Frost Folktales",
+      "gnostic_kernel": "Oral nursery rhymes encode poison-plant warnings, circadian sleep-wake cues, and safe water-hole landmarks before a child can read.",
+      "legal_standard": "Customary Duty of Protection & Safe Hearth Perimeter (Taboo Zones).",
+      "predictive_ag": "Observe first frost on low grass and bud-swell on willow; never gather unfamiliar berries without an elder.",
+      "norea_reasoning": "Before a child knows the word 'alkaloid,' a counting rhyme teaches them which bright red berry puts you to sleep forever. Folklore is the earliest pediatric safety statute."
+    },
+    {
+      "id": "alm-02",
+      "age": "02_apprentice_youth",
+      "age_label": "Age 02 // Apprentice & Youth (8-20 yrs)",
+      "dev": "B_agrarian_acequia",
+      "dev_label": "Stage B // Agrarian & Acequia Village",
+      "cultural_motif": "Rogationtide 'Beating the Bounds' & Planting-by-Moon Proverbs",
+      "gnostic_kernel": "Walking parish boundaries with willow wands imprints watershed ridges, stone cairns, and floodplains into youthful muscle memory.",
+      "legal_standard": "Boundary-Stone Inviolability & Anti-Encroachment Custom.",
+      "predictive_ag": "Sow root crops on waning moon when soil moisture holds; inspect ditch headgates before spring snowmelt.",
+      "norea_reasoning": "Villagers walked the creek banks every spring tapping boundary stones with willow switches so the young remembered where one neighbor's irrigation ditch ended and another's began. Geography memorized by festival prevents blood feuds at harvest."
+    },
+    {
+      "id": "alm-03",
+      "age": "03_steward_householder",
+      "age_label": "Age 03 // Householder & Steward (21-49 yrs)",
+      "dev": "B_agrarian_acequia",
+      "dev_label": "Stage B // Agrarian & Acequia Village",
+      "cultural_motif": "Acequia Water-Turn Tallies, Subak & Poor Richard's Thrift",
+      "gnostic_kernel": "Rotating water-clock turns (dulas) and compost cycling (Farmers of Forty Centuries) synchronize human labor with watershed recharge.",
+      "legal_standard": "Prior-Appropriation vs. Equitable Water-Sharing Compacts & Fallow Mandates.",
+      "predictive_ag": "When spring streamflow drops below the notch stone, shift from flood-irrigation to mulch-basin conservation and nitrogen cover crops.",
+      "norea_reasoning": "In an acequia or Balinese subak, water is measured in time-turns, not hoarded volume. When the river runs low, the steward shortens everyone's turn equally so the downstream orchard survives alongside the upstream terrace."
+    },
+    {
+      "id": "alm-04",
+      "age": "03_steward_householder",
+      "age_label": "Age 03 // Householder & Steward (21-49 yrs)",
+      "dev": "C_civic_guild",
+      "dev_label": "Stage C // Civic Guild & Market Charter",
+      "cultural_motif": "Assize of Bread & Ale, Fiesta Calendars & Dies Non Rest Days",
+      "gnostic_kernel": "Market bell hours, standardized bushel measures, and saints'-day fiestas synchronize supply chains while enforcing collective rest.",
+      "legal_standard": "Fair-Measure Statutes, Anti-Forestalling Law & Mandatory Feast/Rest Days.",
+      "predictive_ag": "Open granary reserves when grain prices spike above harvest baseline; enforce midday siesta during dog-days heat.",
+      "norea_reasoning": "A crooked bushel basket steals calories from a winter family just as surely as a blight. Guild assizes and fiesta rest days keep weights honest and workers rested so bread stays affordable and bakers stay alive."
+    },
+    {
+      "id": "alm-05",
+      "age": "04_elder_remembrancer",
+      "age_label": "Age 04 // Elder & Remembrancer (50+ yrs)",
+      "dev": "D_technye_commons",
+      "dev_label": "Stage D // Technye Anthro-PC Commons",
+      "cultural_motif": "70-Year Drought Memory, Seed-Vault Heirloom Lore & Jubilee",
+      "gnostic_kernel": "Elders carry multi-decade ENSO/solar-cycle memory that short-term market data misses, guarding landrace seeds bred for rare mega-droughts.",
+      "legal_standard": "Intergenerational Trust Doctrine, Seed-Saving Freedom & Jubilee Debt Reset.",
+      "predictive_ag": "Cross-reference 30-year precipitation anomalies with heirloom drought-hardy landraces; bank 15% of harvest in community seed vaults.",
+      "norea_reasoning": "A thirty-year weather chart forgets the hundred-year drought that your grandmother's seed jar was saved to survive. The elder's role in common law is equity: bending rigid rules when rare extremes hit so the seed stock outlives the crisis."
+    }
+  ]
+}
