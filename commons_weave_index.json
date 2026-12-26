@@ -289,6 +289,102 @@
         "statute": "Alpine custom and civil-law rescue codes protect unlocked emergency shelters and penalize abandoning stranded travelers on passes."
       },
       "norea_lesson": "Above treeline, weather turns lethal faster than any runner can descend. Mountain refuge laws keep emergency huts unlocked and require travelers to assist the stranded because altitude humbles every solitary walker."
+    },
+    {
+      "id": "loom-13",
+      "title": "Regional Pharmacopeia, Alkaloid Synthesis & Wild-Stand Recovery",
+      "archetype": "Medicinal Flora & Pollinator Rest Cycles",
+      "examples": {
+        "temperate": "Yarrow, Willow Bark & Chamomile",
+        "arid": "Yerba Santa, Ephedra & Creosote",
+        "tropical": "Cinchona, Turmeric & Neem",
+        "boreal": "Rhodiola, Chaga & Yarrow"
+      },
+      "flora_fauna": {
+        "subject": "Secondary-Metabolite Medicinal Plants",
+        "observation": "Plants produce analgesic salicin, antimalarial alkaloids, and anti-inflammatory resins slowly in response to seasonal stress and undisturbed soil mycorrhizae."
+      },
+      "health_survival": {
+        "subject": "Rational Field Pharmacopeia & Dosage Stewardship",
+        "rule": "Use verified regional botanicals as targeted first-line support while resting injured tissue; never strip more than ten percent of a wild medicinal stand."
+      },
+      "law_commons": {
+        "subject": "Apothecary Standards, Harvest Quotas & Commons Medicine",
+        "statute": "Historical pharmacopeia charters and herbalist commons codes forbade adulterating remedies or depleting wild medicinal beds needed by the sick."
+      },
+      "norea_lesson": "A willow tree takes years to concentrate salicin in its bark, and a feverish body needs sleep alongside the tea for the inflammation to clear. Pharmacopeia laws exist to protect both the purity of the medicine and the recovery time of the plant and the patient."
+    },
+    {
+      "id": "loom-14",
+      "title": "Nitrogen-Fixing Legumes, Fallow Soil & Agrarian Sabbatical Law",
+      "archetype": "Agricultural Polyculture & Soil Regeneration",
+      "examples": {
+        "temperate": "Clover, Vetch & Fava Beans",
+        "arid": "Mesquite, Tepary Bean & Lupine",
+        "tropical": "Pigeon Pea, Mucuna & Leucaena",
+        "boreal": "Alder, Arctic Lupine & Field Pea"
+      },
+      "flora_fauna": {
+        "subject": "Rhizobium Legumes & Soil Microbe Dormancy",
+        "observation": "Continuous monocrop extraction exhausts soil nitrogen and kills fungal networks unless fields rest under nitrogen-fixing cover crops."
+      },
+      "health_survival": {
+        "subject": "Nutrient-Dense Harvests & Agricultural Ergonomics",
+        "rule": "Rotate crops and pace harvest labor with seasonal daylight so soil fertility and human musculoskeletal health stay intact year after year."
+      },
+      "law_commons": {
+        "subject": "Open-Field Fallow Customs & Jubilee Debt/Land Rest",
+        "statute": "Common-law open-field systems and ancient agrarian codes mandated periodic fallow years so exhausted soil and indebted farmers could recover."
+      },
+      "norea_lesson": "Force a field to produce without a fallow season and it turns to dust; force a farmer to work without a rest cycle and their body breaks before autumn. Agrarian fallow laws and sabbatical customs are soil science written into social memory."
+    },
+    {
+      "id": "loom-15",
+      "title": "Midday Solar Zenith, Heatstroke Physiology & Siesta / Shade Ordinances",
+      "archetype": "Circadian Thermal Regulation & Siesta Commons",
+      "examples": {
+        "temperate": "Oak Canopy Shade & Stone Courtyards",
+        "arid": "Adobe Portales, Mesquite Bosque & Palm Oasis",
+        "tropical": "Banyan Canopy, Verandas & Monsoon Breezes",
+        "boreal": "Timber Windbreaks & Hearth Shelters"
+      },
+      "flora_fauna": {
+        "subject": "Midday Stomatal Closure & Diurnal Fauna Rest",
+        "observation": "During peak solar heat, plants close leaf stomata to conserve water while birds, reptiles, and grazing mammals retreat into shade."
+      },
+      "health_survival": {
+        "subject": "Thermoregulation, Electrolyte Balance & Siesta Recovery",
+        "rule": "Cease heavy exertion during peak midday thermal load; hydrate with salted broth or fruit and rest in shade to prevent fatal heatstroke."
+      },
+      "law_commons": {
+        "subject": "Mandatory Heat-Rest Statutes & Fiesta Commons Days",
+        "statute": "Outdoor labor codes and traditional siesta-fiesta calendars mandate shaded midday breaks and communal feast days to prevent heat mortality."
+      },
+      "norea_lesson": "Watch the birds and lizards at high noon: even the desert goes quiet when the sun peaks. Siesta and mandatory shade-break laws are not laziness\u2014they keep human core temperature below lethal heatstroke while giving neighbors a shared fiesta to stay sane."
+    },
+    {
+      "id": "loom-16",
+      "title": "Neural Fatigue, Repetitive Strain & The Anti-Spacely Labor Pact",
+      "archetype": "Human Nervous System Limits & Ergonomic Law",
+      "examples": {
+        "temperate": "Hearth-Craft Guilds & Loom Benchmarks",
+        "arid": "Terrace-Builder Shift Rotations",
+        "tropical": "Terraced-Paddy Mutual Aid (Subak)",
+        "boreal": "Winter-Darkness Craft & Rest Cycles"
+      },
+      "flora_fauna": {
+        "subject": "Ultradian Biological Rhythms & Predator/Forager Pacing",
+        "observation": "No organism in nature operates at peak neuromuscular output continuously; every mammal alternates bursts of effort with parasympathetic repair."
+      },
+      "health_survival": {
+        "subject": "Repetitive-Strain Prevention & Cognitive Recovery",
+        "rule": "Break repetitive mechanical tasks into short intervals with ergonomic relief, movement, and real downtime before tendonitis or cognitive error sets in."
+      },
+      "law_commons": {
+        "subject": "Maximum-Hour Statutes, Sunday/Rest Days & Ergonomic Safety Codes",
+        "statute": "Common-law dies non rest days and modern occupational safety laws cap continuous shifts and guarantee paid rest so bosses cannot work humans into breakdown."
+      },
+      "norea_lesson": "Even if all you did today was push George Jetson's button four times under a boss like Spacely, vigilance fatigue and repetitive strain still fry human nerves. Labor-hour caps and guaranteed rest days exist because human beings are living organisms, not clockwork sprockets."
     }
   ]
 }
