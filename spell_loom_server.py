@@ -1,101 +1,4 @@
-﻿import os, re, tempfile, subprocess, urllib.request, urllib.parse, html as _html, json as _json
-
-def _ytdlp_ingest(url):
-    try:
-        r = subprocess.run(["yt-dlp", "--dump-single-json", "--skip-download", "--write-auto-sub", "--sub-lang", "en", url], capture_output=True, text=True, timeout=18)
-        if r.returncode == 0 and r.stdout.strip():
-            j = _json.loads(r.stdout)
-            lines = []
-            for k in ("subtitles", "automatic_captions"):
-                en = (j.get(k) or {}).get("en") or []
-                json3 = next((x["url"] for x in en if x.get("ext") == "json3"), None)
-                if json3:
-                    raw = _json.loads(urllib.request.urlopen(json3, timeout=8).read().decode("utf-8", "ignore"))
-                    for ev in raw.get("events", []):
-                        seg = "".join(s.get("utf8", "") for s in ev.get("segs", [])).strip()
-                        if seg and seg != "\n": lines.append(seg)
-                    break
-            return {"url": url, "platform": j.get("extractor_key", "Web"), "title": j.get("title", ""), "author": j.get("uploader") or j.get("channel") or "", "lines": lines, "text": " ".join(lines)}
-    except Exception:
-        pass
-    return None
-def ingest_site_url(url):
-    yd = _ytdlp_ingest(url)
-    if yd and (yd.get('title') or yd.get('lines')): return yd
-    meta = {"url": url, "platform": "web", "title": "", "author": "", "lines": [], "text": ""}
-    if not url: return meta
-    if "youtu" in url: meta["platform"] = "YouTube"
-    elif "twitch.tv" in url: meta["platform"] = "Twitch"
-    elif "vimeo.com" in url: meta["platform"] = "Vimeo"
-    elif "tiktok.com" in url: meta["platform"] = "TikTok"
-    try:
-        oe = "https://noembed.com" + urllib.parse.quote(url, safe="")
-        data = _json.loads(urllib.request.urlopen(oe, timeout=6).read().decode("utf-8", "ignore"))
-        meta["title"] = data.get("title", "")
-        meta["author"] = data.get("author_name", "")
-    except Exception:
-        pass
-    m = re.search(r'(?:v=|youtu\.be/|shorts/)([A-Za-z0-9_-]{11})', url)
-    if m:
-        try:
-            page = urllib.request.urlopen(urllib.request.Request(f"https://youtube.com{m.group(1)}", headers={"User-Agent":"Mozilla/5.0"}), timeout=8).read().decode("utf-8", "ignore")
-            if not meta["title"]:
-                tm = re.search(r'<title>(.*?)</title>', page)
-                if tm: meta["title"] = _html.unescape(tm.group(1)).replace(" - YouTube", "").strip()
-            cm = re.search(r'"captionTracks":(\[.*?\])', page)
-            if cm:
-                tracks = _json.loads(cm.group(1))
-                xml = urllib.request.urlopen(tracks[0]["baseUrl"], timeout=8).read().decode("utf-8", "ignore")
-                lines = [_html.unescape(re.sub(r'<[^>]+>', '', t)).strip() for t in re.findall(r'<text[^>]*>(.*?)</text>', xml, re.S)]
-                meta["lines"] = [x for x in lines if x]
-                meta["text"] = " ".join(meta["lines"])
-        except Exception:
-            pass
-    return meta
-
-def transcribe_audio_bytes(raw_bytes):
-    with tempfile.NamedTemporaryFile(delete=False, suffix=".webm") as f:
-        f.write(raw_bytes); tmp = f.name
-    try:
-        try:
-            from faster_whisper import WhisperModel
-            global _FW_MODEL
-            if "_FW_MODEL" not in globals(): _FW_MODEL = WhisperModel("tiny.en", device="cpu", compute_type="int8")
-            segs, _ = _FW_MODEL.transcribe(tmp)
-            return " ".join(s.text.strip() for s in segs).strip()
-        except Exception:
-            pass
-        try:
-            import whisper
-            global _OAI_MODEL
-            if "_OAI_MODEL" not in globals(): _OAI_MODEL = whisper.load_model("tiny.en")
-            return (_OAI_MODEL.transcribe(tmp).get("text") or "").strip()
-        except Exception:
-            pass
-        out = subprocess.run(["whisper", tmp, "--model", "tiny.en", "--output_format", "txt", "--output_dir", tempfile.gettempdir()], capture_output=True, text=True, timeout=25)
-        txt_path = os.path.splitext(tmp)[0] + ".txt"
-        if os.path.exists(txt_path):
-            t = open(txt_path, encoding="utf-8", errors="ignore").read().strip()
-            os.remove(txt_path); return t
-        return ""
-    finally:
-        if os.path.exists(tmp): os.remove(tmp)
-import re, urllib.request, html as _html, json as _json
-
-def fetch_video_captions(url):
-    m = re.search(r'(?:v=|youtu\.be/|shorts/)([A-Za-z0-9_-]{11})', url or '')
-    if not m: return []
-    vid = m.group(1)
-    req = urllib.request.Request(f"https://youtube.com{vid}", headers={"User-Agent":"Mozilla/5.0"})
-    page = urllib.request.urlopen(req, timeout=8).read().decode("utf-8", "ignore")
-    cm = re.search(r'"captionTracks":(\[.*?\])', page)
-    if not cm: return []
-    tracks = _json.loads(cm.group(1))
-    base = tracks[0]["baseUrl"]
-    xml = urllib.request.urlopen(base, timeout=8).read().decode("utf-8", "ignore")
-    lines = [_html.unescape(re.sub(r'<[^>]+>', '', t)).strip() for t in re.findall(r'<text[^>]*>(.*?)</text>', xml, re.S)]
-    return [x for x in lines if x]
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 TECHNYE // SPELL LOOM (:8787) — ANANSI PITH CORPUS, LEXICON & AUTONOMOUS FEEDER
 1. Indexes D:\RevolutionEcchs\pith (including \harvested) into inktomi_anansi_web_index.json
@@ -533,6 +436,73 @@ class SpellLoomHandler(BaseHTTPRequestHandler):
         else:
             self._send_json(404, {"error": "Not found"})
 
+
+# === CLEAN /ingest & /transcribe EXTENSION (ZERO-INDENT-CONFLICT) ===
+import tempfile as _tf, subprocess as _sp, urllib.parse as _up, urllib.request as _ur, html as _ht
+
+def _run_ingest(url):
+    meta = {"url": url, "platform": "Web", "title": "", "author": "", "lines": [], "text": ""}
+    if not url: return meta
+    try:
+        r = _sp.run(["yt-dlp", "--dump-single-json", "--skip-download", "--write-auto-sub", "--sub-lang", "en", url], capture_output=True, text=True, timeout=20)
+        if r.returncode == 0 and r.stdout.strip():
+            j = json.loads(r.stdout)
+            lines = []
+            for k in ("subtitles", "automatic_captions"):
+                en = (j.get(k) or {}).get("en") or []
+                j3 = next((x["url"] for x in en if x.get("ext") == "json3"), None)
+                if j3:
+                    raw = json.loads(_ur.urlopen(j3, timeout=8).read().decode("utf-8", "ignore"))
+                    for ev in raw.get("events", []):
+                        seg = "".join(s.get("utf8", "") for s in ev.get("segs", [])).strip()
+                        if seg and seg != "\n": lines.append(seg)
+                    break
+            return {"url": url, "platform": j.get("extractor_key", "Web"), "title": j.get("title", ""), "author": j.get("uploader") or j.get("channel") or "", "lines": lines, "text": " ".join(lines)}
+    except Exception:
+        pass
+    try:
+        oe = "https://noembed.com" + _up.quote(url, safe="")
+        d = json.loads(_ur.urlopen(oe, timeout=6).read().decode("utf-8", "ignore"))
+        meta["title"] = d.get("title", ""); meta["author"] = d.get("author_name", "")
+    except Exception:
+        pass
+    return meta
+
+def _run_transcribe(raw):
+    with _tf.NamedTemporaryFile(delete=False, suffix=".webm") as f:
+        f.write(raw); tmp = f.name
+    try:
+        from faster_whisper import WhisperModel
+        global _FW
+        if "_FW" not in globals(): _FW = WhisperModel("tiny.en", device="cpu", compute_type="int8")
+        segs, _ = _FW.transcribe(tmp)
+        return " ".join(s.text.strip() for s in segs).strip()
+    except Exception:
+        return ""
+    finally:
+        if os.path.exists(tmp): os.remove(tmp)
+
+_orig_get = SpellLoomHandler.do_GET
+_orig_post = SpellLoomHandler.do_POST
+
+def _new_get(self):
+    if self.path.startswith("/ingest"):
+        u = _up.parse_qs(_up.urlparse(self.path).query).get("url", [""])[0]
+        res = _run_ingest(u)
+        self.send_response(200); self.send_header("Content-Type","application/json"); self.send_header("Access-Control-Allow-Origin","*"); self.end_headers()
+        self.wfile.write(json.dumps(res).encode()); return
+    return _orig_get(self)
+
+def _new_post(self):
+    if self.path.startswith("/transcribe"):
+        ln = int(self.headers.get("Content-Length", 0))
+        txt = _run_transcribe(self.rfile.read(ln))
+        self.send_response(200); self.send_header("Content-Type","application/json"); self.send_header("Access-Control-Allow-Origin","*"); self.end_headers()
+        self.wfile.write(json.dumps({"text": txt}).encode()); return
+    return _orig_post(self)
+
+SpellLoomHandler.do_GET = _new_get
+SpellLoomHandler.do_POST = _new_post
 if __name__ == "__main__":
     build_index()
     t = threading.Thread(target=autonomous_weaver_loop, daemon=True)
@@ -540,6 +510,4 @@ if __name__ == "__main__":
     server = ThreadingHTTPServer(("127.0.0.1", 8787), SpellLoomHandler)
     print("SPELL LOOM (:8787) + ANANSI LEXICON WEAVER RUNNING ON http://127.0.0.1:8787")
     server.serve_forever()
-
-
 
