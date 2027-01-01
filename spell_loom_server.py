@@ -354,7 +354,7 @@ if parsed.path == "/tiktok_feed":
         return self._send_json({"count": 0, "records": []})
 
         if parsed.path == "/translate":
-        txt = (qs.get("text", [""])[0] or "").strip()
+            txt = (qs.get("text", [""])[0] or "").strip()
         to_lang = (qs.get("to", ["es"])[0] or "es").strip()
         try:
             import argostranslate.translate
