@@ -520,6 +520,77 @@ window.addEventListener("message", function(ev){
   }, 700);
 })();
 </script>
+<script>
+(function(){
+  function getSec3Wall(){
+    const postBtn = Array.from(document.querySelectorAll("button")).find(b => b.textContent.trim() === "POST");
+    if(!postBtn) return null;
+    const card = postBtn.closest("div[style*='border'], section, td, div");
+    return card && Array.from(card.querySelectorAll("div")).find(d => d !== postBtn.parentElement && /SYSTEM \[|@homeboy \[|EGGDROP-BOT/i.test(d.textContent) && d.offsetHeight >= 60);
+  }
+  function drawAutoScaledMeme(sourceEl, quote){
+    const c = document.createElement("canvas");
+    c.width = 640; c.height = 360;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#111"; ctx.fillRect(0, 0, c.width, c.height);
+    if(sourceEl){
+      try { ctx.drawImage(sourceEl, 0, 0, c.width, c.height); } catch(_) {}
+    }
+    const clean = (quote || "WE DO NOT BUILD WALLS, WE BUILD TABLES").replace(/\s+/g, " ").trim().toUpperCase();
+    const words = clean.split(" ");
+    const lines = [];
+    let cur = "";
+    words.forEach(w => {
+      if((cur + " " + w).trim().length > 34 && cur){ lines.push(cur); cur = w; }
+      else { cur = (cur + " " + w).trim(); }
+    });
+    if(cur) lines.push(cur);
+    const showLines = lines.slice(0, 4);
+    const longest = Math.max(...showLines.map(l => l.length), 12);
+    const fontSize = Math.max(15, Math.min(30, Math.floor(580 / longest)));
+    ctx.font = "900 " + fontSize + "px Impact, Arial Black, sans-serif";
+    ctx.textAlign = "center"; ctx.lineWidth = Math.max(3, Math.floor(fontSize / 6));
+    ctx.strokeStyle = "#000"; ctx.fillStyle = "#fff";
+    const startY = c.height - 18 - ((showLines.length - 1) * (fontSize + 6));
+    showLines.forEach((ln, i) => {
+      const y = startY + i * (fontSize + 6);
+      ctx.strokeText(ln, c.width / 2, y);
+      ctx.fillText(ln, c.width / 2, y);
+    });
+    return c.toDataURL("image/jpeg", 0.85);
+  }
+  document.addEventListener("click", function(ev){
+    const btn = ev.target.closest("button");
+    if(!btn || !/POST MEME \+ QUOTE/i.test(btn.textContent)) return;
+    ev.stopImmediatePropagation();
+    const vid = document.querySelector("video") || document.querySelector("canvas");
+    const s2 = document.getElementById("sec2-live-box");
+    const qInp = document.querySelector("input[placeholder*='corpus quote'], input[placeholder*='translation']");
+    const quote = (qInp && qInp.value.trim()) || (s2 && s2.textContent.replace(/^\[.*?\]\s*/, "").trim()) || "WE DO NOT BUILD WALLS, WE BUILD TABLES";
+    const dataUrl = drawAutoScaledMeme(vid, quote);
+    const wall = getSec3Wall();
+    if(wall){
+      const card = document.createElement("div");
+      card.style.cssText = "padding:6px;border-bottom:1px solid #bbb;background:#fff;font-size:12px;";
+      const img = document.createElement("img");
+      img.src = dataUrl; img.style.cssText = "width:100%;max-height:190px;object-fit:contain;border:1px solid #222;display:block;margin-bottom:4px;";
+      const cap = document.createElement("div");
+      cap.textContent = "@homeboy [" + new Date().toLocaleTimeString() + "] [VIDEO MEME] " + quote;
+      card.appendChild(img); card.appendChild(cap);
+      wall.prepend(card);
+    }
+    const sel = document.getElementById("sec3-route-target");
+    if(sel && sel.value === "main"){
+      const list = JSON.parse(localStorage.getItem("technye_quemments_feed") || "[]");
+      list.unshift({ id: Date.now(), handle: "@homeboy", msg: quote, quote, memeImg: dataUrl, ts: new Date().toLocaleTimeString() });
+      localStorage.setItem("technye_quemments_feed", JSON.stringify(list.slice(0, 40)));
+      if("BroadcastChannel" in window) new BroadcastChannel("technye_webring_bus").postMessage({ type: "NEW_QUEMMENT" });
+    }
+  }, true);
+})();
+</script>
 </body></html>
+
+
 
 
