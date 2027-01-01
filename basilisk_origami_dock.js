@@ -19,12 +19,12 @@
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" class="btn-sec" data-st="stream" style="padding:5px 10px;border-radius:4px;cursor:pointer;font-weight:700;">1. Stream / Watch Party</button>
           <button type="button" class="btn-sec" data-st="zine" style="padding:5px 10px;border-radius:4px;cursor:pointer;font-weight:700;">2. Art &amp; Prose Zine</button>
-          <button type="button" class="btn-sec" data-st="corpus" style="padding:5px 10px;border-radius:4px;cursor:pointer;font-weight:700;">3. Inktomi-Anansi Signal Weaver</button>
+          <button type="button" class="btn-sec" data-st="corpus" style="padding:5px 10px;border-radius:4px;cursor:pointer;font-weight:700;">3. TikTok / Feed &rarr; Corpus</button>
         </div>
       </div>
-      <div style="font:11.5px monospace;opacity:.85;margin-bottom:8px;">Muses (9 Lenses) &bull; Inktomi-Anansi Loom &bull; Norea&rsquo;s Lantern &bull; Gnostic Pantheism &amp; Albert CamUWU</div><div id="st-stream"><iframe src="04_WEB_PLATFORMS/eggdrop_basilisk_node.html" style="width:100%;height:360px;border:1px solid var(--border);border-radius:6px;background:#000;"></iframe></div>
+      <div id="st-stream"><iframe src="04_WEB_PLATFORMS/eggdrop_basilisk_node.html" style="width:100%;height:360px;border:1px solid var(--border);border-radius:6px;background:#000;"></iframe></div>
       <div id="st-zine" style="display:none;"><textarea id="zineStageText" rows="5" style="width:100%;padding:8px;border-radius:6px;" placeholder="Write your Zine manifesto, prose, or paste art HTML here..."></textarea><button id="saveZineStage" type="button" class="btn-pri" style="margin-top:6px;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:700;">Save Zine to Node</button></div>
-      <div id="st-corpus" style="display:none;"><input id="corpTitle" placeholder="Signal Title / Creator / URL (Any Stream, Reel, or Broadcast)" style="width:100%;padding:7px;margin-bottom:6px;border-radius:4px;"><textarea id="corpBody" rows="3" placeholder="Paste [CC] live captions, on-screen visual text, or Shazam/track metadata for Inktomi & Anansi to weave into your Corpus..." style="width:100%;padding:7px;border-radius:4px;"></textarea><button id="addCorpBtn" type="button" class="btn-pri" style="margin-top:6px;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:700;">Weave Into Personal Corpus</button><span id="corpMsg" style="margin-left:10px;font:bold 12px monospace;"></span></div>
+      <div id="st-corpus" style="display:none;"><input id="corpTitle" placeholder="Clip / TikTok / Source Title" style="width:100%;padding:7px;margin-bottom:6px;border-radius:4px;"><textarea id="corpBody" rows="3" placeholder="Paste TikTok transcript, field note, or citation text to weave into Inktomi-Anansi..." style="width:100%;padding:7px;border-radius:4px;"></textarea><button id="addCorpBtn" type="button" class="btn-pri" style="margin-top:6px;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:700;">Weave Into Personal Corpus</button><span id="corpMsg" style="margin-left:10px;font:bold 12px monospace;"></span></div>
     `;
     const anchor=document.getElementById("sheetstain-basilisk-header")||document.body.firstElementChild;
     anchor.insertAdjacentElement("afterend",stage);
@@ -55,4 +55,3 @@
   }
   document.readyState==="loading"?document.addEventListener("DOMContentLoaded",initOrigamiBasilisk):initOrigamiBasilisk();
 })();
-
