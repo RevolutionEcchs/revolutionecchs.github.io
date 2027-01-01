@@ -488,7 +488,7 @@ setInterval(()=>{
     timeBox.prepend(row);
   }
 
-  async function ingestUrl(url){
+  async function ingestUrl(url){ const fb = document.getElementById("clean-quote-flow"); if(fb) fb.innerHTML = ""; const tb = document.getElementById("time-meta-log"); if(tb) tb.innerHTML = "";
     if(!url || !/^https?:\/\//i.test(url)) return;
     pushTimeLog("<b>[INGESTING]</b> " + url);
     try{
@@ -548,5 +548,6 @@ setInterval(()=>{
     };
   }
 })();
+
 
 

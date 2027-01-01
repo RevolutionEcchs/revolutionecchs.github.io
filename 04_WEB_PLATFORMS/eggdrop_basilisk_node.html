@@ -314,116 +314,7 @@ window.addEventListener("message", function(ev){
   }, 600);
 })();
 </script>
-<script>
-(function(){
-  const BUS = ("BroadcastChannel" in window) ? new BroadcastChannel("technye_webring_bus") : null;
-  const ARCANA = ["00 The Fool","I The Magician","II The High Priestess","III The Empress","IV The Emperor","V The Hierophant","VI The Lovers","VII The Chariot","VIII Strength","IX The Hermit","X Wheel of Fortune","XI Justice","XII The Hanged Man","XIII Death","XIV Temperance","XV The Devil","XVI The Tower","XVII The Star","XVIII The Moon","XIX The Sun","XX Judgement","XXI The World"];
 
-  function getScriptSentences(){
-    const box = document.getElementById("clean-quote-flow");
-    if(!box) return [];
-    const txt = box.innerText.replace(/— \[SPEAKER SHIFT\]/g, " ").replace(/\s+/g, " ").trim();
-    if(!txt || /Clean flowing quotes appear here/i.test(txt)) return [];
-    return txt.split(/(?<=[.!?])\s+/).filter(s => s.length > 14);
-  }
-
-  function updateSector2(text){
-    const hdr = Array.from(document.querySelectorAll("*")).find(el => el.children.length === 0 && /2\.\s*LIVE SUBTITLES/i.test(el.textContent));
-    if(!hdr) return;
-    let box = hdr.nextElementSibling;
-    while(box && box.tagName === "SCRIPT") box = box.nextElementSibling;
-    if(box && text){
-      box.innerHTML = "<div style='color:#111;background:#fff;padding:6px;border:1px solid #bbb;line-height:1.45;font-size:12px;'><b>[ACTIVE QUOTE]</b> " + text + "</div>";
-    }
-  }
-
-  function appendWallBot(tag, reply){
-    const wall = Array.from(document.querySelectorAll("div")).find(el => /EGGDROP-BOT|SYSTEM \[|@homeboy \[/i.test(el.textContent) && el.scrollHeight >= el.clientHeight && el.children.length > 0 && el.offsetHeight > 80);
-    if(!wall) return;
-    const item = document.createElement("div");
-    item.style.cssText = "padding:6px 8px;border-bottom:1px solid #ccc;background:#f4f2ec;font-size:12px;";
-    item.innerHTML = "<b>EGGDROP-BOT [" + tag + "]</b> <span style='opacity:.6;font-size:10px;'>[" + new Date().toLocaleTimeString() + "]</span><div>" + reply + "</div>";
-    wall.prepend(item);
-  }
-
-  function runIrcBot(cmd){
-    const lines = getScriptSentences();
-    const pick = lines.length ? lines[Math.floor(Math.random() * lines.length)] : "We do not build walls, we build tables.";
-    if(/!heyoka/i.test(cmd)){
-      const flip = pick.replace(/\bnever\b/gi,"always").replace(/\bnot\b/gi,"secretly").replace(/\bcan't\b/gi,"already").replace(/\bwon't\b/gi,"definitely will");
-      appendWallBot("HEYOKA", "Script line: <i>\"" + pick + "\"</i><br>Trickster flip: <b>" + (flip !== pick ? flip : "Turn the mirror sideways — who's really watching whom here?") + "</b>");
-    } else if(/!tarot/i.test(cmd)){
-      const card = ARCANA[Math.floor(Math.random() * ARCANA.length)];
-      appendWallBot("TAROT // " + card, "Drawn over live script: <i>\"" + pick + "\"</i>");
-    } else if(/!mop/i.test(cmd)){
-      appendWallBot("MOP", "Swept " + (lines.length || 1) + " script lines. Key takeaway: <b>\"" + pick + "\"</b> — stamp it &amp; set the table.");
-    }
-  }
-
-  function wireControls(){
-    const postBtn = Array.from(document.querySelectorAll("button")).find(b => b.textContent.trim() === "POST");
-    if(postBtn && !postBtn.dataset.routed){
-      postBtn.dataset.routed = "1";
-      const sel = document.createElement("select");
-      sel.id = "sec3-route-target";
-      sel.style.cssText = "font-size:11px;padding:4px;border:1px solid #333;background:#fff;margin-right:4px;";
-      sel.innerHTML = "<option value='node'>Node &amp; Friends (Chat)</option><option value='main'>Main Page (Quemments)</option>";
-      postBtn.parentElement.insertBefore(sel, postBtn);
-      postBtn.addEventListener("click", () => {
-        const inps = Array.from(postBtn.parentElement.querySelectorAll("input"));
-        const handle = (inps[0] && inps[0].value.trim()) || "@homeboy";
-        const msg = (inps[1] && inps[1].value.trim()) || "";
-        if(/^!(heyoka|tarot|mop)\b/i.test(msg)) setTimeout(() => runIrcBot(msg), 60);
-        const canvas = document.querySelector("canvas");
-        const memeImg = canvas ? canvas.toDataURL("image/jpeg", 0.72) : "";
-        const qInp = document.querySelector("input[placeholder*='corpus quote'], input[placeholder*='translation']");
-        const activeQuote = qInp ? qInp.value.trim() : "";
-        if(sel.value === "main"){
-          const list = JSON.parse(localStorage.getItem("technye_quemments_feed") || "[]");
-          list.unshift({ id: Date.now(), handle, msg: msg || activeQuote, quote: activeQuote, memeImg, ts: new Date().toLocaleTimeString() });
-          localStorage.setItem("technye_quemments_feed", JSON.stringify(list.slice(0, 40)));
-          if(BUS) BUS.postMessage({ type: "NEW_QUEMMENT" });
-        }
-      }, true);
-    }
-    Array.from(document.querySelectorAll("button")).forEach(b => {
-      if(!b.dataset.ircWired && /^!(TAROT|HEYOKA|MOP)$/i.test(b.textContent.trim())){
-        b.dataset.ircWired = "1";
-        b.addEventListener("click", () => setTimeout(() => runIrcBot(b.textContent.trim()), 60));
-      }
-      if(!b.dataset.stampWired && /STAMP QUOTE ON MEME/i.test(b.textContent)){
-        b.dataset.stampWired = "1";
-        b.addEventListener("click", () => {
-          const qInp = document.querySelector("input[placeholder*='corpus quote'], input[placeholder*='translation']");
-          const txt = (qInp && qInp.value.trim()) || (getScriptSentences()[0] || "");
-          if(txt){
-            const words = txt.split(/\s+/), mid = Math.ceil(words.length / 2);
-            window.postMessage({ type: "TECHNYE_QUOTE_MEME", text: txt, top: words.slice(0, mid).join(" ").toUpperCase(), bottom: words.slice(mid).join(" ").toUpperCase() }, "*");
-          }
-        });
-      }
-    });
-  }
-
-  window.addEventListener("message", (ev) => {
-    if(!ev.data || ev.data.type !== "TECHNYE_QUOTE_MEME") return;
-    updateSector2(ev.data.text);
-    Array.from(document.querySelectorAll("input[type='text'], textarea")).forEach(inp => {
-      if(/WE DO NOT BUILD/i.test(inp.value)) inp.value = ev.data.top;
-      if(/WALLS WE BUILD TABLES/i.test(inp.value)) inp.value = ev.data.bottom;
-    });
-  });
-
-  setInterval(() => {
-    wireControls();
-    const qInp = document.querySelector("input[placeholder*='corpus quote'], input[placeholder*='translation']");
-    if(qInp && qInp.value.trim() && qInp.dataset.lastS2 !== qInp.value.trim()){
-      qInp.dataset.lastS2 = qInp.value.trim();
-      updateSector2(qInp.value.trim());
-    }
-  }, 600);
-})();
-</script>
 <script>
 (function(){
   // 1. Keep live TAB/STREAM alive when flipping between Side A & Side B (no page reload!)
@@ -589,7 +480,80 @@ window.addEventListener("message", function(ev){
   }, true);
 })();
 </script>
+<script>
+(function(){
+  const ARCANA = ["00 The Fool","I The Magician","II The High Priestess","III The Empress","IV The Emperor","V The Hierophant","VI The Lovers","VII The Chariot","VIII Strength","IX The Hermit","X Wheel of Fortune","XI Justice","XII The Hanged Man","XIII Death","XIV Temperance","XV The Devil","XVI The Tower","XVII The Star","XVIII The Moon","XIX The Sun","XX Judgement","XXI The World"];
+  let lastSec3Line = "";
+
+  function getSec3Elements(){
+    const postBtn = Array.from(document.querySelectorAll("button")).find(b => b.textContent.trim() === "POST");
+    if(!postBtn) return {};
+    const row = postBtn.parentElement;
+    const inps = Array.from(row.querySelectorAll("input"));
+    const card = postBtn.closest("div[style*='border'], section, td, div");
+    const wall = card && Array.from(card.querySelectorAll("div")).find(d => d !== row && /SYSTEM \[|@homeboy \[|EGGDROP-BOT|\*REX\*/i.test(d.textContent) && d.offsetHeight >= 60);
+    return { postBtn, handleInp: inps[0], msgInp: inps[1], wall };
+  }
+
+  function postRexReply(mode){
+    const { handleInp, msgInp, wall } = getSec3Elements();
+    if(!wall) return;
+    const handle = (handleInp && handleInp.value.trim()) || "@homeboy";
+    const typed = msgInp && msgInp.value.trim() && !/^!(rex|heyoka|tarot|mop)\b/i.test(msgInp.value.trim()) ? msgInp.value.trim() : "";
+    const s2 = document.getElementById("sec2-live-box");
+    const s2Txt = s2 ? s2.textContent.replace(/^\[.*?\]\s*/, "").trim() : "";
+    const target = typed || lastSec3Line || s2Txt || "We do not build walls, we build tables.";
+    let reply = "";
+    if(mode === "REX"){
+      reply = "*REX* [BAUDTOWN IRC]: wags tail at " + handle + " -> \"" + target + "\" — fetch the receipt, set the channel topic.";
+    } else if(mode === "HEYOKA"){
+      const flip = target.replace(/\bnever\b/gi,"always").replace(/\bnot\b/gi,"secretly").replace(/\bcan't\b/gi,"already").replace(/\bwon't\b/gi,"will");
+      reply = "*REX // HEYOKA*: flips " + handle + "'s line \"" + target + "\" -> " + (flip !== target ? flip : "turn the mirror around: who's really running the channel?");
+    } else if(mode === "TAROT"){
+      const card = ARCANA[Math.floor(Math.random() * ARCANA.length)];
+      reply = "*REX // TAROT* [" + card + "]: dealt onto \"" + target + "\" — read the sign, keep the table open.";
+    } else {
+      reply = "*REX // MOP*: swept Sector 3 channel -> active line: \"" + target + "\".";
+    }
+    const row = document.createElement("div");
+    row.style.cssText = "padding:6px 8px;border-bottom:1px solid #bbb;background:#f3f1ea;font-size:12px;font-family:monospace;";
+    row.textContent = "[" + new Date().toLocaleTimeString() + "] " + reply;
+    wall.prepend(row);
+  }
+
+  document.addEventListener("click", function(ev){
+    const btn = ev.target.closest("button");
+    if(!btn) return;
+    const label = btn.textContent.trim().toUpperCase();
+    if(label === "POST"){
+      const { msgInp } = getSec3Elements();
+      const val = msgInp ? msgInp.value.trim() : "";
+      if(val && !/^!(rex|heyoka|tarot|mop)\b/i.test(val)) lastSec3Line = val;
+      if(/^!REX\b/i.test(val)) setTimeout(() => postRexReply("REX"), 50);
+      if(/^!HEYOKA\b/i.test(val)) setTimeout(() => postRexReply("HEYOKA"), 50);
+      if(/^!TAROT\b/i.test(val)) setTimeout(() => postRexReply("TAROT"), 50);
+      if(/^!MOP\b/i.test(val)) setTimeout(() => postRexReply("MOP"), 50);
+    }
+    if(label === "!REX" || label === "!HEYOKA" || label === "!TAROT" || label === "!MOP"){
+      ev.stopImmediatePropagation();
+      postRexReply(label.slice(1));
+    }
+  }, true);
+
+  setInterval(function(){
+    const tBtn = Array.from(document.querySelectorAll("button")).find(b => b.textContent.trim() === "!TAROT");
+    if(tBtn && !document.getElementById("rex-cmd-btn")){
+      const rBtn = document.createElement("button");
+      rBtn.id = "rex-cmd-btn"; rBtn.textContent = "!REX";
+      rBtn.className = tBtn.className;
+      rBtn.style.cssText = tBtn.style.cssText + ";font-weight:bold;";
+      tBtn.parentElement.insertBefore(rBtn, tBtn);
+    }
+  }, 600);
+})();
+</script>
 </body></html>
+
 
 
 
