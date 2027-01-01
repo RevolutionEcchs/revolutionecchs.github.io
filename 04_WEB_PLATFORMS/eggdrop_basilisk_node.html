@@ -474,5 +474,52 @@ window.addEventListener("message", function(ev){
   }, 500);
 })();
 </script>
+<script>
+(function(){
+  const LOOM = "http://127.0.0.1:8787";
+  setInterval(function(){
+    const postBtn = Array.from(document.querySelectorAll("button")).find(b => b.textContent.trim() === "POST");
+    if(postBtn && !document.getElementById("music-id-btn")){
+      const mBtn = document.createElement("button");
+      mBtn.id = "music-id-btn"; mBtn.textContent = "ID TRACK";
+      mBtn.style.cssText = "font-size:11px;padding:4px 7px;border:1px solid #222;background:#fff;margin-left:4px;cursor:pointer;";
+      mBtn.onclick = async function(){
+        const uInp = Array.from(document.querySelectorAll("input")).find(i => /youtube\.com|twitch|vimeo|tiktok/i.test(i.value || i.placeholder));
+        const url = uInp ? uInp.value.trim() : "";
+        const card = postBtn.closest("div[style*='border'], section, td, div");
+        const wall = card && Array.from(card.querySelectorAll("div")).find(d => d !== postBtn.parentElement && d.offsetHeight >= 60);
+        if(!url || !wall) return;
+        const d = await (await fetch(LOOM + "/music_id?url=" + encodeURIComponent(url))).json();
+        const row = document.createElement("div");
+        row.style.cssText = "padding:5px;border-bottom:1px solid #ccc;background:#f4f2ec;font-size:12px;";
+        row.textContent = "EGGDROP-BOT [MUSIC ID]: " + (d.track ? (d.track + " — " + (d.artist || "Artist")) : ("No licensed track tag; video: " + (d.title || url)));
+        wall.prepend(row);
+      };
+      postBtn.parentElement.appendChild(mBtn);
+    }
+    const sBtn = Array.from(document.querySelectorAll("button")).find(b => b.textContent.trim() === "SEARCH");
+    if(sBtn && !sBtn.dataset.pulpWired){
+      sBtn.dataset.pulpWired = "1";
+      sBtn.addEventListener("click", async function(){
+        const sInp = sBtn.parentElement.querySelector("input");
+        const q = sInp ? sInp.value.trim() : "";
+        if(!q) return;
+        const d = await (await fetch(LOOM + "/search?q=" + encodeURIComponent(q))).json();
+        const resBox = sBtn.parentElement.nextElementSibling;
+        if(resBox && Array.isArray(d.entries) && d.entries.length){
+          resBox.innerHTML = "";
+          d.entries.slice(0, 8).forEach(e => {
+            const item = document.createElement("div");
+            item.style.cssText = "padding:4px 6px;border-bottom:1px dotted #999;font-size:12px;";
+            item.textContent = "[" + (e.ddc || "PULP") + "] " + (e.title || "Entry") + " — " + (e.snippet || "").slice(0, 180);
+            resBox.appendChild(item);
+          });
+        }
+      }, true);
+    }
+  }, 700);
+})();
+</script>
 </body></html>
+
 
