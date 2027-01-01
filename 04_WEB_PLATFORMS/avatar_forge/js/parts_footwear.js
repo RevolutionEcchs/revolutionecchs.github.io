@@ -1,36 +1,36 @@
 ﻿const el=(tag,attrs={})=>{const n=document.createElementNS("http://www."+"w3.org/2000/svg",tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));return n};
-const p=(d,fill,w=1.4,st="#120f1a")=>el("path",{d,fill,stroke:st,"stroke-width":w,"stroke-linejoin":"round","stroke-linecap":"round"});
-const sh=(d,op=".32")=>el("path",{d,fill:"#09070e","fill-opacity":op,stroke:"none"});
-const hi=(d,op=".38")=>el("path",{d,fill:"#ffffff","fill-opacity":op,stroke:"none"});
-const socks=(g,st="#ec397f")=>{g.append(p("M87 268 L109 268 L108 286 L86 286 Z","#f1f5f9"),p("M131 268 L153 268 L155 286 L133 286 Z","#f1f5f9"));if(st)g.append(p("M87 273 L109 273 M131 273 L153 273","none",1.8,st));};
+const p=(d,fill,w=2.2,st="#120f1a")=>el("path",{d,fill,stroke:st,"stroke-width":w,"stroke-linejoin":"round","stroke-linecap":"round"});
+const ln=(d,w=1.8,st="#ffffff")=>el("path",{d,fill:"none",stroke:st,"stroke-width":w,"stroke-linecap":"round"});
+const hi=(d)=>el("path",{d,fill:"#ffffff","fill-opacity":".42",stroke:"none"});
+const socks=(g,st="#ec397f")=>{g.append(p("M83 256 L112 256 L111 280 L82 280 Z","#f8fafc",2),p("M128 256 L157 256 L158 280 L129 280 Z","#f8fafc",2));if(st)g.append(ln("M83 263 L112 263 M128 263 L157 263",2.4,st));};
 
-function snkBoot(g,fill,soleCol="#181524",welt="#facc15",h=266){
- g.append(p("M85 "+h+" L109 "+h+" L110 294 L111 306 L101 306 L99 302 L87 302 L84 306 L67 306 C66 297 75 291 84 287 Z",fill));
- g.append(p("M130 "+h+" L154 "+h+" L157 288 C166 292 175 298 174 307 L156 307 L153 303 L141 303 L139 307 L129 307 Z",fill));
- g.append(p("M67 306 L84 306 L86 312 L68 312 Z M99 303 L111 303 L111 312 L100 312 Z M129 307 L140 307 L140 313 L129 313 Z M155 304 L174 304 L173 313 L156 313 Z",soleCol));
- g.append(sh("M97 "+h+" L109 "+h+" L110 303 L98 303 Z"),sh("M143 "+h+" L154 "+h+" L156 303 L144 303 Z"),hi("M71 298 Q79 292 88 292 Q80 296 71 298 Z"),hi("M158 293 Q167 294 171 299 Q165 297 158 293 Z"));
- if(welt)g.append(p("M68 305 L84 305 M100 305 L110 305 M130 306 L140 306 M156 306 L173 306","none",1.4,welt));
+function shoeBase(g,fill,soleCol="#181524",trim="#facc15",topY=258){
+ g.append(p("M81 "+topY+" L112 "+topY+" L114 292 L114 303 L100 303 L96 298 L83 298 L79 303 L56 303 C54 290 66 282 79 278 Z",fill));
+ g.append(p("M128 "+topY+" L159 "+topY+" L161 278 C174 282 186 290 184 303 L161 303 L157 298 L144 298 L140 303 L126 303 Z",fill));
+ g.append(p("M56 303 L80 303 L82 313 L58 313 Z M98 300 L114 300 L114 313 L100 313 Z M126 300 L142 300 L140 313 L126 313 Z M160 303 L184 303 L182 313 L158 313 Z",soleCol,2));
+ g.append(hi("M62 293 Q73 284 86 285 Q75 290 62 293 Z"),hi("M154 285 Q167 284 178 293 Q165 290 154 285 Z"));
+ if(trim)g.append(ln("M58 303 L80 303 M100 303 L113 303 M127 303 L140 303 M160 303 L182 303",1.8,trim));
 }
 
 export function drawFootwear(rig,c,gBoot){
  const g=el("g",{id:"part-footwear"}),t=c.footwear||"boots",custom=c.customLayers?.footwear;
  if(custom){
-  const uri=typeof custom==="string"?custom:custom.uri,ox=custom.x||0,oy=custom.y||0,sc=(custom.scale||100)/100,w=54*sc,h=46*sc;
-  if(uri){g.append(el("image",{href:uri,x:62+ox,y:268+oy,width:w,height:h,preserveAspectRatio:"xMidYMid meet"}),el("image",{href:uri,x:124-ox,y:268+oy,width:w,height:h,transform:"translate("+(248-2*ox+w)+" 0) scale(-1 1)",preserveAspectRatio:"xMidYMid meet"}));rig.append(g);return;}
+  const uri=typeof custom==="string"?custom:custom.uri,ox=custom.x||0,oy=custom.y||0,sc=(custom.scale||100)/100,w=62*sc,h=54*sc;
+  if(uri){g.append(el("image",{href:uri,x:56+ox,y:258+oy,width:w,height:h,preserveAspectRatio:"xMidYMid meet"}),el("image",{href:uri,x:122-ox,y:258+oy,width:w,height:h,transform:"translate("+(244-2*ox+w)+" 0) scale(-1 1)",preserveAspectRatio:"xMidYMid meet"}));rig.append(g);return;}
  }
- if(t==="sneakers"){socks(g);snkBoot(g,gBoot,"#f8fafc","#120f1a",284);g.append(p("M76 293 L89 296 M73 298 L86 301 M164 294 L151 297 M167 299 L154 302","none",1.6,"#ffffff"));}
- else if(t==="high-tops"){snkBoot(g,gBoot,"#f8fafc","#120f1a",268);g.append(p("M67 299 Q75 294 80 305 L67 305 Z M174 300 Q166 295 161 306 L174 306 Z","#f8fafc"),p("M88 274 L98 277 M87 281 L97 284 M152 275 L142 278 M153 282 L143 285","none",1.5,"#ffffff"));}
- else if(t==="creepers"){socks(g,"#120f1a");snkBoot(g,gBoot,"#161320","#00f5d4",283);g.append(p("M75 292 L89 292 M151 292 L165 292","none",2,"#e2e8f0"));}
- else if(t==="heels"){g.append(p("M86 282 L108 282 L110 313 L105 313 L102 296 Q84 301 66 309 C66 300 76 292 86 282 Z",gBoot),p("M131 282 L153 282 C163 292 173 300 173 309 Q155 301 137 296 L134 313 L129 313 Z",gBoot));}
- else if(t==="ankle-heels"){g.append(p("M85 268 L109 268 L111 313 L105 313 L102 297 Q84 302 66 309 C66 299 76 291 85 284 Z",gBoot),p("M130 268 L154 268 C163 291 173 299 173 309 Q155 302 137 297 L134 313 L128 313 Z",gBoot),p("M84 276 L110 276 M129 276 L155 276","none",2,"#facc15"));}
- else if(t==="mary-janes"){socks(g,"#ec397f");snkBoot(g,gBoot,"#181524",null,284);g.append(p("M83 288 L109 288 M130 288 L156 288","none",2.2,"#f8fafc"));}
- else if(t==="loafers"){socks(g,null);snkBoot(g,gBoot,"#181524",null,284);g.append(p("M81 292 L104 292 M135 292 L158 292","none",2.4,"#f8fafc"));}
- else if(t==="slip-ons"){snkBoot(g,gBoot,"#f8fafc","#120f1a",285);g.append(p("M74 295 L82 295 L82 301 L74 301 Z M157 295 L165 295 L165 301 L157 301 Z","#f8fafc"));}
- else if(t==="geta-sandals"){socks(g,null);g.append(p("M66 298 L112 298 L112 303 L66 303 Z M73 303 L80 303 L80 313 L73 313 Z M98 303 L105 303 L105 313 L98 313 Z","#b45309"),p("M128 299 L174 299 L174 304 L128 304 Z M135 304 L142 304 L142 313 L135 313 Z M160 304 L167 304 L167 313 L160 313 Z","#b45309"),p("M75 298 Q89 287 104 298 M136 299 Q150 288 165 299","none",2.5,gBoot));}
- else if(t==="moon-boots"){snkBoot(g,gBoot,"#181524","#f8fafc",258);g.append(p("M82 272 L110 272 M78 286 L110 286 M129 272 L157 272 M129 286 L161 286","none",1.8,"#f8fafc"));}
- else if(t==="wingtips"){snkBoot(g,gBoot,"#181524",null,284);g.append(p("M67 305 Q75 293 84 305 Z M174 306 Q166 294 157 306 Z","#f8fafc"));}
- else if(t==="roller-skates"){socks(g,"#00f5d4");snkBoot(g,gBoot,"#181524",null,268);new Array(72,88,104,135,151,167).forEach(cx=>g.append(el("circle",{cx,cy:309,r:5,fill:"#ff1e8a",stroke:"#120f1a","stroke-width":1.5}),el("circle",{cx,cy:309,r:1.8,fill:"#f8fafc"})));}
- else if(t==="tech-boots"){snkBoot(g,gBoot,"#181524","#00f5d4",262);g.append(p("M84 271 L110 271 M83 280 L110 280 M129 271 L155 271 M129 280 L156 280","none",2.4,"#00f5d4"),p("M76 294 L94 296 M163 295 L145 297","none",2,"#ff1e8a"));}
- else{snkBoot(g,gBoot,"#181524","#facc15",266);g.append(p("M89 273 L99 276 M88 279 L98 282 M87 285 L97 288 M150 274 L140 277 M151 280 L141 283 M152 286 L142 289","none",1.5,"#f8fafc"));}
+ if(t==="sneakers"){socks(g);shoeBase(g,gBoot,"#f8fafc","#120f1a",278);g.append(p("M76 274 L88 274 L86 286 L74 286 Z M152 274 L164 274 L166 286 L154 286 Z","#f8fafc",1.8),ln("M68 288 L83 292 M65 294 L80 298 M172 288 L157 292 M175 294 L160 298",2.1,"#ffffff"));}
+ else if(t==="high-tops"){shoeBase(g,gBoot,"#f8fafc","#120f1a",258);g.append(p("M56 296 Q67 289 74 303 L56 303 Z M184 296 Q173 289 166 303 L184 303 Z","#f8fafc",1.8),ln("M84 266 L98 270 M83 274 L97 278 M81 282 L95 286 M156 266 L142 270 M157 274 L143 278 M159 282 L145 286",2,"#ffffff"));}
+ else if(t==="creepers"){socks(g,"#120f1a");shoeBase(g,gBoot,"#15111e","#00f5d4",276);g.append(ln("M68 287 L86 287 M154 287 L172 287",2.6,"#e2e8f0"));}
+ else if(t==="heels"){g.append(p("M83 276 L111 276 L114 313 L107 313 L103 292 Q80 298 56 308 C56 296 70 286 83 276 Z",gBoot),p("M129 276 L157 276 C170 286 184 296 184 308 Q160 298 137 292 L133 313 L126 313 Z",gBoot));}
+ else if(t==="ankle-heels"){g.append(p("M81 258 L111 258 L114 313 L106 313 L103 293 Q80 299 56 308 C56 295 69 285 81 276 Z",gBoot),p("M129 258 L159 258 C171 285 184 295 184 308 Q160 299 137 293 L134 313 L126 313 Z",gBoot),ln("M80 268 L112 268 M128 268 L160 268",2.6,"#facc15"));}
+ else if(t==="mary-janes"){socks(g,"#ec397f");shoeBase(g,gBoot,"#181524",null,278);g.append(ln("M78 283 L112 283 M128 283 L162 283",2.8,"#f8fafc"));}
+ else if(t==="loafers"){socks(g,null);shoeBase(g,gBoot,"#181524",null,278);g.append(ln("M74 287 L104 287 M136 287 L166 287",3,"#f8fafc"));}
+ else if(t==="slip-ons"){shoeBase(g,gBoot,"#f8fafc","#120f1a",279);g.append(p("M68 290 L78 290 L78 298 L68 298 Z M162 290 L172 290 L172 298 L162 298 Z","#f8fafc",1.6));}
+ else if(t==="geta-sandals"){socks(g,null);g.append(p("M56 294 L114 294 L114 301 L56 301 Z M66 301 L75 301 L75 313 L66 313 Z M96 301 L105 301 L105 313 L96 313 Z","#b45309",2),p("M126 294 L184 294 L184 301 L126 301 Z M135 301 L144 301 L144 313 L135 313 Z M165 301 L174 301 L174 313 L165 313 Z","#b45309",2),ln("M68 294 Q85 280 103 294 M137 294 Q155 280 172 294",3.2,gBoot));}
+ else if(t==="moon-boots"){shoeBase(g,gBoot,"#181524","#f8fafc",248);g.append(ln("M78 264 L113 264 M72 280 L113 280 M127 264 L162 264 M127 280 L168 280",2.2,"#f8fafc"));}
+ else if(t==="wingtips"){shoeBase(g,gBoot,"#181524",null,278);g.append(p("M56 303 Q67 287 79 303 Z M184 303 Q173 287 161 303 Z","#f8fafc",1.8));}
+ else if(t==="roller-skates"){socks(g,"#00f5d4");shoeBase(g,gBoot,"#181524",null,258);new Array(64,84,104,136,156,176).forEach(cx=>g.append(el("circle",{cx,cy:308,r:6,fill:"#ff1e8a",stroke:"#120f1a","stroke-width":2}),el("circle",{cx,cy:308,r:2.2,fill:"#f8fafc"})));}
+ else if(t==="tech-boots"){shoeBase(g,gBoot,"#181524","#00f5d4",252);g.append(ln("M80 262 L113 262 M79 273 L113 273 M127 262 L160 262 M127 273 L161 273",3,"#00f5d4"),ln("M68 290 L91 293 M172 290 L149 293",2.6,"#ff1e8a"));}
+ else{shoeBase(g,gBoot,"#181524","#facc15",256);g.append(ln("M85 264 L99 268 M84 272 L98 276 M82 280 L96 284 M155 264 L141 268 M156 272 L142 276 M158 280 L144 284",2,"#f8fafc"));}
  rig.append(g);
 }

@@ -1,4 +1,4 @@
-﻿import {drawFootwear} from "./parts_footwear.js?v=snk_feet1";
+﻿import {drawFootwear} from "./parts_footwear.js?v=snk_feet2";
 const el=(tag,attrs={})=>{const n=document.createElementNS("http://www."+"w3.org/2000/svg",tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));return n};
 const SLOT_BOX={body:new Array(48,80,144,225),head:new Array(78,16,84,82),hair:new Array(66,6,108,132),torso:new Array(68,82,104,98),legs:new Array(74,170,92,122),footwear:new Array(66,282,108,32),accessory:new Array(44,46,152,180)};
 let vtExpr="idle",vtTalk=0,micOn=false,chroma="dark",lookX=0,lookY=0;
@@ -54,6 +54,7 @@ export function renderCharacter(svg,c){
  svg.onmousemove=e=>{const r=svg.getBoundingClientRect();lookX=Math.max(-3,Math.min(3,((e.clientX-r.left)/r.width-.5)*7));lookY=Math.max(-2,Math.min(2,((e.clientY-r.top)/r.height-.5)*5));renderCharacter(svg,c);};
  if(!document.getElementById("vt-bar")){const bar=document.createElement("div");bar.id="vt-bar";bar.style.cssText="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;";new Array("idle","smirk","hype","mic","obs").forEach(m=>{const b=document.createElement("button");b.textContent=m==="mic"?"Live Mic":m==="obs"?"OBS BG":"Expr: "+m;b.style.cssText="padding:4px 7px;font-size:11px;";b.onclick=()=>{if(m==="mic"){micOn=!micOn;b.textContent=micOn?"Mic ON":"Live Mic";if(micOn)navigator.mediaDevices?.getUserMedia({audio:true}).then(s=>{const ac=new AudioContext(),an=ac.createAnalyser();ac.createMediaStreamSource(s).connect(an);const d=new Uint8Array(an.frequencyBinCount);setInterval(()=>{if(!micOn){vtTalk=0;return;}an.getByteFrequencyData(d);vtTalk=d.reduce((a,v)=>a+v,0)/(d.length*90);renderCharacter(svg,c);},90);});}else if(m==="obs"){chroma=chroma==="dark"?"green":chroma==="green"?"clear":"dark";renderCharacter(svg,c);}else{vtExpr=m;renderCharacter(svg,c);}};bar.append(b);});svg.parentElement?.insertAdjacentElement("afterend",bar);}
 }
+
 
 
 
