@@ -864,3 +864,44 @@ setInterval(()=>{
   }, 600);
 })();
 
+
+(function(){
+  const LOOM = "http://127.0.0.1:8787";
+  const origGDM = navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices);
+  if(!origGDM) return;
+  navigator.mediaDevices.getDisplayMedia = async function(c){
+    const stream = await origGDM(Object.assign({}, c, { audio: true }));
+    const tracks = stream.getAudioTracks();
+    const s2 = document.getElementById("sec2-live-box") || Array.from(document.querySelectorAll("div,p,pre,span")).find(el => el.children.length === 0 && /Waiting for live dictation/i.test(el.textContent));
+    if(!tracks.length){
+      if(s2){
+        s2.id = "sec2-live-box";
+        s2.style.cssText = "display:block;color:#111;background:#fff3cd;border:1px solid #222;padding:7px 9px;margin:4px 0 8px;font-size:12px;line-height:1.45;font-family:monospace;";
+        s2.textContent = "[NO TAB AUDIO] To generate live CC/subtitles, re-click TAB/STREAM -> pick 'Chrome Tab' -> turn ON 'Also share tab audio'.";
+      }
+      return stream;
+    }
+    if(s2){ s2.id = "sec2-live-box"; s2.textContent = "[LIVE CC ARMED] Listening to tab audio for real-time captions..."; }
+    const aStream = new MediaStream(tracks);
+    let chunks = [];
+    const rec = new MediaRecorder(aStream, { mimeType: "audio/webm" });
+    rec.ondataavailable = async function(e){
+      if(!e.data || !e.data.size) return;
+      chunks.push(e.data);
+      const blob = new Blob([chunks[0], ...chunks.slice(-2)], { type: "audio/webm" });
+      if(chunks.length > 4) chunks = [chunks[0], ...chunks.slice(-2)];
+      try{
+        const r = await fetch(LOOM + "/transcribe", { method: "POST", body: blob });
+        const d = await r.json();
+        if(d.text && d.text.trim()){
+          const txt = d.text.trim();
+          const qInp = document.querySelector("input[placeholder*='corpus quote'], input[placeholder*='translation']");
+          if(qInp) qInp.value = txt;
+          if(s2) s2.textContent = "[LIVE CC] " + txt;
+        }
+      }catch(_){}
+    };
+    rec.start(4000);
+    return stream;
+  };
+})();
