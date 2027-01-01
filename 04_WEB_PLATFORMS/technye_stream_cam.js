@@ -625,7 +625,7 @@ setInterval(()=>{
       s2.style.cssText = "display:block;color:#111;background:#fff;border:1px solid #222;padding:7px 9px;margin:4px 0 8px;font-size:12.5px;line-height:1.45;font-family:monospace;";
       s2.textContent = "[MIC WHISPER] " + txt;
     }
-    const log = document.getElementById("clean-quote-flow") || Array.from(document.querySelectorAll("div,pre")).find(el => /Waiting for spoken Whisper/i.test(el.textContent));
+    const log = document.getElementById("clean-quote-flow") || Array.from(document.querySelectorAll("div,pre,p")).find(el => el.children.length === 0 && /Waiting for spoken Whisper/i.test(el.textContent));
     if(log){
       if(/Waiting for spoken Whisper|Clean flowing quotes/i.test(log.textContent)) log.innerHTML = "";
       log.style.cssText += ";max-height:180px;overflow-y:auto;padding:6px;background:#fff;color:#111;font-size:12.5px;line-height:1.5;";
@@ -797,7 +797,7 @@ setInterval(()=>{
         const clone = res.clone();
         const d = await clone.json();
         const txt = (d && d.text ? d.text : "").trim();
-        const log = document.getElementById("clean-quote-flow") || Array.from(document.querySelectorAll("div,pre")).find(el => /Waiting for spoken Whisper/i.test(el.textContent));
+        const log = document.getElementById("clean-quote-flow") || Array.from(document.querySelectorAll("div,pre,p")).find(el => el.children.length === 0 && /Waiting for spoken Whisper/i.test(el.textContent));
         if(log){
           log.id = "clean-quote-flow";
           if(/Waiting for spoken Whisper|Clean flowing quotes/i.test(log.textContent)) log.innerHTML = "";
@@ -863,3 +863,4 @@ setInterval(()=>{
     };
   }, 600);
 })();
+
