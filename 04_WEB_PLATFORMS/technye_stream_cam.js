@@ -452,7 +452,7 @@ setInterval(()=>{
     if(!clean) return;
     const inp = document.querySelector("input[placeholder*='corpus quote'], input[placeholder*='translation']");
     if(inp) inp.value = clean;
-    syncToBox2(clean, false); if(typeof window.stampSideBMeme === "function") window.stampSideBMeme(clean);
+    pushToSideB(clean);
   }
 
   function appendFlowText(rawText, forceSpeakerBreak){
@@ -477,7 +477,7 @@ setInterval(()=>{
     span.onmouseleave = () => span.style.background = "transparent";
     span.onclick = () => sendQuoteToMeme(clean);
     flowBox.appendChild(span);
-    flowBox.scrollTop = flowBox.scrollHeight; syncToBox2(clean, true);
+    flowBox.scrollTop = flowBox.scrollHeight; 
   }
 
   function pushTimeLog(htmlLine){
@@ -548,4 +548,5 @@ setInterval(()=>{
     };
   }
 })();
+
 

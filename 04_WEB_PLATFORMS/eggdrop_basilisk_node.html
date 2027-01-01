@@ -247,7 +247,21 @@
 })();
 </script>
 <script src="./technye_stream_cam.js"></script>
+<script>
+window.addEventListener("message", function(ev){
+  if(!ev.data || ev.data.type !== "TECHNYE_QUOTE_MEME") return;
+  const inputs = Array.from(document.querySelectorAll("input[type='text'], textarea"));
+  inputs.forEach(inp => {
+    if(/WE DO NOT BUILD/i.test(inp.value)) inp.value = ev.data.top;
+    if(/WALLS WE BUILD TABLES/i.test(inp.value)) inp.value = ev.data.bottom;
+  });
+  const btns = Array.from(document.querySelectorAll("button"));
+  const autoBtn = btns.find(b => /AUTO-SPELL FROM LIVE QUOTE/i.test(b.textContent));
+  if(autoBtn) autoBtn.click();
+});
+</script>
 </body></html>
+
 
 
 
