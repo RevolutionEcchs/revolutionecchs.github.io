@@ -552,7 +552,25 @@ window.addEventListener("message", function(ev){
   }, 600);
 })();
 </script>
+<script src='technye_font_meme_engine.js'></script>
+<script>
+(function(){
+  setInterval(function(){
+    const stampBtn = Array.from(document.querySelectorAll("button")).find(b => b.textContent.trim() === "STAMP QUOTE ON MEME");
+    if(stampBtn && !document.getElementById("egg-font-sel")){
+      const cfg = window.getTechnyeFontConfig();
+      const sel = document.createElement("select");
+      sel.id = "egg-font-sel";
+      sel.style.cssText = "padding:4px;border:1px solid #222;background:#ffe066;font-size:11px;margin-left:4px;font-weight:bold;";
+      sel.innerHTML = window.TECHNYE_FONTS.map(f => "<option value='" + f.id + "'" + (cfg.fontId===f.id?" selected":"") + ">Font: " + f.name + "</option>").join("");
+      sel.onchange = () => window.saveTechnyeFontConfig({ fontId: sel.value, fontName: sel.options[sel.selectedIndex].text });
+      stampBtn.parentElement.appendChild(sel);
+    }
+  }, 700);
+})();
+</script>
 </body></html>
+
 
 
 

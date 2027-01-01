@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><title>TECHNYE // VGA SPRITE FORGE v3</title>
 <style>
   body { background:#090b10; color:#39ff14; font-family:monospace; display:flex; gap:14px; padding:14px; flex-wrap:wrap; }
@@ -99,4 +99,61 @@ function loadDNA() { try { const d = JSON.parse(dna.value); for (const k in d) i
 function exportSheet() { const a = document.createElement('a'); a.download = 'technye_walk_256x64.png'; a.href = sheet.toDataURL(); a.click(); }
 function syncBus() { if (bus) bus.postMessage({ type: 'SPRITE_DNA_UPDATE', payload: JSON.parse(dna.value), sheetDataUrl: sheet.toDataURL() }); }
 update();
-</script></body></html>
+</script><script src='technye_font_meme_engine.js'></script>
+<script>
+(function(){
+  const host = document.body;
+  if(!host || document.getElementById("zine-font-meme-studio")) return;
+  const cfg = window.getTechnyeFontConfig();
+  const box = document.createElement("section");
+  box.id = "zine-font-meme-studio";
+  box.style.cssText = "max-width:1040px;margin:16px auto;padding:12px;border:2px solid #111;background:#faf8f2;color:#111;font-family:monospace;";
+  box.innerHTML =
+    "<div style='display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222;padding-bottom:6px;margin-bottom:8px;'>" +
+      "<strong>ZINE &amp; AVATAR // FICTIONAL FONT &amp; MEME MAKER (SYNCED TO EGGDROP &amp; BASILISK JSON)</strong>" +
+      "<a href='../assets/ecchs_font_maker.html' style='font-size:11px;color:#111;'>Open Glyph Stroke Maker &rarr;</a>" +
+    "</div>" +
+    "<div style='display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;'>" +
+      "<select id='zf-font' style='padding:5px;border:1px solid #222;font-size:12px;'>" +
+        window.TECHNYE_FONTS.map(f => "<option value='" + f.id + "'" + (cfg.fontId===f.id?" selected":"") + ">" + f.name + "</option>").join("") +
+      "</select>" +
+      "<input id='zf-text' value='" + (cfg.sample || "WE DO NOT BUILD WALLS, WE BUILD TABLES") + "' style='flex:1;min-width:220px;padding:5px;border:1px solid #222;font-size:12px;'>" +
+      "<input id='zf-color' type='color' value='" + (cfg.color || "#ffffff") + "' title='Text Fill'>" +
+      "<button id='zf-save' style='padding:5px 10px;border:1px solid #111;background:#111;color:#fff;cursor:pointer;font-weight:bold;'>SAVE FONT TO JSON</button>" +
+      "<button id='zf-export' style='padding:5px 10px;border:1px solid #111;background:#ffe066;color:#111;cursor:pointer;font-weight:bold;'>EXPORT JSON</button>" +
+    "</div>" +
+    "<canvas id='zf-canvas' width='640' height='220' style='width:100%;max-width:640px;border:1px solid #222;background:#151515;display:block;'></canvas>" +
+    "<div id='zf-status' style='margin-top:5px;font-size:11px;opacity:.8;'>Active Global Font: " + cfg.fontName + "</div>";
+  host.insertBefore(box, host.firstChild);
+
+  function renderPreview(){
+    const fid = document.getElementById("zf-font").value;
+    const txt = document.getElementById("zf-text").value || "TECHNYE RING";
+    const col = document.getElementById("zf-color").value || "#ffffff";
+    const c = document.getElementById("zf-canvas");
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#151515"; ctx.fillRect(0, 0, c.width, c.height);
+    const sz = Math.max(20, Math.min(44, Math.floor(580 / Math.max(8, txt.length))));
+    ctx.font = sz + "px '" + fid + "', Impact, sans-serif";
+    ctx.textAlign = "center"; ctx.fillStyle = col; ctx.strokeStyle = "#000"; ctx.lineWidth = 4;
+    ctx.strokeText(txt, c.width/2, 95); ctx.fillText(txt, c.width/2, 95);
+    ctx.font = "13px monospace"; ctx.fillStyle = "#aaa";
+    ctx.fillText("ENGLISH SUBTITLE: " + txt, c.width/2, 185);
+  }
+  document.getElementById("zf-font").onchange = renderPreview;
+  document.getElementById("zf-text").oninput = renderPreview;
+  document.getElementById("zf-color").oninput = renderPreview;
+  document.getElementById("zf-save").onclick = function(){
+    const sel = document.getElementById("zf-font");
+    const saved = window.saveTechnyeFontConfig({ fontId: sel.value, fontName: sel.options[sel.selectedIndex].text, color: document.getElementById("zf-color").value, sample: document.getElementById("zf-text").value });
+    document.getElementById("zf-status").textContent = "SAVED TO GLOBAL JSON (" + saved.fontName + ") — Live on Eggdrop & Basilisk!";
+    renderPreview();
+  };
+  document.getElementById("zf-export").onclick = function(){
+    const blob = new Blob([localStorage.getItem("technye_font_meme_config") || "{}"], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "technye_font_meme_config.json"; a.click();
+  };
+  setTimeout(renderPreview, 250);
+})();
+</script>
+</body></html>
