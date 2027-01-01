@@ -1,22 +1,19 @@
 ﻿const el=(tag,attrs={})=>{const n=document.createElementNS("http://www."+"w3.org/2000/svg",tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));return n};
-const p=(d,fill,w=1.6,st="#15111e")=>el("path",{d,fill,stroke:st,"stroke-width":w,"stroke-linejoin":"round","stroke-linecap":"round"});
+const p=(d,fill,w=1.5,st="#15111e")=>el("path",{d,fill,stroke:st,"stroke-width":w,"stroke-linejoin":"round","stroke-linecap":"round"});
+const socks=(g,stripe="#ec397f")=>g.append(p("M84 270 L110 270 L110 286 L84 286 Z","#f1f5f9"),p("M130 270 L156 270 L156 286 L130 286 Z","#f1f5f9"),p("M84 275 L110 275 M130 275 L156 275","none",1.8,stripe));
+const sole=(g,y,h,col="#f8fafc")=>g.append(p("M63 "+y+" L115 "+y+" L114 "+(y+h)+" L64 "+(y+h)+" Z",col),p("M125 "+y+" L177 "+y+" L176 "+(y+h)+" L126 "+(y+h)+" Z",col));
 
 export function drawFootwear(rig,c,gBoot){
- const g=el("g",{id:"part-footwear"}),type=c.footwear||"boots";
- if(type==="sneakers"){
-  g.append(p("M83 272 L111 272 L111 286 L83 286 Z","#f1f5f9"),p("M129 272 L157 272 L157 286 L129 286 Z","#f1f5f9"));
-  g.append(p("M83 276 L111 276 M129 276 L157 276","none",1.8,"#ec397f"));
-  g.append(p("M79 285 C74 285 62 296 63 305 L115 305 C117 296 114 286 110 285 Q96 290 79 285 Z",gBoot),p("M130 285 C126 286 123 296 125 305 L177 305 C178 296 166 285 161 285 Q144 290 130 285 Z",gBoot));
-  g.append(p("M63 304 L115 304 L114 312 L64 312 Z","#f8fafc"),p("M125 304 L177 304 L176 312 L126 312 Z","#f8fafc"));
-  g.append(p("M64 311 L114 311 M126 311 L176 311","none",2.2,"#15111e"),p("M77 291 L87 294 M74 296 L85 299 M163 291 L153 294 M166 296 L155 299","none",1.7,"#ffffff"));
- } else if(type==="tech-boots"){
-  g.append(p("M79 262 L113 262 L115 296 C116 303 113 307 108 307 L64 307 C61 298 70 288 78 284 Z",gBoot),p("M127 262 L161 262 L162 284 C170 288 179 298 176 307 L132 307 C127 307 124 303 125 296 Z",gBoot));
-  g.append(p("M63 306 L114 306 L113 313 L65 313 Z","#181524"),p("M126 306 L177 306 L175 313 L127 313 Z","#181524"));
-  g.append(p("M77 271 L114 271 M76 280 L114 280 M126 271 L163 271 M126 280 L164 280","none",2.6,"#00f5d4"),p("M73 293 L94 295 M167 293 L146 295","none",2.2,"#ff1e8a"));
- } else {
-  g.append(p("M80 266 L112 266 L115 296 C116 302 113 306 108 306 L65 306 C63 297 71 288 79 285 Z",gBoot),p("M128 266 L160 266 L161 285 C169 288 177 297 175 306 L132 306 C127 306 124 302 125 296 Z",gBoot));
-  g.append(p("M64 305 L114 305 L113 313 L66 313 Z","#181524"),p("M126 305 L176 305 L174 313 L127 313 Z","#181524"));
-  g.append(p("M66 305 L113 305 M127 305 L174 305","none",1.5,"#facc15"),p("M86 273 L97 276 M85 279 L96 282 M84 285 L95 288 M154 273 L143 276 M155 279 L144 282 M156 285 L145 288","none",1.6,"#f8fafc"));
- }
+ const g=el("g",{id:"part-footwear"}),t=c.footwear||"boots";
+ if(t==="sneakers"){socks(g);g.append(p("M79 285 C74 285 62 296 63 305 L115 305 C117 296 114 286 110 285 Z",gBoot),p("M130 285 C126 286 123 296 125 305 L177 305 C178 296 166 285 161 285 Z",gBoot));sole(g,304,8);g.append(p("M76 292 L88 295 M164 292 L152 295","none",1.8,"#ffffff"));}
+ else if(t==="high-tops"){g.append(p("M81 268 L112 268 L115 304 L64 304 C63 294 72 286 80 284 Z",gBoot),p("M128 268 L159 268 L160 284 C168 286 177 294 176 304 L125 304 Z",gBoot),p("M64 297 Q73 293 78 304 L64 304 Z M176 297 Q167 293 162 304 L176 304 Z","#f8fafc"));sole(g,304,8);g.append(p("M85 274 L96 277 M84 281 L95 284 M155 274 L144 277 M156 281 L145 284","none",1.6,"#ffffff"));}
+ else if(t==="creepers"){socks(g,"#00f5d4");g.append(p("M78 285 C70 286 60 293 61 301 L115 301 L112 285 Z",gBoot),p("M128 285 L125 301 L179 301 C180 293 170 286 162 285 Z",gBoot));sole(g,301,12,"#161320");g.append(p("M68 302 L68 312 M78 302 L78 312 M88 302 L88 312 M152 302 L152 312 M162 302 L162 312 M172 302 L172 312","none",1.3,"#475569"));}
+ else if(t==="heels"){g.append(p("M82 288 C75 292 64 300 63 309 L96 309 C101 302 104 296 108 296 L108 312 L113 312 L113 288 Z",gBoot),p("M158 288 C165 292 176 300 177 309 L144 309 C139 302 136 296 132 296 L132 312 L127 312 L127 288 Z",gBoot),p("M82 289 L112 289 M128 289 L158 289","none",2,"#facc15"));}
+ else if(t==="platform-boots"){g.append(p("M80 246 L113 246 L115 300 L64 300 C63 290 71 283 79 280 Z",gBoot),p("M127 246 L160 246 L161 280 C169 283 177 290 176 300 L125 300 Z",gBoot),p("M64 300 L95 300 L94 313 L65 313 Z M102 300 L114 300 L114 313 L103 313 Z M145 300 L176 300 L175 313 L146 313 Z M126 300 L138 300 L137 313 L126 313 Z","#181524"));}
+ else if(t==="loafers"){socks(g,"#367fc4");g.append(p("M80 286 C71 287 62 295 63 305 L114 305 L112 286 Z",gBoot),p("M128 286 L126 305 L177 305 C178 295 169 287 160 286 Z",gBoot),p("M76 290 L94 292 M164 290 L146 292","none",2.4,"#f8fafc"));sole(g,305,7,"#1e1b29");}
+ else if(t==="geta"){g.append(p("M83 272 L111 272 L113 299 L65 299 C65 291 74 287 82 286 Z","#f8fafc"),p("M129 272 L157 272 L158 286 C166 287 175 291 175 299 L127 299 Z","#f8fafc"),p("M73 295 L88 287 L98 297 M167 295 L152 287 L142 297","none",2.4,gBoot),p("M63 299 L115 299 L115 304 L63 304 Z M72 304 L79 304 L79 313 L72 313 Z M99 304 L106 304 L106 313 L99 313 Z M125 299 L177 299 L177 304 L125 304 Z M134 304 L141 304 L141 313 L134 313 Z M161 304 L168 304 L168 313 L161 313 Z","#c48a4c"));}
+ else if(t==="slip-ons"){g.append(p("M80 287 C71 288 62 295 63 305 L115 305 L112 287 Z",gBoot),p("M128 287 L125 305 L177 305 C178 295 169 288 160 287 Z",gBoot));sole(g,304,8);g.append(p("M75 294 L83 294 L83 300 L75 300 Z M157 294 L165 294 L165 300 L157 300 Z","#f8fafc"));}
+ else if(t==="tech-boots"){g.append(p("M79 262 L113 262 L115 305 L64 305 C62 296 70 287 78 284 Z",gBoot),p("M127 262 L161 262 L162 284 C170 287 178 296 176 305 L125 305 Z",gBoot));sole(g,305,8,"#181524");g.append(p("M77 271 L114 271 M76 280 L114 280 M126 271 L163 271 M126 280 L164 280","none",2.5,"#00f5d4"),p("M73 293 L94 295 M167 293 L146 295","none",2.2,"#ff1e8a"));}
+ else{g.append(p("M80 266 L112 266 L115 305 L65 305 C63 296 71 288 79 285 Z",gBoot),p("M128 266 L160 266 L161 285 C169 288 177 296 175 305 L125 305 Z",gBoot));sole(g,305,8,"#181524");g.append(p("M66 305 L113 305 M127 305 L174 305","none",1.5,"#facc15"),p("M86 273 L97 276 M85 279 L96 282 M84 285 L95 288 M154 273 L143 276 M155 279 L144 282 M156 285 L145 288","none",1.6,"#f8fafc"));}
  rig.append(g);
 }
