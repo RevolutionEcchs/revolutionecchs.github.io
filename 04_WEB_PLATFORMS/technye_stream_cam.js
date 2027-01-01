@@ -522,23 +522,69 @@ setInterval(()=>{
         const aStream = new MediaStream(aTracks);
         const loopRec = () => {
           if(aTracks[0].readyState !== "live") return;
-          let allChunks = [];
-const rec = new MediaRecorder(aStream, { mimeType: "audio/webm" });
-rec.ondataavailable = async e => {
-  if(!e.data || !e.data.size) return;
-  allChunks.push(e.data);
-  const fullBlob = new Blob(allChunks.slice(-3), { type: "audio/webm" });
-  if(allChunks.length > 4) allChunks = [allChunks[0], ...allChunks.slice(-2)];
-  try{
-    const r = await fetch(LOOM + "/transcribe", { method: "POST", body: fullBlob });
-    const d = await r.json();
-    if(d.text && d.text.trim()){
-      const qInp = document.querySelector("input[placeholder*='corpus quote'], input[placeholder*='translation']");
-      if(qInp) qInp.value = d.text.trim();
-    }
-  }catch(_){}
-};
-rec.start(4000);
+          const rec = new MediaRecorder(aStream, { mimeType: "audio/webm" });
+          const chunks = [];
+          rec.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
+          rec.onstop = async () => {
+            if(chunks.length){
+              try{
+                const r = await fetch(LOOM + "/transcribe", { method: "POST", body: new Blob(chunks, { type: "audio/webm" }) });
+                const d = await r.json();
+                if(d.text && d.text.trim()){
+                  const ts = new Date().toLocaleTimeString();
+                  pushTimeLog("[" + ts + "] " + d.text.trim());
+                  appendFlowText(d.text.trim(), false);
+                }
+              }catch(_){}
+            }
+            if(aTracks[0].readyState === "live") loopRec();
+          };
+          rec.start();
+          setTimeout(() => { if(rec.state === "recording") rec.stop(); }, 4500);
+        };
+        loopRec();
+      }
+      return stream;
+    };
+  }
+})();
+
+
+
+
+(function(){
+  const LOOM = "http://127.0.0.1:8787";
+  let micRec = null, micStream = null;
+  function startWhisperLoop(stream, label){
+    const tracks = stream.getAudioTracks();
+    if(!tracks.length) return false;
+    const aStream = new MediaStream(tracks);
+    const loop = () => {
+      if(tracks[0].readyState !== "live") return;
+      const rec = new MediaRecorder(aStream, { mimeType: "audio/webm" });
+      micRec = rec;
+      const chunks = [];
+      rec.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
+      rec.onstop = async () => {
+        if(chunks.length){
+          try{
+            const r = await fetch(LOOM + "/transcribe", { method: "POST", body: new Blob(chunks, { type: "audio/webm" }) });
+            const d = await r.json();
+            if(d.text && d.text.trim()){
+              const qInp = document.querySelector("input[placeholder*='corpus quote'], input[placeholder*='translation']");
+              if(qInp) qInp.value = d.text.trim();
+              const flow = document.getElementById("clean-quote-flow");
+              if(flow){
+                if(/Clean flowing quotes/i.test(flow.textContent)) flow.innerHTML = "";
+                const sp = document.createElement("span");
+                sp.textContent = d.text.trim() + " ";
+                sp.style.cssText = "cursor:pointer;padding:1px 2px;";
+                flow.appendChild(sp); flow.scrollTop = flow.scrollHeight;
+              }
+            }
+          }catch(_){}
+        }
+        if(tracks[0].readyState === "live") loop();
       };
       rec.start();
       setTimeout(() => { if(rec.state === "recording") rec.stop(); }, 4000);
@@ -717,23 +763,21 @@ rec.start(4000);
         const aStream = new MediaStream(aTracks);
         const loop = () => {
           if(aTracks[0].readyState !== "live") return;
-          let allChunks = [];
-const rec = new MediaRecorder(aStream, { mimeType: "audio/webm" });
-rec.ondataavailable = async e => {
-  if(!e.data || !e.data.size) return;
-  allChunks.push(e.data);
-  const fullBlob = new Blob(allChunks.slice(-3), { type: "audio/webm" });
-  if(allChunks.length > 4) allChunks = [allChunks[0], ...allChunks.slice(-2)];
-  try{
-    const r = await fetch(LOOM + "/transcribe", { method: "POST", body: fullBlob });
-    const d = await r.json();
-    if(d.text && d.text.trim()){
-      const qInp = document.querySelector("input[placeholder*='corpus quote'], input[placeholder*='translation']");
-      if(qInp) qInp.value = d.text.trim();
-    }
-  }catch(_){}
-};
-rec.start(4000);
+          const rec = new MediaRecorder(aStream, { mimeType: "audio/webm" });
+          const chunks = [];
+          rec.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
+          rec.onstop = async () => {
+            if(chunks.length){
+              try{
+                const r = await fetch(LOOM + "/transcribe", { method: "POST", body: new Blob(chunks, { type: "audio/webm" }) });
+                const d = await r.json();
+                if(d.text && d.text.trim()){
+                  const qInp = document.querySelector("input[placeholder*='corpus quote'], input[placeholder*='translation']");
+                  if(qInp) qInp.value = d.text.trim();
+                }
+              }catch(_){}
+            }
+            if(aTracks[0].readyState === "live") loop();
           };
           rec.start();
           setTimeout(() => { if(rec.state === "recording") rec.stop(); }, 4000);
@@ -787,3 +831,35 @@ rec.start(4000);
 })();
 
 
+(function(){
+  const LOOM = "http://127.0.0.1:8787";
+  setInterval(function(){
+    const mBtn = document.getElementById("mic-whisper-btn");
+    if(!mBtn || mBtn.dataset.cleanRec) return;
+    mBtn.dataset.cleanRec = "1";
+    mBtn.onclick = async function(){
+      let stream = null;
+      try{ stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+      catch(_){ stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }); }
+      const tracks = stream.getAudioTracks();
+      if(!tracks.length){ mBtn.textContent = "NO TAB AUDIO"; return; }
+      mBtn.textContent = "WHISPER LIVE"; mBtn.style.background = "#ff6b6b";
+      const aStream = new MediaStream(tracks);
+      let chunks = [];
+      const rec = new MediaRecorder(aStream, { mimeType: "audio/webm" });
+      rec.ondataavailable = async function(e){
+        if(!e.data || !e.data.size) return;
+        chunks.push(e.data);
+        const blob = new Blob([chunks[0], ...chunks.slice(-2)], { type: "audio/webm" });
+        if(chunks.length > 4) chunks = [chunks[0], ...chunks.slice(-2)];
+        const r = await fetch(LOOM + "/transcribe", { method: "POST", body: blob });
+        const d = await r.json();
+        if(d.text && d.text.trim()){
+          const qInp = document.querySelector("input[placeholder*='corpus quote'], input[placeholder*='translation']");
+          if(qInp) qInp.value = d.text.trim();
+        }
+      };
+      rec.start(4000);
+    };
+  }, 600);
+})();
