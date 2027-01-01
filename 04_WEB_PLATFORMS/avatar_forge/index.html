@@ -6,6 +6,13 @@
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="../technye_theme.css">
 <script src="../technye_chromakey.js"></script>
+<style id='af-skin-align'>
+body { background: var(--bg, #f4efe6) !important; color: var(--fg, #181818) !important; font-family: monospace !important; }
+button, .btn { background: #1c1c1c !important; color: #f8f5ee !important; border: 1px solid #111 !important; opacity: 1 !important; cursor: pointer !important; }
+button:hover { background: #333 !important; color: #ffe066 !important; }
+input, select { background: #fff !important; color: #111 !important; border: 1px solid #222 !important; }
+canvas, svg { image-rendering: pixelated; }
+</style>
 </head>
 <body>
 <header class="top"><div><div class="eyebrow">REVOLUTION ECCHS / COMMUNITY TOOLS</div><h1>AVATAR <span>FORGE</span></h1></div><div class="top-actions"><button id="saveBtn">Save character</button><button id="exportPackBtn" class="quiet">Export character</button></div></header>
@@ -43,6 +50,128 @@
 <footer><span>AVATAR FORGE · v0.1.0</span><span>Original demo artwork · Local storage · No account required</span></footer>
 <script type="module" src="js/app.js"></script>
 <script src="../technye_shell.js"></script>
+<script src='../technye_font_meme_engine.js'></script>
+<script>
+(function(){
+  if(document.getElementById("af-first-society-blend")) return;
+  const host = document.querySelector("main") || document.body;
+  const panel = document.createElement("section");
+  panel.id = "af-first-society-blend";
+  panel.style.cssText = "max-width:1180px;margin:14px auto;padding:12px;border:2px solid #181818;background:#faf6ee;color:#181818;font-family:monospace;";
+  panel.innerHTML =
+    "<div style='display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;border-bottom:1px solid #222;padding-bottom:6px;margin-bottom:10px;'>" +
+      "<strong>FIRST SOCIETY DOSSIER // 16-BIT SNES-TG16 SPRITE &amp; ANTONY ICONOGRAPHY BLEND (100% ORIGINAL IP)</strong>" +
+      "<span style='font-size:11px;'>Synced to Shared JSON &rarr; Eggdrop, Basilisk &amp; Zine Press</span>" +
+    "</div>" +
+    "<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;'>" +
+      "<div style='border:1px solid #333;padding:8px;background:#fff;'>" +
+        "<div style='font-weight:bold;margin-bottom:6px;'>1. CREW, TURF &amp; 4-AXIS MATRIX</div>" +
+        "<input id='fs-crew' placeholder='Crew / Affiliation (e.g. Mutant High)' style='width:100%;padding:4px;margin-bottom:5px;'>" +
+        "<input id='fs-turf' placeholder='Starting Turf (e.g. Los Angeles / Videoland)' style='width:100%;padding:4px;margin-bottom:6px;'>" +
+        "<label style='font-size:11px;display:block;'>Cautious &harr; Curious: <input id='ax-curious' type='range' min='-15' max='15' value='4'></label>" +
+        "<label style='font-size:11px;display:block;'>Scholar &harr; Feral: <input id='ax-feral' type='range' min='-15' max='15' value='6'></label>" +
+        "<label style='font-size:11px;display:block;'>Zine &harr; Code: <input id='ax-code' type='range' min='-15' max='15' value='2'></label>" +
+      "</div>" +
+      "<div style='border:1px solid #333;padding:8px;background:#fff;'>" +
+        "<div style='font-weight:bold;margin-bottom:6px;'>2. ANTONY ICONOGRAPHY &amp; 16-BIT CREST</div>" +
+        "<select id='fs-crest' style='width:100%;padding:4px;margin-bottom:6px;'>" +
+          "<option value='owl'>First Society: Masked Owl &amp; Key Crest</option>" +
+          "<option value='skull'>First Society: Third-Eye Skull &amp; Keys</option>" +
+          "<option value='clef'>First Society: Treble-Clef Eye Emblem</option>" +
+          "<option value='cafe'>First Society: Est. 1956 Espresso &amp; Mask</option>" +
+        "</select>" +
+        "<canvas id='fs-crest-canvas' width='160' height='120' style='border:1px solid #222;background:#141418;display:block;margin:0 auto 6px;image-rendering:pixelated;'></canvas>" +
+        "<button id='fs-snes-toggle' style='width:100%;padding:5px;font-size:11px;'>TOGGLE 16-BIT SNES / TG16 PIXEL QUANTIZE</button>" +
+      "</div>" +
+      "<div style='border:1px solid #333;padding:8px;background:#fff;'>" +
+        "<div style='font-weight:bold;margin-bottom:6px;'>3. FICTIONAL FONT &amp; GLOBAL JSON SYNC</div>" +
+        "<select id='fs-font' style='width:100%;padding:4px;margin-bottom:5px;'></select>" +
+        "<input id='fs-motto' value='A PENNY FOR YOUR ALIBI' style='width:100%;padding:4px;margin-bottom:6px;'>" +
+        "<div style='display:flex;gap:4px;flex-wrap:wrap;'>" +
+          "<button id='fs-save-all' style='flex:1;padding:5px;font-size:11px;'>SAVE &amp; SYNC JSON</button>" +
+          "<button id='fs-load-all' style='flex:1;padding:5px;font-size:11px;'>LOAD JSON</button>" +
+          "<button id='fs-exp-all' style='flex:1;padding:5px;font-size:11px;'>EXPORT JSON</button>" +
+        "</div>" +
+        "<div id='fs-status' style='font-size:10.5px;margin-top:5px;'>Ready: 16-bit Sprite &amp; JSON Sync Armed.</div>" +
+      "</div>" +
+    "</div>";
+  host.appendChild(panel);
+
+  const fSel = document.getElementById("fs-font");
+  if(window.TECHNYE_FONTS && fSel){
+    const cfg = window.getTechnyeFontConfig();
+    fSel.innerHTML = window.TECHNYE_FONTS.map(f => "<option value='" + f.id + "'" + (cfg.fontId===f.id?" selected":"") + ">" + f.name + "</option>").join("");
+  }
+
+  function drawPixelCrest(){
+    const c = document.getElementById("fs-crest-canvas");
+    if(!c) return;
+    const ctx = c.getContext("2d");
+    const kind = document.getElementById("fs-crest").value;
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = "#141418"; ctx.fillRect(0, 0, 160, 120);
+    // Crisp 16-bit SNES/TG16 pixel-stepped emblem
+    const pal = kind==="owl"?["#c9a227","#5b2c6f","#f4efe6"]:kind==="skull"?["#ff3399","#7d3c98","#ffffff"]:kind==="clef"?["#9b59b6","#d2b4de","#ffffff"]:["#48c9b0","#e67e22","#faf6ee"];
+    ctx.fillStyle = pal[1]; ctx.fillRect(36, 14, 88, 92);
+    ctx.strokeStyle = pal[0]; ctx.lineWidth = 4; ctx.strokeRect(36, 14, 88, 92);
+    // Central third-eye diamond pixel motif
+    ctx.fillStyle = pal[0];
+    ctx.beginPath(); ctx.moveTo(80, 32); ctx.lineTo(104, 60); ctx.lineTo(80, 88); ctx.lineTo(56, 60); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = pal[2]; ctx.fillRect(68, 54, 24, 12);
+    ctx.fillStyle = "#141418"; ctx.fillRect(76, 56, 8, 8);
+  }
+  document.getElementById("fs-crest").onchange = drawPixelCrest;
+  drawPixelCrest();
+
+  document.getElementById("fs-snes-toggle").onclick = function(){
+    document.querySelectorAll("canvas, svg").forEach(el => {
+      el.style.imageRendering = "pixelated";
+      el.style.filter = el.style.filter ? "" : "contrast(1.12) saturate(1.18)";
+    });
+    document.getElementById("fs-status").textContent = "Toggled 16-bit SuperNES / TurboGrafx palette & pixel crispness.";
+  };
+
+  document.getElementById("fs-save-all").onclick = function(){
+    const nameInp = Array.from(document.querySelectorAll("input")).find(i => i.value && /Sundance/i.test(i.value)) || document.querySelector("input");
+    const fontSel = document.getElementById("fs-font");
+    const payload = {
+      handle: (nameInp && nameInp.value.trim()) || "Sundance",
+      crew: document.getElementById("fs-crew").value.trim() || "Mutant High",
+      turf: document.getElementById("fs-turf").value.trim() || "Los Angeles / Videoland",
+      crest: document.getElementById("fs-crest").value,
+      motto: document.getElementById("fs-motto").value.trim(),
+      axes: { curious: +document.getElementById("ax-curious").value, feral: +document.getElementById("ax-feral").value, code: +document.getElementById("ax-code").value },
+      fontId: fontSel ? fontSel.value : "EcchPrefab",
+      fontName: fontSel ? fontSel.options[fontSel.selectedIndex].text : "Ecch Prefab (Original)"
+    };
+    localStorage.setItem("technye_json_profile", JSON.stringify(payload));
+    if(window.saveTechnyeFontConfig) window.saveTechnyeFontConfig({ fontId: payload.fontId, fontName: payload.fontName, sample: payload.motto });
+    document.getElementById("fs-status").textContent = "SAVED & SYNCED TO JSON: " + payload.handle + " // " + payload.fontName;
+  };
+
+  document.getElementById("fs-exp-all").onclick = function(){
+    const blob = new Blob([localStorage.getItem("technye_json_profile") || "{}"], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "technye_character_font_profile.json"; a.click();
+  };
+
+  const fileInp = document.createElement("input"); fileInp.type = "file"; fileInp.accept = ".json,application/json"; fileInp.style.display = "none";
+  document.body.appendChild(fileInp);
+  document.getElementById("fs-load-all").onclick = () => fileInp.click();
+  fileInp.onchange = async (e) => {
+    const f = e.target.files && e.target.files[0]; if(!f) return;
+    const obj = JSON.parse(await f.text());
+    localStorage.setItem("technye_json_profile", JSON.stringify(obj));
+    if(obj.crew) document.getElementById("fs-crew").value = obj.crew;
+    if(obj.turf) document.getElementById("fs-turf").value = obj.turf;
+    if(obj.crest){ document.getElementById("fs-crest").value = obj.crest; drawPixelCrest(); }
+    if(obj.motto) document.getElementById("fs-motto").value = obj.motto;
+    if(obj.fontId && document.getElementById("fs-font")) document.getElementById("fs-font").value = obj.fontId;
+    if(window.saveTechnyeFontConfig && obj.fontId) window.saveTechnyeFontConfig(obj);
+    document.getElementById("fs-status").textContent = "CONFIRMED JSON (" + f.name + ") -> " + (obj.handle || "Profile") + " synced!";
+  };
+})();
+</script>
 </body></html>
+
 
 
