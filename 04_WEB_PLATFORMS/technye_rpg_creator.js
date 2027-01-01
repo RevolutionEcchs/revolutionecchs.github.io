@@ -115,8 +115,12 @@
   setInterval(() => { step = (step + 1) % 4; drawAll(); }, 350);
 })();
 
+
+
+
 (function(){
-  const host = document.getElementById("technye-rpg-studio"); if(!host || document.getElementById("scav-unity-bridge")) return;
+  const host = document.getElementById("technye-rpg-studio"); if(!host) return;
+  const oldB = document.getElementById("scav-unity-bridge"); if(oldB) oldB.remove();
   const O = String.fromCharCode(60), C = String.fromCharCode(62);
   const el = (t, a, h) => O + t + (a ? " " + a : "") + C + (h || "") + O + "/" + t + C;
   const box = document.createElement("div");
@@ -126,30 +130,46 @@
   const species = new Array("Humanoid","Beast","Robot","Monster");
   box.innerHTML =
     el("div","style='display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:5px;margin-bottom:8px;'",
-      el("strong","","UNITY SCAVPROJECT BRIDGE // MOB SPRITESET & MATERIA RESOLVER") +
-      el("span","style='font-size:11px;color:#475569;'","Exports JsonUtility-Ready C# Mob & Materia Manifest")) +
-    el("div","style='display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px;margin-bottom:8px;'",
+      el("strong","","UNITY SCAVPROJECT BRIDGE // MULTI-ENTRY MATERIADROPTABLE") +
+      el("span","style='font-size:11px;color:#475569;'","Exports C# Mob, MobSpriteSet & DropTable JSON")) +
+    el("div","style='display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px;margin-bottom:8px;'",
       el("select","id='scav-species' style='padding:5px;font-size:11px;'", species.map(s => el("option","value='"+s+"'","MobSpecies: "+s)).join("")) +
       el("select","id='scav-env' style='padding:5px;font-size:11px;'", envs.map((e,i) => el("option","value='"+i+"'","Env: "+e)).join("")) +
-      el("input","id='scav-mat' value='wolf_hide' placeholder='Materia ID' style='padding:5px;font-size:11px;'") +
-      el("button","id='scav-export-unity' style='padding:5px 8px;font-size:11px;font-weight:bold;'","EXPORT UNITY SCAV JSON"));
+      el("button","id='scav-add-drop' style='padding:5px 8px;font-size:11px;'","+ ADD DROP ENTRY") +
+      el("button","id='scav-export-unity' style='padding:5px 8px;font-size:11px;font-weight:bold;'","EXPORT UNITY SCAV JSON")) +
+    el("div","id='scav-drop-rows' style='display:flex;flex-direction:column;gap:5px;'");
   host.appendChild(box);
 
+  const types = new Array("Organic","Mechanical","Essence","Corrupted","Utility");
+  const drops = new Array(
+    { ID:"wolf_hide", Type:"Organic", Rarity:3, BaseChance:0.75, EnvMod:"Temperature < 0 ? 1.2 : 0.8", SkillMod:"Boneworking ? 1.3 : 1.0" },
+    { ID:"ether_core", Type:"Essence", Rarity:6, BaseChance:0.35, EnvMod:"TimeOfDay >= 20 ? 1.4 : 1.0", SkillMod:"EssenceExtract ? 1.25 : 1.0" }
+  );
+
+  function renderDrops(){
+    const wrap = document.getElementById("scav-drop-rows");
+    wrap.innerHTML = drops.map((d, idx) => el("div","style='display:grid;grid-template-columns:1.1fr 0.9fr 0.5fr 0.6fr 1.3fr 1.3fr auto;gap:4px;align-items:center;'",
+      el("input","data-i='"+idx+"' data-k='ID' value='"+d.ID+"' placeholder='Materia ID' style='padding:4px;font-size:10.5px;'") +
+      el("select","data-i='"+idx+"' data-k='Type' style='padding:4px;font-size:10.5px;'", types.map(t => el("option","value='"+t+"'"+(t===d.Type?" selected":""),t)).join("")) +
+      el("input","data-i='"+idx+"' data-k='Rarity' type='number' min='1' max='10' value='"+d.Rarity+"' style='padding:4px;font-size:10.5px;'") +
+      el("input","data-i='"+idx+"' data-k='BaseChance' type='number' step='0.05' min='0' max='1' value='"+d.BaseChance+"' style='padding:4px;font-size:10.5px;'") +
+      el("input","data-i='"+idx+"' data-k='EnvMod' value='"+d.EnvMod+"' placeholder='Env Modifier' style='padding:4px;font-size:10.5px;'") +
+      el("input","data-i='"+idx+"' data-k='SkillMod' value='"+d.SkillMod+"' placeholder='Skill Modifier' style='padding:4px;font-size:10.5px;'") +
+      el("button","data-del='"+idx+"' style='padding:4px 7px;font-size:10.5px;'","X"))).join("");
+    wrap.querySelectorAll("input,select").forEach(el => el.onchange = () => { const row = drops.at(+el.dataset.i); Reflect.set(row, el.dataset.k, el.type==="number" ? +el.value : el.value); });
+    wrap.querySelectorAll("button").forEach(b => b.onclick = () => { drops.splice(+b.dataset.del, 1); renderDrops(); });
+  }
+
+  document.getElementById("scav-add-drop").onclick = () => { drops.push({ ID:"scrap_alloy", Type:"Mechanical", Rarity:2, BaseChance:0.50, EnvMod:"Weather == Rain ? 0.9 : 1.0", SkillMod:"Salvage ? 1.2 : 1.0" }); renderDrops(); };
   document.getElementById("scav-env").onchange = function(){
-    const idx = +this.value;
-    const tint = new Array("none","hue-rotate(175deg) saturate(1.4)","sepia(0.8) saturate(2)","brightness(0.82) contrast(1.2)","brightness(0.65) hue-rotate(220deg)","invert(0.88) hue-rotate(90deg)").at(idx);
+    const tint = new Array("none","hue-rotate(175deg) saturate(1.4)","sepia(0.8) saturate(2)","brightness(0.82) contrast(1.2)","brightness(0.65) hue-rotate(220deg)","invert(0.88) hue-rotate(90deg)").at(+this.value);
     new Array("rpg-bust","rpg-chibi","rpg-walk").forEach(id => { const c = document.getElementById(id); if(c) c.style.filter = tint; });
   };
-
   document.getElementById("scav-export-unity").onclick = function(){
     const prof = JSON.parse(localStorage.getItem("technye_json_profile") || "null") || new Object();
-    const payload = new Object();
-    payload.Name = prof.handle || "Sundance";
-    payload.Species = document.getElementById("scav-species").value;
-    payload.EnvironmentVariant = document.getElementById("scav-env").selectedOptions.item(0).text;
-    payload.MateriaID = document.getElementById("scav-mat").value || "essence_shard";
-    payload.BaseSpritePng = document.getElementById("rpg-walk").toDataURL("image/png");
+    const payload = new Object({ Name: prof.handle || "Sundance", Species: document.getElementById("scav-species").value, EnvironmentVariant: document.getElementById("scav-env").selectedOptions.item(0).text, DropTable: drops, BaseSpritePng: document.getElementById("rpg-walk").toDataURL("image/png") });
     const blob = new Blob(new Array(JSON.stringify(payload, null, 2)), new Object({ type: "application/json" }));
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "ScavMob_" + payload.Name + ".json"; a.click();
   };
+  renderDrops();
 })();
