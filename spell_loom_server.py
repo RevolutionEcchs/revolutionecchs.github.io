@@ -30,9 +30,19 @@ def run_transcribe(raw_bytes):
     with tempfile.NamedTemporaryFile(delete=False, suffix=".webm") as f:
         f.write(raw_bytes); tmp = f.name
     try:
+        import av, numpy as np
         from faster_whisper import WhisperModel
         if _FW is None: _FW = WhisperModel("tiny.en", device="cpu", compute_type="int8")
-        segs, _ = _FW.transcribe(tmp, vad_filter=False, language="en")
+        container = av.open(tmp)
+        resampler = av.AudioResampler(format="fltp", layout="mono", rate=16000)
+        chunks = []
+        for frame in container.decode(audio=0):
+            for out_frame in resampler.resample(frame):
+                chunks.append(out_frame.to_ndarray()[0])
+        container.close()
+        if not chunks: return ""
+        audio = np.concatenate(chunks).astype(np.float32)
+        segs, _ = _FW.transcribe(audio, vad_filter=False, language="en")
         return " ".join(s.text.strip() for s in segs).strip()
     except Exception as e:
         return f"[WHISPER ERR: {e}]"
@@ -81,6 +91,7 @@ if __name__ == "__main__":
     with socketserver.ThreadingTCPServer(("0.0.0.0", PORT), Handler) as s:
         print(f"[SPELL LOOM + WHISPER + PULPS] ONLINE at http://127.0.0.1:{PORT}")
         s.serve_forever()
+
 
 
 
