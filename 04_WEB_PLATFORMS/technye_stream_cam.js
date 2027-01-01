@@ -813,7 +813,7 @@ setInterval(()=>{
             log.appendChild(sp);
             log.scrollTop = log.scrollHeight;
           } else if(!log.children.length){
-            log.innerHTML = "<span style='opacity:.65'>[WHISPER LIVE] Audio chunk sent — decoding English speech...</span>";
+            log.innerHTML = "<span style='opacity:.65'>[WHISPER LIVE] Chunk sent (" + (d.bytes||0) + " bytes) — waiting for speech...</span>";
           }
         }
         if(txt){
@@ -905,3 +905,4 @@ setInterval(()=>{
     return stream;
   };
 })();
+

@@ -70,7 +70,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         p = urllib.parse.urlparse(self.path)
         ln = int(self.headers.get("Content-Length", 0))
         raw = self.rfile.read(ln) if ln else b"{}"
-        if p.path.startswith("/transcribe"): return self.send_json({"text": run_transcribe(raw)})
+        if p.path.startswith("/transcribe"):
+            out = run_transcribe(raw)
+            print(f"[TRANSCRIBE] bytes={len(raw)} -> {out!r}", flush=True)
+            return self.send_json({"text": out, "bytes": len(raw)})
         return self.send_json({"ok": True})
 
 if __name__ == "__main__":
@@ -78,5 +81,6 @@ if __name__ == "__main__":
     with socketserver.ThreadingTCPServer(("0.0.0.0", PORT), Handler) as s:
         print(f"[SPELL LOOM + WHISPER + PULPS] ONLINE at http://127.0.0.1:{PORT}")
         s.serve_forever()
+
 
 
