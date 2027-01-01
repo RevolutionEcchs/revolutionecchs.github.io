@@ -14,7 +14,10 @@ input, select { background: #fff !important; color: #111 !important; border: 1px
 canvas, svg { image-rendering: pixelated; }
 </style>
 <style id='af-full-polish'>
-#af-first-society-blend { max-width: 1280px !important; width: 100% !important; margin: 16px auto !important; border-radius: 12px !important; }
+#af-first-society-blend { grid-column: 1 / -1 !important; width: 100% !important; max-width: 100% !important; }
+#af-first-society-blend > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
+#technye-rpg-studio { grid-column: 1 / -1 !important; }
+main button, main button *, main label, main label * { color: #f8fafc !important; }
 #technye-rpg-studio { width: 100% !important; }
 #af-skin-align ~ * button, main button, main label[for] { color: #f8fafc !important; background-color: #18181b !important; }
 main input, main select { color: #111827 !important; background-color: #ffffff !important; }
@@ -181,7 +184,9 @@ main input, main select { color: #111827 !important; background-color: #ffffff !
 
 </script>
 <script src='../technye_rpg_creator.js'></script>
+<script>document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('af-first-society-blend'),m=document.querySelector('main');if(b&&m)m.appendChild(b);});</script>
 </body></html>
+
 
 
 
