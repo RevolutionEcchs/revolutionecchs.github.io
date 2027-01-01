@@ -7,7 +7,7 @@
 <style>
   body{max-width:1180px;margin:0 auto;padding:14px;font-family:system-ui,sans-serif;line-height:1.45}
   .box{border:2px solid var(--border);background:var(--panel);color:var(--text);border-radius:8px;padding:14px;margin-bottom:14px}
-  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;align-items:stretch}
+  .cols{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;align-items:stretch}
   .card{border:1px solid var(--border);background:var(--panel-alt);color:var(--text);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px}
   input,textarea,select{width:100%;padding:7px;border-radius:5px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit}
   button,.btn{padding:6px 11px;border-radius:5px;font-weight:700;cursor:pointer;font-size:12.5px}
@@ -43,7 +43,7 @@
         <button type="button" class="btn-sec" data-tab="weaver">Signal Weaver</button>
       </div>
     </div>
-    <div id="pane-stream"><iframe src="04_WEB_PLATFORMS/eggdrop_basilisk_node.html" style="width:100%;height:340px;border:1px solid var(--border);border-radius:6px;background:#000;"></iframe></div>
+    <div id="pane-stream"><div id="stageBox" style="width:100%;aspect-ratio:16/9;min-height:300px;border:2px solid var(--border);border-radius:8px;background:#080510;display:flex;align-items:center;justify-content:center;overflow:hidden;"><img src="04_WEB_PLATFORMS/plates/00.png" alt="Basilisk Stage" style="width:100%;height:100%;object-fit:contain;"></div><div class="row" style="margin-top:8px;"><input id="stageUrl" placeholder="Stream or video URL..." style="flex:1;"><button type="button" id="btnLoadStage" class="btn-pri">Load</button><a class="btn-sec" href="04_WEB_PLATFORMS/eggdrop_basilisk_node.html" style="text-decoration:none;">Open Full Deck &rarr;</a></div></div>
     <div id="pane-zine" style="display:none;">
       <textarea id="zineDraft" rows="9" placeholder="Write your Zine prose, manifesto, or paste HTML art for your node stage..."></textarea>
       <div class="row"><button type="button" id="btnSaveZine" class="btn-pri">Save Zine Stage</button><button type="button" id="btnDlZine" class="btn-sec">Export Zine .HTML</button><span id="zineMsg" style="font:bold 11px monospace;"></span></div>
@@ -65,7 +65,7 @@
       <input id="citQ" placeholder="Search DDC:100..900, wildcard (*bird*, myth*), or personal corpus..." style="flex:1;">
       <button type="button" id="btnCitSearch" class="btn-pri">SEARCH LOOM</button>
     </div>
-    <div id="citOut" style="height:145px;overflow:auto;padding:8px;border:1px solid var(--border);background:var(--panel);border-radius:6px;font-size:12.5px;">Ready. Search Dewey classes (DDC:000–900), wildcards, or your woven corpus.</div>
+    <div id="citOut" style="min-height:220px;max-height:280px;overflow:auto;padding:8px;border:1px solid var(--border);background:var(--panel);border-radius:6px;font-size:12.5px;">Ready. Search Dewey classes (DDC:000–900), wildcards, or your woven corpus.</div>
     <hr style="width:100%;border:0;border-top:1px solid var(--border);margin:2px 0;">
     <div class="row" style="justify-content:space-between;">
       <strong>Live Voice Read &amp; TTS</strong>
@@ -112,3 +112,4 @@ document.getElementById("btnSpeak").onclick=()=>{const u=new SpeechSynthesisUtte
 <script src="basilisk_origami_dock.js"></script>
 </body>
 </html>
+
