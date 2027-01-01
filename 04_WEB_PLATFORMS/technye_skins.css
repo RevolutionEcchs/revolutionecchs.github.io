@@ -347,3 +347,9 @@ a { color: var(--accent2, var(--accent)); }
 /* === WEB WEAVE: SYMMETRIC COLUMN & CARD ALIGNMENT === */
 .grid, .gd, .eras, #loreGrid { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important; gap: 14px !important; align-items: stretch !important; }
 .grid > *, .gd > *, .eras > *, #loreGrid > * { display: flex; flex-direction: column; justify-content: space-between; }
+
+/* === UNIVERSAL 9-SKIN CONTRAST INVERSION (ZERO UNREADABLE TABS/BUTTONS) === */
+a.btn-pri, .btn-pri, #technye-unified-bar a.active-tab { background: var(--text) !important; color: var(--bg) !important; border: 2px solid var(--accent) !important; }
+a.btn-sec, .btn-sec { background: var(--panel-alt) !important; color: var(--text) !important; border: 2px solid var(--accent2, var(--accent)) !important; }
+#technye-unified-bar a { color: var(--text) !important; }
+#technye-unified-bar a[style*="var(--text"] { background: var(--text) !important; color: var(--bg) !important; }

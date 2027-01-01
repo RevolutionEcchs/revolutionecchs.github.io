@@ -37,8 +37,8 @@
     NAV.forEach(([href, label]) => {
       const a = document.createElement("a");
       a.href = depth + href; a.textContent = label;
-      const isCur = location.pathname.endsWith(href.split("/").pop());
-      a.style.cssText = `padding:5px 10px;text-decoration:none;border:1px solid var(--border,#4a3c66);border-radius:4px;background:${isCur?"var(--accent,#ff0090)":"var(--panel-alt,#1d1633)"};color:${isCur?"#ffffff":"var(--text,#f4f0ff)"};`;
+      const pNorm = location.pathname.replace(/\/$/, "/index.html"); const isCur = pNorm.endsWith("/" + href);
+      a.style.cssText = `padding:5px 10px;text-decoration:none;border:1px solid var(--border,#4a3c66);border-radius:4px;background:${isCur?"var(--text,#f4f0ff)":"var(--panel-alt,#1d1633)"} !important;color:${isCur?"var(--bg,#090514)":"var(--text,#f4f0ff)"} !important;`;
       bar.appendChild(a);
     });
     const sel = document.createElement("select");
@@ -52,5 +52,6 @@
   }
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", mountUnifiedBar) : mountUnifiedBar();
 })();
+
 
 
