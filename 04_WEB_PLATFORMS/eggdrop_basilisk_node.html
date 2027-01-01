@@ -424,4 +424,55 @@ window.addEventListener("message", function(ev){
   }, 600);
 })();
 </script>
+<script>
+(function(){
+  // 1. Keep live TAB/STREAM alive when flipping between Side A & Side B (no page reload!)
+  document.addEventListener("click", function(ev){
+    const btn = ev.target.closest("button, a");
+    if(!btn || !/FLIP TO SIDE/i.test(btn.textContent)) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    const isSideA = document.body.dataset.viewSide === "A";
+    document.body.dataset.viewSide = isSideA ? "B" : "A";
+    btn.textContent = isSideA ? "<- FLIP TO SIDE A (BASILISK)" : "-> FLIP TO SIDE B (HOMEBOY NODE)";
+    const sec1 = Array.from(document.querySelectorAll("*")).find(el => el.children.length === 0 && /1\.\s*HANDS-FREE ZINE MEME/i.test(el.textContent));
+    const grid = sec1 && sec1.closest("div[style*='grid'], section, main > div");
+    if(grid){
+      const cols = Array.from(grid.children);
+      if(cols.length >= 2) cols[0].style.display = isSideA ? "" : "none";
+    }
+  }, true);
+
+  // 2. Directly target the exact Sector 2 status box ("Waiting for live dictation...")
+  function setSector2Live(text){
+    if(!text) return;
+    const box = document.getElementById("sec2-live-box") || Array.from(document.querySelectorAll("div,p,pre,span")).find(el => el.children.length === 0 && /Waiting for live dictation/i.test(el.textContent));
+    if(!box) return;
+    box.id = "sec2-live-box";
+    box.style.cssText = "display:block;color:#111;background:#fff;border:1px solid #222;padding:7px 9px;margin:4px 0 8px;font-size:12.5px;line-height:1.45;font-family:monospace;";
+    box.innerHTML = "<b>[LIVE STREAM QUOTE]</b> " + text;
+  }
+
+  window.addEventListener("message", function(ev){
+    if(ev.data && ev.data.type === "TECHNYE_QUOTE_MEME") setSector2Live(ev.data.text);
+  });
+
+  setInterval(function(){
+    const qInp = document.querySelector("input[placeholder*='corpus quote'], input[placeholder*='translation']");
+    if(qInp && qInp.value.trim() && qInp.dataset.s2Val !== qInp.value.trim()){
+      qInp.dataset.s2Val = qInp.value.trim();
+      setSector2Live(qInp.value.trim());
+    }
+    const flow = document.getElementById("clean-quote-flow");
+    if(flow && flow.lastElementChild && flow.lastElementChild.tagName === "SPAN"){
+      const latest = flow.lastElementChild.textContent.trim();
+      if(latest && flow.dataset.s2Last !== latest){
+        flow.dataset.s2Last = latest;
+        setSector2Live(latest);
+      }
+    }
+  }, 500);
+})();
+</script>
 </body></html>
+
