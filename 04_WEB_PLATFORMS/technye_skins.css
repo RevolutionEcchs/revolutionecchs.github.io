@@ -379,3 +379,9 @@ a.btn-sec, button.btn-sec, .btn-sec {
   border: 2px solid var(--accent) !important;
   text-decoration: underline !important;
 }
+
+/* === GRIMOIRE & READER CARD DARK-INK CONTRAST ON LIGHT SKINS === */
+[data-theme="clay"] .card, [data-theme="clay"] main, [data-theme="clay"] article, [data-theme="clay"] p,
+[data-theme="zine-print"] .card, [data-theme="zine-print"] main, [data-theme="zine-print"] article, [data-theme="zine-print"] p {
+  color: #161311 !important;
+}
