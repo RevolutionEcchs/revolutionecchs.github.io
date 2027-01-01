@@ -143,3 +143,42 @@ setInterval(()=>{
     if(latest&&latest!==ccText){ccText=latest;const inp=document.getElementById("ccInput");if(inp)inp.value=latest;}
   }catch(_){}
 },900);
+
+// === LIVE [CC] SPEECH + CORPUS AUTO-TITLE UPGRADE ===
+(function(){
+  let ccRec=null;
+  const btn=document.getElementById("liveCcBtn");
+  if(btn){
+    btn.addEventListener("click",()=>{
+      const active=btn.textContent==="STOP [CC] LISTEN";
+      const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(active && SR && !ccRec){
+        ccRec=new SR();ccRec.continuous=true;ccRec.interimResults=true;
+        ccRec.onresult=e=>{
+          let t="";for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;
+          if(t.trim()){
+            ccText=t.trim();
+            const inp=document.getElementById("ccInput");if(inp)inp.value=ccText;
+            const feed=document.getElementById("sideAFeedBox");if(feed)feed.textContent="[LIVE CC] "+ccText;
+          }
+        };
+        ccRec.onend=()=>{if(btn.textContent==="STOP [CC] LISTEN")try{ccRec.start();}catch(_){}else ccRec=null;};
+        try{ccRec.start();}catch(_){}
+      }else if(!active && ccRec){try{ccRec.stop();}catch(_){}ccRec=null;}
+    });
+  }
+  const autoBtn=document.getElementById("autoSpellBtn");
+  if(autoBtn){
+    autoBtn.addEventListener("click",()=>{
+      const corp=JSON.parse(localStorage.getItem("technye_user_corpus")||"[]");
+      const src=(typeof ccText==="string"&&ccText.trim())?ccText.trim():(corp[Math.floor(Math.random()*corp.length)]?.text||"WE DO NOT BUILD WALLS WE BUILD TABLES");
+      const words=src.replace(/[^\w\s'-]/g,"").trim().split(/\s+/);
+      const mid=Math.max(1,Math.ceil(words.length/2));
+      const top=words.slice(0,mid).join(" ").toUpperCase();
+      const bot=words.slice(mid).join(" ").toUpperCase()||"TECHN-YE // NOREA LANTERN";
+      const tIn=document.getElementById("memeTop"),bIn=document.getElementById("memeBot");
+      if(tIn)tIn.value=top;if(bIn)bIn.value=bot;
+      if(typeof stampSideBMeme==="function")stampSideBMeme();
+    });
+  }
+})();
