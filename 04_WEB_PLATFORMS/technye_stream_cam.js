@@ -396,3 +396,85 @@ setInterval(()=>{
   },1000);
 })();
 
+
+// === LIVE LOOM :8787 INGEST & WHISPER STREAM HOOK ===
+(function(){
+  const LOOM = "http://127.0.0.1:8787";
+  function logBox(){
+    return document.getElementById("whisper-log") || document.querySelector("[id*='transcript'], [id*='whisper'], .whisper-log") || Array.from(document.querySelectorAll("div,pre")).find(el => /Waiting for spoken Whisper/i.test(el.textContent));
+  }
+  function pushLog(htmlLine, plainText){
+    const box = logBox();
+    if(!box) return;
+    if(/Waiting for spoken Whisper/i.test(box.textContent)) box.innerHTML = "";
+    const row = document.createElement("div");
+    row.style.cssText = "padding:4px 6px;border-bottom:1px dashed #999;cursor:pointer;font-size:12px;";
+    row.innerHTML = htmlLine;
+    row.onclick = () => {
+      const inp = document.querySelector("input[placeholder*='corpus quote'], input[placeholder*='translation']");
+      if(inp) inp.value = plainText;
+      if(typeof window.stampSideBMeme === "function") window.stampSideBMeme(plainText);
+    };
+    box.prepend(row);
+    const hdr = Array.from(document.querySelectorAll("*")).find(el => /WHISPER TRANSCRIPT & METADATA LOG/i.test(el.textContent) && el.children.length === 0);
+    if(hdr) hdr.textContent = hdr.textContent.replace(/\(\d+\s*lines\)/i, "(" + box.children.length + " lines)");
+  }
+  async function ingestUrl(url){
+    if(!url || !/^https?:\/\//i.test(url)) return;
+    pushLog("<b>[INGESTING]</b> " + url + " ...", url);
+    try{
+      const r = await fetch(LOOM + "/ingest?url=" + encodeURIComponent(url));
+      const d = await r.json();
+      if(d.title || d.author){
+        pushLog("<b>[" + (d.platform||"WEB").toUpperCase() + "]</b> <u>" + (d.title||"Untitled") + "</u> — <i>" + (d.author||"Creator") + "</i>", (d.title||"") + " (" + (d.author||"") + ")");
+      }
+      if(Array.isArray(d.lines) && d.lines.length){
+        d.lines.slice(0, 60).reverse().forEach((ln, idx) => pushLog("<span style='opacity:.7'>[CC #" + (d.lines.length - idx) + "]</span> " + ln, ln));
+      } else if(!d.title) {
+        pushLog("<i>No public [CC] track returned — use TAB/STREAM with Share Tab Audio for live Whisper STT.</i>", url);
+      }
+    }catch(e){ pushLog("<b>[LOOM ERROR]</b> Could not reach :8787", url); }
+  }
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("button");
+    if(!btn) return;
+    if(/CONFIRM & INDEX/i.test(btn.textContent)){
+      const uInp = Array.from(document.querySelectorAll("input")).find(i => /youtube\.com|twitch|vimeo|tiktok/i.test(i.value || i.placeholder));
+      if(uInp && uInp.value.trim()) ingestUrl(uInp.value.trim());
+    }
+  });
+  const origGDM = navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices);
+  if(origGDM){
+    navigator.mediaDevices.getDisplayMedia = async function(constraints){
+      const stream = await origGDM(constraints);
+      const aTracks = stream.getAudioTracks();
+      if(aTracks.length){
+        pushLog("<b>[WHISPER STT]</b> Listening to live tab audio stream...", "");
+        const aStream = new MediaStream(aTracks);
+        const loopRec = () => {
+          if(aTracks[0].readyState !== "live") return;
+          const rec = new MediaRecorder(aStream, { mimeType: "audio/webm" });
+          const chunks = [];
+          rec.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
+          rec.onstop = async () => {
+            if(chunks.length){
+              const blob = new Blob(chunks, { type: "audio/webm" });
+              try{
+                const r = await fetch(LOOM + "/transcribe", { method: "POST", body: blob });
+                const d = await r.json();
+                if(d.text && d.text.trim()) pushLog("<b>[WHISPER]</b> " + d.text.trim(), d.text.trim());
+              }catch(_){}
+            }
+            if(aTracks[0].readyState === "live") loopRec();
+          };
+          rec.start();
+          setTimeout(() => { if(rec.state === "recording") rec.stop(); }, 4500);
+        };
+        loopRec();
+      } else {
+        pushLog("<b>[NO TAB AUDIO]</b> Re-click TAB/STREAM and check <u>Also share tab audio</u> for live Whisper STT.", "");
+      }
+      return stream;
+    };
+  }
+})();

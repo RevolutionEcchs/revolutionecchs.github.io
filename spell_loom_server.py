@@ -103,3 +103,4 @@ if __name__ == "__main__":
     with socketserver.ThreadingTCPServer(("0.0.0.0", PORT), SpellLoomHandler) as httpd:
         print(f"[SPELL LOOM + WHISPER + YT-DLP] ONLINE at http://127.0.0.1:{PORT}")
         httpd.serve_forever()
+
