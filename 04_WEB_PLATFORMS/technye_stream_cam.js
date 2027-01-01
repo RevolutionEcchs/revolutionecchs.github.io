@@ -906,3 +906,78 @@ setInterval(()=>{
   };
 })();
 
+
+(function(){
+  let prevChunkText = "";
+  const origJson = Response.prototype.json;
+  Response.prototype.json = async function(){
+    const data = await origJson.apply(this, arguments);
+    if(data && typeof data.text === "string" && data.text.trim()){
+      const cur = data.text.trim();
+      if(prevChunkText && cur.toLowerCase().startsWith(prevChunkText.toLowerCase().slice(0, 18))){
+        const fresh = cur.slice(prevChunkText.length).trim();
+        prevChunkText = cur;
+        data.text = fresh;
+      } else {
+        prevChunkText = cur;
+      }
+    }
+    return data;
+  };
+
+  setInterval(function(){
+    // A. Avatar Deck image upload button
+    const impBtn = document.getElementById("jp-import");
+    if(impBtn && !document.getElementById("jp-img-btn")){
+      const imgBtn = document.createElement("button");
+      imgBtn.id = "jp-img-btn"; imgBtn.textContent = "UPLOAD AVATAR";
+      imgBtn.style.cssText = "padding:3px 7px;border:1px solid #111;background:#d8f3dc;color:#111;cursor:pointer;font-size:10px;font-weight:bold;";
+      const imgInp = document.createElement("input");
+      imgInp.type = "file"; imgInp.accept = "image/*"; imgInp.style.display = "none";
+      imgBtn.onclick = () => imgInp.click();
+      imgInp.onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if(!f) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          const prof = JSON.parse(localStorage.getItem("technye_json_profile") || "{}");
+          prof.avatar = f.name; prof.avatarData = rd.result;
+          localStorage.setItem("technye_json_profile", JSON.stringify(prof));
+          const st = document.getElementById("jp-status");
+          if(st) st.textContent = "AVATAR UPLOADED: " + f.name + " (saved to JSON profile)";
+        };
+        rd.readAsDataURL(f);
+      };
+      impBtn.parentElement.appendChild(imgBtn);
+      impBtn.parentElement.appendChild(imgInp);
+    }
+
+    // B. Side B Meme Forge custom image upload button
+    const nextBtn = Array.from(document.querySelectorAll("button")).find(b => b.textContent.trim() === "NEXT ART PLATE");
+    if(nextBtn && !document.getElementById("meme-upload-btn")){
+      const upBtn = document.createElement("button");
+      upBtn.id = "meme-upload-btn"; upBtn.textContent = "UPLOAD ART";
+      upBtn.className = nextBtn.className;
+      upBtn.style.cssText = nextBtn.style.cssText + ";background:#d8f3dc;color:#111;";
+      const fInp = document.createElement("input");
+      fInp.type = "file"; fInp.accept = "image/*"; fInp.style.display = "none";
+      upBtn.onclick = () => fInp.click();
+      fInp.onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if(!f) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          const im = new Image();
+          im.onload = () => {
+            const c = Array.from(document.querySelectorAll("canvas")).find(el => el.width >= 300 && el.closest("div")?.textContent.includes("HANDS-FREE ZINE MEME")) || document.querySelectorAll("canvas")[1] || document.querySelector("canvas");
+            if(c){ c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); }
+          };
+          im.src = rd.result;
+        };
+        rd.readAsDataURL(f);
+      };
+      nextBtn.parentElement.appendChild(upBtn);
+      nextBtn.parentElement.appendChild(fInp);
+    }
+  }, 600);
+})();
