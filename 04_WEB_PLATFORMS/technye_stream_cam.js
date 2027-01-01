@@ -432,7 +432,7 @@ setInterval(()=>{
   }
 
     function syncToBox2(clean, isLive){
-    const b2 = Array.from(document.querySelectorAll("div,pre,textarea,p")).find(el => /Waiting for live dictation \/ subtitles from Side A/i.test(el.textContent) || el.dataset.box2Synced === "1");
+    const b2 = Array.from(document.querySelectorAll("div,pre,textarea,p")).find(el => el.children.length === 0 && /Waiting for live dictation \/ subtitles from Side A/i.test(el.textContent) || el.dataset.box2Synced === "1");
     if(!b2) return;
     b2.dataset.box2Synced = "1";
     if(b2.tagName === "TEXTAREA" || b2.tagName === "INPUT"){ b2.value = clean; return; }
