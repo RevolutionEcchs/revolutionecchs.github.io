@@ -346,7 +346,7 @@ class SpellLoomHandler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         qs = parse_qs(parsed.query)
 
-                if parsed.path == "/tiktok_feed":
+if parsed.path == "/tiktok_feed":
             idx_p = os.path.join(LIVE_DIR, "tiktok_archive_index.json")
             if os.path.exists(idx_p):
                 with open(idx_p, "r", encoding="utf-8-sig") as tf:
