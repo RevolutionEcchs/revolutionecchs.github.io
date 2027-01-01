@@ -182,3 +182,48 @@ setInterval(()=>{
     });
   }
 })();
+
+// === TAB-AUDIO STREAM TRANSCRIBER (LOCAL WHISPER :8080 / SPELL LOOM :8787) + CORPUS AUTO-SPELL ===
+(function(){
+  let tabRec=null, corpIdx=0;
+  setInterval(()=>{
+    const btn=document.getElementById("liveCcBtn");
+    const active=btn && btn.textContent==="STOP [CC] LISTEN";
+    const v=document.querySelector("video");
+    const stream=v && v.srcObject;
+    if(active && stream && stream.getAudioTracks().length && !tabRec){
+      try{
+        const aStream=new MediaStream(stream.getAudioTracks());
+        tabRec=new MediaRecorder(aStream);
+        tabRec.ondataavailable=async e=>{
+          if(!e.data||e.data.size<1000)return;
+          const fd=new FormData();fd.append("file",e.data,"chunk.webm");
+          for(const url of ["http://127.0.0","http://127.0.0"]){
+            try{
+              const r=await fetch(url,{method:"POST",body:fd});
+              if(r.ok){const j=await r.json();const txt=(j.text||"").trim();if(txt){ccText=txt;const inp=document.getElementById("ccInput");if(inp)inp.value=txt;const fb=document.getElementById("sideAFeedBox");if(fb)fb.textContent="[STREAM CC] "+txt;}break;}
+            }catch(_){}
+          }
+        };
+        tabRec.start(4000);
+        const inp=document.getElementById("ccInput");if(inp && !inp.value)inp.placeholder="Listening to Tab Audio (start_technye_node.bat for local Whisper) or speak into Mic...";
+      }catch(_){}
+    }else if((!active || !stream) && tabRec){try{tabRec.stop();}catch(_){}tabRec=null;}
+  },1000);
+
+  document.addEventListener("click",e=>{
+    if(!e.target||!e.target.textContent.includes("AUTO-SPELL"))return;
+    const corp=JSON.parse(localStorage.getItem("technye_user_corpus")||"[]");
+    const inp=document.getElementById("ccInput");
+    const live=(inp&&inp.value.trim())||(typeof ccText==="string"&&ccText.trim());
+    const pick=live||(corp.length?corp[(corpIdx++)%corp.length].text:"WE DO NOT BUILD WALLS WE BUILD TABLES");
+    const words=pick.replace(/[^\w\s'-]/g,"").trim().split(/\s+/);
+    const mid=Math.max(1,Math.ceil(words.length/2));
+    const top=words.slice(0,mid).join(" ").toUpperCase();
+    const bot=words.slice(mid).join(" ").toUpperCase()||"REVOLUTIONECCHS // NOREA LANTERN";
+    const tIn=document.getElementById("memeTop"),bIn=document.getElementById("memeBot");
+    if(tIn)tIn.value=top;if(bIn)bIn.value=bot;
+    const lbl=document.getElementById("autoSpelledQuote");if(lbl)lbl.textContent="AUTO-SPELLED: "+pick;
+    if(typeof stampSideBMeme==="function")stampSideBMeme();
+  },true);
+})();
