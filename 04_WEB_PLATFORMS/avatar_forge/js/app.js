@@ -1,5 +1,5 @@
 ﻿import {DEFAULT_CHARACTER,OPTIONS,PALETTE,validateCharacter} from "./model.js";
-import {renderCharacter} from "./renderer.js?v=vtuber2";
+import {renderCharacter} from "./renderer.js?v=mugen1";
 import {saveCharacter,downloadJSON,downloadBlob,loadCharacters} from "./storage.js";
 import {registerAsset,listAssets,exportManifest,attributionMarkdown,validateManifest} from "./commons.js";
 let character={...structuredClone(DEFAULT_CHARACTER),torso:"tee",customLayers:{}},channel="torso",artworkDataUrl="",artworkName="";
@@ -86,6 +86,7 @@ $("manifestFile").onchange=async e=>{
 $("exportCommonsBtn").onclick=exportManifest;
 $("creditsBtn").onclick=()=>downloadBlob(new Blob([attributionMarkdown()],{type:"text/markdown"}),"THIRD_PARTY_ASSETS.md");
 draw();
+
 
 
 
