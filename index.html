@@ -83,6 +83,34 @@ document.getElementById("btnExport").onclick=()=>{
 syncInputs();renderPreview();
 </script>
 <script src="technye_shell.js"></script>
+<section id="main-viewer-quemments" style="max-width:1100px;margin:14px auto;padding:10px 12px;border:1px solid #333;background:#faf9f6;color:#111;font-family:monospace;">
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ccc;padding-bottom:6px;margin-bottom:8px;">
+    <strong>QUEMMENTS &amp; SHARE-LIKE-ASCRIBE MEME FEED (LIVE RING)</strong>
+    <a href="04_WEB_PLATFORMS/eggdrop_basilisk_node.html" style="font-size:11px;text-decoration:underline;color:#111;">+ Drop Meme / Quemment from Basilisk Node</a>
+  </div>
+  <div id="quemment-cards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;font-size:12px;"></div>
+</section>
+<script>
+(function(){
+  function renderQuemments(){
+    const box = document.getElementById("quemment-cards");
+    if(!box) return;
+    const items = JSON.parse(localStorage.getItem("technye_quemments_feed") || "[]");
+    if(!items.length){
+      box.innerHTML = "<div style='opacity:.65;'>No quemments dropped yet — switch Sector 3 on your Basilisk Node to <b>Main Page (Share-Like-Ascribe)</b> and hit POST to drop a meme or line here!</div>";
+      return;
+    }
+    box.innerHTML = items.map(it => "<div style='border:1px solid #bbb;background:#fff;padding:6px;'>" +
+      (it.memeImg ? "<img src='" + it.memeImg + "' style='width:100%;max-height:160px;object-fit:contain;display:block;margin-bottom:5px;border:1px solid #eee;'>" : "") +
+      "<div><b>" + (it.handle||"@homeboy") + "</b> <span style='opacity:.6;font-size:10px;'>[" + (it.ts||"") + "]</span></div>" +
+      "<div style='margin-top:3px;'>" + (it.msg || it.quote || "").replace(/<(?!a\s|\/a>)/gi, "&lt;") + "</div></div>").join("");
+  }
+  renderQuemments();
+  window.addEventListener("storage", renderQuemments);
+  if("BroadcastChannel" in window){ new BroadcastChannel("technye_webring_bus").onmessage = renderQuemments; }
+})();
+</script>
 </body>
 </html>
+
 

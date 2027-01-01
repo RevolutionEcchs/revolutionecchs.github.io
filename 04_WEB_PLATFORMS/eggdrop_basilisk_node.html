@@ -260,7 +260,62 @@ window.addEventListener("message", function(ev){
   if(autoBtn) autoBtn.click();
 });
 </script>
+<script>
+(function(){
+  const BUS = ("BroadcastChannel" in window) ? new BroadcastChannel("technye_webring_bus") : null;
+  function getBox2(){
+    return Array.from(document.querySelectorAll("div,pre,p,textarea")).find(el => el.children.length === 0 && /Waiting for live dictation \/ subtitles from Side A/i.test(el.textContent) || el.dataset.sec2 === "1");
+  }
+  function updateSector2(text){
+    const b2 = getBox2();
+    if(!b2 || !text) return;
+    b2.dataset.sec2 = "1";
+    b2.innerHTML = "<b>[SECTOR 2 LIVE FEED]</b> " + text;
+    b2.style.cssText += ";color:#111;background:#fff;padding:6px;line-height:1.45;font-size:12px;";
+  }
+  function wireSector3Router(){
+    const postBtn = Array.from(document.querySelectorAll("button")).find(b => b.textContent.trim() === "POST");
+    if(!postBtn || postBtn.dataset.routed) return;
+    postBtn.dataset.routed = "1";
+    const sel = document.createElement("select");
+    sel.id = "sec3-route-target";
+    sel.style.cssText = "font-size:11px;padding:4px;border:1px solid #333;background:#fff;margin-right:4px;";
+    sel.innerHTML = "<option value='node'>Node &amp; Friends (Gossip/Chat)</option><option value='main'>Main Page (Share-Like-Ascribe)</option>";
+    postBtn.parentElement.insertBefore(sel, postBtn);
+
+    postBtn.addEventListener("click", () => {
+      const row = postBtn.parentElement;
+      const inps = Array.from(row.querySelectorAll("input"));
+      const handle = (inps[0] && inps[0].value.trim()) || "@homeboy";
+      const msg = (inps[1] && inps[1].value.trim()) || "";
+      const canvas = document.querySelector("canvas");
+      const memeImg = canvas ? canvas.toDataURL("image/jpeg", 0.72) : "";
+      const quoteInp = document.querySelector("input[placeholder*='corpus quote'], input[placeholder*='translation']");
+      const activeQuote = quoteInp ? quoteInp.value.trim() : "";
+      const payload = { id: Date.now(), handle, msg: msg || activeQuote, quote: activeQuote, memeImg, route: sel.value, ts: new Date().toLocaleTimeString() };
+      if(sel.value === "main"){
+        const list = JSON.parse(localStorage.getItem("technye_quemments_feed") || "[]");
+        list.unshift(payload);
+        localStorage.setItem("technye_quemments_feed", JSON.stringify(list.slice(0, 40)));
+        if(BUS) BUS.postMessage({ type: "NEW_QUEMMENT", payload });
+      }
+    }, true);
+  }
+  window.addEventListener("message", (ev) => {
+    if(ev.data && ev.data.type === "TECHNYE_QUOTE_MEME") updateSector2(ev.data.text);
+  });
+  setInterval(() => {
+    wireSector3Router();
+    const qInp = document.querySelector("input[placeholder*='corpus quote'], input[placeholder*='translation']");
+    if(qInp && qInp.value.trim() && qInp.dataset.lastSec2 !== qInp.value.trim()){
+      qInp.dataset.lastSec2 = qInp.value.trim();
+      updateSector2(qInp.value.trim());
+    }
+  }, 600);
+})();
+</script>
 </body></html>
+
 
 
 
