@@ -55,3 +55,23 @@
 
 
 
+
+// === ONE-CLICK SPELL LOOM / WHISPER LAUNCHER IN UNIFIED TOP BAR ===
+(function(){
+  function addLoomBtn(){
+    const bar=document.getElementById("technye-unified-bar");
+    if(!bar||document.getElementById("btnWakeLoom"))return;
+    const btn=document.createElement("button");
+    btn.id="btnWakeLoom";btn.type="button";btn.className="btn-pri";
+    btn.style.cssText="padding:5px 10px;border-radius:4px;font-weight:700;cursor:pointer;font-size:12px;";
+    btn.textContent="LOOM :8787 (OFF)";
+    btn.onclick=()=>{window.location.href="technye://start-loom";setTimeout(chk,1500);};
+    bar.appendChild(btn);
+    async function chk(){
+      try{await fetch("http://localhost:8787/",{mode:"no-cors"});btn.textContent="LOOM :8787 (ONLINE)";}
+      catch(_){btn.textContent="LAUNCH LOOM :8787";}
+    }
+    chk();setInterval(chk,5000);
+  }
+  document.readyState==="loading"?document.addEventListener("DOMContentLoaded",addLoomBtn):addLoomBtn();
+})();
