@@ -406,7 +406,7 @@ setInterval(()=>{
   function pushLog(htmlLine, plainText){
     const box = logBox();
     if(!box) return;
-    if(/Waiting for spoken Whisper/i.test(box.textContent)) box.innerHTML = "";
+    box.style.cssText += ";max-height:240px;overflow-y:auto;display:block;border:1px solid #333;padding:4px;"; if(/Waiting for spoken Whisper/i.test(box.textContent)) box.innerHTML = "";
     const row = document.createElement("div");
     row.style.cssText = "padding:4px 6px;border-bottom:1px dashed #999;cursor:pointer;font-size:12px;";
     row.innerHTML = htmlLine;
@@ -478,3 +478,4 @@ setInterval(()=>{
     };
   }
 })();
+
