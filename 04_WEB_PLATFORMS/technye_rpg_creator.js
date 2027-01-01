@@ -114,3 +114,42 @@
   renderUI(); drawAll();
   setInterval(() => { step = (step + 1) % 4; drawAll(); }, 350);
 })();
+
+(function(){
+  const host = document.getElementById("technye-rpg-studio"); if(!host || document.getElementById("scav-unity-bridge")) return;
+  const O = String.fromCharCode(60), C = String.fromCharCode(62);
+  const el = (t, a, h) => O + t + (a ? " " + a : "") + C + (h || "") + O + "/" + t + C;
+  const box = document.createElement("div");
+  box.id = "scav-unity-bridge";
+  box.style.cssText = "margin-top:10px;padding:10px;border:2px solid #18181b;border-radius:8px;background:#f8fafc;color:#0f172a;font-family:monospace;";
+  const envs = new Array("Base (Clear 20C)","ColdVariant (-15C Snow)","HeatVariant (42C Desert)","WetVariant (Rain)","NightVariant (22:00)","CorruptedVariant (Glitch)");
+  const species = new Array("Humanoid","Beast","Robot","Monster");
+  box.innerHTML =
+    el("div","style='display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:5px;margin-bottom:8px;'",
+      el("strong","","UNITY SCAVPROJECT BRIDGE // MOB SPRITESET & MATERIA RESOLVER") +
+      el("span","style='font-size:11px;color:#475569;'","Exports JsonUtility-Ready C# Mob & Materia Manifest")) +
+    el("div","style='display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px;margin-bottom:8px;'",
+      el("select","id='scav-species' style='padding:5px;font-size:11px;'", species.map(s => el("option","value='"+s+"'","MobSpecies: "+s)).join("")) +
+      el("select","id='scav-env' style='padding:5px;font-size:11px;'", envs.map((e,i) => el("option","value='"+i+"'","Env: "+e)).join("")) +
+      el("input","id='scav-mat' value='wolf_hide' placeholder='Materia ID' style='padding:5px;font-size:11px;'") +
+      el("button","id='scav-export-unity' style='padding:5px 8px;font-size:11px;font-weight:bold;'","EXPORT UNITY SCAV JSON"));
+  host.appendChild(box);
+
+  document.getElementById("scav-env").onchange = function(){
+    const idx = +this.value;
+    const tint = new Array("none","hue-rotate(175deg) saturate(1.4)","sepia(0.8) saturate(2)","brightness(0.82) contrast(1.2)","brightness(0.65) hue-rotate(220deg)","invert(0.88) hue-rotate(90deg)").at(idx);
+    new Array("rpg-bust","rpg-chibi","rpg-walk").forEach(id => { const c = document.getElementById(id); if(c) c.style.filter = tint; });
+  };
+
+  document.getElementById("scav-export-unity").onclick = function(){
+    const prof = JSON.parse(localStorage.getItem("technye_json_profile") || "null") || new Object();
+    const payload = new Object();
+    payload.Name = prof.handle || "Sundance";
+    payload.Species = document.getElementById("scav-species").value;
+    payload.EnvironmentVariant = document.getElementById("scav-env").selectedOptions.item(0).text;
+    payload.MateriaID = document.getElementById("scav-mat").value || "essence_shard";
+    payload.BaseSpritePng = document.getElementById("rpg-walk").toDataURL("image/png");
+    const blob = new Blob(new Array(JSON.stringify(payload, null, 2)), new Object({ type: "application/json" }));
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "ScavMob_" + payload.Name + ".json"; a.click();
+  };
+})();
