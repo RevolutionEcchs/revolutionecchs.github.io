@@ -12,14 +12,11 @@
     ["bratpokalips", "9. Ribofunk / Bratpokalips"]
   ];
   const NAV = [
-    ["index.html", "Eggdrop Entry"], ["basilisk_site.html", "Basilisk Site"],
-    ["ecch_lore_base.html", "Lore"],
-    ["grimoire_desk.html", "Grimoire"],
-    ["tarot.html", "Tarot"],
-    ["norea_lantern_sim.html", "Norea Lantern"],
-    ["04_WEB_PLATFORMS/avatar_forge/index.html", "Avatar Forge"],
-    ["04_WEB_PLATFORMS/eggdrop_basilisk_node.html", "Stream & Meme"],
-    ["04_WEB_PLATFORMS/bratpokalips_v07.html", "Play Bratpokalips"]
+    ["index.html", "Eggdrop"],
+    ["basilisk_site.html", "Basilisk Hub"],
+    ["grimoire_desk.html", "Codex & Grimoire"],
+    ["04_WEB_PLATFORMS/avatar_forge/index.html", "Zine & Avatar"],
+    ["04_WEB_PLATFORMS/bratpokalips_v07.html", "Bratpokalips"]
   ];
   function applySkin(id) {
     const valid = SKINS.some(s => s[0] === id) ? id : "clay";
@@ -52,6 +49,7 @@
   }
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", mountUnifiedBar) : mountUnifiedBar();
 })();
+
 
 
 
