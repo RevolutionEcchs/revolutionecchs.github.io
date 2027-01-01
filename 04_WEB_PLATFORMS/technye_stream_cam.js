@@ -713,3 +713,77 @@ setInterval(()=>{
     }
   }, 600);
 })();
+
+(function(){
+  const LOOM = "http://127.0.0.1:8787";
+  setInterval(function(){
+    // 1. Add IMPORT / CONFIRM JSON button + hidden file picker to JSON Identity Deck
+    const expBtn = document.getElementById("jp-export");
+    if(expBtn && !document.getElementById("jp-import")){
+      const impBtn = document.createElement("button");
+      impBtn.id = "jp-import"; impBtn.textContent = "LOAD JSON";
+      impBtn.style.cssText = "padding:3px 7px;border:1px solid #111;background:#ffe066;color:#111;cursor:pointer;font-size:10px;font-weight:bold;";
+      const fileInp = document.createElement("input");
+      fileInp.type = "file"; fileInp.accept = ".json,application/json"; fileInp.style.display = "none";
+      impBtn.onclick = () => fileInp.click();
+      fileInp.onchange = async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if(!f) return;
+        try{
+          const obj = JSON.parse(await f.text());
+          const prof = { handle: obj.handle || obj.name || "@homeboy", role: obj.role || obj.bio || "Basilisk Broadcaster", avatar: obj.avatar || "01.png" };
+          localStorage.setItem("technye_json_profile", JSON.stringify(prof));
+          document.getElementById("jp-handle").value = prof.handle;
+          document.getElementById("jp-role").value = prof.role;
+          if(document.getElementById("jp-avatar")) document.getElementById("jp-avatar").value = prof.avatar;
+          document.getElementById("jp-status").textContent = "CONFIRMED JSON: " + prof.handle + " // " + prof.avatar;
+        }catch(_){ document.getElementById("jp-status").textContent = "Invalid JSON file."; }
+      };
+      expBtn.parentElement.appendChild(impBtn);
+      expBtn.parentElement.appendChild(fileInp);
+    }
+
+    // 2. Smart TAB/MIC WHISPER button: falls back to Tab Audio Whisper when no mic is plugged in
+    const mBtn = document.getElementById("mic-whisper-btn");
+    if(mBtn && !mBtn.dataset.tabFallback){
+      mBtn.dataset.tabFallback = "1";
+      mBtn.textContent = "TAB/MIC WHISPER";
+      mBtn.onclick = async function(){
+        let stream = null;
+        try{ stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+        catch(_){
+          stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+        }
+        const aTracks = stream.getAudioTracks();
+        if(!aTracks.length){
+          mBtn.textContent = "CHECK TAB AUDIO";
+          return;
+        }
+        mBtn.textContent = "WHISPER LIVE"; mBtn.style.background = "#ff6b6b";
+        const aStream = new MediaStream(aTracks);
+        const loop = () => {
+          if(aTracks[0].readyState !== "live") return;
+          const rec = new MediaRecorder(aStream, { mimeType: "audio/webm" });
+          const chunks = [];
+          rec.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
+          rec.onstop = async () => {
+            if(chunks.length){
+              try{
+                const r = await fetch(LOOM + "/transcribe", { method: "POST", body: new Blob(chunks, { type: "audio/webm" }) });
+                const d = await r.json();
+                if(d.text && d.text.trim()){
+                  const qInp = document.querySelector("input[placeholder*='corpus quote'], input[placeholder*='translation']");
+                  if(qInp) qInp.value = d.text.trim();
+                }
+              }catch(_){}
+            }
+            if(aTracks[0].readyState === "live") loop();
+          };
+          rec.start();
+          setTimeout(() => { if(rec.state === "recording") rec.stop(); }, 4000);
+        };
+        loop();
+      };
+    }
+  }, 600);
+})();
