@@ -612,3 +612,104 @@ setInterval(()=>{
     }
   }, 700);
 })();
+
+(function(){
+  const LOOM = "http://127.0.0.1:8787";
+  function showWhisperLine(txt){
+    if(!txt) return;
+    const qInp = document.querySelector("input[placeholder*='corpus quote'], input[placeholder*='translation']");
+    if(qInp) qInp.value = txt;
+    const s2 = document.getElementById("sec2-live-box") || Array.from(document.querySelectorAll("div,p,pre,span")).find(el => el.children.length === 0 && /Waiting for live dictation/i.test(el.textContent));
+    if(s2){
+      s2.id = "sec2-live-box";
+      s2.style.cssText = "display:block;color:#111;background:#fff;border:1px solid #222;padding:7px 9px;margin:4px 0 8px;font-size:12.5px;line-height:1.45;font-family:monospace;";
+      s2.textContent = "[MIC WHISPER] " + txt;
+    }
+    const log = document.getElementById("clean-quote-flow") || Array.from(document.querySelectorAll("div,pre")).find(el => /Waiting for spoken Whisper/i.test(el.textContent));
+    if(log){
+      if(/Waiting for spoken Whisper|Clean flowing quotes/i.test(log.textContent)) log.innerHTML = "";
+      log.style.cssText += ";max-height:180px;overflow-y:auto;padding:6px;background:#fff;color:#111;font-size:12.5px;line-height:1.5;";
+      const sp = document.createElement("span");
+      sp.textContent = txt + " ";
+      log.appendChild(sp); log.scrollTop = log.scrollHeight;
+    }
+  }
+
+  setInterval(function(){
+    // 1. Upgrade MIC WHISPER with visible status + error/empty feedback
+    const mBtn = document.getElementById("mic-whisper-btn");
+    if(mBtn && !mBtn.dataset.v2){
+      mBtn.dataset.v2 = "1";
+      let activeStream = null;
+      mBtn.onclick = async function(){
+        if(activeStream){
+          activeStream.getTracks().forEach(t => t.stop()); activeStream = null;
+          mBtn.textContent = "MIC WHISPER"; mBtn.style.background = "#ffe066"; return;
+        }
+        try{
+          mBtn.textContent = "MIC STARTING...";
+          activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mBtn.textContent = "STOP MIC (LIVE)"; mBtn.style.background = "#ff6b6b";
+          showWhisperLine("Listening on microphone... speak now.");
+          const loop = () => {
+            if(!activeStream || activeStream.getAudioTracks()[0].readyState !== "live") return;
+            const rec = new MediaRecorder(activeStream, { mimeType: "audio/webm" });
+            const chunks = [];
+            rec.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
+            rec.onstop = async () => {
+              if(chunks.length){
+                try{
+                  const r = await fetch(LOOM + "/transcribe", { method: "POST", body: new Blob(chunks, { type: "audio/webm" }) });
+                  const d = await r.json();
+                  if(d.text && d.text.trim()) showWhisperLine(d.text.trim());
+                }catch(_){ showWhisperLine("Loom :8787 offline — check Python window."); }
+              }
+              if(activeStream && activeStream.getAudioTracks()[0].readyState === "live") loop();
+            };
+            rec.start();
+            setTimeout(() => { if(rec.state === "recording") rec.stop(); }, 4000);
+          };
+          loop();
+        }catch(err){
+          mBtn.textContent = "MIC BLOCKED"; showWhisperLine("Mic permission denied or unavailable: " + err.message);
+        }
+      };
+    }
+
+    // 2. Populate top-right empty space with JSON Login / Avatar Reference Deck
+    const clearBtn = Array.from(document.querySelectorAll("button")).find(b => b.textContent.trim() === "CLEAR ALL");
+    if(clearBtn && !document.getElementById("json-avatar-deck")){
+      const host = clearBtn.closest("div[style*='flex'], td, div").parentElement;
+      if(host){
+        const deck = document.createElement("div");
+        deck.id = "json-avatar-deck";
+        deck.style.cssText = "margin-top:8px;padding:8px;border:1px solid #333;background:#faf8f2;font-family:monospace;font-size:11px;color:#111;";
+        const saved = JSON.parse(localStorage.getItem("technye_json_profile") || '{"handle":"@homeboy","role":"Basilisk Broadcaster","avatar":"01.png"}');
+        deck.innerHTML =
+          "<div style='font-weight:bold;border-bottom:1px solid #bbb;padding-bottom:4px;margin-bottom:6px;'>JSON IDENTITY &amp; AVATAR REFERENCE DECK</div>" +
+          "<div style='display:flex;gap:4px;margin-bottom:5px;'>" +
+            "<input id='jp-handle' value='" + saved.handle + "' placeholder='@handle' style='width:34%;padding:3px;border:1px solid #555;font-size:11px;'>" +
+            "<input id='jp-role' value='" + saved.role + "' placeholder='Role / Bio' style='width:66%;padding:3px;border:1px solid #555;font-size:11px;'>" +
+          "</div>" +
+          "<div style='display:flex;gap:4px;align-items:center;margin-bottom:5px;'>" +
+            "<select id='jp-avatar' style='flex:1;padding:3px;border:1px solid #555;font-size:11px;'>" +
+              ["01.png","02.png","03.png","04.png","05.png","06.png","07.png","08.png"].map(f => "<option value='" + f + "'" + (saved.avatar===f?" selected":"") + ">Avatar Plate: " + f + "</option>").join("") +
+            "</select>" +
+            "<button id='jp-save' style='padding:3px 7px;border:1px solid #111;background:#222;color:#fff;cursor:pointer;font-size:10px;'>SAVE JSON</button>" +
+            "<button id='jp-export' style='padding:3px 7px;border:1px solid #111;background:#fff;cursor:pointer;font-size:10px;'>EXPORT</button>" +
+          "</div>" +
+          "<div id='jp-status' style='opacity:.75;font-size:10px;'>Ready: " + saved.handle + " (" + saved.avatar + ")</div>";
+        host.appendChild(deck);
+        document.getElementById("jp-save").onclick = function(){
+          const prof = { handle: document.getElementById("jp-handle").value.trim() || "@homeboy", role: document.getElementById("jp-role").value.trim(), avatar: document.getElementById("jp-avatar").value };
+          localStorage.setItem("technye_json_profile", JSON.stringify(prof));
+          document.getElementById("jp-status").textContent = "Saved JSON profile: " + prof.handle + " // " + prof.avatar;
+        };
+        document.getElementById("jp-export").onclick = function(){
+          const blob = new Blob([localStorage.getItem("technye_json_profile") || "{}"], { type: "application/json" });
+          const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "technye_avatar_profile.json"; a.click();
+        };
+      }
+    }
+  }, 600);
+})();
