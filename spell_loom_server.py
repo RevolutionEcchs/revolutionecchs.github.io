@@ -76,3 +76,4 @@ if __name__ == "__main__":
     with socketserver.ThreadingTCPServer(("0.0.0.0", PORT), Handler) as s:
         print(f"[SPELL LOOM + WHISPER + PULPS] ONLINE at http://127.0.0.1:{PORT}")
         s.serve_forever()
+
