@@ -1,3 +1,18 @@
+﻿import re, urllib.request, html as _html, json as _json
+
+def fetch_video_captions(url):
+    m = re.search(r'(?:v=|youtu\.be/|shorts/)([A-Za-z0-9_-]{11})', url or '')
+    if not m: return []
+    vid = m.group(1)
+    req = urllib.request.Request(f"https://youtube.com{vid}", headers={"User-Agent":"Mozilla/5.0"})
+    page = urllib.request.urlopen(req, timeout=8).read().decode("utf-8", "ignore")
+    cm = re.search(r'"captionTracks":(\[.*?\])', page)
+    if not cm: return []
+    tracks = _json.loads(cm.group(1))
+    base = tracks[0]["baseUrl"]
+    xml = urllib.request.urlopen(base, timeout=8).read().decode("utf-8", "ignore")
+    lines = [_html.unescape(re.sub(r'<[^>]+>', '', t)).strip() for t in re.findall(r'<text[^>]*>(.*?)</text>', xml, re.S)]
+    return [x for x in lines if x]
 #!/usr/bin/env python3
 """
 TECHNYE // SPELL LOOM (:8787) — ANANSI PITH CORPUS, LEXICON & AUTONOMOUS FEEDER
@@ -443,3 +458,4 @@ if __name__ == "__main__":
     server = ThreadingHTTPServer(("127.0.0.1", 8787), SpellLoomHandler)
     print("SPELL LOOM (:8787) + ANANSI LEXICON WEAVER RUNNING ON http://127.0.0.1:8787")
     server.serve_forever()
+

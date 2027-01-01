@@ -264,3 +264,32 @@ setInterval(()=>{
   }
   document.readyState==="loading"?document.addEventListener("DOMContentLoaded",mountBridgeBtn):mountBridgeBtn();
 })();
+
+// === AUTO-FETCH VIDEO [CC] TRANSCRIPT LINES VIA LOCAL SPELL LOOM (:8787/captions) ===
+(function(){
+  let ccLines=[], lineIdx=0;
+  document.addEventListener("click",async e=>{
+    if(!e.target||!e.target.textContent.includes("CONFIRM & INDEX"))return;
+    const urlIn=document.querySelector("input[placeholder*='youtu'], input[value*='http']");
+    const u=urlIn?urlIn.value.trim():"";if(!u)return;
+    try{
+      const r=await fetch("http://localhost:8787/captions?url="+encodeURIComponent(u));
+      if(r.ok){
+        const d=await r.json();
+        if(d.lines&&d.lines.length){
+          ccLines=d.lines;lineIdx=0;
+          const inp=document.getElementById("ccInput");if(inp)inp.value=ccLines[0];
+          const fb=document.getElementById("sideAFeedBox");if(fb)fb.textContent="[CC LOADED: "+ccLines.length+" lines] "+ccLines.slice(0,4).join(" / ");
+        }
+      }
+    }catch(_){}
+  },true);
+  setInterval(()=>{
+    const btn=document.getElementById("liveCcBtn");
+    if(btn&&btn.textContent==="STOP [CC] LISTEN"&&ccLines.length){
+      const line=ccLines[(lineIdx++)%ccLines.length];ccText=line;
+      const inp=document.getElementById("ccInput");if(inp)inp.value=line;
+      const fb=document.getElementById("sideAFeedBox");if(fb)fb.textContent="[LIVE CC] "+line;
+    }
+  },3200);
+})();
