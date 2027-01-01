@@ -231,7 +231,7 @@ setInterval(()=>{
 // === ONE-CLICK SPELL LOOM / WHISPER LOCAL BRIDGE LAUNCHER ===
 (function(){
   function mountBridgeBtn(){
-    if(document.getElementById("loomBridgeBar"))return;
+    if(true)return;
     const bar=document.createElement("div");
     bar.id="loomBridgeBar";
     bar.style.cssText="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0;padding:6px 10px;border:1px solid var(--accent);border-radius:6px;background:var(--panel);font:12px monospace;";
@@ -395,3 +395,4 @@ setInterval(()=>{
     }else if((!on||!st)&&wRec){try{wRec.stop();}catch(_){}wRec=null;}
   },1000);
 })();
+

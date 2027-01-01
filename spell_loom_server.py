@@ -1,6 +1,27 @@
 ﻿import os, re, tempfile, subprocess, urllib.request, urllib.parse, html as _html, json as _json
 
+def _ytdlp_ingest(url):
+    try:
+        r = subprocess.run(["yt-dlp", "--dump-single-json", "--skip-download", "--write-auto-sub", "--sub-lang", "en", url], capture_output=True, text=True, timeout=18)
+        if r.returncode == 0 and r.stdout.strip():
+            j = _json.loads(r.stdout)
+            lines = []
+            for k in ("subtitles", "automatic_captions"):
+                en = (j.get(k) or {}).get("en") or []
+                json3 = next((x["url"] for x in en if x.get("ext") == "json3"), None)
+                if json3:
+                    raw = _json.loads(urllib.request.urlopen(json3, timeout=8).read().decode("utf-8", "ignore"))
+                    for ev in raw.get("events", []):
+                        seg = "".join(s.get("utf8", "") for s in ev.get("segs", [])).strip()
+                        if seg and seg != "\n": lines.append(seg)
+                    break
+            return {"url": url, "platform": j.get("extractor_key", "Web"), "title": j.get("title", ""), "author": j.get("uploader") or j.get("channel") or "", "lines": lines, "text": " ".join(lines)}
+    except Exception:
+        pass
+    return None
 def ingest_site_url(url):
+    yd = _ytdlp_ingest(url)
+    if yd and (yd.get('title') or yd.get('lines')): return yd
     meta = {"url": url, "platform": "web", "title": "", "author": "", "lines": [], "text": ""}
     if not url: return meta
     if "youtu" in url: meta["platform"] = "YouTube"
@@ -519,5 +540,6 @@ if __name__ == "__main__":
     server = ThreadingHTTPServer(("127.0.0.1", 8787), SpellLoomHandler)
     print("SPELL LOOM (:8787) + ANANSI LEXICON WEAVER RUNNING ON http://127.0.0.1:8787")
     server.serve_forever()
+
 
 
