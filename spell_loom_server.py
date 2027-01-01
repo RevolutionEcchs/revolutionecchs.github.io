@@ -511,3 +511,4 @@ if __name__ == "__main__":
     print("SPELL LOOM (:8787) + ANANSI LEXICON WEAVER RUNNING ON http://127.0.0.1:8787")
     server.serve_forever()
 
+
