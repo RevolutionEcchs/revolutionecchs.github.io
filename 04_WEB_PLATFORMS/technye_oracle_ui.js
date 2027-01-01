@@ -42,13 +42,13 @@
     return { query, mode: "offline", results: hits, hits };
   };
 
-  const DEWEY = [["DDC:0","000 Info"],["DDC:1","100 Mind"],["DDC:2","200 Myth"],["DDC:3","300 Civics"],["DDC:4","400 Lang"],["DDC:5","500 Sci"],["DDC:6","600 Tech"],["DDC:7","700 Arts"],["DDC:8","800 Lit"],["DDC:9","900 Hist"]];
+  const DEWEY = [["DDC:000","000 Info"],["DDC:100","100 Mind"],["DDC:200","200 Myth"],["DDC:300","300 Civics"],["DDC:400","400 Lang"],["DDC:500","500 Sci"],["DDC:600","600 Tech"],["DDC:700","700 Arts"],["DDC:800","800 Lit"],["DDC:900","900 Hist"]];
 
   function mountShelf() {
     if (document.getElementById("technye-dewey-shelf")) return;
     const bar = document.createElement("div"); bar.id = "technye-dewey-shelf";
     bar.style.cssText = "display:flex;flex-wrap:wrap;gap:4px;padding:6px;margin:6px 0;border:1px solid currentColor;font-family:monospace;font-size:12px;";
-    const inp = document.createElement("input"); inp.type = "text"; inp.placeholder = "Search DDC:2, wildcard (myth*, *bird*), corpus, or blank...";
+    const inp = document.createElement("input"); inp.type = "text"; inp.placeholder = "Search DDC:200, wildcard (myth*, *bird*), corpus, or blank...";
     inp.style.cssText = "flex:1;min-width:190px;padding:3px 6px;font-family:monospace;font-size:12px;";
     const go = document.createElement("button"); go.textContent = "SEARCH";
     const out = document.createElement("div"); out.style.cssText = "max-height:240px;overflow-y:auto;padding:6px;font-family:monospace;font-size:12px;border-top:1px dashed currentColor;width:100%;display:none;";
@@ -75,3 +75,5 @@
   }
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", mountShelf) : mountShelf();
 })();
+
+

@@ -132,3 +132,14 @@ function mountLiveStt(){
   window.addEventListener("storage",e=>{if(e.key==="technye_live_feed"){try{const f=JSON.parse(e.newValue||"[]");if(f[0]?.text)ccText=f[0].text}catch(_){}}});
 }
 setTimeout(mountLiveStt,500);
+
+setInterval(()=>{
+  const btn=document.getElementById("liveCcBtn");
+  if(!btn||btn.textContent!=="STOP [CC] LISTEN")return;
+  try{
+    const raw=localStorage.getItem("technye_live_feed")||localStorage.getItem("technye_feed_log")||"[]";
+    const arr=JSON.parse(raw);
+    const latest=Array.isArray(arr)?(arr[0]?.text||arr[0]?.line||""):"";
+    if(latest&&latest!==ccText){ccText=latest;const inp=document.getElementById("ccInput");if(inp)inp.value=latest;}
+  }catch(_){}
+},900);
