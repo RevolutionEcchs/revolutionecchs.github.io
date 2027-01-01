@@ -551,3 +551,64 @@ setInterval(()=>{
 
 
 
+
+(function(){
+  const LOOM = "http://127.0.0.1:8787";
+  let micRec = null, micStream = null;
+  function startWhisperLoop(stream, label){
+    const tracks = stream.getAudioTracks();
+    if(!tracks.length) return false;
+    const aStream = new MediaStream(tracks);
+    const loop = () => {
+      if(tracks[0].readyState !== "live") return;
+      const rec = new MediaRecorder(aStream, { mimeType: "audio/webm" });
+      micRec = rec;
+      const chunks = [];
+      rec.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
+      rec.onstop = async () => {
+        if(chunks.length){
+          try{
+            const r = await fetch(LOOM + "/transcribe", { method: "POST", body: new Blob(chunks, { type: "audio/webm" }) });
+            const d = await r.json();
+            if(d.text && d.text.trim()){
+              const qInp = document.querySelector("input[placeholder*='corpus quote'], input[placeholder*='translation']");
+              if(qInp) qInp.value = d.text.trim();
+              const flow = document.getElementById("clean-quote-flow");
+              if(flow){
+                if(/Clean flowing quotes/i.test(flow.textContent)) flow.innerHTML = "";
+                const sp = document.createElement("span");
+                sp.textContent = d.text.trim() + " ";
+                sp.style.cssText = "cursor:pointer;padding:1px 2px;";
+                flow.appendChild(sp); flow.scrollTop = flow.scrollHeight;
+              }
+            }
+          }catch(_){}
+        }
+        if(tracks[0].readyState === "live") loop();
+      };
+      rec.start();
+      setTimeout(() => { if(rec.state === "recording") rec.stop(); }, 4000);
+    };
+    loop();
+    return true;
+  }
+  setInterval(function(){
+    const tabBtn = Array.from(document.querySelectorAll("button")).find(b => b.textContent.trim() === "TAB/STREAM");
+    if(tabBtn && !document.getElementById("mic-whisper-btn")){
+      const mBtn = document.createElement("button");
+      mBtn.id = "mic-whisper-btn"; mBtn.textContent = "MIC WHISPER";
+      mBtn.className = tabBtn.className;
+      mBtn.style.cssText = tabBtn.style.cssText + ";margin-left:4px;background:#ffe066;color:#111;";
+      mBtn.onclick = async function(){
+        if(micStream){
+          micStream.getTracks().forEach(t => t.stop()); micStream = null;
+          mBtn.textContent = "MIC WHISPER"; return;
+        }
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mBtn.textContent = "STOP MIC";
+        startWhisperLoop(micStream, "MIC");
+      };
+      tabBtn.parentElement.insertBefore(mBtn, tabBtn.nextSibling);
+    }
+  }, 700);
+})();

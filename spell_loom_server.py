@@ -24,9 +24,21 @@ def run_ingest(url):
     except Exception: pass
     return meta
 
+def run_transcribe(raw_bytes):
+    global _FW
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".webm") as f:
+        f.write(raw_bytes); tmp = f.name
+    try:
+        from faster_whisper import WhisperModel
+        if _FW is None: _FW = WhisperModel("tiny.en", device="cpu", compute_type="int8")
+        segs, _ = _FW.transcribe(tmp)
+        return " ".join(s.text.strip() for s in segs).strip()
+    except Exception: return ""
+    finally:
+        if os.path.exists(tmp): os.remove(tmp)
+
 def search_all(q):
-    ql = (q or "").strip().lower()
-    hits = []
+    ql = (q or "").strip().lower(); hits = []
     for pat in ["technye_corpus/**/*.txt", "assets/zines_and_pulps/**/*.md", "01_LORE_AND_WORLD_BIBLES/*.md", "*.md", "*.json"]:
         for fp in glob.glob(os.path.join(ROOT, pat), recursive=True):
             if os.path.basename(fp) == "inktomi_anansi_web_index.json" or os.path.getsize(fp) > 4000000: continue
@@ -44,16 +56,23 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **kw): super().__init__(*a, directory=ROOT, **kw)
     def send_json(self, obj):
         b = json.dumps(obj, ensure_ascii=False).encode("utf-8")
-        self.send_response(200); self.send_header("Content-Type", "application/json; charset=utf-8"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(b)
+        self.send_response(200); self.send_header("Content-Type", "application/json; charset=utf-8"); self.send_header("Access-Control-Allow-Origin", "*"); self.send_header("Access-Control-Allow-Headers", "*"); self.end_headers(); self.wfile.write(b)
+    def do_OPTIONS(self): self.send_json({"ok": True})
     def do_GET(self):
         p = urllib.parse.urlparse(self.path); qs = urllib.parse.parse_qs(p.query)
-        if p.path in ("/health", "/status"): return self.send_json({"ok": True, "port": PORT})
+        if p.path in ("/health", "/status"): return self.send_json({"ok": True, "port": PORT, "whisper": True})
         if p.path in ("/ingest", "/captions", "/music_id"): return self.send_json(run_ingest(qs.get("url", [""])[0]))
         if p.path in ("/search", "/index"): return self.send_json(search_all(qs.get("q", [""])[0]))
         return super().do_GET()
+    def do_POST(self):
+        p = urllib.parse.urlparse(self.path)
+        ln = int(self.headers.get("Content-Length", 0))
+        raw = self.rfile.read(ln) if ln else b"{}"
+        if p.path.startswith("/transcribe"): return self.send_json({"text": run_transcribe(raw)})
+        return self.send_json({"ok": True})
 
 if __name__ == "__main__":
     socketserver.ThreadingTCPServer.allow_reuse_address = True
     with socketserver.ThreadingTCPServer(("0.0.0.0", PORT), Handler) as s:
-        print(f"[SPELL LOOM + FULL PULPS] ONLINE at http://127.0.0.1:{PORT}")
+        print(f"[SPELL LOOM + WHISPER + PULPS] ONLINE at http://127.0.0.1:{PORT}")
         s.serve_forever()
