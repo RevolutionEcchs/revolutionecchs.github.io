@@ -397,59 +397,112 @@ setInterval(()=>{
 })();
 
 
-// === LIVE LOOM :8787 INGEST & WHISPER STREAM HOOK ===
+
+// === LIVE LOOM :8787 CLEAN FLOWING TRANSCRIPT + SEPARATE TIME LOG ===
 (function(){
   const LOOM = "http://127.0.0.1:8787";
-  function logBox(){
-    return document.getElementById("whisper-log") || document.querySelector("[id*='transcript'], [id*='whisper'], .whisper-log") || Array.from(document.querySelectorAll("div,pre")).find(el => /Waiting for spoken Whisper/i.test(el.textContent));
+  let flowBox = null, timeBox = null, lastChunkAt = 0;
+
+  function ensureBoxes(){
+    const host = document.getElementById("whisper-log") || document.querySelector("[id*='transcript'], [id*='whisper'], .whisper-log") || Array.from(document.querySelectorAll("div,pre")).find(el => /Waiting for spoken Whisper|\[WHISPER|\[YOUTUBE\]|\[CC #/i.test(el.textContent));
+    if(!host) return false;
+    if(!flowBox){
+      host.innerHTML = "";
+      host.style.cssText += ";display:flex;flex-direction:column;gap:6px;border:none;padding:0;";
+      flowBox = document.createElement("div");
+      flowBox.id = "clean-quote-flow";
+      flowBox.style.cssText = "max-height:175px;overflow-y:auto;border:1px solid #222;padding:8px;line-height:1.55;font-size:13px;background:#fff;color:#111;user-select:text;";
+      flowBox.innerHTML = "<span style='opacity:.55'>Clean flowing quotes appear here (highlight or click any phrase to meme the moment)...</span>";
+      const timeWrap = document.createElement("details");
+      timeWrap.open = true;
+      timeWrap.style.cssText = "border:1px dashed #666;padding:4px 6px;font-size:11px;background:#f7f7f5;";
+      timeWrap.innerHTML = "<summary style='cursor:pointer;font-weight:bold;'>TIME &amp; METADATA LOG (Timestamps &amp; Source Info)</summary>";
+      timeBox = document.createElement("div");
+      timeBox.id = "time-meta-log";
+      timeBox.style.cssText = "max-height:95px;overflow-y:auto;margin-top:4px;font-family:monospace;";
+      timeWrap.appendChild(timeBox);
+      host.appendChild(flowBox);
+      host.appendChild(timeWrap);
+      flowBox.addEventListener("mouseup", () => {
+        const sel = window.getSelection().toString().trim();
+        if(sel.length > 2) sendQuoteToMeme(sel);
+      });
+    }
+    return true;
   }
-  function pushLog(htmlLine, plainText){
-    const box = logBox();
-    if(!box) return;
-    box.style.cssText += ";max-height:240px;overflow-y:auto;display:block;border:1px solid #333;padding:4px;"; if(/Waiting for spoken Whisper/i.test(box.textContent)) box.innerHTML = "";
+
+  function sendQuoteToMeme(txt){
+    const clean = txt.replace(/\s+/g, " ").trim();
+    if(!clean) return;
+    const inp = document.querySelector("input[placeholder*='corpus quote'], input[placeholder*='translation']");
+    if(inp) inp.value = clean;
+    if(typeof window.stampSideBMeme === "function") window.stampSideBMeme(clean);
+  }
+
+  function appendFlowText(rawText, forceSpeakerBreak){
+    if(!ensureBoxes()) return;
+    if(flowBox.querySelector("span[style*='opacity:.55']")) flowBox.innerHTML = "";
+    const now = Date.now();
+    const hasMarker = /^\s*(>>|—|-|[A-Z]{2,}:)/.test(rawText);
+    const clean = rawText.replace(/^\s*(>>|—|-)\s*/g, "").replace(/\[.*?\]/g, "").replace(/\s+/g, " ").trim();
+    if(!clean) return;
+    if(forceSpeakerBreak || hasMarker || (lastChunkAt && (now - lastChunkAt) > 2200)){
+      const brk = document.createElement("div");
+      brk.style.cssText = "margin:6px 0 2px;font-size:10px;font-weight:bold;letter-spacing:.06em;color:#666;";
+      brk.textContent = "— [SPEAKER SHIFT]";
+      flowBox.appendChild(brk);
+    }
+    lastChunkAt = now;
+    const span = document.createElement("span");
+    span.textContent = clean + " ";
+    span.title = "Click to meme this exact quote (or highlight any words)";
+    span.style.cssText = "cursor:pointer;border-radius:2px;padding:1px 2px;";
+    span.onmouseenter = () => span.style.background = "#fff3a8";
+    span.onmouseleave = () => span.style.background = "transparent";
+    span.onclick = () => sendQuoteToMeme(clean);
+    flowBox.appendChild(span);
+    flowBox.scrollTop = flowBox.scrollHeight;
+  }
+
+  function pushTimeLog(htmlLine){
+    if(!ensureBoxes()) return;
     const row = document.createElement("div");
-    row.style.cssText = "padding:4px 6px;border-bottom:1px dashed #999;cursor:pointer;font-size:12px;";
+    row.style.cssText = "padding:2px 4px;border-bottom:1px dotted #bbb;";
     row.innerHTML = htmlLine;
-    row.onclick = () => {
-      const inp = document.querySelector("input[placeholder*='corpus quote'], input[placeholder*='translation']");
-      if(inp) inp.value = plainText;
-      if(typeof window.stampSideBMeme === "function") window.stampSideBMeme(plainText);
-    };
-    box.prepend(row);
-    const hdr = Array.from(document.querySelectorAll("*")).find(el => /WHISPER TRANSCRIPT & METADATA LOG/i.test(el.textContent) && el.children.length === 0);
-    if(hdr) hdr.textContent = hdr.textContent.replace(/\(\d+\s*lines\)/i, "(" + box.children.length + " lines)");
+    timeBox.prepend(row);
   }
+
   async function ingestUrl(url){
     if(!url || !/^https?:\/\//i.test(url)) return;
-    pushLog("<b>[INGESTING]</b> " + url + " ...", url);
+    pushTimeLog("<b>[INGESTING]</b> " + url);
     try{
       const r = await fetch(LOOM + "/ingest?url=" + encodeURIComponent(url));
       const d = await r.json();
-      if(d.title || d.author){
-        pushLog("<b>[" + (d.platform||"WEB").toUpperCase() + "]</b> <u>" + (d.title||"Untitled") + "</u> — <i>" + (d.author||"Creator") + "</i>", (d.title||"") + " (" + (d.author||"") + ")");
-      }
+      if(d.title || d.author) pushTimeLog("<b>[" + (d.platform||"WEB").toUpperCase() + "]</b> " + (d.title||"Untitled") + " — <i>" + (d.author||"Creator") + "</i>");
       if(Array.isArray(d.lines) && d.lines.length){
-        d.lines.slice(0, 60).reverse().forEach((ln, idx) => pushLog("<span style='opacity:.7'>[CC #" + (d.lines.length - idx) + "]</span> " + ln, ln));
-      } else if(!d.title) {
-        pushLog("<i>No public [CC] track returned — use TAB/STREAM with Share Tab Audio for live Whisper STT.</i>", url);
+        d.lines.forEach((ln, idx) => {
+          pushTimeLog("[CC #" + (idx + 1) + "] " + ln);
+          appendFlowText(ln, false);
+        });
       }
-    }catch(e){ pushLog("<b>[LOOM ERROR]</b> Could not reach :8787", url); }
+    }catch(_){ pushTimeLog("<b>[LOOM ERROR]</b> Could not reach :8787"); }
   }
+
   document.addEventListener("click", (ev) => {
     const btn = ev.target.closest("button");
-    if(!btn) return;
-    if(/CONFIRM & INDEX/i.test(btn.textContent)){
+    if(btn && /CONFIRM & INDEX/i.test(btn.textContent)){
       const uInp = Array.from(document.querySelectorAll("input")).find(i => /youtube\.com|twitch|vimeo|tiktok/i.test(i.value || i.placeholder));
       if(uInp && uInp.value.trim()) ingestUrl(uInp.value.trim());
     }
   });
+
   const origGDM = navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices);
   if(origGDM){
     navigator.mediaDevices.getDisplayMedia = async function(constraints){
       const stream = await origGDM(constraints);
       const aTracks = stream.getAudioTracks();
       if(aTracks.length){
-        pushLog("<b>[WHISPER STT]</b> Listening to live tab audio stream...", "");
+        pushTimeLog("<b>[WHISPER STT]</b> Listening to live tab audio stream...");
         const aStream = new MediaStream(aTracks);
         const loopRec = () => {
           if(aTracks[0].readyState !== "live") return;
@@ -458,11 +511,14 @@ setInterval(()=>{
           rec.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
           rec.onstop = async () => {
             if(chunks.length){
-              const blob = new Blob(chunks, { type: "audio/webm" });
               try{
-                const r = await fetch(LOOM + "/transcribe", { method: "POST", body: blob });
+                const r = await fetch(LOOM + "/transcribe", { method: "POST", body: new Blob(chunks, { type: "audio/webm" }) });
                 const d = await r.json();
-                if(d.text && d.text.trim()) pushLog("<b>[WHISPER]</b> " + d.text.trim(), d.text.trim());
+                if(d.text && d.text.trim()){
+                  const ts = new Date().toLocaleTimeString();
+                  pushTimeLog("[" + ts + "] " + d.text.trim());
+                  appendFlowText(d.text.trim(), false);
+                }
               }catch(_){}
             }
             if(aTracks[0].readyState === "live") loopRec();
@@ -471,11 +527,8 @@ setInterval(()=>{
           setTimeout(() => { if(rec.state === "recording") rec.stop(); }, 4500);
         };
         loopRec();
-      } else {
-        pushLog("<b>[NO TAB AUDIO]</b> Re-click TAB/STREAM and check <u>Also share tab audio</u> for live Whisper STT.", "");
       }
       return stream;
     };
   }
 })();
-
