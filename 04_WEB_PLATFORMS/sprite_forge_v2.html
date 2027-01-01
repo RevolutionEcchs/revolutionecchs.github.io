@@ -156,4 +156,36 @@ update();
   setTimeout(renderPreview, 250);
 })();
 </script>
+<script>
+(function(){
+  const exp = document.getElementById("zf-export");
+  if(!exp || document.getElementById("zf-load")) return;
+  const btn = document.createElement("button");
+  btn.id = "zf-load"; btn.textContent = "LOAD & CONFIRM JSON";
+  btn.style.cssText = "padding:5px 10px;border:1px solid #111;background:#d8f3dc;color:#111;cursor:pointer;font-weight:bold;";
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = ".json,application/json"; inp.style.display = "none";
+  btn.onclick = () => inp.click();
+  inp.onchange = async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if(!f) return;
+    try{
+      const obj = JSON.parse(await f.text());
+      const saved = window.saveTechnyeFontConfig(obj);
+      const sel = document.getElementById("zf-font");
+      const txt = document.getElementById("zf-text");
+      const col = document.getElementById("zf-color");
+      if(sel && saved.fontId) sel.value = saved.fontId;
+      if(txt && saved.sample) txt.value = saved.sample;
+      if(col && saved.color) col.value = saved.color;
+      if(sel) sel.dispatchEvent(new Event("change"));
+      const st = document.getElementById("zf-status");
+      if(st) st.textContent = "CONFIRMED JSON (" + f.name + ") -> " + (saved.fontName || saved.fontId) + " synced to Eggdrop & Basilisk!";
+    }catch(_){ alert("Invalid JSON file."); }
+  };
+  exp.parentElement.appendChild(btn);
+  exp.parentElement.appendChild(inp);
+})();
+</script>
 </body></html>
+
