@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
+﻿<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RevolutionEcchs: Bratpokalips v0.6</title><style>
 :root{--bg:#090514;--p:#140f24;--a:#1d1633;--t:#f4f0ff;--m:#b5aacb;
@@ -688,6 +688,25 @@ window.addEventListener("DOMContentLoaded", () => {
     const d = document.createElement("div"); d.innerHTML = "&gt; Exported 64x64 HD-2D sprite sheet PNG.";
     document.getElementById("bbsOut").appendChild(d);
   };
+});
+</script>
+<script>
+window.addEventListener("DOMContentLoaded",()=>{
+  try{
+    const node=JSON.parse(localStorage.getItem("technye_confirmed_node")||"null");
+    if(!node)return;
+    const h=(node.playerData?.handle||"ANON-96").replace(/^@/,"").toUpperCase();
+    if(typeof S!=="undefined"){
+      S.h=h;
+      const inp=document.getElementById("inHandle");if(inp)inp.value=h;
+      const orig=(node.playerData?.avatar?.origin||node.playerData?.origin||"").toLowerCase();
+      if(orig.includes("tech")||orig.includes("cyber"))S.cls="MACHINE";
+      else if(orig.includes("mutant")||orig.includes("fae"))S.cls="ANOMALY";
+      if(typeof hatch==="function"){hatch(node.personalCorpusLink||h,S.cls);rStage();rHab();rBase();rCor();}
+    }
+    const bbs=document.getElementById("bbsOut");
+    if(bbs){const d=document.createElement("div");d.innerHTML="&gt; NODE LINKED: <b>"+h+"</b> (Portable Friend JSON Active)";bbs.appendChild(d);}
+  }catch(_){}
 });
 </script>
 </body>

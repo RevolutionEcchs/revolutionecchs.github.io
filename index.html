@@ -31,7 +31,7 @@
     <label>Import Existing Player / Eggdrop / Avatar JSON<input id="inJsonFile" type="file" accept=".json"></label>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button id="btnPreview" class="btn btn-sec" type="button">PREVIEW NODE</button>
-      <button id="btnExport" class="btn" type="button">EXPORT NODE JSON</button>
+      <button id="btnExport" class="btn" type="button">EXPORT NODE JSON</button> <button id="btnAnon" class="btn" type="button">ANON QUICK-PASS</button>
     </div>
   </div>
   <div class="card">
@@ -76,6 +76,7 @@ document.getElementById("btnConfirm").onclick=()=>{
   document.documentElement.setAttribute("data-skin",draft.sitePrefs.skin);
   document.getElementById("confirmStatus").textContent="CONFIRMED & LOCKED! Ready to enter either fork.";
 };
+document.getElementById("btnAnon").onclick=()=>{const tag="ANON-"+Math.floor(1000+Math.random()*9000);document.getElementById("inHandle").value=tag;draft.playerData.handle=tag;draft.playerData.avatar=null;document.getElementById("btnConfirm").click();};
 document.getElementById("btnExport").onclick=()=>{
   renderPreview();const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)],{type:"application/json"}));a.download="technye_node_profile.json";a.click();
 };
@@ -84,3 +85,4 @@ syncInputs();renderPreview();
 <script src="technye_shell.js"></script>
 </body>
 </html>
+
