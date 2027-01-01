@@ -1,4 +1,4 @@
-/* PROJECT TECHNYE // UNIFIED 9-SKIN ENGINE & LOCKED EGGDROP SHELL */
+﻿/* PROJECT TECHNYE // UNIFIED 9-SKIN ENGINE & LOCKED EGGDROP SHELL */
 :root,
 [data-skin="clay"] {
   --bg: #efe5dc;
@@ -353,3 +353,29 @@ a.btn-pri, .btn-pri, #technye-unified-bar a.active-tab { background: var(--text)
 a.btn-sec, .btn-sec { background: var(--panel-alt) !important; color: var(--text) !important; border: 2px solid var(--accent2, var(--accent)) !important; }
 #technye-unified-bar a { color: var(--text) !important; }
 #technye-unified-bar a[style*="var(--text"] { background: var(--text) !important; color: var(--bg) !important; }
+
+/* === ROCK-SOLID 9-SKIN CONTRAST LOCK (MATCHING BRATPOKALIPS FORK BUTTON) === */
+a.btn-pri, button.btn-pri, .btn-pri, #btnConfirm {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+  border: 2px solid var(--accent) !important;
+  box-shadow: inset 0 0 0 1px var(--accent) !important;
+  opacity: 1 !important;
+}
+a.btn-sec, button.btn-sec, .btn-sec {
+  background: var(--panel-alt) !important;
+  color: var(--text) !important;
+  border: 2px solid var(--accent2, var(--accent)) !important;
+  opacity: 1 !important;
+}
+#technye-unified-bar a {
+  background: var(--panel-alt) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+}
+#technye-unified-bar a[data-active="1"] {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+  border: 2px solid var(--accent) !important;
+  text-decoration: underline !important;
+}

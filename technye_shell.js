@@ -37,7 +37,7 @@
     NAV.forEach(([href, label]) => {
       const a = document.createElement("a");
       a.href = depth + href; a.textContent = label;
-      const pNorm = location.pathname.replace(/\/$/, "/index.html"); const isCur = pNorm.endsWith("/" + href);
+      const pNorm = location.pathname.replace(/\/$/, "/index.html"); const isCur = pNorm.endsWith("/" + href); if (isCur) a.setAttribute("data-active", "1");
       a.style.cssText = `padding:5px 10px;text-decoration:none;border:1px solid var(--border,#4a3c66);border-radius:4px;background:${isCur?"var(--text,#f4f0ff)":"var(--panel-alt,#1d1633)"} !important;color:${isCur?"var(--bg,#090514)":"var(--text,#f4f0ff)"} !important;`;
       bar.appendChild(a);
     });
@@ -52,6 +52,7 @@
   }
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", mountUnifiedBar) : mountUnifiedBar();
 })();
+
 
 
 
