@@ -347,17 +347,17 @@ class SpellLoomHandler(BaseHTTPRequestHandler):
         qs = parse_qs(parsed.query)
 
 if parsed.path == "/tiktok_feed":
-            idx_p = os.path.join(LIVE_DIR, "tiktok_archive_index.json")
-            if os.path.exists(idx_p):
-                with open(idx_p, "r", encoding="utf-8-sig") as tf:
-                    return self._send_json(json.load(tf))
-            return self._send_json({"count": 0, "records": []})
+        idx_p = os.path.join(LIVE_DIR, "tiktok_archive_index.json")
+        if os.path.exists(idx_p):
+            with open(idx_p, "r", encoding="utf-8-sig") as tf:
+                return self._send_json(json.load(tf))
+        return self._send_json({"count": 0, "records": []})
 
         if parsed.path == "/translate":
-            txt = (qs.get("text", [""])[0] or "").strip()
-            to_lang = (qs.get("to", ["es"])[0] or "es").strip()
-            try:
-                import argostranslate.translate
+        txt = (qs.get("text", [""])[0] or "").strip()
+        to_lang = (qs.get("to", ["es"])[0] or "es").strip()
+        try:
+            import argostranslate.translate
                 out = argostranslate.translate.translate(txt, "en", to_lang)
                 return self._send_json({"translated": out, "engine": "Argos Offline Neural"})
             except Exception:
