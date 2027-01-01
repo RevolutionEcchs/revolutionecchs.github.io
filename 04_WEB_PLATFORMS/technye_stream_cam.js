@@ -431,12 +431,28 @@ setInterval(()=>{
     return true;
   }
 
+    function syncToBox2(clean, isLive){
+    const b2 = Array.from(document.querySelectorAll("div,pre,textarea,p")).find(el => /Waiting for live dictation \/ subtitles from Side A/i.test(el.textContent) || el.dataset.box2Synced === "1");
+    if(!b2) return;
+    b2.dataset.box2Synced = "1";
+    if(b2.tagName === "TEXTAREA" || b2.tagName === "INPUT"){ b2.value = clean; return; }
+    if(/Waiting for live dictation/i.test(b2.textContent)) b2.innerHTML = "";
+    b2.style.cssText += ";max-height:110px;overflow-y:auto;padding:6px;line-height:1.45;font-size:12px;background:#fff;color:#111;";
+    if(!isLive){
+      b2.innerHTML = "<b>[SELECTED QUOTE]</b> " + clean;
+    } else {
+      const s = document.createElement("span");
+      s.textContent = clean + " ";
+      b2.appendChild(s);
+      b2.scrollTop = b2.scrollHeight;
+    }
+  }
   function sendQuoteToMeme(txt){
     const clean = txt.replace(/\s+/g, " ").trim();
     if(!clean) return;
     const inp = document.querySelector("input[placeholder*='corpus quote'], input[placeholder*='translation']");
     if(inp) inp.value = clean;
-    if(typeof window.stampSideBMeme === "function") window.stampSideBMeme(clean);
+    syncToBox2(clean, false); if(typeof window.stampSideBMeme === "function") window.stampSideBMeme(clean);
   }
 
   function appendFlowText(rawText, forceSpeakerBreak){
@@ -461,7 +477,7 @@ setInterval(()=>{
     span.onmouseleave = () => span.style.background = "transparent";
     span.onclick = () => sendQuoteToMeme(clean);
     flowBox.appendChild(span);
-    flowBox.scrollTop = flowBox.scrollHeight;
+    flowBox.scrollTop = flowBox.scrollHeight; syncToBox2(clean, true);
   }
 
   function pushTimeLog(htmlLine){
@@ -532,3 +548,4 @@ setInterval(()=>{
     };
   }
 })();
+
