@@ -293,3 +293,105 @@ setInterval(()=>{
     }
   },3200);
 })();
+
+// === INSTANT URL METADATA/CC INGEST + LIVE WHISPER TRANSCRIPT TIMELINE & SCRUBBER ===
+(function(){
+  let activeMeta = {url:"", platform:"", title:"", author:""};
+  let transcriptLog = [];
+
+  function ensureTimelineDrawer(){
+    if(document.getElementById("whisperTimelineBox"))return;
+    const box=document.createElement("div");
+    box.id="whisperTimelineBox";
+    box.style.cssText="margin:8px 0;padding:10px;border:1px solid var(--accent);border-radius:6px;background:var(--panel);color:var(--text);font:12px monospace;";
+    box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+      <strong id="metaBanner">WHISPER TRANSCRIPT &amp; METADATA LOG (0 lines) — Paste Twitch/YT/Vimeo/TikTok URL above or start TAB/STREAM</strong>
+      <button type="button" id="btnPostTranscript" class="btn-pri" style="padding:4px 10px;font-size:11.5px;">POST TRANSCRIPT + METADATA</button>
+    </div>
+    <div id="transcriptScroll" style="max-height:130px;overflow:auto;padding:6px;border:1px solid var(--border);background:var(--panel-alt);border-radius:4px;">Waiting for spoken Whisper chunks or video [CC] lines...</div>`;
+    const anchor=document.getElementById("sideAFeedBox")||document.querySelector("canvas");
+    if(anchor)anchor.insertAdjacentElement("afterend",box);
+    document.getElementById("btnPostTranscript").onclick=()=>{
+      if(!transcriptLog.length)return alert("No transcript lines captured yet.");
+      const corp=JSON.parse(localStorage.getItem("technye_user_corpus")||"[]");
+      const fullTxt=transcriptLog.map(x=>`[${x.ts}] ${x.text}`).join(" ");
+      corp.unshift({title:`${activeMeta.platform||"Stream"}: ${activeMeta.title||activeMeta.url||"Live Capture"}`,author:activeMeta.author,url:activeMeta.url,text:fullTxt,ddc:"DDC:000",ts:new Date().toISOString()});
+      localStorage.setItem("technye_user_corpus",JSON.stringify(corp));
+      alert("Posted full Whisper transcript + site metadata to Corpus ("+corp.length+" total items)!");
+    };
+  }
+
+  function pushLine(text, sec){
+    if(!text||!text.trim())return;
+    ensureTimelineDrawer();
+    const tSec=Math.floor(sec||0), mm=String(Math.floor(tSec/60)).padStart(2,"0"), ss=String(tSec%60).padStart(2,"0");
+    const entry={ts:`${mm}:${ss}`,sec:tSec,text:text.trim()};
+    transcriptLog.push(entry);
+    ccText=entry.text;
+    const inp=document.getElementById("ccInput");if(inp)inp.value=entry.text;
+    const ban=document.getElementById("metaBanner");
+    if(ban)ban.textContent=`${activeMeta.platform||"LIVE"} | ${activeMeta.title||"Stream"} ${activeMeta.author?"("+activeMeta.author+")":""} — ${transcriptLog.length} lines (Click any line to scrub or stamp meme)`;
+    const sc=document.getElementById("transcriptScroll");
+    if(sc){
+      if(transcriptLog.length===1)sc.innerHTML="";
+      const row=document.createElement("div");row.style.cssText="padding:3px 4px;border-bottom:1px solid var(--border);cursor:pointer;";
+      row.textContent=`[${entry.ts}] ${entry.text}`;
+      row.onclick=()=>{
+        const v=document.querySelector("video");if(v&&isFinite(v.duration))v.currentTime=entry.sec;
+        const inp2=document.getElementById("ccInput");if(inp2)inp2.value=entry.text;
+        ccText=entry.text;
+        const words=entry.text.toUpperCase().split(/\s+/), mid=Math.max(1,Math.ceil(words.length/2));
+        const tIn=document.getElementById("memeTop"),bIn=document.getElementById("memeBot");
+        if(tIn)tIn.value=words.slice(0,mid).join(" ");if(bIn)bIn.value=words.slice(mid).join(" ")||activeMeta.platform.toUpperCase();
+        if(typeof stampSideBMeme==="function")stampSideBMeme();
+      };
+      sc.appendChild(row);sc.scrollTop=sc.scrollHeight;
+    }
+  }
+
+  async function pullUrlNow(u){
+    if(!u||!u.startsWith("http"))return;
+    ensureTimelineDrawer();
+    const ban=document.getElementById("metaBanner");if(ban)ban.textContent="Fetching site metadata & [CC] via Spell Loom (:8787)...";
+    try{
+      const r=await fetch("http://localhost:8787/ingest?url="+encodeURIComponent(u));
+      if(r.ok){
+        const d=await r.json();activeMeta=d;
+        const bioIn=document.querySelector("input[placeholder*='bio'], input[placeholder*='descr']");
+        if(bioIn && (d.title||d.author))bioIn.value=`[${d.platform}] ${d.title} — by ${d.author}`;
+        if(d.lines&&d.lines.length){d.lines.forEach((ln,i)=>pushLine(ln,i*3));}
+        else if(ban)ban.textContent=`[${d.platform}] ${d.title||u} (${d.author||"creator"}) — Metadata locked! Click TAB/STREAM + LIVE [CC] LISTEN for live Whisper audio.`;
+      }
+    }catch(_){if(ban)ban.textContent="Start LOOM :8787 in top bar to auto-pull site metadata & Whisper transcription.";}
+  }
+
+  document.addEventListener("DOMContentLoaded",()=>{
+    ensureTimelineDrawer();
+    const urlIn=document.querySelector("input[placeholder*='youtu'], input[value*='http']");
+    if(urlIn){
+      urlIn.addEventListener("paste",()=>setTimeout(()=>pullUrlNow(urlIn.value.trim()),120));
+      urlIn.addEventListener("change",()=>pullUrlNow(urlIn.value.trim()));
+      if(urlIn.value.trim().startsWith("http"))pullUrlNow(urlIn.value.trim());
+    }
+  });
+
+  // Live 4-second Whisper chunk streamer on TAB/STREAM audio
+  let wRec=null;
+  setInterval(()=>{
+    const btn=document.getElementById("liveCcBtn"), v=document.querySelector("video"), st=v&&v.srcObject;
+    const on=btn&&btn.textContent==="STOP [CC] LISTEN";
+    if(on&&st&&st.getAudioTracks().length&&!wRec){
+      try{
+        wRec=new MediaRecorder(new MediaStream(st.getAudioTracks()),{mimeType:"audio/webm"});
+        wRec.ondataavailable=async e=>{
+          if(!e.data||e.data.size<1500)return;
+          try{
+            const r=await fetch("http://localhost:8787/transcribe",{method:"POST",body:e.data});
+            if(r.ok){const j=await r.json();if(j.text)pushLine(j.text,v?v.currentTime:0);}
+          }catch(_){}
+        };
+        wRec.start(4000);
+      }catch(_){}
+    }else if((!on||!st)&&wRec){try{wRec.stop();}catch(_){}wRec=null;}
+  },1000);
+})();

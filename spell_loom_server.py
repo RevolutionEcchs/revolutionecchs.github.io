@@ -1,4 +1,65 @@
-﻿import re, urllib.request, html as _html, json as _json
+﻿import os, re, tempfile, subprocess, urllib.request, urllib.parse, html as _html, json as _json
+
+def ingest_site_url(url):
+    meta = {"url": url, "platform": "web", "title": "", "author": "", "lines": [], "text": ""}
+    if not url: return meta
+    if "youtu" in url: meta["platform"] = "YouTube"
+    elif "twitch.tv" in url: meta["platform"] = "Twitch"
+    elif "vimeo.com" in url: meta["platform"] = "Vimeo"
+    elif "tiktok.com" in url: meta["platform"] = "TikTok"
+    try:
+        oe = "https://noembed.com" + urllib.parse.quote(url, safe="")
+        data = _json.loads(urllib.request.urlopen(oe, timeout=6).read().decode("utf-8", "ignore"))
+        meta["title"] = data.get("title", "")
+        meta["author"] = data.get("author_name", "")
+    except Exception:
+        pass
+    m = re.search(r'(?:v=|youtu\.be/|shorts/)([A-Za-z0-9_-]{11})', url)
+    if m:
+        try:
+            page = urllib.request.urlopen(urllib.request.Request(f"https://youtube.com{m.group(1)}", headers={"User-Agent":"Mozilla/5.0"}), timeout=8).read().decode("utf-8", "ignore")
+            if not meta["title"]:
+                tm = re.search(r'<title>(.*?)</title>', page)
+                if tm: meta["title"] = _html.unescape(tm.group(1)).replace(" - YouTube", "").strip()
+            cm = re.search(r'"captionTracks":(\[.*?\])', page)
+            if cm:
+                tracks = _json.loads(cm.group(1))
+                xml = urllib.request.urlopen(tracks[0]["baseUrl"], timeout=8).read().decode("utf-8", "ignore")
+                lines = [_html.unescape(re.sub(r'<[^>]+>', '', t)).strip() for t in re.findall(r'<text[^>]*>(.*?)</text>', xml, re.S)]
+                meta["lines"] = [x for x in lines if x]
+                meta["text"] = " ".join(meta["lines"])
+        except Exception:
+            pass
+    return meta
+
+def transcribe_audio_bytes(raw_bytes):
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".webm") as f:
+        f.write(raw_bytes); tmp = f.name
+    try:
+        try:
+            from faster_whisper import WhisperModel
+            global _FW_MODEL
+            if "_FW_MODEL" not in globals(): _FW_MODEL = WhisperModel("tiny.en", device="cpu", compute_type="int8")
+            segs, _ = _FW_MODEL.transcribe(tmp)
+            return " ".join(s.text.strip() for s in segs).strip()
+        except Exception:
+            pass
+        try:
+            import whisper
+            global _OAI_MODEL
+            if "_OAI_MODEL" not in globals(): _OAI_MODEL = whisper.load_model("tiny.en")
+            return (_OAI_MODEL.transcribe(tmp).get("text") or "").strip()
+        except Exception:
+            pass
+        out = subprocess.run(["whisper", tmp, "--model", "tiny.en", "--output_format", "txt", "--output_dir", tempfile.gettempdir()], capture_output=True, text=True, timeout=25)
+        txt_path = os.path.splitext(tmp)[0] + ".txt"
+        if os.path.exists(txt_path):
+            t = open(txt_path, encoding="utf-8", errors="ignore").read().strip()
+            os.remove(txt_path); return t
+        return ""
+    finally:
+        if os.path.exists(tmp): os.remove(tmp)
+import re, urllib.request, html as _html, json as _json
 
 def fetch_video_captions(url):
     m = re.search(r'(?:v=|youtu\.be/|shorts/)([A-Za-z0-9_-]{11})', url or '')
@@ -458,4 +519,5 @@ if __name__ == "__main__":
     server = ThreadingHTTPServer(("127.0.0.1", 8787), SpellLoomHandler)
     print("SPELL LOOM (:8787) + ANANSI LEXICON WEAVER RUNNING ON http://127.0.0.1:8787")
     server.serve_forever()
+
 
