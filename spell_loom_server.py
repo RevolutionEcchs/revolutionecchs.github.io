@@ -26,14 +26,16 @@ def run_ingest(url):
 
 def run_transcribe(raw_bytes):
     global _FW
+    if len(raw_bytes) < 400: return ""
     with tempfile.NamedTemporaryFile(delete=False, suffix=".webm") as f:
         f.write(raw_bytes); tmp = f.name
     try:
         from faster_whisper import WhisperModel
         if _FW is None: _FW = WhisperModel("tiny.en", device="cpu", compute_type="int8")
-        segs, _ = _FW.transcribe(tmp)
+        segs, _ = _FW.transcribe(tmp, vad_filter=False, language="en")
         return " ".join(s.text.strip() for s in segs).strip()
-    except Exception: return ""
+    except Exception as e:
+        return f"[WHISPER ERR: {e}]"
     finally:
         if os.path.exists(tmp): os.remove(tmp)
 
@@ -76,4 +78,5 @@ if __name__ == "__main__":
     with socketserver.ThreadingTCPServer(("0.0.0.0", PORT), Handler) as s:
         print(f"[SPELL LOOM + WHISPER + PULPS] ONLINE at http://127.0.0.1:{PORT}")
         s.serve_forever()
+
 
