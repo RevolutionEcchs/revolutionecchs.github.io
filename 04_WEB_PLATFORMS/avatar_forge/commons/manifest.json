@@ -1,0 +1,16 @@
+{
+  "schema": "ecchs.asset-commons/1",
+  "name": "ECCHS Asset Commons Starter",
+  "description": "Metadata registry for modular character assets. Artwork is separately licensed per entry.",
+  "assets": [
+    {
+      "id": "ECCHS-DEMO-CAPE-001",
+      "title": "Demo cape shape",
+      "creator": "Revolution ECCHS project",
+      "source": "Original asset created for this starter project",
+      "license": "MIT",
+      "slot": "accessory",
+      "modifications": "Original demo vector; not derived from third-party artwork"
+    }
+  ]
+}

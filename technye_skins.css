@@ -1,4 +1,4 @@
-﻿/* PROJECT TECHNYE // UNIFIED 9-SKIN ENGINE & LOCKED EGGDROP SHELL */
+/* PROJECT TECHNYE // UNIFIED 9-SKIN ENGINE & LOCKED EGGDROP SHELL */
 :root,
 [data-skin="clay"] {
   --bg: #efe5dc;
@@ -118,8 +118,7 @@
   --surface-2: #36312f;
   --ink: #e7e5e4;
   --ink-muted: #a8a29e;
-  --accent: #86efac;
-  --accent-2: #fcd34d;
+  --accent: #c4b5fd; --accent-2: #f0abfc;
   --border: #57534e;
   --radius: 8px;
   --shadow: 0 2px 8px rgba(0,0,0,0.25);
@@ -337,3 +336,14 @@ body a {
 #eggdrop-locked-rail a:hover {
   color: var(--bg) !important;
 }
+
+/* === UNIFIED CONTRAST & SIMPLICITY GUARDRAILS === */
+body { background: var(--bg) !important; color: var(--text) !important; }
+.panel, .card, .cd, section, article { background: var(--panel) !important; color: var(--text) !important; border-color: var(--border) !important; }
+input, select, textarea { background: var(--panel-alt) !important; color: var(--text) !important; border: 1px solid var(--border) !important; }
+a { color: var(--accent2, var(--accent)); }
+#technye-ring-bar, .ring-bar-dup { display: none !important; }
+
+/* === WEB WEAVE: SYMMETRIC COLUMN & CARD ALIGNMENT === */
+.grid, .gd, .eras, #loreGrid { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important; gap: 14px !important; align-items: stretch !important; }
+.grid > *, .gd > *, .eras > *, #loreGrid > * { display: flex; flex-direction: column; justify-content: space-between; }

@@ -22,8 +22,10 @@
   .almanac-box { margin-top:14px; border:2px solid var(--gold); background:var(--panel); padding:10px; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   @media(max-width:760px){ .almanac-box { grid-template-columns:1fr; } }
 </style>
+<link rel="stylesheet" href="../technye_skins.css">
 </head>
 <body>
+<script src="../technye_nav.js"></script>
 <div class="top">
   <div>
     <strong style="color:var(--gold);font-size:15px;">BRATPOKALIPS DECK // 78-CARD TAROT, I CHING &amp; FIELD ALMANAC</strong><br>
@@ -436,6 +438,17 @@ drawSpread(3);
 
   if (window.lastReading) window.renderCards(window.lastReading);
 })();
+</script>
+<script id="tarot-queued-fallback">
+document.addEventListener("error", function(e) {
+  if (e.target && e.target.tagName === "IMG" && e.target.src.includes("/cards/")) {
+    const slot = e.target.alt || "QUEUED CARD";
+    const box = document.createElement("div");
+    box.style.cssText = "width:100%;aspect-ratio:2/3;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px dashed #2874a6;background:#07192e;color:#8be9fd;font-family:Consolas,monospace;font-size:11px;text-align:center;padding:8px;box-sizing:border-box;";
+    box.innerHTML = "<strong style='color:#ffd34a;margin-bottom:4px;'>[QUEUED SLOT]</strong><span>" + slot.replace(/[<>&]/g, "") + "</span>";
+    e.target.replaceWith(box);
+  }
+}, true);
 </script>
 </body>
 </html>

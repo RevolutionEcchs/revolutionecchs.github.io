@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>TECHNYE // VGA SPRITE FORGE v3</title>
+<style>
+  body { background:#090b10; color:#39ff14; font-family:monospace; display:flex; gap:14px; padding:14px; flex-wrap:wrap; }
+  .panel { background:#111622; border:1px solid #2d384d; padding:12px; width:320px; }
+  canvas { background:#070a12; border:2px solid #00f0ff; image-rendering:pixelated; display:block; margin:0 auto 8px; }
+  #c { width:256px; height:256px; } #sheet { width:256px; height:64px; }
+  select, button, textarea { width:100%; background:#06080c; color:#39ff14; border:1px solid #39ff14; padding:6px; margin:3px 0; font-family:monospace; }
+  button:hover { background:#39ff14; color:#000; cursor:pointer; }
+  .row { display:flex; gap:6px; align-items:center; } .row input { width:auto; }
+</style></head><body>
+<div class="panel">
+  <h3>01 // 16-BIT VGA CHARACTER STAGE</h3>
+  <canvas id="c" width="64" height="64"></canvas>
+  <canvas id="sheet" width="256" height="64"></canvas>
+  <div class="row">
+    <button onclick="setAnim('idle')">IDLE</button>
+    <button onclick="setAnim('walk')">4-FRAME WALK</button>
+  </div>
+  <button onclick="randomize()">RANDOMIZE UNLOCKED</button>
+  <button onclick="exportSheet()">EXPORT 256x64 SHEET PNG</button>
+  <button onclick="syncBus()">SYNC TO REVOLUTION_ECCHS</button>
+</div>
+<div class="panel">
+  <h3>02 // PAPER-DOLL & GAME VARIANT</h3>
+  <div class="row"><input type="checkbox" id="lk_body"><select id="body" onchange="update()"></select></div>
+  <div class="row"><input type="checkbox" id="lk_hair"><select id="hair" onchange="update()"></select></div>
+  <div class="row"><input type="checkbox" id="lk_coat"><select id="coat" onchange="update()"></select></div>
+  <div class="row"><input type="checkbox" id="lk_prop"><select id="prop" onchange="update()"></select></div>
+  <select id="mode" onchange="update()">
+    <option>MODE: VGA Adventure (Gabriel/Monkey)</option>
+    <option>MODE: Case / Labyrinth (Carmen/MadMaze)</option>
+    <option>MODE: Microgame Blitz (YDKJ/WarioWare)</option>
+    <option>MODE: Timed-Hit Brawl (SMRPG/Subspace)</option>
+  </select>
+  <h4>MYSPACE / GAME ENGINE JSON DNA</h4>
+  <textarea id="dna" rows="3" onchange="loadDNA()"></textarea>
+</div><script>
+const LAYERS = {
+  body: { "Human (Warm)": ["#8c5338","#c98a63","#f2be9b"], "Human (Deep)": ["#3b2014","#693d28","#965e43"], "Silurian Scaled": ["#1e4620","#3e8948","#73c675"], "VHS Static": ["#323846","#636e82","#a6b1c2"], "Cyber-Chrome": ["#4a5d73","#8da4bd","#d6e6f5"] },
+  hair: { "Punk Mohawk": ["#11131a","#262b38","#4b5569"], "Ink Bob": ["#090a0f","#1a1c26","#363b4d"], "Neon Green": ["#127305","#39ff14","#a8ff99"], "Chrono Tousle": ["#3d1e10","#6b371e","#9e5836"], "Cyber Visor": ["#006b78","#00f0ff","#b3fcff"] },
+  coat: { "Prism Splatter": "prism", "Red Velvet": ["#4a0b15","#8a192a","#c9364c"], "Trench Coat": ["#423324","#735940","#a38465"], "96 Windbreaker": ["#9e7000","#f5b000","#ffe075"], "Denim & Tee": ["#1b365d","#2c5aa0","#5b8fd9"] },
+  prop: { "None": null, "Spiked Bat": "bat", "Tape Deck": "deck", "Brass Ledger": "book", "Spirit Staff": "staff" }
+};
+const bus = ('BroadcastChannel' in window) ? new BroadcastChannel('technye_signal_bus') : null;
+for (const k in LAYERS) { const s = document.getElementById(k); Object.keys(LAYERS[k]).forEach(o => s.add(new Option(k.toUpperCase()+": "+o, o))); }
+function p(ctx, x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+function span(ctx, x, y, w, pal) { p(ctx, x-1, y, w+2, 1, "#08090d"); p(ctx, x, y, w, 1, pal[1]); p(ctx, x, y, 2, 1, pal[2]); p(ctx, x+w-2, y, 2, 1, pal[0]); }
+function drawFrame(ctx, ox, frame, mode) {
+  const b = LAYERS.body[body.value], h = LAYERS.hair[hair.value], ct = LAYERS.coat[coat.value], pr = LAYERS.prop[prop.value];
+  const bob = (mode === 'idle') ? (frame % 2) : (frame % 2 === 1 ? -1 : 0);
+  const step = (mode === 'walk') ? [0, -2, 0, 2][frame] : 0;
+  p(ctx, ox+22, 58, 20, 3, "rgba(0,0,0,0.45)");
+  // Legs & Boots (articulated stride)
+  span(ctx, ox+25, 43+step, 5, ["#161a24","#242b3b","#3b465e"]); span(ctx, ox+24, 54+step, 6, ["#0c0e14","#1b202c","#48536e"]);
+  span(ctx, ox+34, 43-step, 5, ["#161a24","#242b3b","#3b465e"]); span(ctx, ox+34, 54-step, 6, ["#0c0e14","#1b202c","#48536e"]);
+  for (let y=43; y<54; y++) { span(ctx, ox+25, y+Math.min(0,step), 5, ["#161a24","#242b3b","#3b465e"]); span(ctx, ox+34, y+Math.min(0,-step), 5, ["#161a24","#242b3b","#3b465e"]); }
+  p(ctx, ox+23, 55+Math.min(0,step), 7, 3, "#08090d"); p(ctx, ox+24, 55+Math.min(0,step), 5, 2, "#3b465e");
+  p(ctx, ox+34, 55+Math.min(0,-step), 7, 3, "#08090d"); p(ctx, ox+35, 55+Math.min(0,-step), 5, 2, "#3b465e");
+  // Sculpted Torso & Coat
+  for (let y=0; y<20; y++) {
+    const w = y < 4 ? 14+y : (y > 15 ? 18 : 17); const x = ox + 32 - Math.floor(w/2);
+    if (ct === "prism") { const cols=["#ff2a6d","#00f0ff","#ffbe0b","#39ff14","#9b5de5"]; span(ctx, x, 23+y+bob, w, ["#222", cols[(y+frame)%5], "#fff"]); }
+    else { span(ctx, x, 23+y+bob, w, ct); }
+    if (y > 2 && y < 17) p(ctx, ox+29, 23+y+bob, 6, 1, "#181c26");
+  }  // Arms (swinging opposite legs)
+  for (let y=0; y<14; y++) {
+    const sp = ct === "prism" ? ["#4a1d96","#9b5de5","#ff2a6d"] : ct;
+    span(ctx, ox+20, 24+y+bob-step, 3, y>10 ? b : sp);
+    span(ctx, ox+41, 24+y+bob+step, 3, y>10 ? b : sp);
+  }
+  // Sculpted Oval Head & Jaw
+  const hw = [6,10,12,12,12,12,10,8,6];
+  hw.forEach((w, i) => span(ctx, ox+32-w/2, 9+i+bob, w, b));
+  p(ctx, ox+28, 14+bob, 2, 3, "#08090d"); p(ctx, ox+34, 14+bob, 2, 3, "#08090d");
+  p(ctx, ox+28, 14+bob, 1, 1, "#fff"); p(ctx, ox+34, 14+bob, 1, 1, "#fff");
+  if (body.value === "Silurian Scaled") { p(ctx, ox+31, 6+bob, 2, 3, b[2]); p(ctx, ox+29, 18+bob, 6, 1, b[0]); }
+  // Hair & Headgear
+  if (hair.value === "Punk Mohawk") { [4,6,8,6,4].forEach((w,i)=>span(ctx, ox+32-w/2, 4+i+bob, w, h)); }
+  else if (hair.value === "Ink Bob") { span(ctx, ox+24, 8+bob, 16, h); span(ctx, ox+23, 10+bob, 18, h); p(ctx, ox+23, 11+bob, 3, 10, h[1]); p(ctx, ox+38, 11+bob, 3, 10, h[1]); }
+  else if (hair.value === "Cyber Visor") { span(ctx, ox+25, 13+bob, 14, h); p(ctx, ox+26, 14+bob, 12, 1, "#08090d"); }
+  else { [10,14,16,14].forEach((w,i)=>span(ctx, ox+32-w/2, 7+i+bob, w, h)); }
+  // Props
+  if (pr === "bat") { for(let i=0;i<13;i++) p(ctx, ox+43+i*0.6, 35-i+bob+step, 3, 3, "#a67c52"); p(ctx, ox+49, 23+bob+step, 2, 1, "#fff"); p(ctx, ox+51, 26+bob+step, 2, 1, "#fff"); }
+  if (pr === "deck") { span(ctx, ox+40, 31+bob+step, 9, ["#1e293b","#3b82f6","#93c5fd"]); p(ctx, ox+42, 33+bob+step, 2, 2, "#fff"); p(ctx, ox+45, 33+bob+step, 2, 2, "#fff"); }
+  if (pr === "book") { span(ctx, ox+40, 30+bob+step, 8, ["#5c3a21","#8c5832","#d4a373"]); p(ctx, ox+43, 33+bob+step, 2, 3, "#ffbe0b"); }
+  if (pr === "staff") { p(ctx, ox+45, 13+bob+step, 2, 45, "#5c3a21"); span(ctx, ox+43, 10+bob+step, 6, ["#4c1d95","#8b5cf6","#ddd6fe"]); }
+}
+let anim = 'walk', tick = 0;
+function setAnim(m) { anim = m; }
+function update() {
+  const sctx = sheet.getContext('2d'); sctx.clearRect(0, 0, 256, 64);
+  for (let f=0; f<4; f++) drawFrame(sctx, f*64, f, anim);
+  dna.value = JSON.stringify({ body: body.value, hair: hair.value, coat: coat.value, prop: prop.value, mode: mode.value });
+}
+setInterval(() => { const ctx = c.getContext('2d'); ctx.clearRect(0, 0, 64, 64); drawFrame(ctx, 0, tick++ % 4, anim); }, 180);
+function randomize() { for (const k in LAYERS) if (!document.getElementById('lk_'+k).checked) { const a = Object.keys(LAYERS[k]); document.getElementById(k).value = a[Math.floor(Math.random()*a.length)]; } update(); }
+function loadDNA() { try { const d = JSON.parse(dna.value); for (const k in d) if (document.getElementById(k)) document.getElementById(k).value = d[k]; update(); } catch(e) {} }
+function exportSheet() { const a = document.createElement('a'); a.download = 'technye_walk_256x64.png'; a.href = sheet.toDataURL(); a.click(); }
+function syncBus() { if (bus) bus.postMessage({ type: 'SPRITE_DNA_UPDATE', payload: JSON.parse(dna.value), sheetDataUrl: sheet.toDataURL() }); }
+update();
+</script></body></html>

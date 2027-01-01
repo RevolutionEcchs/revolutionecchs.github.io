@@ -1,0 +1,694 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RevolutionEcchs: Bratpokalips v0.6</title><style>
+:root{--bg:#090514;--p:#140f24;--a:#1d1633;--t:#f4f0ff;--m:#b5aacb;
+--l:#8ace00;--k:#ff0090;--c:#00f5d4;--b:#4a3c66}
+body.soft{--bg:#f4efe6;--p:#fffdf9;--a:#ebe3d5;--t:#1e1a24;
+--m:#5a5266;--l:#2e7d00;--k:#b80066;--c:#006b6b;--b:#c4b8a3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);
+color:var(--t);font:15px/1.4 system-ui,sans-serif}
+header,main,.ft{max-width:1100px;margin:0 auto;padding:.8rem}
+header{border-bottom:1px solid var(--b);display:flex;
+flex-wrap:wrap;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:1.2rem;color:var(--l)}
+h2{margin:0 0 .5rem;font-size:1rem;color:var(--c)}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.8rem}
+.tb{background:var(--p);color:var(--t);border:1px solid var(--b);
+border-radius:8px;padding:.5rem .8rem;font-weight:600;cursor:pointer}
+.tb.act{background:var(--k);color:#fff;border-color:var(--k)}
+.pn{display:none}.pn.act{display:block}
+.gd{display:grid;grid-template-columns:repeat(auto-fit,
+minmax(300px,1fr));gap:.8rem}
+.cd{background:var(--p);border:1px solid var(--b);
+border-radius:12px;padding:.9rem}
+canvas{width:100%;max-width:440px;height:auto;display:block;
+margin:0 auto .6rem;background:#06030d;border:1px solid var(--b);
+border-radius:8px;image-rendering:pixelated}
+label{display:block;font-size:.8rem;color:var(--m);margin-top:.4rem}
+input,select,button{font:inherit;color:var(--t);background:var(--a);
+border:1px solid var(--b);border-radius:8px;padding:.45rem .6rem}
+input,select{width:100%;margin-top:.2rem}
+button{cursor:pointer;font-weight:600}
+button.pri{background:var(--l);color:#090514;border-color:var(--l)}
+button.acc{background:var(--k);color:#fff;border-color:var(--k)}
+.rw{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
+.bg{background:var(--a);border:1px solid var(--b);
+border-radius:6px;padding:.2rem .5rem;font-size:.78rem;font-weight:600}
+.tk{background:var(--a);border-left:3px solid var(--c);
+padding:.55rem .7rem;border-radius:6px;margin:.5rem 0;font-size:.86rem}
+.lg{height:150px;overflow-y:auto;background:#05020a;color:#8ace00;
+font:12px/1.4 monospace;padding:.6rem;border-radius:8px;
+border:1px solid var(--b)}
+.dp{display:grid;grid-template-columns:repeat(3,56px);gap:.35rem;
+justify-content:center;margin:.5rem 0}
+.ft{border-top:1px solid var(--b);font-size:.78rem;color:var(--m);
+display:flex;justify-content:space-between}.hd-panel{border:2px solid var(--border);background:var(--panel);padding:12px;border-radius:var(--radius);margin:12px 0}.hd-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}.hd-bar{display:flex;justify-content:space-between;padding:6px 10px;margin-bottom:8px;background:var(--panel-alt);border:1px solid var(--border);font-weight:bold;font-size:.8rem}.hd-ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-top:8px}.hd-ctrls select,.hd-ctrls input,.hd-ctrls button{width:100%;min-height:34px}.vpet-box{border:3px solid var(--border);border-radius:16px;padding:12px;background:var(--panel-alt);display:flex;flex-direction:column;gap:8px}.vbar{height:12px;border:1px solid var(--border);background:var(--bg)}.vbar>i{display:block;height:100%}.hd-stage{position:relative;border:2px solid var(--border);background:#090b10}.hd-hud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;font-family:monospace;font-weight:bold;font-size:13px;color:#ff0090;pointer-events:none}
+</style>
+<link rel="stylesheet" href="../technye_theme.css">
+<style>
+:root, html[data-skin] {
+  --p: var(--panel) !important;
+  --a: var(--panel-alt) !important;
+  --t: var(--text) !important;
+  --m: var(--muted) !important;
+  --l: var(--accent2) !important;
+  --k: var(--accent) !important;
+  --c: var(--ok) !important;
+  --b: var(--border) !important;
+}
+body, .cd, header, nav, input, select, textarea, button {
+  font-family: var(--font-ui) !important;
+}
+.hd-panel{border:2px solid var(--border);background:var(--panel);padding:12px;border-radius:var(--radius);margin:12px 0}.hd-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}.hd-bar{display:flex;justify-content:space-between;padding:6px 10px;margin-bottom:8px;background:var(--panel-alt);border:1px solid var(--border);font-weight:bold;font-size:.8rem}.hd-ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-top:8px}.hd-ctrls select,.hd-ctrls input,.hd-ctrls button{width:100%;min-height:34px}.vpet-box{border:3px solid var(--border);border-radius:16px;padding:12px;background:var(--panel-alt);display:flex;flex-direction:column;gap:8px}.vbar{height:12px;border:1px solid var(--border);background:var(--bg)}.vbar>i{display:block;height:100%}.hd-stage{position:relative;border:2px solid var(--border);background:#090b10}.hd-hud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;font-family:monospace;font-weight:bold;font-size:13px;color:#ff0090;pointer-events:none}
+</style></head><body>
+<header><div><h1>BRATPOKALIPS: Norea Lantern &amp; Dream Corridor</h1>
+</div><div class="rw"><button id="themeBtn">Soft Theme</button>
+<button id="exportBtn" class="pri">Export KEYCARD_V1</button>
+</div></header><main>
+<section class="hd-panel"><div class="hd-bar"><span>HD-2D // 16-BIT SPRITE FORGE &amp; TEMPORAL COLD WAR BBS</span><span id="hdTag">PAWN</span></div><div class="hd-grid"><div><div class="hd-stage"><div class="hd-hud"><span id="hudTitle">SHEETSTAIN PRINT &amp; PAWN</span><span id="hudMob" style="color:#00f5d4"></span></div><canvas id="cHd" width="560" height="250" style="width:100%;height:250px;image-rendering:pixelated;display:block"></canvas></div><div class="hd-ctrls"><select id="hdBg"><option value="pawn">Sheetstain Print &amp; Pawn</option><option value="high">Mutant High Corridor</option><option value="grid">Isometric Sleep-Net</option><option value="sky">WildStar Skyland Plot</option></select><select id="hdOrig"><option>Parallel Street Punk</option><option>Nocturne Bloodline</option><option>Feral Shifter</option><option>Spectral Echo</option><option>Inkblot Cartoon</option></select><select id="hdPow"><option>Telekinetic</option><option>Tech-Zine</option><option>Glitch-Brawler</option><option>Bio-Punk</option></select><button id="hdSave" class="pri">EXPORT 64x64 PNG</button></div></div><div class="vpet-box"><div class="hd-bar"><span>DREAM-EGG VPET // P-O-X</span><span id="vpLvl">ROOKIE</span></div><div class="hd-stage"><div class="hd-hud" style="font-size:11px;color:#8ace00"><span id="vpSyncTxt">SYNC: 78%</span><span>EGG-NET</span></div><canvas id="cVp" width="240" height="140" style="width:100%;height:250px;image-rendering:pixelated;display:block"></canvas></div><div class="vbar"><i id="bSyn" style="width:78%;background:var(--ok)"></i></div><div class="hd-ctrls"><select id="vpType"><option value="machine">Machine (CRT-Cat)</option><option value="nature">Nature (Briar-Wolf)</option><option value="magic">Magic (Lantern-Wisp)</option><option value="person">Parallel Person</option></select><select id="vpEvo"><option value="0">0. Dream Egg</option><option value="1" selected>1. Rookie</option><option value="2">2. Champion</option><option value="3">3. Mega</option></select></div><div class="hd-ctrls" style="grid-template-columns:2fr 1fr"><input id="poxIn" value="049000028911"><button id="poxBtn" class="pri">POX SCAN</button></div></div></div><div class="hd-ctrls" style="grid-template-columns:1.2fr 2.4fr 1fr;margin-top:10px"><select id="bbsSel"><option value="pawn">DOOR 01: Sheetstain Pawn</option><option value="high">DOOR 02: Mutant High</option><option value="sky">DOOR 03: Skyland Plot</option></select><input id="bbsIn" placeholder="Verb: LOOK, ASK ABOUT COLD WAR, DIGIVOLVE, BUILD ROOM..."><button id="bbsGo" class="pri">EXECUTE</button></div><div class="out" id="bbsOut" style="margin-top:8px;min-height:50px;font-size:.82rem">&gt; BBS DOOR READY.</div></section><nav class="tabs">
+<button class="tb act" data-t="t1">1. Keycard &amp; Hatch</button>
+<button class="tb" data-t="t2">2. 2.5D Habitat</button>
+<button class="tb" data-t="t3">3. Base &amp; Workshop</button>
+<button class="tb" data-t="t4">4. 2.5D Map Builder</button>
+<button class="tb" data-t="t5">5. Dream Corridor</button></nav>
+<section id="t1" class="pn act"><div class="gd"><div class="cd">
+<h2>Operator &amp; Companion Stage</h2>
+<canvas id="cStage" width="440" height="230"></canvas>
+<div class="rw" id="sHero"></div>
+<div class="tk" id="dHero">Scan a Domain or UPC seed.</div></div>
+<div class="cd"><h2>Domain / UPC Seed &amp; Paper-Doll</h2>
+<label>Operator Handle<input id="inHandle" value="VEX-09"></label>
+<label>Human Operator Gear<select id="inOpStyle">
+<option value="0">90s Taft Windbreaker + Amber Visor</option>
+<option value="1">Midnight Circus Duster + CRT Shades</option>
+<option value="2">Salvage Vest + Scanner Lens</option>
+</select></label>
+<label>Root Domain / URL / UPC Seed
+<input id="inSeed" value="archive.org/doom-96"></label>
+<div class="rw"><button id="btnHatch" class="pri">Hatch Seed
+</button><button id="btnRand">Random Barcode</button></div>
+<label>Companion Class<select id="inClass">
+<option value="BEAST">Beast (Pool-Bear / Scarf-Dog)</option>
+<option value="MACHINE">Machine (Twiki / CRT / Lizzy)</option>
+<option value="ANOMALY">Anomaly (Fae / Footnote God)</option>
+</select></label><label>Companion Persona<select id="inPersona">
+<option value="HYPE">Hype Sidekick (Scrappy)</option>
+<option value="MENTOR">Snarky Mentor (Mr. Peabody)</option>
+<option value="CONFIDANT">Devoted Confidant (StarCat)</option>
+<option value="GREMLIN">Glitch Gremlin (Heyoka)</option>
+</select></label><div class="rw">
+<button id="btnBonk" class="acc">MELEE (BONK)</button>
+<button id="btnPing">RANGED (PING)</button></div></div></div>
+</section><section id="t2" class="pn"><div class="gd">
+<div class="cd"><h2>2.5D Lantern Habitat</h2>
+<canvas id="cHab" width="440" height="240"></canvas>
+<div class="rw" id="sPet"></div>
+<div class="tk" id="dHab">Companion idling in CRT room.</div>
+</div><div class="cd"><h2>5-Button Care &amp; Oracle</h2>
+<div class="rw"><button id="bFeed" class="pri">1. FEED</button>
+<button id="bTrain">2. TRAIN</button>
+<button id="bClean">3. CLEAN</button>
+<button id="bLight">4. LIGHTS: ON</button>
+<button id="bOracle" class="acc">5. ORACLE</button></div>
+<label>Yes/No Crystal Ball Question
+<input id="inQ" placeholder="Ask your companion..."></label>
+<div class="rw"><button id="bAsk">Consult Oracle</button>
+<button id="bPass">Babysitter Pass</button></div>
+<pre id="outPass" style="font-size:.75rem;color:var(--c)"></pre>
+</div></div></section><section id="t3" class="pn">
+<div class="gd"><div class="cd"><h2>Pocket Hub &amp; Spawn</h2>
+<canvas id="cBase" width="440" height="240"></canvas>
+<div class="rw" id="sBase"></div>
+<div class="tk" id="dBase">CRT Respawn Point active.</div></div>
+<div class="cd"><h2>BBS Door Locks &amp; EE2 Bench</h2>
+<label>BBS Door Access<select id="inPerm">
+<option value="LOCKED">LOCKED: Sysop Only</option>
+<option value="KEYCARD">KEYCARD: Co-Op Cross-Play</option>
+<option value="PUBLIC">PUBLIC: Open Shop / Tavern</option>
+</select></label><div class="rw">
+<button id="bAnchor" class="pri">Anchor: ACTIVE</button>
+<button id="bHazTest">Test Integrity</button>
+<button id="bReanchor">Re-Anchor Bed</button></div><div class="rw">
+<button id="bTrans" class="acc">Transmute 15 DE (+15 Scrap)
+</button><button id="bGrind">Maze Grind (+25 XP)</button></div>
+<label>Tech Path<select id="inTech">
+<option value="0">Tier 1: Steam / Dieselpunk</option>
+<option value="1" disabled>Tier 2: Raypunk / Cyber (50 XP)
+</option><option value="2" disabled>Tier 3: Solarpunk (120 XP)
+</option></select></label><label>Magick Path<select id="inMag">
+<option value="0">Tier 1: Hedge Magick</option>
+<option value="1" disabled>Tier 2: Chaos Magick (50 XP)
+</option><option value="2" disabled>Tier 3: Brane-String (120 XP)
+</option></select></label></div></div></section>
+<section id="t4" class="pn"><div class="gd"><div class="cd">
+<h2>2.5D Isometric Map Builder</h2>
+<canvas id="cBuild" width="440" height="260"></canvas></div>
+<div class="cd"><h2>Tile Brush &amp; ROOM_V1 Export</h2>
+<label>Paint Brush<select id="inBrush">
+<option value="0">0: Floor</option>
+<option value="1">1: 2.5D Wall</option>
+<option value="2">2: Static Hazard</option>
+<option value="3">3: Barcode Encounter</option>
+<option value="4">4: Locked BBS Gate</option>
+<option value="5">5: Threshold Exit</option>
+</select></label><div class="rw">
+<button id="bResetMap">Reset Map</button>
+<button id="bExpMap" class="pri">Export ROOM_V1</button></div>
+<pre id="outMap" style="font-size:.74rem;color:var(--c);
+max-height:140px;overflow:auto"></pre></div></div></section>
+<section id="t5" class="pn"><div class="gd"><div class="cd">
+<div style="display:flex;justify-content:space-between;
+align-items:center;margin-bottom:.4rem">
+<h2 style="margin:0">Dream Corridor</h2>
+<button id="bFlip" class="acc">FLIP: 2.5D &harr; MADMAZE</button>
+</div><canvas id="cCor" width="440" height="250"></canvas>
+<div class="dp"><div></div><button id="mFwd">FWD</button>
+<div></div><button id="mL">TURN L</button>
+<button id="mBack">BACK</button><button id="mR">TURN R</button>
+</div></div><div class="cd"><h2>Sierra Verbs &amp; BBS</h2>
+<div class="rw" id="sCor"></div><div class="rw">
+<button id="vLook">LOOK</button>
+<button id="vScan" class="pri">SCAN</button>
+<button id="vUse">USE (Heal)</button>
+<button id="vBonk" class="acc">MELEE (BONK)</button>
+<button id="vPing">RANGED (PING)</button></div>
+<div class="lg" id="bbsLog" style="margin-top:.5rem"></div>
+<div style="display:flex;gap:.4rem;margin-top:.4rem">
+<input id="inCmd" placeholder="/look, /scan, /bonk, /ping">
+<button id="bCmd" class="pri">Send</button></div></div></div>
+</section></main><div class="ft">
+<span>RevolutionEcchs &bull; Sheetstain Multimedia</span>
+<span id="rBadge">12B: TECH1|VEX09|0000</span></div>
+<script>
+function mkGrid(){return["11111111","10020301","10110101",
+"10000101","12104001","10101101","13000051","11111111"]
+.map(r=>r.split("").map(Number));}
+const S={h:"VEX-09",op:0,seed:"archive.org/doom-96",cls:"BEAST",
+sub:0,per:"HYPE",name:"POOL-BEAR",
+pal:["#ff6b35","#00f5d4","#8ace00","#ff0090"],
+st:{hp:350,max:350,ward:45,atk:68,spd:52,de:60,scrap:20,xp:0},
+pet:{hun:82,hap:92,hlth:95,lit:true,days:1},
+base:{perm:"LOCKED",anc:true,bed:true,tech:0},view:"ISO",
+p:{x:1,y:1,d:1},imp:{x:0,y:1},foe:null,g:mkGrid()};
+const PALS=[["#ff6b35","#00f5d4","#8ace00","#ff0090"],
+["#a855f7","#38bdf8","#facc15","#fb7185"],
+["#10b981","#f59e0b","#6366f1","#ec4899"],
+["#e11d48","#22d3ee","#a3e635","#f97316"]];
+const SUBS={BEAST:["POOL-BEAR","SCARF-DOG","COYOTE-96",
+"TRASH-PANDA"],MACHINE:["TWIKI-DOME","CRT-BOT","LIZZY-CHROME",
+"SMASHER-MK4"],ANOMALY:["FAE-SHADE","FOOTNOTE-GOD",
+"MOTH-CRYPTID","SCP-MONOLITH"]};
+const LINES={HYPE:{H:"WHOA! Signal locked! Dream Corridor!",
+B:"HEADBUTT BONK!",P:"ZAP! Ranged beam!",F:"Munching bytes!"},
+MENTOR:{H:"Seed variance optimal.",B:"Kinetic impact.",
+P:"Pulse dispatched.",F:"Intake confirmed."},
+CONFIDANT:{H:"Right beside you through every rift.",
+B:"I will shield you!",P:"Starlight pulse!",F:"Bond warmer!"},
+GREMLIN:{H:"HEHE! Fresh polygons!",B:"BONK! Cathode rattle!",
+P:"PEW-PEW!",F:"Tastes like 1996 dial-up!"}};
+function hStr(s){let h=2166136261>>>0;for(let i=0;i<s.length;
+i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function hatch(raw,ovr){const c=(raw||"technye.local/imp")
+.trim().replace(/^https?:\/\//i,"").split("/");
+const hr=hStr(c[0]||"technye"),hp=hStr(c.slice(1).join("/")
+||"root");S.cls=ovr||["BEAST","MACHINE","ANOMALY"][hr%3];
+S.sub=(hr>>>4)%4;S.name=SUBS[S.cls][S.sub];S.pal=PALS[hp%4];
+S.st.atk=55+(hp%35);S.st.spd=40+((hp>>>5)%40);
+document.getElementById("inClass").value=S.cls;
+document.getElementById("rBadge").textContent="12B: TECH1|"
++S.h+"|"+(hr^hp).toString(16).toUpperCase().padStart(4,"0")
+.slice(0,4);}
+function bx(c,x,y,w,h,f,s){c.fillStyle=f;c.fillRect(x,y,w,h);
+if(s){c.strokeStyle=s;c.lineWidth=2;c.strokeRect(x,y,w,h);}}
+function isoBox(c,cx,cy,w,d,h,ct,cl,cr,st){
+c.beginPath();c.moveTo(cx,cy-h);c.lineTo(cx+w,cy+d-h);
+c.lineTo(cx,cy+d*2-h);c.lineTo(cx-w,cy+d-h);c.closePath();
+c.fillStyle=ct;c.fill();if(st){c.strokeStyle=st;c.stroke();}
+c.beginPath();c.moveTo(cx-w,cy+d-h);c.lineTo(cx,cy+d*2-h);
+c.lineTo(cx,cy+d*2);c.lineTo(cx-w,cy+d);c.closePath();
+c.fillStyle=cl;c.fill();if(st)c.stroke();
+c.beginPath();c.moveTo(cx+w,cy+d-h);c.lineTo(cx,cy+d*2-h);
+c.lineTo(cx,cy+d*2);c.lineTo(cx+w,cy+d);c.closePath();
+c.fillStyle=cr;c.fill();if(st)c.stroke();}
+function drawOp(c,x,y,st,off){
+const ct=["#4c1d95","#831843","#065f46"],
+tr=["#f59e0b","#00f5d4","#8ace00"],
+hr=["#38bdf8","#f472b6","#a3e635"];
+c.save();c.translate(x+(off||0),y);c.lineWidth=2;
+c.fillStyle="rgba(0,0,0,.45)";c.beginPath();
+c.ellipse(0,44,18,6,0,0,6.28);c.fill();
+bx(c,-11,22,8,18,"#1e293b","#090514");
+bx(c,3,22,8,18,"#1e293b","#090514");
+bx(c,-12,37,10,5,tr[st%3],"#090514");
+bx(c,2,37,10,5,tr[st%3],"#090514");
+bx(c,-15,-8,30,32,ct[st%3],"#090514");
+bx(c,-7,-8,14,32,"#0f172a","#090514");
+bx(c,-15,-8,4,32,tr[st%3],null);bx(c,11,-8,4,32,tr[st%3],null);
+bx(c,-12,-31,24,22,hr[st%3],"#090514");
+bx(c,-9,-26,18,16,"#fed7aa","#090514");
+bx(c,-8,-22,18,6,tr[st%3],"#090514");
+c.strokeStyle="#e2e8f0";c.lineWidth=3;c.beginPath();
+c.moveTo(14,10);c.lineTo(28,-22);c.stroke();
+c.strokeStyle="#ff0090";c.lineWidth=2;c.beginPath();
+c.moveTo(11,6);c.lineTo(19,12);c.stroke();c.restore();}
+function drawImp(c,x,y,cls,sub,pal,b){
+c.save();c.translate(x,y+(b||0));c.lineWidth=2;
+c.fillStyle="rgba(0,245,212,.22)";c.beginPath();
+c.ellipse(0,28,18,6,0,0,6.28);c.fill();
+if(cls==="BEAST"){if(sub===0){
+c.fillStyle="#0284c7";c.strokeStyle="#090514";c.beginPath();
+c.ellipse(0,18,22,9,0,0,6.28);c.fill();c.stroke();
+c.fillStyle="#92400e";c.beginPath();
+c.arc(0,2,14,0,6.28);c.fill();c.stroke();
+c.beginPath();c.arc(-11,-9,5,0,6.28);c.fill();c.stroke();
+c.beginPath();c.arc(11,-9,5,0,6.28);c.fill();c.stroke();
+bx(c,-6,-1,4,4,"#fff",null);bx(c,3,-1,4,4,"#fff",null);}
+else{bx(c,-13,4,26,16,pal[0],"#090514");
+bx(c,-11,20,6,7,pal[0],"#090514");
+bx(c,5,20,6,7,pal[0],"#090514");
+bx(c,-11,-14,22,18,pal[0],"#090514");
+bx(c,-13,2,26,5,pal[3],"#090514");
+bx(c,-18,4,7,11,pal[3],"#090514");
+bx(c,-9,-21,6,8,pal[1],"#090514");
+bx(c,3,-21,6,8,pal[1],"#090514");
+bx(c,-5,-8,4,4,"#090514",null);bx(c,4,-8,4,4,"#090514",null);}}
+else if(cls==="MACHINE"){
+bx(c,-12,4,24,18,pal[0],"#090514");
+bx(c,-8,8,16,10,"#0f172a","#090514");
+bx(c,-4,10,8,6,pal[3],null);
+bx(c,-14,-18,28,22,"#cbd5e1","#090514");
+bx(c,-10,-14,20,14,"#090514","#090514");
+bx(c,-6,-10,4,4,pal[1],null);bx(c,3,-10,4,4,pal[1],null);
+bx(c,-4,-4,9,2,pal[2],null);
+c.strokeStyle=pal[1];c.beginPath();c.moveTo(0,-18);
+c.lineTo(0,-26);c.stroke();bx(c,-3,-29,6,4,pal[3],"#090514");}
+else{c.fillStyle="#1e1b4b";c.strokeStyle=pal[1];c.beginPath();
+c.moveTo(0,-24);c.lineTo(17,22);c.lineTo(-17,22);c.closePath();
+c.fill();c.stroke();c.fillStyle=pal[2];c.beginPath();
+c.arc(0,-1,7,0,6.28);c.fill();c.fillStyle="#090514";
+c.beginPath();c.arc(0,-1,3,0,6.28);c.fill();}c.restore();}
+function drawDiorama(c,cx,cy,lit,tech,door,anc,bed){
+const wc=lit?["#261d42","#1e1b4b","#132e2b"]:["#0d0a1a"];
+const fc=lit?["#1a1430","#17153b","#0f2422"]:["#080612"];
+c.fillStyle=wc[tech%wc.length];c.beginPath();c.moveTo(cx,cy-115);
+c.lineTo(cx+115,cy-58);c.lineTo(cx+115,cy+12);
+c.lineTo(cx,cy-45);c.closePath();c.fill();
+c.beginPath();c.moveTo(cx,cy-115);c.lineTo(cx-115,cy-58);
+c.lineTo(cx-115,cy+12);c.lineTo(cx,cy-45);c.closePath();c.fill();
+c.fillStyle=fc[tech%fc.length];c.beginPath();c.moveTo(cx,cy-45);
+c.lineTo(cx+115,cy+12);c.lineTo(cx,cy+70);
+c.lineTo(cx-115,cy+12);c.closePath();c.fill();
+c.strokeStyle=lit?"#00f5d4":"#334155";c.lineWidth=1.5;
+for(let i=1;i<4;i++){const t=i/4;c.beginPath();
+c.moveTo(cx-115*t,cy-45+57*t);c.lineTo(cx+115*(1-t),cy-45+57*(1-t)+57*t);
+c.stroke();}
+c.strokeStyle="#ff0090";c.strokeRect(cx+26,cy-72,44,24);
+c.strokeStyle="#8ace00";c.beginPath();c.moveTo(cx+30,cy-60);
+c.lineTo(cx+42,cy-66);c.lineTo(cx+54,cy-54);c.lineTo(cx+66,cy-62);
+c.stroke();
+const dc=door==="LOCKED"?"#ef4444":door==="KEYCARD"?"#f59e0b":"#00f5d4";
+bx(c,cx-66,cy-74,24,42,"#090514",dc);
+if(anc)isoBox(c,cx+54,cy-4,16,8,22,"#38bdf8","#0284c7","#0369a1","#090514");
+if(bed)isoBox(c,cx-48,cy+6,18,9,14,"#f472b6","#db2777","#9d174d","#090514");
+isoBox(c,cx,cy+26,18,9,16,"#facc15","#eab308","#ca8a04","#090514");}
+function rStage(m){const c=document.getElementById("cStage")
+.getContext("2d");c.clearRect(0,0,440,230);
+const g=c.createLinearGradient(0,0,0,180);
+g.addColorStop(0,"#090514");g.addColorStop(1,"#2e1065");
+c.fillStyle=g;c.fillRect(0,0,440,185);
+c.fillStyle="#140f24";[[20,75,45,110],[80,55,55,130],
+[160,85,40,100],[280,60,60,125],[360,80,50,105]].forEach(b=>
+c.fillRect(b[0],b[1],b[2],b[3]));
+c.strokeStyle="#00f5d4";c.beginPath();
+c.ellipse(220,72,88,24,0,0,6.28);c.stroke();
+for(let x=0;x<440;x+=28)bx(c,x,185,28,45,
+(x/28)%2?"#1e1b4b":"#312e81","#090514");
+drawOp(c,135,142,S.op,m==="B"?32:0);
+drawImp(c,295,152,S.cls,S.sub,S.pal,m==="P"?-12:0);
+if(m==="P"){c.strokeStyle="#00f5d4";c.lineWidth=3;
+c.beginPath();c.moveTo(295,135);c.lineTo(415,115);c.stroke();}
+c.fillStyle="#00f5d4";c.font="bold 12px monospace";
+c.fillText(S.h+" // "+S.name+" ["+S.cls+"]",18,22);
+document.getElementById("sHero").innerHTML=
+"<span class=\"bg\">HP:"+S.st.hp+"</span>"+
+"<span class=\"bg\">ATK:"+S.st.atk+"</span>"+
+"<span class=\"bg\">SPD:"+S.st.spd+"</span>"+
+"<span class=\"bg\">DE:"+S.st.de+"</span>";}
+function rHab(){const c=document.getElementById("cHab")
+.getContext("2d");c.clearRect(0,0,440,240);
+drawDiorama(c,220,165,S.pet.lit,0,"PUBLIC",true,true);
+drawImp(c,220,145,S.cls,S.sub,S.pal,0);
+document.getElementById("sPet").innerHTML=
+"<span class=\"bg\">HUN:"+S.pet.hun+"%</span>"+
+"<span class=\"bg\">HAP:"+S.pet.hap+"%</span>"+
+"<span class=\"bg\">HLTH:"+S.pet.hlth+"%</span>";}
+function rBase(){const c=document.getElementById("cBase")
+.getContext("2d");c.clearRect(0,0,440,240);
+drawDiorama(c,220,165,true,S.base.tech,S.base.perm,
+S.base.anc,S.base.bed);
+drawOp(c,215,135,S.op,0);
+document.getElementById("sBase").innerHTML=
+"<span class=\"bg\">DOOR:"+S.base.perm+"</span>"+
+"<span class=\"bg\">ANC:"+(S.base.anc?"ON":"OFF")+"</span>"+
+"<span class=\"bg\">BED:"+(S.base.bed?"OK":"DOWN")+"</span>"+
+"<span class=\"bg\">XP:"+S.st.xp+"|SCRAP:"+S.st.scrap+"</span>";}
+function drawIso(c,ent){c.clearRect(0,0,440,260);
+const ox=220,oy=42,tw=23,th=11,
+cols=["#1e1b4b","#64748b","#ef4444","#00f5d4","#f59e0b","#ff0090"];
+for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+const sx=ox+(x-y)*tw,sy=oy+(x+y)*th,v=S.g[y][x];
+if(v===1)isoBox(c,sx,sy,tw,th,16,"#64748b","#475569","#334155","#090514");
+else{c.fillStyle=cols[v];c.strokeStyle="#090514";c.beginPath();
+c.moveTo(sx,sy);c.lineTo(sx+tw,sy+th);c.lineTo(sx,sy+th*2);
+c.lineTo(sx-tw,sy+th);c.closePath();c.fill();c.stroke();}}
+if(ent){drawImp(c,ox+(S.imp.x-S.imp.y)*tw,
+oy+(S.imp.x+S.imp.y)*th,S.cls,S.sub,S.pal,0);
+drawOp(c,ox+(S.p.x-S.p.y)*tw,
+oy+(S.p.x+S.p.y)*th-12,S.op,0);}}
+function drawMaze(c){c.clearRect(0,0,440,250);
+c.fillStyle="#0b1021";c.fillRect(0,0,440,125);
+c.fillStyle="#111827";c.fillRect(0,125,440,125);
+const ds=[[0,-1],[1,0],[0,1],[-1,0]],d=ds[S.p.d],
+ax=S.p.x+d[0],ay=S.p.y+d[1],ah=(S.g[ay]&&S.g[ay][ax]!==undefined)
+?S.g[ay][ax]:1;c.strokeStyle="#0284c7";c.lineWidth=2;
+c.strokeRect(120,52,200,146);c.beginPath();
+c.moveTo(0,0);c.lineTo(120,52);c.moveTo(440,0);
+c.lineTo(320,52);c.moveTo(0,250);c.lineTo(120,198);
+c.moveTo(440,250);c.lineTo(320,198);c.stroke();
+if(ah===1){bx(c,120,52,200,146,"#1e293b","#00f5d4");
+c.fillStyle="#00f5d4";c.fillText("BULKHEAD AHEAD",168,128);}
+else if(ah===3||S.foe){drawImp(c,220,132,"ANOMALY",1,S.pal,0);
+c.fillStyle="#ff0090";c.fillText("ANOMALY DETECTED!",162,74);}
+else if(ah===5){bx(c,175,72,90,126,"#831843","#00f5d4");
+c.fillStyle="#fff";c.fillText("EXIT PORTAL",184,136);}
+bx(c,10,10,52,52,"#090514","#475569");
+for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+c.fillStyle=S.g[y][x]?"#475569":"#0f172a";
+c.fillRect(12+x*6,12+y*6,5,5);}
+c.fillStyle="#fbbf24";c.fillRect(12+S.p.x*6,12+S.p.y*6,5,5);
+drawOp(c,95,180,S.op,0);
+drawImp(c,175,188,S.cls,S.sub,S.pal,0);}
+function rCor(){const c=document.getElementById("cCor")
+.getContext("2d");if(S.view==="ISO")drawIso(c,true);
+else drawMaze(c);document.getElementById("sCor").innerHTML=
+"<span class=\"bg\">POS:("+S.p.x+","+S.p.y+")</span>"+
+"<span class=\"bg\">DIR:"+["N","E","S","W"][S.p.d]+"</span>"+
+"<span class=\"bg\">HP:"+S.st.hp+"</span>"+
+"<span class=\"bg\">VIEW:"+S.view+"</span>";}
+function log(m){const b=document.getElementById("bbsLog");
+b.innerHTML+="<div>&gt; "+m+"</div>";b.scrollTop=b.scrollHeight;}
+function step(k){const ds=[[0,-1],[1,0],[0,1],[-1,0]],
+d=ds[S.p.d],nx=S.p.x+d[0]*k,ny=S.p.y+d[1]*k,
+t=(S.g[ny]&&S.g[ny][nx]!==undefined)?S.g[ny][nx]:1;
+if(t===1){log("Blocked by wall.");return;}
+if(t===4){log(S.name+" hacked BBS gate!");S.g[ny][nx]=0;}
+S.imp={x:S.p.x,y:S.p.y};S.p.x=nx;S.p.y=ny;
+if(t===2){S.st.hp=Math.max(10,S.st.hp-20);log("-20 HP.");}
+else if(t===3){S.foe={hp:90};log("Wild Anomaly! BONK/PING.");}
+else if(t===5){S.st.de+=25;S.st.xp+=30;log("+25 DE, +30 XP.");}
+else log("Moved to ("+nx+","+ny+").");rCor();}
+function cmd(raw){const c=raw.trim().toLowerCase();if(!c)return;
+if(c==="/flip"||c==="flip"){S.view=S.view==="ISO"?"MADMAZE":
+"ISO";log("View: "+S.view);rCor();}else if(c==="/look"||
+c==="look")log(S.name+": Sector ("+S.p.x+","+S.p.y+") ok.");
+else if(c==="/scan"||c==="scan"){S.st.de+=10;log("+10 DE.");
+rCor();}else if(c==="/bonk"||c==="bonk"){if(S.foe){
+S.foe.hp-=S.st.atk;log("BONK! "+S.st.atk+" dmg!");
+if(S.foe.hp<=0){S.foe=null;S.st.xp+=25;log("+25 XP.");}}
+else log("Swung at air.");rCor();}else if(c==="/ping"||
+c==="ping"){if(S.foe){const dmg=Math.round(S.st.spd*1.1);
+S.foe.hp-=dmg;log("PING! "+dmg+" dmg!");if(S.foe.hp<=0){
+S.foe=null;S.st.xp+=25;log("+25 XP.");}}else log("Echo.");
+rCor();}else log("Use /look /scan /bonk /ping /flip.");}
+document.querySelectorAll(".tb").forEach(b=>b.onclick=()=>{
+document.querySelectorAll(".tb").forEach(x=>
+x.classList.remove("act"));document.querySelectorAll(".pn")
+.forEach(x=>x.classList.remove("act"));b.classList.add("act");
+document.getElementById(b.dataset.t).classList.add("act");
+rStage();rHab();rBase();drawIso(document.getElementById("cBuild")
+.getContext("2d"),false);rCor();});
+document.getElementById("themeBtn").onclick=()=>
+document.body.classList.toggle("soft");
+document.getElementById("btnHatch").onclick=()=>{
+S.h=document.getElementById("inHandle").value||"VEX-09";
+S.op=+document.getElementById("inOpStyle").value;
+hatch(document.getElementById("inSeed").value,null);
+document.getElementById("dHero").textContent=S.name+": "+
+LINES[S.per].H;rStage();};
+document.getElementById("btnRand").onclick=()=>{
+const a=["https://neopets.com","049000042566",
+"homestarrunner.com","archive.org/bbs","786936224115"];
+const p=a[Math.floor(Math.random()*a.length)];
+document.getElementById("inSeed").value=p;hatch(p,null);
+document.getElementById("dHero").textContent=S.name+": "+
+LINES[S.per].H;rStage();};
+document.getElementById("inClass").onchange=e=>{
+S.cls=e.target.value;S.name=SUBS[S.cls][S.sub];rStage();};
+document.getElementById("inPersona").onchange=e=>{
+S.per=e.target.value;document.getElementById("dHero")
+.textContent=S.name+": "+LINES[S.per].H;};
+document.getElementById("btnBonk").onclick=()=>{
+document.getElementById("dHero").textContent=S.name+": "+
+LINES[S.per].B;rStage("B");setTimeout(()=>rStage(),350);};
+document.getElementById("btnPing").onclick=()=>{
+document.getElementById("dHero").textContent=S.name+": "+
+LINES[S.per].P;rStage("P");setTimeout(()=>rStage(),350);};
+document.getElementById("bFeed").onclick=()=>{
+S.pet.hun=Math.min(100,S.pet.hun+12);
+S.pet.hap=Math.min(100,S.pet.hap+5);
+document.getElementById("dHab").textContent=LINES[S.per].F;
+rHab();};
+document.getElementById("bTrain").onclick=()=>{S.st.atk+=2;
+S.pet.hap=Math.min(100,S.pet.hap+4);
+document.getElementById("dHab").textContent="+2 ATK!";rHab();};
+document.getElementById("bClean").onclick=()=>{
+S.pet.hlth=Math.min(100,S.pet.hlth+8);
+document.getElementById("dHab").textContent="Defragged!";rHab();};
+document.getElementById("bLight").onclick=e=>{
+S.pet.lit=!S.pet.lit;e.target.textContent="4. LIGHTS: "+
+(S.pet.lit?"ON":"OFF");rHab();};
+document.getElementById("bAsk").onclick=()=>{
+document.getElementById("dHab").textContent=S.pet.hap<90?
+"Need 90%+ Happiness!":"Oracle: "+["YES.","NO."]
+[Math.floor(Math.random()*2)];};
+document.getElementById("bPass").onclick=()=>{
+document.getElementById("outPass").textContent="PASS_V1: "+
+btoa(JSON.stringify({h:S.h,c:S.name}));};
+document.getElementById("inPerm").onchange=e=>{
+S.base.perm=e.target.value;rBase();};
+document.getElementById("bAnchor").onclick=e=>{
+S.base.anc=!S.base.anc;e.target.textContent="Anchor: "+
+(S.base.anc?"ACTIVE":"OFF");rBase();};
+document.getElementById("bHazTest").onclick=()=>{
+if(S.base.perm!=="LOCKED"&&!S.base.anc){S.base.bed=false;
+document.getElementById("dBase").textContent="Spawn breached!";}
+else document.getElementById("dBase").textContent="Spawn safe.";
+rBase();};
+document.getElementById("bReanchor").onclick=()=>{
+S.base.bed=true;S.base.anc=true;rBase();};
+document.getElementById("bTrans").onclick=()=>{
+if(S.st.de<15)return;S.st.de-=15;S.st.scrap+=15;rBase();};
+document.getElementById("bGrind").onclick=()=>{S.st.xp+=25;
+if(S.st.xp>=50){document.getElementById("inTech").options[1]
+.disabled=false;document.getElementById("inMag").options[1]
+.disabled=false;}if(S.st.xp>=120){
+document.getElementById("inTech").options[2].disabled=false;
+document.getElementById("inMag").options[2].disabled=false;}
+rBase();};
+document.getElementById("inTech").onchange=e=>{
+S.base.tech=+e.target.value;rBase();};
+document.getElementById("cBuild").onclick=e=>{
+const r=e.target.getBoundingClientRect(),
+mx=(e.clientX-r.left)*(440/r.width),
+my=(e.clientY-r.top)*(260/r.height),
+gx=Math.floor(((mx-220)/23+(my-38)/11)/2),
+gy=Math.floor(((my-38)/11-(mx-220)/23)/2);
+if(gx>=0&&gx<8&&gy>=0&&gy<8){
+S.g[gy][gx]=+document.getElementById("inBrush").value;
+drawIso(e.target.getContext("2d"),false);}};
+document.getElementById("bResetMap").onclick=()=>{
+S.g=mkGrid();drawIso(document.getElementById("cBuild")
+.getContext("2d"),false);};
+document.getElementById("bExpMap").onclick=()=>{
+document.getElementById("outMap").textContent=
+JSON.stringify({schema:"ROOM_V1",grid:S.g});};
+document.getElementById("bFlip").onclick=()=>cmd("/flip");
+document.getElementById("mFwd").onclick=()=>step(1);
+document.getElementById("mBack").onclick=()=>step(-1);
+document.getElementById("mL").onclick=()=>{S.p.d=(S.p.d+3)%4;rCor();};
+document.getElementById("mR").onclick=()=>{S.p.d=(S.p.d+1)%4;rCor();};
+document.getElementById("vLook").onclick=()=>cmd("/look");
+document.getElementById("vScan").onclick=()=>cmd("/scan");
+document.getElementById("vUse").onclick=()=>{
+S.st.hp=Math.min(S.st.max,S.st.hp+30);rCor();};
+document.getElementById("vBonk").onclick=()=>cmd("/bonk");
+document.getElementById("vPing").onclick=()=>cmd("/ping");
+document.getElementById("bCmd").onclick=()=>{
+const i=document.getElementById("inCmd");cmd(i.value);i.value="";};
+document.getElementById("exportBtn").onclick=()=>{
+const a=document.createElement("a");
+a.href=URL.createObjectURL(new Blob([JSON.stringify({
+schema:"TECHNYE_KEYCARD_V1",state:S},null,2)],
+{type:"application/json"}));
+a.download=S.h+"_keycard_v1.json";a.click();};
+hatch(S.seed,null);rStage();rHab();rBase();
+drawIso(document.getElementById("cBuild").getContext("2d"),false);
+rCor();log("BBS Door online.");
+</script>
+<script>
+window.addEventListener("DOMContentLoaded", () => {
+  const KEY = "technye_active_skin";
+  const SKINS = new Array(
+    new Array("zine-print", "1. ZINE-PRINT (LOW-TEK B&W)"),
+    new Array("soft-landing", "2. SOFT LANDING (CALM READER)"),
+    new Array("clay", "3. RED CLAY (LOW-GLARE DEFAULT)"),
+    new Array("colorblind", "4. COLORBLIND ACCESSIBLE"),
+    new Array("cascade", "5. PHOSPHOR CASCADE (INDOORS)"),
+    new Array("microfiche", "6. MICROFICHE MINES (CRT GREEN)"),
+    new Array("moss-wizard", "7. BEAT GEN & GRIMOIRE"),
+    new Array("vector-night", "8. OONTZ OONTZ (VECTOR NIGHT)"),
+    new Array("bratpokalips", "9. BRATPOKALIPS (FULL INTENSITY)")
+  );
+  const apply = (id) => {
+    const valid = SKINS.some(s => s.at(0) === id) ? id : "soft-landing";
+    document.documentElement.setAttribute("data-skin", valid);
+    if (document.body) document.body.setAttribute("data-skin", valid);
+    localStorage.setItem(KEY, valid);
+    const sel = document.getElementById("technyeSkinSelect");
+    if (sel && sel.value !== valid) sel.value = valid;
+  };
+  const bar = document.createElement("div");
+  bar.style.cssText = "display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:8px 14px;";
+  const sel = document.createElement("select");
+  sel.id = "technyeSkinSelect";
+  sel.style.cssText = "width:auto;min-height:34px;padding:4px 10px;font-weight:bold;";
+  SKINS.forEach(pair => {
+    const o = document.createElement("option");
+    o.value = pair.at(0); o.textContent = pair.at(1);
+    sel.appendChild(o);
+  });
+  sel.onchange = () => apply(sel.value);
+  const stepBtn = document.createElement("button");
+  stepBtn.type = "button"; stepBtn.textContent = "INTENSITY +1";
+  stepBtn.style.cssText = "width:auto;min-height:34px;padding:4px 12px;font-weight:bold;";
+  stepBtn.onclick = () => {
+    const idx = SKINS.findIndex(s => s.at(0) === sel.value);
+    apply(SKINS.at((idx + 1) % SKINS.length).at(0));
+  };
+  bar.append(sel, stepBtn);
+  document.body.insertBefore(bar, document.body.firstChild);
+  apply(localStorage.getItem(KEY) || "soft-landing");
+});
+</script>
+<script>
+window.addEventListener("DOMContentLoaded", () => {
+  const thm = document.getElementById("thmBtn");
+  if (thm) thm.style.display = "none";
+  const exp = document.getElementById("exportBtn");
+  if (exp) {
+    const dock = document.createElement("footer");
+    dock.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:12px 16px;margin:18px auto 12px;max-width:1280px;";
+    const lbl = document.createElement("span");
+    lbl.style.cssText = "font-size:.82rem;font-weight:bold;letter-spacing:.04em;";
+    lbl.textContent = "KEYCARD HOLSTER // 12-BYTE JSON STATE LOGGER";
+    dock.append(lbl, exp);
+    document.body.appendChild(dock);
+  }
+});
+</script>
+<script>
+window.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("button").forEach(b => {
+    if (b.textContent.trim().toUpperCase() === "SOFT THEME") b.remove();
+  });
+});
+</script>
+<script>
+window.hdState = { t: 0, syn: 78, mob: null };
+window.hdRect = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+window.paintActors = (g, x, y, s, b, pow, tp, ev) => {
+  const r = window.hdRect;
+  const jk = pow === "Telekinetic" ? "#9333ea" : pow === "Tech-Zine" ? "#0d9488" : pow === "Bio-Punk" ? "#65a30d" : "#e11d48";
+  r(g, x - 7*s, y + (13+b)*s, 5*s, 12*s, "#1e293b"); r(g, x + 2*s, y + (13-b)*s, 5*s, 12*s, "#1e293b");
+  r(g, x - 9*s, y + (1+b)*s, 18*s, 13*s, jk); r(g, x - 7*s, y + (-12+b)*s, 14*s, 13*s, "#f1c27d");
+  r(g, x - 9*s, y + (-18+b)*s, 18*s, 7*s, "#09090b"); r(g, x + 2*s, y + (-8+b)*s, 3*s, 3*s, "#09090b");
+  const k = s * (0.85 + ev * 0.2), cx = x - 65;
+  const c1 = tp === "machine" ? "#94a3b8" : tp === "nature" ? "#4d7c0f" : tp === "magic" ? "#7e22ce" : "#f59e0b";
+  if (ev === 0) { r(g, cx - 8*k, y + (4+b)*k, 16*k, 18*k, "#f8fafc"); r(g, cx - 3*k, y + (9+b)*k, 6*k, 5*k, "#00f5d4"); return; }
+  r(g, cx - 10*k, y + (-2+b)*k, 20*k, 17*k, c1); r(g, cx - 7*k, y + (1+b)*k, 14*k, 10*k, "#0f172a");
+  r(g, cx - 4*k, y + (4+b)*k, 3*k, 3*k, "#00f5d4"); r(g, cx + 2*k, y + (4+b)*k, 3*k, 3*k, "#00f5d4");
+};
+</script>
+<script>
+window.addEventListener("DOMContentLoaded", () => {
+  const gH = document.getElementById("cHd").getContext("2d"), gV = document.getElementById("cVp").getContext("2d"), out = document.getElementById("bbsOut"), r = window.hdRect;
+  const mobs = [{n:"Yeti Skate-Rat",r:"Sub-Zero Grip Tape",c:"#e2e8f0"},{n:"Cthulu Hall Monitor",r:"Eldritch Pass",c:"#15803d"},{n:"Nosferatu Clerk",r:"UV Barcode Gun",c:"#334155"},{n:"Franken-CRT Golem",r:"Cathode Knuckles",c:"#4d7c0f"}];
+  const say = (m) => { const d = document.createElement("div"); d.innerHTML = "&gt; " + m; out.appendChild(d); out.scrollTop = out.scrollHeight; };
+  function loop() {
+    const st = window.hdState; st.t++; const b = Math.sin(st.t * 0.12) * 1.4, bg = document.getElementById("hdBg").value;
+    document.getElementById("hdTag").textContent = "SCENE: " + bg.toUpperCase();
+    r(gH, 0, 0, 560, 250, bg === "sky" ? "#1e1b4b" : "#090b10"); r(gH, 0, 185, 560, 65, "#161922");
+    if (bg === "pawn") { r(gH, 130, 32, 300, 153, "#1e2230"); r(gH, 165, 82, 126, 70, "#0f172a"); }
+    else if (bg === "high") { for (let k = 0; k < 5; k++) r(gH, 96 + k*76, 74, 56, 106, "#334155"); }
+    else if (bg === "sky") { r(gH, 110, 155, 340, 44, "#4c1d95"); r(gH, 190, 74, 180, 81, "#1e1b4b"); }
+    window.paintActors(gH, 275, 152, 2.0, b, document.getElementById("hdPow").value, document.getElementById("vpType").value, +document.getElementById("vpEvo").value);
+    if (st.mob) { r(gH, 425, 144 + b, 26, 34, st.mob.c); r(gH, 430, 152 + b, 4, 4, "#00f5d4"); r(gH, 440, 152 + b, 4, 4, "#00f5d4"); }
+    r(gV, 0, 0, 240, 140, "#061217"); window.paintActors(gV, 120, 74, 2.4, b, "Tech-Zine", document.getElementById("vpType").value, +document.getElementById("vpEvo").value, true);
+    requestAnimationFrame(loop);
+  }
+  document.getElementById("poxBtn").onclick = () => {
+    const code = document.getElementById("poxIn").value.trim() || "049000028911"; let h = 0;
+    for (let i = 0; i < code.length; i++) h = (h * 31 + code.charCodeAt(i)) >>> 0;
+    const m = mobs[h % mobs.length]; window.hdState.mob = m; window.hdState.syn = Math.min(100, window.hdState.syn + 5);
+    document.getElementById("bSyn").style.width = window.hdState.syn + "%"; document.getElementById("vpSyncTxt").textContent = "SYNC: " + window.hdState.syn + "%";
+    document.getElementById("hudMob").textContent = "MOB: " + m.n.toUpperCase(); say("POX SCAN [" + code + "] -> SPAWNED: <b>" + m.n + "</b> | RELIC: <b>" + m.r + "</b>");
+  };
+  document.getElementById("bbsGo").onclick = () => {
+    const q = document.getElementById("bbsIn").value.trim().toUpperCase(); if (!q) return;
+    if (q.includes("DIGIVOLVE")) { const s = document.getElementById("vpEvo"); s.value = String((+s.value + 1) % 4); say("EVOLVED -> " + s.options[s.selectedIndex].text); }
+    else if (q.includes("COLD WAR")) say("LORE: Anthro PCs, familiars, and parallel kids hatch as dream-eggs before First Society rewrites their timeline.");
+    else say("BBS PARSER: '" + q + "' logged to Sleep-Net.");
+    document.getElementById("bbsIn").value = "";
+  };
+  loop();
+});
+</script>
+<script>
+window.paintActors = (g, x, y, s, b, pow, tp, ev, solo) => {
+  const r = window.hdRect;
+  if (!solo) {
+    const jk = pow === "Telekinetic" ? "#9333ea" : pow === "Tech-Zine" ? "#0d9488" : pow === "Bio-Punk" ? "#65a30d" : "#e11d48";
+    const gl = pow === "Telekinetic" ? "#e879f9" : pow === "Tech-Zine" ? "#2dd4bf" : pow === "Bio-Punk" ? "#bef264" : "#fda4af";
+    r(g, x - 9*s, y + 24*s, 20*s, 3*s, "rgba(0,0,0,0.45)");
+    r(g, x - 7*s, y + (13+b)*s, 5*s, 12*s, "#1e293b"); r(g, x + 2*s, y + (13-b)*s, 5*s, 12*s, "#1e293b");
+    r(g, x - 9*s, y + (1+b)*s, 18*s, 13*s, jk); r(g, x - 3*s, y + (2+b)*s, 6*s, 11*s, gl);
+    r(g, x - 7*s, y + (-12+b)*s, 14*s, 13*s, "#f1c27d"); r(g, x - 9*s, y + (-18+b)*s, 18*s, 7*s, "#09090b");
+    r(g, x - 4*s, y + (-24+b)*s, 8*s, 6*s, gl); r(g, x + 2*s, y + (-8+b)*s, 3*s, 3*s, "#09090b");
+  }
+  const k = s * (0.9 + ev * 0.2), cx = solo ? x : x - 65;
+  const c1 = tp === "machine" ? "#94a3b8" : tp === "nature" ? "#4d7c0f" : tp === "magic" ? "#7e22ce" : "#f59e0b";
+  r(g, cx - 10*k, y + 16*k, 20*k, 3*k, "rgba(0,0,0,0.45)");
+  if (ev === 0) { r(g, cx - 8*k, y + (2+b)*k, 16*k, 16*k, "#f8fafc"); r(g, cx - 3*k, y + (7+b)*k, 6*k, 5*k, "#00f5d4"); return; }
+  r(g, cx - 9*k, y + (-8+b)*k, 5*k, 6*k, c1); r(g, cx + 4*k, y + (-8+b)*k, 5*k, 6*k, c1);
+  r(g, cx - 10*k, y + (-2+b)*k, 20*k, 16*k, c1); r(g, cx - 7*k, y + (1+b)*k, 14*k, 9*k, "#0f172a");
+  r(g, cx - 4*k, y + (4+b)*k, 3*k, 3*k, "#00f5d4"); r(g, cx + 2*k, y + (4+b)*k, 3*k, 3*k, "#00f5d4");
+  r(g, cx - 6*k, y + (14+b)*k, 4*k, 4*k, c1); r(g, cx + 2*k, y + (14-b)*k, 4*k, 4*k, c1);
+};
+</script>
+<script>
+window.addEventListener("DOMContentLoaded", () => {
+  const names = { pawn: "SHEETSTAIN PRINT & PAWN", high: "MUTANT HIGH // CORRIDOR 09", grid: "ISOMETRIC SLEEP-NET GRID", sky: "WILDSTAR SKYLAND PLOT #07" };
+  const bgSel = document.getElementById("hdBg"), hud = document.getElementById("hudTitle");
+  hud.style.color = "#ff0090"; hud.style.textShadow = "0 1px 2px #000";
+  bgSel.onchange = () => { hud.textContent = names[bgSel.value]; };
+  document.getElementById("hdSave").onclick = () => {
+    const c = document.createElement("canvas"); c.width = 64; c.height = 64;
+    window.paintActors(c.getContext("2d"), 32, 34, 1.0, 0, document.getElementById("hdPow").value, document.getElementById("vpType").value, +document.getElementById("vpEvo").value, false);
+    const a = document.createElement("a"); a.download = "bratpokalips_64x64_sheet.png"; a.href = c.toDataURL("image/png"); a.click();
+    const d = document.createElement("div"); d.innerHTML = "&gt; Exported 64x64 HD-2D sprite sheet PNG.";
+    document.getElementById("bbsOut").appendChild(d);
+  };
+});
+</script>
+</body>
+</html>

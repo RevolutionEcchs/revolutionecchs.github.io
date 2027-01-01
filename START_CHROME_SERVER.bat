@@ -1,4 +1,4 @@
-@echo off
+﻿@echo off
 title RevolutionEcchs v03.9 Local Server
 cd /d "%~dp0"
 start "" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0server.ps1"
@@ -16,3 +16,4 @@ if exist "%CHROME1%" (
 ) else (
     start "" "http://localhost:8080/index.html"
 )
+

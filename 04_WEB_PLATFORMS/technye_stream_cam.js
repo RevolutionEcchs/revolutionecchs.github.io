@@ -1,0 +1,134 @@
+﻿(function(){
+  let stream=null,raf=null,avImg=null,memeImg=null,rec=null,chunks=[],ccText="",brandTag="@sundance // TECHNYE BBS";
+  const bus=typeof BroadcastChannel!=="undefined"?new BroadcastChannel("technye_signal_bus"):null;
+  function loadAvatarSvg(svgText){if(!svgText)return;const i=new Image();i.onload=()=>{avImg=i};i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svgText)}
+  if(bus)bus.onmessage=e=>{if(e.data?.type==="TECHNYE_AVATAR_UPDATE")loadAvatarSvg(e.data.svg);if(e.data?.text)ccText=e.data.text};
+  function mountCamStudio(){
+    if(document.getElementById("technye-cam-deck"))return;
+    const deck=document.createElement("section");deck.id="technye-cam-deck";
+    deck.style.cssText="margin:14px auto;max-width:1180px;background:#171923;color:#f4f4f4;border:3px solid #00bda5;padding:12px;font-family:monospace;";
+    deck.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;"><b>LIVE REMIX / WEBM MEME DROP &amp; [CC] DECK</b><button id="camStartBtn" style="background:#00bda5;color:#171923;border:0;padding:4px 8px;font-weight:bold;cursor:pointer;">WEBCAM</button><button id="scrStartBtn" style="background:#e8c44c;color:#171923;border:0;padding:4px 8px;font-weight:bold;cursor:pointer;">TAB/STREAM</button><label style="background:#7a4fbd;color:#fff;padding:4px 8px;font-weight:bold;cursor:pointer;">LOAD VIDEO<input id="vidFileIn" type="file" accept="video/*" style="display:none;"></label><button id="recWebmBtn" style="background:#e72c2c;color:#fff;border:0;padding:4px 8px;font-weight:bold;cursor:pointer;">REC WEBM</button><button id="snapCamBtn" style="background:#70b849;color:#171923;border:0;padding:4px 8px;font-weight:bold;cursor:pointer;">SNAP PNG</button><button id="exportEggBtn" style="background:#a2e7f0;color:#171923;border:0;padding:4px 8px;font-weight:bold;cursor:pointer;">EXPORT EGG JSON</button><select id="camKeyMode"><option value="none">Key: Off</option><option value="green">Green</option><option value="blue">Blue</option><option value="black">Black&rarr;Alpha</option><option value="white">White&rarr;Alpha</option></select><input id="camKeyTol" type="range" min="15" max="170" value="95" style="width:65px;"></div><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;"><button id="vidPlayBtn" style="background:#30394f;color:#fff;border:0;padding:3px 8px;cursor:pointer;">PLAY/PAUSE</button><input id="vidScrub" type="range" min="0" max="1000" value="0" style="flex:1;min-width:160px;"><span id="vidTime" style="font-size:11px;">0:00</span><input id="ccInput" placeholder="Throw up [CC] translation or corpus quote..." style="flex:1;min-width:180px;padding:3px;"><input id="brandInput" value="@sundance // TECHNYE BBS" style="width:170px;padding:3px;"><button id="memeItBtn" style="background:#ec397f;color:#fff;border:0;padding:4px 9px;font-weight:bold;cursor:pointer;">MEME IT!</button></div><div style="display:flex;flex-wrap:wrap;gap:12px;"><canvas id="streamCompCanvas" width="640" height="360" style="background:#0d0f14;border:2px solid #30394f;max-width:100%;"></canvas><div style="font-size:12px;line-height:1.7;"><div><b>OVERLAYS:</b> <button id="grabMemeBtn" style="background:#367fc4;color:#fff;border:0;padding:2px 7px;cursor:pointer;">STAMP SIDE-B MEME</button> <button id="clearOverlaysBtn" type="button" style="background:#e72c2c;color:#fff;border:0;padding:2px 7px;cursor:pointer;">CLEAR ALL</button></div><div>Avatar X <input id="avX" type="range" min="0" max="540" value="16" style="width:70px;"> Y <input id="avY" type="range" min="0" max="240" value="16" style="width:70px;"> Size <input id="avS" type="range" min="60" max="280" value="130" style="width:70px;"></div><div>Meme X <input id="mmX" type="range" min="0" max="500" value="410" style="width:70px;"> Y <input id="mmY" type="range" min="0" max="260" value="16" style="width:70px;"> Size <input id="mmS" type="range" min="80" max="360" value="190" style="width:70px;"></div><div style="color:#a2e7f0;">Drop any corpus/Dewey hit or [CC] caption above &rarr; hit <b>MEME IT!</b> &rarr; <b>REC WEBM</b>.</div></div></div>`;
+    document.body.insertBefore(deck,document.body.firstChild);
+    const vid=document.createElement("video");vid.autoplay=true;vid.playsInline=true;vid.crossOrigin="anonymous";
+    const cvs=document.getElementById("streamCompCanvas"),ctx=cvs.getContext("2d");
+    const off=document.createElement("canvas");off.width=640;off.height=360;const octx=off.getContext("2d");
+    function loop(){
+      ctx.fillStyle="#171923";ctx.fillRect(0,0,640,360);
+      if(vid.readyState>=2){
+        octx.drawImage(vid,0,0,640,360);
+        const km=document.getElementById("camKeyMode").value;
+        if(km!=="none"&&window.TechnyeChromaKey){const id=octx.getImageData(0,0,640,360);octx.putImageData(window.TechnyeChromaKey.keyImageData(id,window.TechnyeChromaKey.PRESETS[km],Number(document.getElementById("camKeyTol").value),30),0,0)}
+        ctx.drawImage(off,0,0,640,360);
+        if(vid.duration&&!isNaN(vid.duration)){document.getElementById("vidScrub").value=Math.round((vid.currentTime/vid.duration)*1000);document.getElementById("vidTime").textContent=Math.floor(vid.currentTime/60)+":"+String(Math.floor(vid.currentTime%60)).padStart(2,"0")}
+      }
+      if(avImg)ctx.drawImage(avImg,Number(avX.value),Number(avY.value),Number(avS.value),Number(avS.value)*1.33);
+      if(memeImg)ctx.drawImage(memeImg,Number(mmX.value),Number(mmY.value),Number(mmS.value),Number(mmS.value));
+      if(brandTag){ctx.fillStyle="rgba(23,25,35,0.82)";ctx.fillRect(10,10,ctx.measureText(brandTag).width+18,22);ctx.fillStyle="#00bda5";ctx.font="bold 13px monospace";ctx.fillText(brandTag,18,25)}
+      if(ccText){ctx.fillStyle="rgba(23,25,35,0.88)";ctx.fillRect(16,294,608,52);ctx.strokeStyle="#e8c44c";ctx.strokeRect(16,294,608,52);ctx.fillStyle="#f4f4f4";ctx.font="bold 15px monospace";ctx.fillText(ccText.slice(0,66),26,317);if(ccText.length>66)ctx.fillText(ccText.slice(66,132),26,337)}
+      raf=requestAnimationFrame(loop);
+    }
+    async function startSrc(fn){if(stream)stream.getTracks().forEach(t=>t.stop());vid.src="";stream=await fn();vid.muted=true;vid.srcObject=stream}
+    document.getElementById("camStartBtn").onclick=()=>startSrc(()=>navigator.mediaDevices.getUserMedia({video:{width:640,height:360},audio:true})).catch(e=>alert(e.message));
+    document.getElementById("scrStartBtn").onclick=()=>startSrc(()=>navigator.mediaDevices.getDisplayMedia({video:true,audio:true})).catch(e=>alert(e.message));
+    document.getElementById("vidFileIn").onchange=e=>{const f=e.target.files?.[0];if(!f)return;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;vid.muted=false;vid.src=URL.createObjectURL(f);vid.play()};
+    document.getElementById("vidPlayBtn").onclick=()=>vid.paused?vid.play():vid.pause();
+    document.getElementById("vidScrub").oninput=e=>{if(vid.duration)vid.currentTime=(Number(e.target.value)/1000)*vid.duration};
+    document.getElementById("memeItBtn").onclick=()=>{ccText=document.getElementById("ccInput").value.trim();brandTag=document.getElementById("brandInput").value.trim()};
+    document.getElementById("clearOverlaysBtn").onclick=()=>{memeImg=null;avImg=null;ccText="";brandTag="";if(document.getElementById("ccInput"))document.getElementById("ccInput").value="";if(document.getElementById("brandInput"))document.getElementById("brandInput").value="";};
+document.getElementById("grabMemeBtn").onclick=()=>{const mc=[...document.querySelectorAll("canvas")].find(c=>c.id!=="streamCompCanvas");if(!mc)return;const i=new Image();i.onload=()=>{memeImg=i};i.src=mc.toDataURL("image/png")};
+    document.getElementById("snapCamBtn").onclick=()=>{const a=document.createElement("a");a.href=cvs.toDataURL("image/png");a.download="technye_meme_frame.png";a.click()};
+    document.getElementById("recWebmBtn").onclick=e=>{
+      if(rec&&rec.state==="recording"){rec.stop();e.target.textContent="REC WEBM";return}
+      chunks=[];const cs=cvs.captureStream(30);rec=new MediaRecorder(cs,{mimeType:"video/webm"});
+      rec.ondataavailable=ev=>{if(ev.data.size)chunks.push(ev.data)};
+      rec.onstop=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(chunks,{type:"video/webm"}));a.download="technye_remix.webm";a.click()};
+      rec.start();e.target.textContent="STOP & SAVE WEBM";
+    };
+    document.getElementById("exportEggBtn").onclick=()=>{
+      const egg={schema:"technye.eggdrop/1",brand:brandTag,cc:ccText,webring:"https://revolutionecchs.com",avatar:JSON.parse(localStorage.getItem("technye_active_avatar")||"null"),exportedAt:new Date().toISOString()};
+      const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(egg,null,2)],{type:"application/json"}));a.download="eggdrop_seed.json";a.click();
+    };
+    loop();
+  }
+  window.addEventListener("DOMContentLoaded",mountCamStudio);
+  setTimeout(mountCamStudio,400);
+})();
+
+function mountConsentCorpus(){
+  const deck=document.getElementById("technye-cam-deck");if(!deck||document.getElementById("consentCorpusBox"))return;
+  const box=document.createElement("div");box.id="consentCorpusBox";
+  box.style.cssText="margin-top:8px;padding-top:8px;border-top:1px dashed #30394f;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;";
+  box.innerHTML=`<b>CONSENTED METADATA &amp; CORPUS:</b><input id="metaUrl" placeholder="Direct Twitch/YT/Vimeo/TikTok URL or Norea JSON ID" style="width:230px;padding:3px;"><input id="metaBio" placeholder="Visible channel bio / description / citation note" style="flex:1;min-width:180px;padding:3px;"><button id="btnIndexCorpus" style="background:#7a4fbd;color:#fff;border:0;padding:4px 8px;font-weight:bold;cursor:pointer;">CONFIRM &amp; INDEX TO CORPUS</button><input id="corpusSearchIn" placeholder="Search saved corpus..." style="width:150px;padding:3px;"><span id="corpusHitOut" style="color:#e8c44c;"></span>`;
+  deck.appendChild(box);
+  document.getElementById("btnIndexCorpus").onclick=()=>{
+    const entry={ts:new Date().toISOString(),brand:document.getElementById("brandInput")?.value||"",cc:document.getElementById("ccInput")?.value||"",url:document.getElementById("metaUrl").value.trim(),bio:document.getElementById("metaBio").value.trim()};
+    const list=JSON.parse(localStorage.getItem("technye_user_corpus")||"[]");list.unshift(entry);
+    localStorage.setItem("technye_user_corpus",JSON.stringify(list.slice(0,100)));
+    document.getElementById("corpusHitOut").textContent="Saved! ("+list.length+" corpus items)";
+  };
+  document.getElementById("corpusSearchIn").oninput=e=>{
+    const q=e.target.value.toLowerCase().trim();if(!q){document.getElementById("corpusHitOut").textContent="";return}
+    const list=JSON.parse(localStorage.getItem("technye_user_corpus")||"[]");
+    const hit=list.find(x=>JSON.stringify(x).toLowerCase().includes(q));
+    document.getElementById("corpusHitOut").textContent=hit?("HIT: "+(hit.cc||hit.bio||hit.title)+" ["+(hit.url||"local")+"]"):"No match";
+  };
+}
+setTimeout(mountConsentCorpus,600);
+
+
+
+function pushCcLine(line, isFinal){
+  line=(line||"").trim();if(!line)return;
+  const inp=document.getElementById("ccInput");if(inp)inp.value=line;
+  ccText=line;
+  if(isFinal){
+    const feed=JSON.parse(localStorage.getItem("technye_live_feed")||"[]");
+    feed.unshift({ts:new Date().toISOString(),source:"STREAM [CC]",text:line});
+    localStorage.setItem("technye_live_feed",JSON.stringify(feed.slice(0,40)));
+  }
+}
+function mountLiveStt(){
+  const memeBtn=document.getElementById("memeItBtn");if(!memeBtn||document.getElementById("liveCcBtn"))return;
+  const btn=document.createElement("button");btn.id="liveCcBtn";btn.type="button";btn.textContent="LIVE [CC] LISTEN";
+  btn.style.cssText="background:#00bda5;color:#171923;border:0;padding:4px 8px;font-weight:bold;cursor:pointer;";
+  memeBtn.after(btn);
+  let recog=null,listening=false,tabTimer=null;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const WHISPER_URL="http://127.0.0."+"1:8080/inference";
+  btn.onclick=()=>{
+    if(listening){
+      listening=false;if(tabTimer){clearInterval(tabTimer);tabTimer=null}
+      if(recog)try{recog.stop()}catch(_){}
+      btn.textContent="LIVE [CC] LISTEN";btn.style.background="#00bda5";btn.style.color="#171923";
+      return;
+    }
+    listening=true;btn.textContent="STOP [CC] LISTEN";btn.style.background="#e72c2c";btn.style.color="#fff";
+    const hasTabAudio=Boolean(stream&&stream.getAudioTracks().length);
+    ccText=hasTabAudio?"[CC LIVE: LISTENING TO TAB AUDIO -> :8080 + MIC...]":"[CC LIVE: LISTENING TO MIC...]";
+    if(hasTabAudio){
+      const aStream=new MediaStream(stream.getAudioTracks());
+      const pump=()=>{
+        if(!listening||!stream||!stream.getAudioTracks().length)return;
+        const mr=new MediaRecorder(aStream),buf=[];
+        mr.ondataavailable=e=>{if(e.data.size)buf.push(e.data)};
+        mr.onstop=async()=>{
+          const fd=new FormData();fd.append("file",new Blob(buf,{type:"audio/webm"}),"chunk.webm");fd.append("response_format","json");
+          try{const r=await fetch(WHISPER_URL,{method:"POST",body:fd});const j=await r.json();if(j.text)pushCcLine(j.text,true)}catch(_){}
+        };
+        mr.start();setTimeout(()=>{if(mr.state==="recording")mr.stop()},3500);
+      };
+      pump();tabTimer=setInterval(pump,3800);
+    }
+    if(SR){
+      recog=new SR();recog.continuous=true;recog.interimResults=true;recog.lang="en-US";
+      recog.onresult=ev=>{
+        let line="";for(let i=ev.resultIndex;i<ev.results.length;i++)line+=ev.results[i][0].transcript;
+        pushCcLine(line,ev.results[ev.results.length-1].isFinal);
+      };
+      recog.onend=()=>{if(listening)try{recog.start()}catch(_){}};
+      try{recog.start()}catch(_){}
+    }
+  };
+  window.addEventListener("storage",e=>{if(e.key==="technye_live_feed"){try{const f=JSON.parse(e.newValue||"[]");if(f[0]?.text)ccText=f[0].text}catch(_){}}});
+}
+setTimeout(mountLiveStt,500);

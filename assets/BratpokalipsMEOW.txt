@@ -1,0 +1,859 @@
+html_code = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRATPOKALIPS // 2.5D Action RPG &amp; Anthro-PC Engine</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #110c1a;
+    color: #f4f1ea;
+    font-family: "Courier New", Courier, monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+    user-select: none;
+  }
+  header {
+    width: 100%;
+    max-width: 980px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1d152b;
+    border: 2px solid #ff2a85;
+    padding: 8px 14px;
+    margin-bottom: 10px;
+  }
+  .title-badge {
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffe600;
+    text-shadow: 2px 2px 0 #ff2a85;
+    letter-spacing: 1px;
+  }
+  .sub-badge { font-size: 11px; color: #00f0ff; }
+  .layout {
+    width: 100%;
+    max-width: 980px;
+    display: grid;
+    grid-template-columns: 1fr 290px;
+    gap: 10px;
+  }
+  @media (max-width: 820px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+  .viewport-box {
+    border: 2px solid #ffe600;
+    background: #09070f;
+    position: relative;
+  }
+  .win-bar {
+    background: #ffe600;
+    color: #110c1a;
+    font-weight: bold;
+    font-size: 12px;
+    padding: 3px 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+  canvas#game {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+  }
+  .controls-bar {
+    background: #1d152b;
+    border-top: 2px solid #ffe600;
+    padding: 6px 8px;
+    font-size: 11px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: space-between;
+  }
+  .dock {
+    border: 2px solid #00f0ff;
+    background: #171224;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .dock h2 {
+    font-size: 13px;
+    color: #00f0ff;
+    border-bottom: 1px dashed #00f0ff;
+    padding-bottom: 4px;
+  }
+  canvas#pet {
+    width: 100%;
+    height: 150px;
+    background: #0b1914;
+    border: 2px inset #38bdf8;
+    image-rendering: pixelated;
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+  }
+  .bar-bg {
+    width: 100%;
+    height: 8px;
+    background: #2b213d;
+    border: 1px solid #555;
+    margin-top: 2px;
+  }
+  .bar-fill { height: 100%; background: #22c55e; transition: width 0.2s; }
+  .btn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  button {
+    background: #281d3d;
+    color: #ffe600;
+    border: 1px solid #ff2a85;
+    padding: 6px 4px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  button:hover { background: #ff2a85; color: #fff; }
+  input[type="text"] {
+    width: 100%;
+    background: #0d0a14;
+    border: 1px solid #00f0ff;
+    color: #00f0ff;
+    padding: 5px;
+    font-family: inherit;
+    font-size: 11px;
+  }
+  .log-box {
+    background: #0b0812;
+    border: 1px solid #44375c;
+    padding: 6px;
+    font-size: 11px;
+    height: 92px;
+    overflow-y: auto;
+    color: #d8d2e7;
+    line-height: 1.35;
+  }
+  .shop-panel {
+    display: none;
+    position: absolute;
+    inset: 28px 18px 34px 18px;
+    background: rgba(17, 12, 26, 0.96);
+    border: 2px solid #00f0ff;
+    padding: 14px;
+    z-index: 10;
+  }
+  .shop-panel.active { display: block; }
+  .shop-panel h3 { color: #ffe600; margin-bottom: 8px; font-size: 15px; }
+  .shop-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px dashed #444;
+    padding: 6px 0;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="title-badge">BRATPOKALIPS // 2.5D ACTION RPG</div>
+    <div class="sub-badge">REVOLUTION ECCHS &bull; OLD-WEB ZERO-LAG ENGINE</div>
+  </div>
+  <div class="sub-badge" id="hud-top">HP: 100/100 | CASH: $50 | WAVE: 1</div>
+</header>
+
+<div class="layout">
+  <div class="viewport-box">
+    <div class="win-bar">
+      <span>HD-2D // TAFT HIGH &amp; SHEETSTAIN PRINT &amp; PAWN</span>
+      <span id="mode-label">MODE: 2.5D STREET BRAWL</span>
+    </div>
+    <canvas id="game" width="660" height="390"></canvas>
+
+    <!-- PAWN SHOP OVERLAY -->
+    <div class="shop-panel" id="shop-panel">
+      <h3>[SHEETSTAIN PRINT &amp; PAWN SHOP] &mdash; PRESS [F] OR [ESC] TO EXIT</h3>
+      <div class="shop-item">
+        <span><strong>MATERIA BOLT</strong> (+15 DMG in Timed RPG &amp; Brawl)</span>
+        <button onclick="buyItem('materia', 30)">BUY [$30]</button>
+      </div>
+      <div class="shop-item">
+        <span><strong>FIZZY RIBOFUNK SODA</strong> (Restore +40 HP)</span>
+        <button onclick="buyItem('soda', 15)">BUY [$15]</button>
+      </div>
+      <div class="shop-item">
+        <span><strong>ANTHRO-PC SHELL UPGRADE</strong> (Companion Max Boost)</span>
+        <button onclick="buyItem('shell', 45)">BUY [$45]</button>
+      </div>
+      <div class="shop-item">
+        <span><strong>RESCUE BOOK + COFFEE</strong> (Full Heal + $20 Bounty)</span>
+        <button onclick="buyItem('book', 25)">BUY [$25]</button>
+      </div>
+      <p style="margin-top:12px;font-size:11px;color:#00f0ff;">
+        TIP: Walk up to MUTANT HIGH or SHEETSTAIN PAWN doors and press [F], or press [T] anytime for Super Mario RPG Timed-Hit Duel!
+      </p>
+    </div>
+
+    <div class="controls-bar">
+      <span><strong>[WASD/ARROWS]</strong> Move &amp; Depth</span>
+      <span><strong>[SPACE]</strong> Attack / Timed Hit</span>
+      <span><strong>[C]</strong> Jump</span>
+      <span><strong>[F]</strong> Enter Door / Shop</span>
+      <span><strong>[T]</strong> RPG Timed Duel</span>
+    </div>
+  </div>
+
+  <!-- ANTHRO-PC / SKANNERZ / P-O-X COMPANION DOCK -->
+  <div class="dock">
+    <h2>ANTHRO-PC // P-O-X COMPANION</h2>
+    <canvas id="pet" width="260" height="140"></canvas>
+    <div class="stat-row">
+      <span id="pet-name">UNIT: NOREA-01</span>
+      <span id="pet-genome">GENOME: 0x96A4</span>
+    </div>
+    <div class="bar-bg"><div class="bar-fill" id="pet-hp-bar" style="width:90%"></div></div>
+    <div class="stat-row">
+      <span id="pet-mood">MOOD: WIRED</span>
+      <span id="pet-part">P-O-X: CRT / V-CORE / COIL</span>
+    </div>
+
+    <div class="btn-grid">
+      <button onclick="petAction('feed')">FEED SODA</button>
+      <button onclick="petAction('assist')">AR ASSIST</button>
+      <button onclick="startRpgDuel()">TIMED DUEL [T]</button>
+      <button onclick="spawnWave()">SPAWN WAVE</button>
+    </div>
+
+    <h2>SKANNERZ / QR / BARCODE SPAWNER</h2>
+    <input type="text" id="scan-input" placeholder="Enter UPC, URL, or QR text..." value="049000028904">
+    <button onclick="scanBarcodeString()">SCAN &amp; SPAWN ENTITY</button>
+
+    <div class="log-box" id="log">
+      &gt; System booted on 2.5D Painter Engine.<br>
+      &gt; Walk right to SHEETSTAIN PAWN or press [SPACE] to brawl!
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const petCanvas = document.getElementById("pet");
+const pctx = petCanvas.getContext("2d");
+
+// Deterministic 32-bit FNV-1a hash (Zero-Infrastructure Skannerz / P-O-X Genome)
+function hashStr(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
+function logMsg(msg) {
+  const el = document.getElementById("log");
+  el.innerHTML += "<br>&gt; " + msg;
+  el.scrollTop = el.scrollHeight;
+}
+
+// Game State
+const state = {
+  mode: "brawl", // 'brawl' | 'rpg'
+  wave: 1,
+  cash: 50,
+  hitStop: 0,
+  camX: 0,
+  keys: {},
+  player: {
+    x: 140, z: 315, y: 0, vy: 0,
+    hp: 100, maxHp: 100, atk: 16,
+    dir: 1, atkTimer: 0, hurtTimer: 0
+  },
+  pet: {
+    name: "NOREA-01",
+    seed: 0x96A4F1,
+    hue: 165,
+    shape: 0,
+    mood: "WIRED",
+    hp: 90
+  },
+  enemies: [],
+  drops: [],
+  floaters: [],
+  rpg: {
+    enemyName: "KYRIARCHY DRONE",
+    enemyHp: 85,
+    enemyMax: 85,
+    cursor: 0,
+    cursorDir: 1,
+    active: false,
+    resultText: "PRESS [SPACE] IN THE GOLD ZONE!"
+  }
+};
+
+// Buildings in the 2.5D LA Street
+const buildings = [
+  { x: 60,  w: 210, h: 175, label: "MUTANT HIGH", sub: "TAFT MAGNET 1996", color: "#2b1e42", trim: "#ffe600", doorX: 155 },
+  { x: 340, w: 230, h: 175, label: "SHEETSTAIN PAWN", sub: "PRINT & CYBERWARE", color: "#1d293a", trim: "#ff2a85", doorX: 445 },
+  { x: 650, w: 220, h: 175, label: "BODEGA 2099", sub: "RIBOFUNK TONICS", color: "#263329", trim: "#00f0ff", doorX: 745 }
+];
+
+function spawnEnemy(customName = null, seed = null) {
+  const s = seed !== null ? seed : (Math.random() * 0xffffffff) >>> 0;
+  const names = ["SLUMLORD BOT", "ALGO-GOON", "ARCHON CLERK", "GLITCH RAT"];
+  state.enemies.push({
+    x: state.camX + 560 + Math.random() * 140,
+    z: 270 + Math.random() * 95,
+    y: 0,
+    hp: 42 + state.wave * 8,
+    maxHp: 42 + state.wave * 8,
+    name: customName || names[s % names.length],
+    hue: s % 360,
+    hurt: 0,
+    cd: 50 + (s % 40)
+  });
+}
+
+function spawnWave() {
+  for (let i = 0; i < 3; i++) spawnEnemy();
+  logMsg("Wave " + state.wave + " mobs entered the block!");
+}
+
+function addFloater(x, y, text, color = "#ffe600") {
+  state.floaters.push({ x, y, text, color, life: 42 });
+}
+
+// Skannerz / Barcode / QR Deterministic Spawner
+function scanBarcodeString() {
+  const raw = document.getElementById("scan-input").value.trim() || "TECHNYE-01";
+  const h = hashStr(raw);
+  const heads = ["CRT", "SKULL", "HORN", "VISOR"];
+  const cores = ["V-CORE", "TUBE", "SOLAR", "MYCO"];
+  const tails = ["COIL", "PLUG", "ANTENNA", "MACE"];
+
+  state.pet.seed = h;
+  state.pet.hue = h % 360;
+  state.pet.shape = (h >> 4) % 3;
+  state.pet.name = "PX-" + (h & 0xffff).toString(16).toUpperCase();
+  document.getElementById("pet-name").textContent = "UNIT: " + state.pet.name;
+  document.getElementById("pet-genome").textContent = "GENOME: 0x" + (h & 0xffff).toString(16).toUpperCase();
+  document.getElementById("pet-part").textContent =
+    "P-O-X: " + heads[h % 4] + " / " + cores[(h >> 2) % 4] + " / " + tails[(h >> 4) % 4];
+
+  const mobName = "BARCODE-" + (h & 0xfff).toString(16).toUpperCase();
+  spawnEnemy(mobName, h);
+  logMsg("Scanned [" + raw + "] -> Morphed companion & spawned " + mobName + "!");
+}
+
+function petAction(type) {
+  if (type === "feed") {
+    state.pet.hp = Math.min(100, state.pet.hp + 15);
+    state.player.hp = Math.min(state.player.maxHp, state.player.hp + 10);
+    state.pet.mood = "HYPED";
+    document.getElementById("pet-hp-bar").style.width = state.pet.hp + "%";
+    document.getElementById("pet-mood").textContent = "MOOD: HYPED";
+    logMsg("Fed Ribofunk Soda! Companion & Player +HP.");
+  } else if (type === "assist") {
+    if (!state.enemies.length) spawnEnemy();
+    state.enemies.forEach((e) => {
+      e.hp -= 22;
+      e.hurt = 12;
+      addFloater(e.x, e.z - 55, "-22 AR ZAP!", "#00f0ff");
+    });
+    logMsg(state.pet.name + " fired an AR Materia Shockwave!");
+  }
+}
+
+function buyItem(item, cost) {
+  if (state.cash < cost) {
+    logMsg("Not enough cash! Brawl mobs for drops.");
+    return;
+  }
+  state.cash -= cost;
+  if (item === "materia") {
+    state.player.atk += 8;
+    logMsg("Equipped Materia Bolt! ATK increased to " + state.player.atk);
+  } else if (item === "soda") {
+    state.player.hp = Math.min(state.player.maxHp, state.player.hp + 40);
+    logMsg("Drank Fizzy Soda! +40 HP.");
+  } else if (item === "shell") {
+    state.pet.hp = 100;
+    state.pet.mood = "OVERCLOCKED";
+    document.getElementById("pet-hp-bar").style.width = "100%";
+    document.getElementById("pet-mood").textContent = "MOOD: OVERCLOCKED";
+    logMsg("Installed Anthro-PC Shell Upgrade!");
+  } else if (item === "book") {
+    state.player.hp = state.player.maxHp;
+    state.cash += 20;
+    logMsg("Read Rescue Book + Coffee! Full HP + $20 grant.");
+  }
+  updateHud();
+}
+
+// Super Mario RPG / Stick of Truth Timed-Hit Duel Mode
+function startRpgDuel() {
+  state.mode = "rpg";
+  state.rpg.enemyHp = 75 + state.wave * 15;
+  state.rpg.enemyMax = state.rpg.enemyHp;
+  state.rpg.cursor = 0;
+  state.rpg.resultText = "PRESS [SPACE] INSIDE THE GOLD SWEET SPOT!";
+  document.getElementById("mode-label").textContent = "MODE: TIMED-HIT RPG DUEL";
+  logMsg("Entered Super Mario RPG Timed-Hit Duel!");
+}
+
+function resolveTimedHit() {
+  const c = state.rpg.cursor; // 0..100, sweet spot 72..88
+  let mult = 1.0;
+  let label = "GOOD HIT!";
+  if (c >= 74 && c <= 86) {
+    mult = 1.85;
+    label = "SUPER TIMED CRIT!!";
+  } else if (c >= 62 && c <= 94) {
+    mult = 1.3;
+    label = "NICE TIMING!";
+  }
+  const dmg = Math.round(state.player.atk * mult);
+  state.rpg.enemyHp = Math.max(0, state.rpg.enemyHp - dmg);
+  state.rpg.resultText = label + " (" + dmg + " DMG)";
+  logMsg(label + " Dealt " + dmg + " DMG!");
+
+  if (state.rpg.enemyHp <= 0) {
+    state.cash += 35;
+    state.wave++;
+    state.mode = "brawl";
+    document.getElementById("mode-label").textContent = "MODE: 2.5D STREET BRAWL";
+    logMsg("Duel Won! +$35 & Wave " + state.wave + " unlocked!");
+  } else {
+    const edmg = 8 + state.wave * 2;
+    state.player.hp = Math.max(1, state.player.hp - edmg);
+  }
+  updateHud();
+}
+
+function updateHud() {
+  document.getElementById("hud-top").textContent =
+    `HP: ${state.player.hp}/${state.player.maxHp} | CASH: $${state.cash} | WAVE: ${state.wave}`;
+}
+
+// Keyboard Input
+window.addEventListener("keydown", (e) => {
+  const k = e.key.toLowerCase();
+  state.keys[k] = true;
+
+  if (k === "escape") {
+    document.getElementById("shop-panel").classList.remove("active");
+  }
+  if (k === "t") {
+    if (state.mode === "brawl") startRpgDuel();
+    else {
+      state.mode = "brawl";
+      document.getElementById("mode-label").textContent = "MODE: 2.5D STREET BRAWL";
+    }
+  }
+  if (k === "f") {
+    const shop = document.getElementById("shop-panel");
+    if (shop.classList.contains("active")) {
+      shop.classList.remove("active");
+      return;
+    }
+    const p = state.player;
+    const nearPawn = Math.abs(p.x - 445) < 55 && p.z < 285;
+    const nearHigh = Math.abs(p.x - 155) < 55 && p.z < 285;
+    if (nearPawn) {
+      shop.classList.add("active");
+      logMsg("Entered Sheetstain Print & Pawn Shop.");
+    } else if (nearHigh) {
+      spawnWave();
+    } else {
+      logMsg("Walk to a glowing door (z-top) and press [F].");
+    }
+  }
+  if (e.code === "Space") {
+    e.preventDefault();
+    if (state.mode === "rpg") {
+      resolveTimedHit();
+    } else if (state.player.atkTimer <= 0) {
+      state.player.atkTimer = 14;
+      performBrawlAttack();
+    }
+  }
+  if (k === "c" && state.player.y === 0 && state.mode === "brawl") {
+    state.player.vy = 9.5;
+  }
+});
+
+window.addEventListener("keyup", (e) => {
+  state.keys[e.key.toLowerCase()] = false;
+});
+
+function performBrawlAttack() {
+  const p = state.player;
+  let hitAny = false;
+  state.enemies.forEach((en) => {
+    const dx = (en.x - p.x) * p.dir;
+    const dz = Math.abs(en.z - p.z);
+    if (dx > -12 && dx < 68 && dz < 26) {
+      en.hp -= p.atk;
+      en.hurt = 10;
+      en.x += p.dir * 16;
+      hitAny = true;
+      addFloater(en.x, en.z - 52, "-" + p.atk, "#ffe600");
+    }
+  });
+  if (hitAny) state.hitStop = 3;
+}
+
+// Main Simulation Step
+function update() {
+  if (state.hitStop > 0) {
+    state.hitStop--;
+    return;
+  }
+
+  if (state.mode === "rpg") {
+    state.rpg.cursor += state.rpg.cursorDir * 2.2;
+    if (state.rpg.cursor >= 100) { state.rpg.cursor = 100; state.rpg.cursorDir = -1; }
+    if (state.rpg.cursor <= 0) { state.rpg.cursor = 0; state.rpg.cursorDir = 1; }
+    return;
+  }
+
+  const p = state.player;
+  const speed = 3.2;
+  if (state.keys["a"] || state.keys["arrowleft"])  { p.x -= speed; p.dir = -1; }
+  if (state.keys["d"] || state.keys["arrowright"]) { p.x += speed; p.dir = 1; }
+  if (state.keys["w"] || state.keys["arrowup"])    { p.z -= speed * 0.75; }
+  if (state.keys["s"] || state.keys["arrowdown"])  { p.z += speed * 0.75; }
+
+  // Clamp 2.5D street bounds
+  p.x = Math.max(30, Math.min(880, p.x));
+  p.z = Math.max(255, Math.min(372, p.z));
+
+  // Jump physics
+  if (p.y > 0 || p.vy > 0) {
+    p.y += p.vy;
+    p.vy -= 0.65;
+    if (p.y <= 0) { p.y = 0; p.vy = 0; }
+  }
+  if (p.atkTimer > 0) p.atkTimer--;
+  if (p.hurtTimer > 0) p.hurtTimer--;
+
+  // Smooth camera tracking
+  const targetCam = Math.max(0, Math.min(260, p.x - 260));
+  state.camX += (targetCam - state.camX) * 0.12;
+
+  // Enemies AI
+  for (let i = state.enemies.length - 1; i >= 0; i--) {
+    const en = state.enemies[i];
+    if (en.hurt > 0) en.hurt--;
+    const dx = p.x - en.x;
+    const dz = p.z - en.z;
+    const dist = Math.hypot(dx, dz);
+
+    if (dist > 38) {
+      en.x += (dx / dist) * 1.35;
+      en.z += (dz / dist) * 0.95;
+    } else {
+      en.cd--;
+      if (en.cd <= 0) {
+        en.cd = 65;
+        if (p.y < 14 && p.hurtTimer <= 0) {
+          p.hp = Math.max(1, p.hp - 7);
+          p.hurtTimer = 18;
+          addFloater(p.x, p.z - 54, "-7", "#ff2a85");
+          updateHud();
+        }
+      }
+    }
+
+    if (en.hp <= 0) {
+      state.drops.push({ x: en.x, z: en.z, type: Math.random() < 0.5 ? "cash" : "soda" });
+      state.enemies.splice(i, 1);
+      logMsg("Defeated " + en.name + "!");
+    }
+  }
+
+  // Pickups
+  for (let i = state.drops.length - 1; i >= 0; i--) {
+    const d = state.drops[i];
+    if (Math.hypot(p.x - d.x, p.z - d.z) < 28) {
+      if (d.type === "cash") {
+        state.cash += 15;
+        addFloater(p.x, p.z - 50, "+$15", "#22c55e");
+      } else {
+        p.hp = Math.min(p.maxHp, p.hp + 20);
+        addFloater(p.x, p.z - 50, "+20 HP", "#00f0ff");
+      }
+      state.drops.splice(i, 1);
+      updateHud();
+    }
+  }
+
+  // Floaters
+  for (let i = state.floaters.length - 1; i >= 0; i--) {
+    state.floaters[i].y -= 0.7;
+    state.floaters[i].life--;
+    if (state.floaters[i].life <= 0) state.floaters.splice(i, 1);
+  }
+}
+
+// 2.5D Painter's Algorithm Render
+function draw() {
+  ctx.fillStyle = "#160d26";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Retro Synthwave Sunset Grid Sky
+  const grad = ctx.createLinearGradient(0, 0, 0, 245);
+  grad.addColorStop(0, "#190c2e");
+  grad.addColorStop(1, "#4a154b");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, 245);
+
+  ctx.save();
+  ctx.translate(-Math.floor(state.camX), 0);
+
+  // Sidewalk & Asphalt Street (2.5D ground plane)
+  ctx.fillStyle = "#2d283e";
+  ctx.fillRect(0, 242, 960, 18);
+  ctx.fillStyle = "#181622";
+  ctx.fillRect(0, 260, 960, 130);
+
+  // Dashed street line
+  ctx.fillStyle = "#ffe600";
+  for (let sx = 20; sx < 940; sx += 56) {
+    ctx.fillRect(sx, 316, 28, 4);
+  }
+
+  // Buildings
+  buildings.forEach((b) => {
+    ctx.fillStyle = b.color;
+    ctx.fillRect(b.x, 242 - b.h, b.w, b.h);
+    ctx.strokeStyle = b.trim;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(b.x, 242 - b.h, b.w, b.h);
+
+    // Neon Sign
+    ctx.fillStyle = "#0b0812";
+    ctx.fillRect(b.x + 14, 242 - b.h + 14, b.w - 28, 34);
+    ctx.strokeStyle = b.trim;
+    ctx.strokeRect(b.x + 14, 242 - b.h + 14, b.w - 28, 34);
+    ctx.fillStyle = b.trim;
+    ctx.font = "bold 13px Courier New";
+    ctx.fillText(b.label, b.x + 22, 242 - b.h + 31);
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "10px Courier New";
+    ctx.fillText(b.sub, b.x + 22, 242 - b.h + 43);
+
+    // Interactive Door
+    ctx.fillStyle = "#00f0ff";
+    ctx.fillRect(b.doorX - 18, 194, 36, 48);
+    ctx.fillStyle = "#110c1a";
+    ctx.font = "bold 10px Courier New";
+    ctx.fillText("[F]", b.doorX - 9, 222);
+  });
+
+  // Collect all Z-sorted entities (Player, Enemies, Drops, Sidekick)
+  const renderList = [];
+  renderList.push({ type: "player", z: state.player.z, obj: state.player });
+  renderList.push({ type: "pet", z: state.player.z - 6, obj: state.player });
+  state.enemies.forEach((en) => renderList.push({ type: "enemy", z: en.z, obj: en }));
+  state.drops.forEach((d) => renderList.push({ type: "drop", z: d.z, obj: d }));
+  renderList.sort((a, b) => a.z - b.z);
+
+  renderList.forEach((item) => {
+    if (item.type === "drop") {
+      const d = item.obj;
+      ctx.fillStyle = d.type === "cash" ? "#22c55e" : "#00f0ff";
+      ctx.fillRect(d.x - 7, d.z - 12, 14, 12);
+      ctx.fillStyle = "#110c1a";
+      ctx.font = "bold 10px Courier New";
+      ctx.fillText(d.type === "cash" ? "$" : "+", d.x - 3, d.z - 3);
+    } else if (item.type === "pet") {
+      const p = item.obj;
+      const px = p.x - p.dir * 28;
+      const py = p.z - 22 - Math.abs(Math.sin(Date.now() * 0.008)) * 4;
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      ctx.beginPath(); ctx.ellipse(px, p.z, 11, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = `hsl(${state.pet.hue}, 80%, 55%)`;
+      ctx.fillRect(px - 10, py - 14, 20, 16);
+      ctx.fillStyle = "#0b1914";
+      ctx.fillRect(px - 7, py - 11, 14, 9);
+      ctx.fillStyle = "#22c55e";
+      ctx.fillRect(px - 4, py - 8, 3, 3);
+      ctx.fillRect(px + 2, py - 8, 3, 3);
+    } else if (item.type === "player") {
+      const p = item.obj;
+      // Ground shadow
+      ctx.fillStyle = "rgba(0,0,0,0.5)";
+      ctx.beginPath(); ctx.ellipse(p.x, p.z, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+      const drawY = p.z - p.y;
+      // Body & Jacket
+      ctx.fillStyle = p.hurtTimer > 0 ? "#ffffff" : "#ff2a85";
+      ctx.fillRect(p.x - 11, drawY - 42, 22, 26);
+      // Jeans
+      ctx.fillStyle = "#3b82f6";
+      ctx.fillRect(p.x - 10, drawY - 16, 8, 16);
+      ctx.fillRect(p.x + 2, drawY - 16, 8, 16);
+      // Head & Mohawk
+      ctx.fillStyle = "#f5d0a9";
+      ctx.fillRect(p.x - 9, drawY - 58, 18, 16);
+      ctx.fillStyle = "#ffe600";
+      ctx.fillRect(p.x - 4, drawY - 65, 8, 8);
+
+      // Punch slash arc
+      if (p.atkTimer > 0) {
+        ctx.fillStyle = "#00f0ff";
+        const punchX = p.dir > 0 ? p.x + 14 : p.x - 46;
+        ctx.fillRect(punchX, drawY - 38, 32, 12);
+      }
+    } else if (item.type === "enemy") {
+      const en = item.obj;
+      ctx.fillStyle = "rgba(0,0,0,0.5)";
+      ctx.beginPath(); ctx.ellipse(en.x, en.z, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = en.hurt > 0 ? "#ffffff" : `hsl(${en.hue}, 70%, 48%)`;
+      ctx.fillRect(en.x - 12, en.z - 46, 24, 30);
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(en.x - 10, en.z - 16, 20, 16);
+      // Visor
+      ctx.fillStyle = "#ffe600";
+      ctx.fillRect(en.x - 8, en.z - 40, 16, 5);
+      // HP mini bar
+      ctx.fillStyle = "#000";
+      ctx.fillRect(en.x - 16, en.z - 55, 32, 4);
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(en.x - 16, en.z - 55, 32 * Math.max(0, en.hp / en.maxHp), 4);
+    }
+  });
+
+  // Floating Damage / Loot Text
+  state.floaters.forEach((f) => {
+    ctx.fillStyle = f.color;
+    ctx.font = "bold 12px Courier New";
+    ctx.fillText(f.text, f.x - 14, f.y);
+  });
+
+  ctx.restore();
+
+  // Super Mario RPG Timed-Hit Overlay Mode
+  if (state.mode === "rpg") {
+    ctx.fillStyle = "rgba(11, 8, 18, 0.92)";
+    ctx.fillRect(28, 26, canvas.width - 56, canvas.height - 52);
+    ctx.strokeStyle = "#ffe600";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(28, 26, canvas.width - 56, canvas.height - 52);
+
+    ctx.fillStyle = "#ffe600";
+    ctx.font = "bold 16px Courier New";
+    ctx.fillText("TIMED-HIT TACTICAL BATTLE // " + state.rpg.enemyName, 48, 58);
+
+    ctx.fillStyle = "#00f0ff";
+    ctx.font = "13px Courier New";
+    ctx.fillText(`ENEMY HP: ${state.rpg.enemyHp} / ${state.rpg.enemyMax}`, 48, 86);
+
+    // Enemy visual
+    ctx.fillStyle = "#ff2a85";
+    ctx.fillRect(430, 95, 90, 90);
+    ctx.fillStyle = "#ffe600";
+    ctx.fillRect(445, 118, 60, 14);
+
+    // Player visual
+    ctx.fillStyle = "#3b82f6";
+    ctx.fillRect(110, 115, 65, 70);
+    ctx.fillStyle = "#ffe600";
+    ctx.fillRect(128, 95, 28, 20);
+
+    // Timed Hit Gauge
+    const gx = 70, gy = 235, gw = 520, gh = 26;
+    ctx.fillStyle = "#1e1b2e";
+    ctx.fillRect(gx, gy, gw, gh);
+    // Sweet spot (74% - 86%)
+    ctx.fillStyle = "#22c55e";
+    ctx.fillRect(gx + gw * 0.62, gy, gw * 0.32, gh);
+    ctx.fillStyle = "#ffe600";
+    ctx.fillRect(gx + gw * 0.74, gy, gw * 0.12, gh);
+    ctx.strokeStyle = "#fff";
+    ctx.strokeRect(gx, gy, gw, gh);
+
+    // Moving needle
+    const nx = gx + (state.rpg.cursor / 100) * gw;
+    ctx.fillStyle = "#ff2a85";
+    ctx.fillRect(nx - 4, gy - 6, 8, gh + 12);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 13px Courier New";
+    ctx.fillText(state.rpg.resultText, 70, 292);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "11px Courier New";
+    ctx.fillText("HIT [SPACE] WHEN THE PINK NEEDLE CROSSES THE GOLD BAR! ([T] TO FLEE)", 70, 316);
+  }
+}
+
+// Companion CRT Render
+function drawPet() {
+  const w = petCanvas.width, h = petCanvas.height;
+  pctx.fillStyle = "#081410";
+  pctx.fillRect(0, 0, w, h);
+
+  // Scanlines
+  pctx.fillStyle = "rgba(0, 255, 170, 0.06)";
+  for (let y = 0; y < h; y += 4) pctx.fillRect(0, y, w, 2);
+
+  const bob = Math.sin(Date.now() * 0.005) * 4;
+  const cx = w / 2, cy = h / 2 + bob;
+
+  pctx.fillStyle = `hsl(${state.pet.hue}, 78%, 52%)`;
+  if (state.pet.shape === 0) {
+    pctx.fillRect(cx - 34, cy - 28, 68, 52);
+  } else if (state.pet.shape === 1) {
+    pctx.beginPath(); pctx.arc(cx, cy, 32, 0, Math.PI * 2); pctx.fill();
+  } else {
+    pctx.beginPath();
+    pctx.moveTo(cx, cy - 36);
+    pctx.lineTo(cx + 38, cy + 24);
+    pctx.lineTo(cx - 38, cy + 24);
+    pctx.closePath();
+    pctx.fill();
+  }
+
+  // CRT Screen Face
+  pctx.fillStyle = "#091712";
+  pctx.fillRect(cx - 24, cy - 18, 48, 30);
+  pctx.fillStyle = "#00f0ff";
+  pctx.fillRect(cx - 15, cy - 10, 8, 8);
+  pctx.fillRect(cx + 7, cy - 10, 8, 8);
+  pctx.fillRect(cx - 8, cy + 4, 16, 3);
+}
+
+function loop() {
+  update();
+  draw();
+  drawPet();
+  requestAnimationFrame(loop);
+}
+
+spawnWave();
+updateHud();
+loop();
+</script>
+</body>
+</html>
+"""
+
+with open("bratpokalips_2_5d_rpg.html", "w", encoding="utf-8") as f:
+    f.write(html_code)
+
+print("Generated bratpokalips_2_5d_rpg.html:", len(html_code), "bytes")

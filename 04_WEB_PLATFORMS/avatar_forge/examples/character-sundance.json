@@ -1,0 +1,23 @@
+{
+  "schema": "ecchs.avatar/1",
+  "id": "av-sundance-001",
+  "name": "Sundance",
+  "origin": "Mutant",
+  "mode": "paper",
+  "body": "classic",
+  "head": "hero",
+  "hair": "mohawk",
+  "torso": "rebel-jacket",
+  "legs": "cargo",
+  "footwear": "boots",
+  "accessory": "cape",
+  "palette": {
+    "skin": "#d99a73",
+    "hair": "#29202d",
+    "torso": "#00bda5",
+    "legs": "#30394f",
+    "footwear": "#e8c44c",
+    "accessory": "#ec397f",
+    "eyes": "#f5f1dc"
+  }
+}

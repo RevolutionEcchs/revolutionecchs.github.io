@@ -16,19 +16,7 @@
 <link rel="stylesheet" href="technye_skins.css">
 </head>
 <body>
-<nav style="background:#0d1017;border:1px solid #334155;border-radius:6px;padding:8px 12px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;font-family:Consolas,monospace;font-size:11px;">
-  <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-    <span style="color:#94a3b8;font-weight:800;">TECHNYE RING:</span>
-    <a href="index.html" style="background:#1e293b;color:#f8fafc;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #475569;">ORRERY OF WORLDS</a>
-    <a href="grimoire_desk.html" style="background:#14532d;color:#bbf7d0;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #22c55e;">THE UNBOUND PRIMER &amp; MAGICKS</a>
-    <a href="genre_almanac.html" style="background:#3b0764;color:#e9d5ff;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #a855f7;">GENRE &amp; FANDOM ALMANAC</a>
-    <a href="ecch_lore_base.html" style="background:#7f1d1d;color:#fecaca;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #ef4444;">REVOLUTIONECCHS LORE</a>
-    <a href="minecraft_pack_shelf.html" style="background:#1e3a8a;color:#bfdbfe;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #3b82f6;">MINECRAFT PACK SHELF</a>
-    <a href="sheetstain_multimedia.html" style="background:#78350f;color:#fde68a;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #f59e0b;">SHEETSTAIN MULTIMEDIA</a>
-    <a href="tarot.html" style="background:#312e81;color:#c7d2fe;padding:4px 8px;border-radius:4px;text-decoration:none;border:1px solid #818cf8;">78-CARD TAROT</a>
-  </div>
-  <span style="color:#64748b;">BOUNDARY: INTEGRATION &ne; OWNERSHIP</span>
-</nav>
+
 <div class="hdr">
   <h1>REVOLUTION ECCHS // TRANSMEDIA LORE BASE</h1>
   <p style="font-family:Consolas,monospace;font-size:12px;color:#fda4af;">&ldquo;The old gods demanded obedience; the new gods will teach consent.&rdquo; &bull; Spatial Anchor: Los Angeles Basin</p>
@@ -68,7 +56,7 @@
       arr.forEach(item => {
         entries.push({
           title: item.title || item.name || item.id || "Canon Entry",
-          desc: item.summary || item.description || item.text || item.notes || JSON.stringify(item).slice(0,160),
+          desc: item.summary || item.description || item.text || item.notes || item.canon_quote || item.concept || [item.role, item.alignment, item.location].filter(Boolean).join(" • ") || "Archived canon entry.",
           tag: item.provenance || sourceTag
         });
       });
@@ -80,10 +68,10 @@
     const ql = q.toLowerCase();
     const list = entries.filter(e => !ql || e.title.toLowerCase().includes(ql) || e.desc.toLowerCase().includes(ql) || e.tag.toLowerCase().includes(ql));
     grid.innerHTML = list.length ? list.map(e => `
-      <div style="background:#140b0e;border:1px solid #4c1d24;border-radius:6px;padding:10px;">
-        <div style="font-family:Consolas,monospace;font-size:10px;color:#fda4af;margin-bottom:4px;">[${e.tag}]</div>
-        <strong style="color:#fef08a;">${e.title}</strong>
-        <p style="margin:5px 0 0;color:#fecdd3;">${e.desc}</p>
+      <div class="lore-card" style="background:var(--panel-alt);border:1px solid var(--border);border-radius:6px;padding:10px;">
+        <div style="font-family:monospace;font-size:11px;color:var(--accent2,var(--accent));margin-bottom:4px;">[${e.tag}]</div>
+        <strong style="color:var(--text);">${e.title}</strong>
+        <p style="margin:5px 0 0;color:var(--text);opacity:0.9;">${e.desc}</p>
       </div>`).join("") : "<p>No matching entries found in JSON lorebooks.</p>";
   }
   render();
@@ -94,6 +82,8 @@
 <script src="grimoire_plate_hydrator.js"></script>
 <script src="technye_shell.js"></script>
 </body></html>
+
+
 
 
 

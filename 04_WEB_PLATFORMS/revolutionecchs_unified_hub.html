@@ -1,0 +1,1457 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REVOLUTION ECCHS // Backbone Webring Creator, Raft RP & Anthro-PC Arena</title>
+<style>
+  :root {
+    --bg: #0c0a12;
+    --panel: #151221;
+    --panel2: #1d182e;
+    --border: #3a3154;
+    --text: #ece7f8;
+    --muted: #9e95b8;
+    --pink: #ff3e9d;
+    --yellow: #ffd60a;
+    --cyan: #00f0ff;
+    --green: #38ef7d;
+    --red: #ff4757;
+    --font-mono: "Courier New", Courier, monospace;
+    --font-sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+  body.paper-mode {
+    --bg: #f4efe6;
+    --panel: #fffdf9;
+    --panel2: #ebe4d6;
+    --border: #2b2623;
+    --text: #181512;
+    --muted: #5a524a;
+    --pink: #c9186a;
+    --yellow: #b58900;
+    --cyan: #006680;
+    --green: #1e7e34;
+    --red: #b02a37;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  header {
+    background: var(--panel);
+    border-bottom: 2px solid var(--pink);
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand {
+    font-family: var(--font-mono);
+    font-weight: bold;
+    letter-spacing: 0.5px;
+  }
+  .brand span.title {
+    color: var(--yellow);
+    background: #1a1126;
+    padding: 2px 6px;
+    border: 1px solid var(--pink);
+  }
+  .top-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  button, select, input, textarea {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 5px 8px;
+  }
+  button {
+    cursor: pointer;
+    font-weight: bold;
+  }
+  button:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+  button.primary {
+    border-color: var(--pink);
+    color: var(--yellow);
+  }
+  button.primary:hover {
+    background: var(--pink);
+    color: #000;
+  }
+  nav.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    background: var(--panel2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 10px;
+  }
+  nav.tabs button {
+    border: none;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    padding: 9px 12px;
+    color: var(--muted);
+  }
+  nav.tabs button.active {
+    color: var(--yellow);
+    border-bottom-color: var(--pink);
+    background: var(--panel);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 330px;
+    gap: 12px;
+    padding: 12px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .card h2, .card h3 {
+    margin: 0 0 8px 0;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--cyan);
+    border-bottom: 1px dashed var(--border);
+    padding-bottom: 4px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* 2.5D Action RPG Canvas */
+  #rpgCanvas {
+    width: 100%;
+    max-width: 760px;
+    height: 340px;
+    background: #090710;
+    border: 2px solid var(--border);
+    display: block;
+    image-rendering: pixelated;
+  }
+  .hud-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .pill {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    padding: 3px 7px;
+  }
+
+  /* Timed-Hit RPG Duel Modal */
+  #duelBox {
+    display: none;
+    border: 2px solid var(--yellow);
+    background: #140f24;
+    padding: 10px;
+    margin-top: 10px;
+  }
+  .gauge-track {
+    position: relative;
+    width: 100%;
+    height: 22px;
+    background: #08060e;
+    border: 1px solid var(--cyan);
+    margin: 8px 0;
+  }
+  .gauge-sweet {
+    position: absolute;
+    left: 62%;
+    width: 16%;
+    height: 100%;
+    background: rgba(56, 239, 125, 0.35);
+    border-left: 2px solid var(--green);
+    border-right: 2px solid var(--green);
+  }
+  .gauge-needle {
+    position: absolute;
+    top: 0;
+    left: 0%;
+    width: 4px;
+    height: 100%;
+    background: var(--pink);
+  }
+
+  /* Anthro-PC Sidekick Dock */
+  #petCanvas {
+    width: 120px;
+    height: 120px;
+    background: #08070f;
+    border: 1px solid var(--cyan);
+    image-rendering: pixelated;
+    display: block;
+  }
+  .pet-flex {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .stat-line {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    margin: 3px 0;
+  }
+  .bar-wrap {
+    width: 100%;
+    height: 8px;
+    background: #090811;
+    border: 1px solid var(--border);
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--green);
+    width: 80%;
+  }
+
+  /* Webring & CMS */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 680px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  .ring-item {
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    padding: 8px;
+    margin-bottom: 8px;
+  }
+  .tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 1px 5px;
+    border: 1px solid var(--pink);
+    color: var(--yellow);
+    margin-right: 4px;
+  }
+  .log-box {
+    height: 190px;
+    overflow-y: auto;
+    background: #08070e;
+    border: 1px solid var(--border);
+    padding: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #d8d2ea;
+  }
+  .log-box div { margin-bottom: 4px; }
+  .webring-footer {
+    border-top: 2px solid var(--border);
+    background: var(--panel);
+    padding: 10px 14px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .webring-footer a { color: var(--cyan); text-decoration: none; margin: 0 6px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="title">REVOLUTION ECCHS // BACKBONE v1.0</span>
+    <span style="color:var(--muted);font-size:12px;"> &nbsp;Local-First Webring CMS · 2.5D Ribofunk RPG · NWN Raft RP · Anthro-PC</span>
+  </div>
+  <div class="top-controls">
+    <span class="pill" id="netStatus">NODE: LOCAL-RAFT</span>
+    <button onclick="togglePolarity()">Polarity: Ink/Paper</button>
+    <button class="primary" onclick="exportKeycard()">Export TECHNYE_KEYCARD</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="active" onclick="switchTab('tab-game', this)">01 // 2.5D Action & Timed-Hit RPG</button>
+  <button onclick="switchTab('tab-cms', this)">02 // Webring Site Creator & Zine CMS</button>
+  <button onclick="switchTab('tab-rp', this)">03 // NWN Group Raft & MUD Parser</button>
+  <button onclick="switchTab('tab-bridge', this)">04 // Bridge & Local Daemons (:8095 / :8787)</button>
+</nav>
+
+<div class="layout">
+  <!-- LEFT MAIN COLUMN -->
+  <main>
+    <!-- TAB 1: 2.5D ACTION RPG + TIMED-HIT BATTLE -->
+    <section id="tab-game" class="tab-panel active">
+      <div class="card">
+        <h2>ISLAND HUB // WOODLAND HILLS → SHEETSTAIN PAWN (2.5D PAINTER'S ENGINE)</h2>
+        <canvas id="rpgCanvas" width="760" height="340"></canvas>
+        <div class="hud-bar">
+          <span class="pill">MOVE: <b>WASD / Arrows</b></span>
+          <span class="pill">BRAWL: <b>Space</b></span>
+          <span class="pill">JUMP: <b>C</b></span>
+          <span class="pill">DOOR / SHOP: <b>F</b></span>
+          <span class="pill">TIMED-HIT DUEL: <b>T</b></span>
+          <span class="pill" id="hudStats">HP: 100/100 | CASH: $25 | ZONE: Taft Blvd</span>
+        </div>
+
+        <!-- Timed-Hit JRPG Duel Panel -->
+        <div id="duelBox">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <b style="color:var(--yellow);font-family:var(--font-mono);" id="duelTitle">TIMED-HIT ENCOUNTER // KYRIARCHY DRONE</b>
+            <span class="pill" id="duelHp">ENEMY HP: 60 | YOUR HP: 100</span>
+          </div>
+          <p style="margin:6px 0;font-size:12px;color:var(--muted);" id="duelPrompt">
+            Choose an attack, then press <b>[SPACE]</b> when the pink needle enters the green sweet spot for 1.85x CRT-SHOCK!
+          </p>
+          <div class="gauge-track">
+            <div class="gauge-sweet"></div>
+            <div class="gauge-needle" id="gaugeNeedle"></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button class="primary" onclick="startTimedSwing('VHS Whip', 16)">1. VHS Whip (16 DMG)</button>
+            <button onclick="startTimedSwing('Anthro-PC Overload', 24)">2. Pet Tag-Team (24 DMG)</button>
+            <button onclick="useDuelSoda()">3. Drink Bodega Soda (+30 HP)</button>
+            <button onclick="endDuel(false)">Flee</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>ISLAND RAFT LOCATIONS & CONSTRUCTED ENCOUNTERS</h3>
+        <div class="grid-2">
+          <div class="ring-item">
+            <span class="tag">ZONE 01</span> <b>Taft Charter High Overlook (1996/2026)</b>
+            <p style="margin:4px 0;font-size:12px;color:var(--muted);">Walk left to x=150 and press <b>[F]</b> to rally the Art-Magnet Five and spawn a fresh wave of Kyriarchy drones.</p>
+          </div>
+          <div class="ring-item">
+            <span class="tag">ZONE 02</span> <b>Sheetstain Print &amp; Pawn Shop</b>
+            <p style="margin:4px 0;font-size:12px;color:var(--muted);">Walk right to x=540 and press <b>[F]</b> to trade street cash for Soda (+35 HP) or upgrade your Anthro-PC shell.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: WEBRING SITE CREATOR & CONTENT MANAGER -->
+    <section id="tab-cms" class="tab-panel">
+      <div class="card">
+        <h2>BACKBONE WEBRING SITE CREATOR // PUBLISH STANDALONE HTML NODE</h2>
+        <p style="font-size:12px;color:var(--muted);margin-top:0;">
+          Build your own member raft page (Neopets-era home base + zine CMS) and export a self-contained HTML file with an embedded Webring bar. No servers or accounts required.
+        </p>
+        <div class="grid-2">
+          <div>
+            <label style="font-family:var(--font-mono);font-size:11px;">NODE / ISLAND TITLE</label><br>
+            <input id="cmsTitle" style="width:100%;margin-bottom:6px;" value="Topanga Canyon Safe Room // Node #01">
+            <label style="font-family:var(--font-mono);font-size:11px;">HANDLE &amp; FACTION</label><br>
+            <input id="cmsHandle" style="width:100%;margin-bottom:6px;" value="@Sundance // First Society of Antagony">
+            <label style="font-family:var(--font-mono);font-size:11px;">THEME SKIN</label><br>
+            <select id="cmsSkin" style="width:100%;margin-bottom:6px;">
+              <option value="brat">1996/2026 Bratpokalips (Neon Pink &amp; CRT)</option>
+              <option value="gen">2012 Gen Ecch (Pastel Void &amp; Halftone)</option>
+              <option value="rev">2099 Revelation Ecch (Gilded Rust &amp; Static)</option>
+              <option value="paper">Zine Print Edition (High-Contrast Paper)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-family:var(--font-mono);font-size:11px;">ZINE / LORE ENTRY (MARKDOWN OR HTML)</label><br>
+            <textarea id="cmsBody" rows="6" style="width:100%;">Welcome to our corner of the Raft. Trade barcodes, read the latest zine dispatch, and link your node into the ring below.</textarea>
+          </div>
+        </div>
+        <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;">
+          <button class="primary" onclick="publishToRing()">+ Publish Post to Local CMS &amp; Ring</button>
+          <button onclick="downloadStandaloneSite()">Download Standalone Node .HTML</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>ANTI-FYP WEBRING DIRECTORY (RANKED STRICTLY BY MEMBER VOTES)</h3>
+        <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+          <input id="ringNewName" placeholder="Neighbor Node Name (e.g. Arroyo Seco Lab)" style="flex:1;min-width:180px;">
+          <input id="ringNewUrl" placeholder="URL or local file (e.g. ./arroyo_node.html)" style="flex:1;min-width:180px;">
+          <button onclick="addRingMember()">Link Neighbor</button>
+        </div>
+        <div id="ringList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: NWN GROUP RAFT RP & MUD PARSER -->
+    <section id="tab-rp" class="tab-panel">
+      <div class="card">
+        <h2>NEVERWINTER-STYLE GROUP RAFT &amp; SCENE BUILDER (DM / PARTY TERMINAL)</h2>
+        <p style="font-size:12px;color:var(--muted);margin-top:0;">
+          Construct live roleplay rooms, trigger skill checks, or issue MUD verbs (<code>LOOK</code>, <code>JOIN</code>, <code>CONSTRUCT</code>, <code>ROLL 1d20</code>, <code>SAY</code>) across local tabs or your <code>:8095</code> Ocean server.
+        </p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <select id="rpSceneSelect" onchange="loadRpScene()">
+            <option value="taft">Scene: Taft High Roof Overlook (1996)</option>
+            <option value="pawn">Scene: Sheetstain Print &amp; Pawn</option>
+            <option value="jar">Scene: Stolen Earth Specimen Jar (2012)</option>
+            <option value="bridge">Scene: Rusted LA River Bridge (2099)</option>
+          </select>
+          <button onclick="rollSkillCheck('Hack / Sphere-Tune')">Roll Sphere-Tune (d20)</button>
+          <button onclick="rollSkillCheck('Heyoka Bluff')">Roll Heyoka Bluff (d20)</button>
+          <button onclick="spawnEncounterCard()">DM: Spawn Scene Encounter</button>
+        </div>
+        <div class="log-box" id="rpLog"></div>
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <input id="mudInput" style="flex:1;" placeholder="Enter MUD verb or IC dialogue (e.g. LOOK, CONSTRUCT barricade, /me tunes radio)..." onkeydown="if(event.key==='Enter')sendMud()">
+          <button class="primary" onclick="sendMud()">Transmit</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LOCAL DAEMON BRIDGE -->
+    <section id="tab-bridge" class="tab-panel">
+      <div class="card">
+        <h2>PROJECT TECHNYE // LOCAL DAEMON &amp; HARDWARE BRIDGE</h2>
+        <p style="font-size:12px;color:var(--muted);margin-top:0;">
+          Connects seamlessly to your optional local Python servers (<code>verse_engine.py :8095</code> &amp; <code>spell_loom_server.py :8787</code>) while staying 100% playable offline.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+          <button onclick="pingDaemons()">Ping Local Daemons (:8095 / :8787)</button>
+          <button onclick="querySpellLoom()">Test Spell Loom Lexicon ("Heyoka")</button>
+          <button onclick="connectSerialShard()">Connect ESP32-S3 USB Shard (WebSerial)</button>
+        </div>
+        <div class="log-box" id="bridgeLog">
+          <div>[SYSTEM] Backbone initialized in Local-First Offline Mode.</div>
+          <div>[INFO] Shared Identity Key: <code>TECHNYE_KEYCARD_V1</code> active in localStorage.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- RIGHT PERSISTENT ANTHRO-PC / DIGITAL PET SIDEKICK DOCK -->
+  <aside>
+    <div class="card">
+      <h2>ANTHRO-PC // DIGITAL SIDEKICK</h2>
+      <div class="pet-flex">
+        <canvas id="petCanvas" width="120" height="120"></canvas>
+        <div style="flex:1;">
+          <div style="font-family:var(--font-mono);font-weight:bold;color:var(--yellow);" id="petName">BYTE-LING #01</div>
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--cyan);" id="petGenome">HEAD:04 | CORE:11 | TAIL:07</div>
+          <div class="stat-line">SYNC / HP: <span id="petHpText">100/100</span></div>
+          <div class="bar-wrap"><div class="bar-fill" id="petHpBar"></div></div>
+          <div class="stat-line">MORALE: <span id="petMoodText">85% (SNARKY)</span></div>
+          <div class="bar-wrap"><div class="bar-fill" id="petMoodBar" style="background:var(--pink);width:85%;"></div></div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+        <button onclick="petAction('feed')">Feed Byte-Chow</button>
+        <button onclick="petAction('talk')">Hey-You Voice Mic</button>
+        <button class="primary" onclick="petAction('assist')">Tag-Team Assist</button>
+      </div>
+
+      <div style="margin-top:10px;border-top:1px dashed var(--border);padding-top:8px;">
+        <label style="font-family:var(--font-mono);font-size:11px;color:var(--cyan);">SKANNERZ / P-O-X BARCODE &amp; QR SPAWNER</label>
+        <div style="display:flex;gap:4px;margin-top:4px;">
+          <input id="barcodeInput" style="flex:1;" placeholder="UPC, QR text, or URL..." value="049000028904">
+          <button class="primary" onclick="scanBarcode()">Scan</button>
+        </div>
+        <div id="petSpeech" style="margin-top:6px;font-family:var(--font-mono);font-size:11px;color:var(--yellow);background:#090811;padding:6px;border:1px solid var(--border);">
+          "Ready to scrap, Boss. Scan a soda barcode or hit [Space] on the street."
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<footer class="webring-footer">
+  <b>[ TECHNYE ORRERY WEBRING ]</b> &nbsp;
+  <a href="#prev" onclick="cycleRing(-1);return false;">&lt;&lt; PREV NODE</a> |
+  <a href="#rand" onclick="cycleRing(0);return false;">RANDOM RAFT</a> |
+  <a href="#next" onclick="cycleRing(1);return false;">NEXT NODE &gt;&gt;</a>
+  <span style="color:var(--muted);margin-left:10px;" id="ringBanner">Active Ring: Topanga Canyon Safe Room (#01)</span>
+</footer>
+
+<script>
+/* ============================================================================
+ * 1. PORTABLE KEYCARD STATE (TECHNYE_KEYCARD_V1)
+ * ========================================================================== */
+const STORAGE_KEY = "TECHNYE_KEYCARD_V1";
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+  handle: "@Sundance",
+  cash: 25,
+  hp: 100,
+  maxHp: 100,
+  pet: { name: "BYTE-LING #01", head: 4, core: 11, tail: 7, hp: 100, mood: 85, hue: 320 },
+  ring: [
+    { id: 1, name: "Topanga Canyon Safe Room", url: "./valley_safe_room.html", author: "@Sundance", votes: 14, desc: "Walkable safe room & cassette logs online." },
+    { id: 2, name: "Sheetstain Print & Pawn", url: "./bratpokalips_2_5d_rpg.html", author: "@Sheetstain", votes: 11, desc: "2.5D street brawls, zines & barcode hardware." },
+    { id: 3, name: "Invisible College Codex", url: "./lore_codex.html", author: "@Archivist", votes: 9, desc: "Provenance-checked multiverse encyclopedia." }
+  ],
+  posts: []
+};
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function togglePolarity() {
+  document.body.classList.toggle("paper-mode");
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  btn.classList.add("active");
+}
+
+function exportKeycard() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "TECHNYE_KEYCARD_V1.json";
+  a.click();
+}
+
+/* ============================================================================
+ * 2. DETERMINISTIC SHA-256 / FNV GENOME COMPILER & ANTHRO-PC COMPANION
+ * ========================================================================== */
+function hashStr(str) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function drawPet() {
+  const c = document.getElementById("petCanvas");
+  const ctx = c.getContext("2d");
+  const p = state.pet;
+  ctx.fillStyle = "#08070f";
+  ctx.fillRect(0, 0, 120, 120);
+
+  const bob = Math.sin(Date.now() * 0.006) * 3;
+  const primary = `hsl(${p.hue}, 85%, 58%)`;
+  const secondary = `hsl(${(p.hue + 140) % 360}, 85%, 60%)`;
+
+  // Tail (bit-sliced shape)
+  ctx.fillStyle = secondary;
+  ctx.fillRect(22, 66 + bob, 18, 10 + (p.tail % 12));
+
+  // Core Body
+  ctx.fillStyle = primary;
+  ctx.fillRect(40, 54 + bob, 40, 34);
+
+  // Head
+  ctx.fillStyle = secondary;
+  ctx.fillRect(36, 26 + bob, 48, 28);
+
+  // Ears / Horns based on head ID
+  ctx.fillStyle = "#ffd60a";
+  if (p.head % 2 === 0) {
+    ctx.fillRect(36, 16 + bob, 10, 10);
+    ctx.fillRect(74, 16 + bob, 10, 10);
+  } else {
+    ctx.fillRect(54, 14 + bob, 12, 12);
+  }
+
+  // CRT Visor Eyes
+  ctx.fillStyle = "#090710";
+  ctx.fillRect(42, 34 + bob, 36, 10);
+  ctx.fillStyle = "#00f0ff";
+  ctx.fillRect(46, 36 + bob, 8, 6);
+  ctx.fillRect(66, 36 + bob, 8, 6);
+
+  document.getElementById("petName").textContent = p.name;
+  document.getElementById("petGenome").textContent =
+    `HEAD:${String(p.head).padStart(2,"0")} | CORE:${String(p.core).padStart(2,"0")} | TAIL:${String(p.tail).padStart(2,"0")}`;
+  document.getElementById("petHpText").textContent = `${p.hp}/100`;
+  document.getElementById("petHpBar").style.width = `${p.hp}%`;
+  document.getElementById("petMoodText").textContent = `${p.mood}% (${p.mood > 60 ? "HYPED" : "JADED"})`;
+  document.getElementById("petMoodBar").style.width = `${p.mood}%`;
+}
+
+function petSay(line) {
+  document.getElementById("petSpeech").textContent = `"${line}"`;
+  if ("speechSynthesis" in window) {
+    const u = new SpeechSynthesisUtterance(line);
+    u.rate = 1.08;
+    u.pitch = 1.15;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }
+}
+
+function petAction(type) {
+  if (type === "feed") {
+    state.pet.hp = Math.min(100, state.pet.hp + 20);
+    state.pet.mood = Math.min(100, state.pet.mood + 10);
+    petSay("Crunchy ribofunk bytes! Sync restored.");
+  } else if (type === "assist") {
+    if (duel.active) {
+      duel.enemyHp = Math.max(0, duel.enemyHp - 22);
+      petSay("Byte-Beam fired! 22 damage to the suit!");
+      updateDuelUI();
+      if (duel.enemyHp <= 0) endDuel(true);
+    } else {
+      spawnEnemies(1);
+      petSay("Dropped a fresh target onto Taft Blvd!");
+    }
+  } else if (type === "talk") {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return petSay("Mic parser unsupported here—use the buttons or MUD bar!");
+    const rec = new SR();
+    rec.lang = "en-US";
+    petSay("Listening... say 'attack', 'heal', or 'scan'!");
+    rec.onresult = (e) => {
+      const cmd = e.results[0][0].transcript.toLowerCase();
+      if (cmd.includes("attack") || cmd.includes("fight")) petAction("assist");
+      else if (cmd.includes("heal") || cmd.includes("eat")) petAction("feed");
+      else petSay(`Heard '${cmd}' — logging to raft!`);
+    };
+    rec.start();
+  }
+  saveState();
+}
+
+function scanBarcode() {
+  const raw = document.getElementById("barcodeInput").value.trim() || "TECHNYE-01";
+  const h = hashStr(raw + "::TECHNYE_NODE_01");
+  state.pet.head = h & 31;
+  state.pet.core = (h >>> 5) & 31;
+  state.pet.tail = (h >>> 10) & 31;
+  state.pet.hue = h % 360;
+  const prefixes = ["GLITCH", "VHS", "SODA", "NEON", "QUIPU", "RUST", "CYBER"];
+  const suffixes = ["LING", "REX", "MITE", "HOUND", "BOT", "WYRM"];
+  state.pet.name = `${prefixes[h % prefixes.length]}-${suffixes[(h >>> 4) % suffixes.length]} #${state.pet.head}`;
+  spawnEnemies(1, state.pet.name + " CLONE");
+  petSay(`Scanned [${raw}] -> Mutated genome & spawned street challenger!`);
+  saveState();
+}
+
+/* ============================================================================
+ * 3. 2.5D PAINTER'S-ALGORITHM ACTION RPG + TIMED-HIT JRPG DUEL
+ * ========================================================================== */
+const canvas = document.getElementById("rpgCanvas");
+const ctx = canvas.getContext("2d");
+const keys = {};
+window.addEventListener("keydown", e => {
+  keys[e.key.toLowerCase()] = true;
+  if (e.code === "Space") {
+    if (duel.active && duel.swinging) {
+      resolveTimedSwing();
+      e.preventDefault();
+    } else if (document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+      playerAttack();
+      e.preventDefault();
+    }
+  }
+  if (e.key.toLowerCase() === "c" && player.y === 0) player.vy = 9.5;
+  if (e.key.toLowerCase() === "f") interactDoor();
+  if (e.key.toLowerCase() === "t" && !duel.active) startDuel("KYRIARCHY AUDITOR");
+});
+window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+
+const player = { x: 260, z: 245, y: 0, vy: 0, dir: 1, punchTimer: 0, invuln: 0 };
+let enemies = [];
+let floaters = [];
+
+function spawnEnemies(count = 2, customName = null) {
+  for (let i = 0; i < count; i++) {
+    enemies.push({
+      name: customName || (i % 2 === 0 ? "ALGO-DRONE" : "SLUMLORD GOON"),
+      x: 420 + Math.random() * 260,
+      z: 205 + Math.random() * 95,
+      hp: 45,
+      maxHp: 45,
+      hitFlash: 0,
+      cd: 40 + Math.floor(Math.random() * 40)
+    });
+  }
+}
+spawnEnemies(2);
+
+function playerAttack() {
+  if (player.punchTimer > 0) return;
+  player.punchTimer = 14;
+  enemies.forEach(en => {
+    const dx = (en.x - player.x) * player.dir;
+    const dz = Math.abs(en.z - player.z);
+    if (dx > -10 && dx < 62 && dz < 28) {
+      const dmg = 15;
+      en.hp -= dmg;
+      en.hitFlash = 8;
+      en.x += player.dir * 18;
+      floaters.push({ x: en.x, y: en.z - 45, text: `-${dmg}`, color: "#ffd60a", life: 30 });
+      if (en.hp <= 0) {
+        state.cash += 12;
+        floaters.push({ x: en.x, y: en.z - 60, text: "+$12!", color: "#38ef7d", life: 40 });
+        saveState();
+      }
+    }
+  });
+  enemies = enemies.filter(e => e.hp > 0);
+}
+
+function interactDoor() {
+  if (player.z < 215 && Math.abs(player.x - 150) < 55) {
+    spawnEnemies(2);
+    petSay("Taft High Overlook: Rally triggered! 2 new drones incoming!");
+  } else if (player.z < 215 && Math.abs(player.x - 540) < 60) {
+    if (state.cash >= 10) {
+      state.cash -= 10;
+      state.hp = Math.min(state.maxHp, state.hp + 40);
+      state.pet.hp = 100;
+      petSay("Bought Bodega Soda at Sheetstain Pawn (-$10, +40 HP)!");
+      saveState();
+    } else {
+      petSay("Need $10 for Bodega Soda—brawl some drones for cash!");
+    }
+  }
+}
+
+/* Timed-Hit JRPG Duel Logic */
+let duel = { active: false, enemyName: "", enemyHp: 60, swinging: false, needle: 0, baseDmg: 16, atkName: "" };
+
+function startDuel(name) {
+  duel = { active: true, enemyName: name, enemyHp: 60, swinging: false, needle: 0, baseDmg: 16, atkName: "" };
+  document.getElementById("duelBox").style.display = "block";
+  document.getElementById("duelTitle").textContent = `TIMED-HIT DUEL // ${name}`;
+  updateDuelUI();
+}
+
+function updateDuelUI() {
+  document.getElementById("duelHp").textContent = `ENEMY HP: ${duel.enemyHp} | YOUR HP: ${state.hp}`;
+}
+
+function startTimedSwing(atkName, baseDmg) {
+  if (duel.swinging) return;
+  duel.swinging = true;
+  duel.needle = 0;
+  duel.baseDmg = baseDmg;
+  duel.atkName = atkName;
+  document.getElementById("duelPrompt").innerHTML = `TIMING ACTIVE! Hit <b>[SPACE]</b> inside the green zone!`;
+}
+
+function resolveTimedSwing() {
+  duel.swinging = false;
+  const crit = duel.needle >= 60 && duel.needle <= 80;
+  const dmg = crit ? Math.round(duel.baseDmg * 1.85) : duel.baseDmg;
+  duel.enemyHp = Math.max(0, duel.enemyHp - dmg);
+  document.getElementById("duelPrompt").innerHTML = crit
+    ? `<span style="color:var(--green)">PERFECT TIMED HIT! ${duel.atkName} dealt ${dmg} CRT-SHOCK DMG!</span>`
+    : `Hit! ${duel.atkName} dealt ${dmg} DMG.`;
+  updateDuelUI();
+  if (duel.enemyHp <= 0) return endDuel(true);
+
+  setTimeout(() => {
+    if (!duel.active) return;
+    const eDmg = 9;
+    state.hp = Math.max(1, state.hp - eDmg);
+    updateDuelUI();
+    saveState();
+  }, 450);
+}
+
+function useDuelSoda() {
+  if (state.cash < 5) return petSay("Need $5 for battle soda!");
+  state.cash -= 5;
+  state.hp = Math.min(state.maxHp, state.hp + 30);
+  updateDuelUI();
+  saveState();
+}
+
+function endDuel(won) {
+  duel.active = false;
+  duel.swinging = false;
+  document.getElementById("duelBox").style.display = "none";
+  if (won) {
+    state.cash += 20;
+    petSay("Duel won! Scored +$20 street creds!");
+    saveState();
+  }
+}
+
+function updateGame() {
+  const spd = 3.2;
+  if (keys["a"] || keys["arrowleft"]) { player.x -= spd; player.dir = -1; }
+  if (keys["d"] || keys["arrowright"]) { player.x += spd; player.dir = 1; }
+  if (keys["w"] || keys["arrowup"]) player.z -= spd * 0.75;
+  if (keys["s"] || keys["arrowdown"]) player.z += spd * 0.75;
+
+  player.x = Math.max(30, Math.min(730, player.x));
+  player.z = Math.max(195, Math.min(320, player.z));
+
+  if (player.y > 0 || player.vy !== 0) {
+    player.y += player.vy;
+    player.vy -= 0.65;
+    if (player.y <= 0) { player.y = 0; player.vy = 0; }
+  }
+  if (player.punchTimer > 0) player.punchTimer--;
+  if (player.invuln > 0) player.invuln--;
+
+  enemies.forEach(en => {
+    if (en.hitFlash > 0) en.hitFlash--;
+    const dx = player.x - en.x;
+    const dz = player.z - en.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist > 36) {
+      en.x += (dx / dist) * 1.15;
+      en.z += (dz / dist) * 0.85;
+    } else if (--en.cd <= 0) {
+      en.cd = 65;
+      if (player.invuln === 0 && player.y < 12) {
+        state.hp = Math.max(1, state.hp - 6);
+        player.invuln = 25;
+        floaters.push({ x: player.x, y: player.z - 45, text: "-6", color: "#ff4757", life: 25 });
+      }
+    }
+  });
+
+  if (duel.active && duel.swinging) {
+    duel.needle = (duel.needle + 2.3) % 100;
+    document.getElementById("gaugeNeedle").style.left = duel.needle + "%";
+  }
+
+  floaters.forEach(f => { f.y -= 0.8; f.life--; });
+  floaters = floaters.filter(f => f.life > 0);
+
+  const zone = player.x < 360 ? "Taft High Overlook" : "Sheetstain Pawn Blvd";
+  document.getElementById("hudStats").textContent =
+    `HP: ${state.hp}/${state.maxHp} | CASH: $${state.cash} | ZONE: ${zone}`;
+}
+
+function drawGame() {
+  // Twilight Synthwave Sky
+  ctx.fillStyle = "#170d29";
+  ctx.fillRect(0, 0, 760, 190);
+
+  // Neon Sun & San Gabriel Silhouette
+  ctx.fillStyle = "#ff3e9d";
+  ctx.beginPath();
+  ctx.arc(380, 130, 52, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#110a1f";
+  ctx.fillRect(0, 135, 760, 55);
+
+  // Buildings: Taft High (Left) & Sheetstain Pawn (Right)
+  ctx.fillStyle = "#221b38";
+  ctx.fillRect(70, 75, 160, 115);
+  ctx.fillStyle = "#ffd60a";
+  ctx.font = "bold 12px Courier New";
+  ctx.fillText("TAFT CHARTER HIGH", 88, 95);
+  ctx.fillStyle = "#00f0ff";
+  ctx.fillRect(132, 135, 36, 55);
+
+  ctx.fillStyle = "#2a1936";
+  ctx.fillRect(460, 80, 170, 110);
+  ctx.fillStyle = "#ff3e9d";
+  ctx.fillText("SHEETSTAIN PAWN", 482, 100);
+  ctx.fillStyle = "#38ef7d";
+  ctx.fillRect(522, 135, 36, 55);
+
+  // Sidewalk & Asphalt Street (2.5D depth plane)
+  ctx.fillStyle = "#2d283e";
+  ctx.fillRect(0, 190, 760, 42);
+  ctx.fillStyle = "#181524";
+  ctx.fillRect(0, 232, 760, 108);
+  ctx.fillStyle = "#ffd60a";
+  for (let x = 20; x < 760; x += 64) ctx.fillRect(x, 280, 32, 4);
+
+  // Painter's Algorithm Depth Sort (Player + Enemies)
+  const renderList = [
+    { type: "player", z: player.z, obj: player },
+    ...enemies.map(e => ({ type: "enemy", z: e.z, obj: e }))
+  ].sort((a, b) => a.z - b.z);
+
+  renderList.forEach(item => {
+    if (item.type === "player") {
+      const px = player.x, py = player.z - player.y;
+      // Shadow
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      ctx.beginPath();
+      ctx.ellipse(px, player.z, 16, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Body
+      ctx.fillStyle = "#ff3e9d";
+      ctx.fillRect(px - 10, py - 36, 20, 24);
+      // Head & Shades
+      ctx.fillStyle = "#f5cba7";
+      ctx.fillRect(px - 8, py - 50, 16, 14);
+      ctx.fillStyle = "#38ef7d";
+      ctx.fillRect(px - 7, py - 46, 14, 4);
+      // Punch Arc
+      if (player.punchTimer > 0) {
+        ctx.fillStyle = "#00f0ff";
+        ctx.fillRect(px + (player.dir * 12), py - 32, player.dir * 26, 8);
+      }
+    } else {
+      const en = item.obj;
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      ctx.beginPath();
+      ctx.ellipse(en.x, en.z, 15, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = en.hitFlash > 0 ? "#ffffff" : "#5f27cd";
+      ctx.fillRect(en.x - 11, en.z - 42, 22, 30);
+      ctx.fillStyle = "#ff4757";
+      ctx.fillRect(en.x - 7, en.z - 36, 14, 5);
+      // Mini HP bar
+      ctx.fillStyle = "#000";
+      ctx.fillRect(en.x - 14, en.z - 52, 28, 4);
+      ctx.fillStyle = "#38ef7d";
+      ctx.fillRect(en.x - 14, en.z - 52, 28 * (en.hp / en.maxHp), 4);
+    }
+  });
+
+  floaters.forEach(f => {
+    ctx.fillStyle = f.color;
+    ctx.font = "bold 13px Courier New";
+    ctx.fillText(f.text, f.x - 12, f.y);
+  });
+}
+
+/* ============================================================================
+ * 4. BACKBONE WEBRING SITE CREATOR & ANTI-FYP CMS
+ * ========================================================================== */
+function renderRing() {
+  const list = document.getElementById("ringList");
+  const sorted = [...state.ring].sort((a, b) => b.votes - a.votes);
+  list.innerHTML = sorted.map(n => `
+    <div class="ring-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <div>
+        <span class="tag">${n.votes} VOTES</span>
+        <b>${n.name}</b> <span style="color:var(--muted);font-size:11px;">(${n.author} · <code>${n.url}</code>)</span>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px;">${n.desc}</div>
+      </div>
+      <button onclick="voteNode(${n.id})">▲ Vote</button>
+    </div>
+  `).join("");
+}
+
+function voteNode(id) {
+  const node = state.ring.find(n => n.id === id);
+  if (node) { node.votes++; saveState(); renderRing(); }
+}
+
+function addRingMember() {
+  const name = document.getElementById("ringNewName").value.trim();
+  const url = document.getElementById("ringNewUrl").value.trim() || "./neighbor_node.html";
+  if (!name) return;
+  state.ring.push({ id: Date.now(), name, url, author: state.handle, votes: 1, desc: "Member-linked raft neighbor." });
+  document.getElementById("ringNewName").value = "";
+  document.getElementById("ringNewUrl").value = "";
+  saveState();
+  renderRing();
+}
+
+function publishToRing() {
+  const title = document.getElementById("cmsTitle").value.trim();
+  const author = document.getElementById("cmsHandle").value.trim();
+  const desc = document.getElementById("cmsBody").value.trim();
+  state.ring.unshift({ id: Date.now(), name: title, url: "./my_raft_node.html", author, votes: 1, desc: desc.slice(0, 120) });
+  saveState();
+  renderRing();
+  petSay("Published zine dispatch directly to your local Webring!");
+}
+
+function downloadStandaloneSite() {
+  const title = document.getElementById("cmsTitle").value;
+  const author = document.getElementById("cmsHandle").value;
+  const body = document.getElementById("cmsBody").value;
+  const skin = document.getElementById("cmsSkin").value;
+  const bg = skin === "paper" ? "#f4efe6" : "#0e0b16";
+  const fg = skin === "paper" ? "#181512" : "#ece7f8";
+  const accent = skin === "gen" ? "#00f0ff" : (skin === "rev" ? "#ffd60a" : "#ff3e9d");
+
+  const pageHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title>
+<style>body{background:${bg};color:${fg};font-family:Courier New,monospace;max-width:760px;margin:24px auto;padding:16px;border:2px solid ${accent};}
+.ring{margin-top:24px;padding:10px;border-top:1px dashed ${accent};text-align:center;}</style></head>
+<body><h1>${title}</h1><p><b>Node Host:</b> ${author} | <b>Companion:</b> ${state.pet.name}</p><hr>
+<div>${body.replace(/\n/g, "<br>")}</div>
+<div class="ring">[ TECHNYE WEBRING ] &lt;&lt; PREV | RANDOM | NEXT &gt;&gt;</div><style id="TECHNYE_KEYCARD_4STATE_V1">
+  .kc-unlit  { background:#1c1e26 !important; color:#9aa0b4 !important; border:1px solid #44495c !important; box-shadow:none !important; }
+  .kc-green  { background:#0f3d24 !important; color:#69f0ae !important; border:2px solid #00e676 !important; box-shadow:0 0 10px rgba(0,230,118,0.45) !important; }
+  .kc-yellow { background:#3d320a !important; color:#ffe57f !important; border:2px solid #ffd54f !important; box-shadow:0 0 10px rgba(255,213,79,0.45) !important; }
+  .kc-red    { background:#421015 !important; color:#ff8a80 !important; border:2px solid #ff5252 !important; box-shadow:0 0 12px rgba(255,82,82,0.55) !important; }
+  #kc-reader-pill { display:inline-flex; align-items:center; gap:6px; margin-left:6px; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; cursor:pointer; }
+</style>
+<script>
+(function initKeycardFourStateReader() {
+  const KEY_ACTIVE   = "TECHNYE_KEYCARD_V1";
+  const KEY_LAST_LOG = "TECHNYE_LAST_GOOD_LOG_V1";
+
+  function logHub(msg) {
+    if (typeof logMsg === "function") { logMsg(msg); return; }
+    if (typeof log === "function") { log(msg); return; }
+    console.log(msg);
+  }
+
+  function snapshotGoodLog(cardObj) {
+    try {
+      localStorage.setItem(KEY_LAST_LOG, JSON.stringify({
+        saved_at: new Date().toISOString(),
+        schema: "TECHNYE_EMERGENCY_LOG_V1",
+        card: cardObj,
+        webring: localStorage.getItem("technye_webring_nodes") || "[]",
+        zine: localStorage.getItem("technye_zine_posts") || "[]"
+      }));
+    } catch (_) {}
+  }
+
+  function applyBeaconState(state, detailText) {
+    const allBtns = Array.from(document.querySelectorAll("button, a, span"))
+      .filter(el => /TECHNYE_KEYCARD/i.test(el.textContent || "") && el.children.length === 0);
+    const pill = document.getElementById("kc-reader-pill");
+    const map = {
+      UNLIT:  { cls: "kc-unlit",  label: "READER: UNLIT (NO JSON)" },
+      GREEN:  { cls: "kc-green",  label: "READER: GREEN (ACTIVE OVERWRITE OK)" },
+      YELLOW: { cls: "kc-yellow", label: "READER: YELLOW (FORK NFC // UNSAVED)" },
+      RED:    { cls: "kc-red",    label: "READER: RED (CORRUPT -> INKTOMI/ANANSI REWEAVE)" }
+    };
+    const cfg = map[state] || map.UNLIT;
+    for (const el of allBtns) {
+      el.classList.remove("kc-unlit", "kc-green", "kc-yellow", "kc-red");
+      el.classList.add(cfg.cls);
+      if (detailText) el.title = detailText;
+    }
+    if (pill) {
+      pill.className = cfg.cls;
+      pill.textContent = cfg.label;
+      pill.title = detailText || cfg.label;
+    }
+  }
+
+  async function triggerInktomiAnansiRecovery(corruptReason) {
+    logHub("[RED ALERT] Keycard JSON corrupted (" + corruptReason + "). Summoning Inktomi + Anansi...");
+    let corpusCount = 0;
+    try {
+      const res = await fetch("../inktomi_anansi_web_index.json").catch(() => fetch("inktomi_anansi_web_index.json"));
+      if (res && res.ok) {
+        const idx = await res.json();
+        corpusCount = Array.isArray(idx) ? idx.length : Object.keys(idx || {}).length;
+      }
+    } catch (_) {}
+    logHub("[INKTOMI] Corpus weave respun (" + corpusCount + " indexed nodes verified).");
+
+    const rawBackup = localStorage.getItem(KEY_LAST_LOG);
+    if (rawBackup) {
+      try {
+        const snap = JSON.parse(rawBackup);
+        const restored = Object.assign({}, snap.card, {
+          emergency_meta: {
+            recovered_by: "ANANSI_WEAVER_V1",
+            recovered_at: new Date().toISOString(),
+            source_snapshot: snap.saved_at,
+            incident: corruptReason
+          }
+        });
+        localStorage.setItem(KEY_ACTIVE, JSON.stringify(restored));
+        logHub("[ANANSI] Repopulated last valid log from " + snap.saved_at + " with emergency metadata.");
+        return;
+      } catch (_) {}
+    }
+    localStorage.setItem(KEY_ACTIVE, JSON.stringify({
+      schema: "TECHNYE_KEYCARD_V1",
+      node_id: "LOCAL-RAFT",
+      handle: "@Sundance",
+      emergency_meta: { recovered_by: "ANANSI_FRESH_SEED", recovered_at: new Date().toISOString(), incident: corruptReason }
+    }));
+    logHub("[ANANSI] Seeded clean emergency recovery keycard.");
+  }
+
+  function inspectAndLoadKeycardFile(file) {
+    const reader = new FileReader();
+    reader.onload = async function(ev) {
+      const text = String(ev.target.result || "").trim();
+      let parsed = null;
+      try {
+        if (!text || (!text.startsWith("{") && !text.startsWith("["))) throw new Error("Non-JSON or truncated payload");
+        parsed = JSON.parse(text);
+        if (!parsed || typeof parsed !== "object" || (!parsed.handle && !parsed.node_id && !parsed.schema && !parsed.friend_code)) {
+          throw new Error("Missing TECHNYE_KEYCARD identity fields");
+        }
+      } catch (err) {
+        applyBeaconState("RED", "Corrupt JSON: " + err.message);
+        await triggerInktomiAnansiRecovery(err.message);
+        return;
+      }
+      let current = null;
+      try { current = JSON.parse(localStorage.getItem(KEY_ACTIVE) || "null"); } catch (_) {}
+      const activeId   = current ? (current.friend_code || current.node_id || current.handle || "") : "";
+      const incomingId = parsed.friend_code || parsed.node_id || parsed.handle || "";
+      const isForkNfc  = Boolean(activeId && incomingId && activeId !== incomingId) || Boolean(parsed.fork_ring && parsed.fork_ring !== "REVOLUTION_ECCHS");
+
+      if (isForkNfc) {
+        sessionStorage.setItem("TECHNYE_FORK_PREVIEW_JSON", JSON.stringify(parsed));
+        applyBeaconState("YELLOW", "Fork / Cross-Ring NFC (" + incomingId + "). Left unsaved; active card preserved.");
+        logHub("[YELLOW // FORK NFC] Sensed external ring keycard (" + incomingId + "). Left Yellow (unsaved).");
+      } else {
+        localStorage.setItem(KEY_ACTIVE, JSON.stringify(parsed));
+        snapshotGoodLog(parsed);
+        applyBeaconState("GREEN", "Verified active keycard (" + (incomingId || "LOCAL-RAFT") + "). Overwrite armed.");
+        logHub("[GREEN // KEYCARD SYNC] Verified " + (incomingId || "TECHNYE_KEYCARD_V1") + " — updated & snapshotted.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    const kcEl = Array.from(document.querySelectorAll("button, a, span"))
+      .find(el => /TECHNYE_KEYCARD/i.test(el.textContent || "") && el.children.length === 0);
+    if (kcEl && kcEl.parentElement) {
+      const fileInput = document.createElement("input");
+      fileInput.type = "file";
+      fileInput.accept = ".json,application/json";
+      fileInput.style.display = "none";
+      fileInput.addEventListener("change", function(e) {
+        if (e.target.files && e.target.files[0]) inspectAndLoadKeycardFile(e.target.files[0]);
+        fileInput.value = "";
+      });
+      const pill = document.createElement("button");
+      pill.type = "button";
+      pill.id = "kc-reader-pill";
+      pill.className = "kc-unlit";
+      pill.textContent = "READER: UNLIT (NO JSON)";
+      pill.addEventListener("click", function() { fileInput.click(); });
+      kcEl.parentElement.insertBefore(pill, kcEl.nextSibling);
+      kcEl.parentElement.insertBefore(fileInput, pill.nextSibling);
+    }
+    const existing = localStorage.getItem(KEY_ACTIVE);
+    if (!existing) {
+      applyBeaconState("UNLIT", "No TECHNYE_KEYCARD JSON loaded yet.");
+    } else {
+      try {
+        const obj = JSON.parse(existing);
+        snapshotGoodLog(obj);
+        applyBeaconState("GREEN", "Active keycard loaded (" + (obj.friend_code || obj.handle || "LOCAL-RAFT") + ").");
+      } catch (err) {
+        applyBeaconState("RED", "Stored keycard corrupted.");
+        triggerInktomiAnansiRecovery(err.message);
+      }
+    }
+  });
+})();
+
+// [FIXED STRAY SCRIPT TAG]
+
+</body></html>`;
+
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([pageHtml], { type: "text/html" }));
+  a.download = "my_revolutionecchs_node.html";
+  a.click();
+}
+
+let ringIdx = 0;
+function cycleRing(dir) {
+  if (dir === 0) ringIdx = Math.floor(Math.random() * state.ring.length);
+  else ringIdx = (ringIdx + dir + state.ring.length) % state.ring.length;
+  const cur = state.ring[ringIdx];
+  document.getElementById("ringBanner").textContent = `Active Ring: ${cur.name} (${cur.author})`;
+}
+
+/* ============================================================================
+ * 5. NWN GROUP RAFT RP, MUD PARSER & LOCAL DAEMON BRIDGE
+ * ========================================================================== */
+const SCENES = {
+  taft: "You stand on the Taft Charter High overlook (1996). Neon smog blankets Ventura Blvd while a static-laced VHS signal hums from the San Gabriel foothills.",
+  pawn: "Inside Sheetstain Print & Pawn: risograph zines, modded P-O-X cartridges, and glowing amber jars line the counter.",
+  jar: "2012 Point of Break: Downtown LA floats inside a cracked glass specimen jar against a blushing pastel-pink void.",
+  bridge: "2099 Rusted Bridge: Overgrown concrete spans hang beneath a broken orbital ring. Even in the future, nothing works—except your local mesh."
+};
+
+function appendRp(line) {
+  const box = document.getElementById("rpLog");
+  const div = document.createElement("div");
+  div.textContent = line;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function loadRpScene() {
+  const key = document.getElementById("rpSceneSelect").value;
+  appendRp(`[SCENE] ${SCENES[key]}`);
+}
+loadRpScene();
+
+function rollSkillCheck(skill) {
+  const d20 = Math.floor(Math.random() * 20) + 1;
+  const bonus = Math.floor(state.pet.mood / 25);
+  appendRp(`[DICE // ${state.handle}] ${skill}: rolled ${d20} + ${bonus} (Anthro-PC assist) = ${d20 + bonus}`);
+}
+
+function spawnEncounterCard() {
+  const encs = [
+    "A stray Silurian archivist drops a brass-clasped ledger on the table.",
+    "An Algorithm Tax Collector demands a toll—roll Heyoka Bluff or draw!",
+    "A 915 MHz LoRa packet crackles in from an adjacent timeline raft."
+  ];
+  appendRp(`[DM ENCOUNTER] ${encs[Math.floor(Math.random() * encs.length)]}`);
+}
+
+async function sendMud() {
+  const inp = document.getElementById("mudInput");
+  const raw = inp.value.trim();
+  if (!raw) return;
+  inp.value = "";
+  appendRp(`> ${state.handle}: ${raw}`);
+
+  // Attempt live relay to local Ocean Verse Engine (:8095), fallback to local parser
+  try {
+    const res = await fetch("http://127.0.0.1:8095/cmd", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ handle: state.handle, unit: "WEB-HUB", strain: "SIGNAL", cmd: raw }),
+      signal: AbortSignal.timeout(1200)
+    });
+    if (res.ok) {
+      const data = await res.json();
+      appendRp(`[OCEAN :8095] ${data.text || "OK"}`);
+      return;
+    }
+  } catch (_) {}
+
+  const up = raw.toUpperCase();
+  if (up === "LOOK") loadRpScene();
+  else if (up.startsWith("CONSTRUCT ")) appendRp(`[RAFT BUILD] Constructed '${raw.slice(10)}' in current scene.`);
+  else if (up === "HEAL") { state.hp = state.maxHp; appendRp("[HEAL] Restored full HP via communal hearth."); }
+}
+
+function logBridge(msg) {
+  const box = document.getElementById("bridgeLog");
+  const d = document.createElement("div");
+  d.textContent = msg;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+
+async function pingDaemons() {
+  for (const [name, url] of [["Ocean Engine (:8095)", "http://127.0.0.1:8095"], ["Spell Loom (:8787)", "http://127.0.0.1:8787/health"]]) {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(1000) });
+      logBridge(`[OK] ${name} reachable (HTTP ${r.status}).`);
+      document.getElementById("netStatus").textContent = "NODE: DAEMON-LINKED";
+    } catch {
+      logBridge(`[OFFLINE] ${name} not running—continuing in standalone local raft mode.`);
+    }
+  }
+}
+
+async function querySpellLoom() {
+  try {
+    const r = await fetch("http://127.0.0.1:8787/lexicon?q=heyoka", { signal: AbortSignal.timeout(1500) });
+    if (r.ok) {
+      const data = await r.json();
+      logBridge(`[SPELL LOOM] Local Pith Hits: ${data.local_pith_count} | Wiki: ${data.encyclopedia?.title || "Loaded"}`);
+      return;
+    }
+  } catch (_) {}
+  logBridge("[SPELL LOOM] Offline fallback: Heyoka — Sacred Contrarian & Footnote God staffing Truth to Power.");
+}
+
+async function connectSerialShard() {
+  if (!("serial" in navigator)) return logBridge("[WARN] WebSerial not supported in this browser.");
+  try {
+    const port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    logBridge("[HARDWARE] Connected to ESP32-S3 Lantern / Shard over 115200 baud.");
+  } catch (e) {
+    logBridge(`[HARDWARE] Serial canceled: ${e.message}`);
+  }
+}
+
+/* ============================================================================
+ * 6. MAIN LOOP INIT
+ * ========================================================================== */
+renderRing();
+function frameLoop() {
+  updateGame();
+  drawGame();
+  drawPet();
+  requestAnimationFrame(frameLoop);
+}
+requestAnimationFrame(frameLoop);
+
+// [FIXED STRAY SCRIPT TAG]
+
+<style id="TECHNYE_KEYCARD_4STATE_V1">
+  .kc-unlit  { background:#1c1e26 !important; color:#9aa0b4 !important; border:1px solid #44495c !important; box-shadow:none !important; }
+  .kc-green  { background:#0f3d24 !important; color:#69f0ae !important; border:2px solid #00e676 !important; box-shadow:0 0 10px rgba(0,230,118,0.45) !important; }
+  .kc-yellow { background:#3d320a !important; color:#ffe57f !important; border:2px solid #ffd54f !important; box-shadow:0 0 10px rgba(255,213,79,0.45) !important; }
+  .kc-red    { background:#421015 !important; color:#ff8a80 !important; border:2px solid #ff5252 !important; box-shadow:0 0 12px rgba(255,82,82,0.55) !important; }
+  #kc-reader-pill { display:inline-flex; align-items:center; gap:6px; margin-left:6px; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; cursor:pointer; }
+</style>
+<script>
+(function initKeycardFourStateReader() {
+  const KEY_ACTIVE   = "TECHNYE_KEYCARD_V1";
+  const KEY_LAST_LOG = "TECHNYE_LAST_GOOD_LOG_V1";
+
+  function logHub(msg) {
+    if (typeof logMsg === "function") { logMsg(msg); return; }
+    if (typeof log === "function") { log(msg); return; }
+    console.log(msg);
+  }
+
+  function snapshotGoodLog(cardObj) {
+    try {
+      localStorage.setItem(KEY_LAST_LOG, JSON.stringify({
+        saved_at: new Date().toISOString(),
+        schema: "TECHNYE_EMERGENCY_LOG_V1",
+        card: cardObj,
+        webring: localStorage.getItem("technye_webring_nodes") || "[]",
+        zine: localStorage.getItem("technye_zine_posts") || "[]"
+      }));
+    } catch (_) {}
+  }
+
+  function applyBeaconState(state, detailText) {
+    const allBtns = Array.from(document.querySelectorAll("button, a, span"))
+      .filter(el => /TECHNYE_KEYCARD/i.test(el.textContent || "") && el.children.length === 0);
+    const pill = document.getElementById("kc-reader-pill");
+    const map = {
+      UNLIT:  { cls: "kc-unlit",  label: "READER: UNLIT (NO JSON)" },
+      GREEN:  { cls: "kc-green",  label: "READER: GREEN (ACTIVE OVERWRITE OK)" },
+      YELLOW: { cls: "kc-yellow", label: "READER: YELLOW (FORK NFC // UNSAVED)" },
+      RED:    { cls: "kc-red",    label: "READER: RED (CORRUPT -> INKTOMI/ANANSI REWEAVE)" }
+    };
+    const cfg = map[state] || map.UNLIT;
+    for (const el of allBtns) {
+      el.classList.remove("kc-unlit", "kc-green", "kc-yellow", "kc-red");
+      el.classList.add(cfg.cls);
+      if (detailText) el.title = detailText;
+    }
+    if (pill) {
+      pill.className = cfg.cls;
+      pill.textContent = cfg.label;
+      pill.title = detailText || cfg.label;
+    }
+  }
+
+  async function triggerInktomiAnansiRecovery(corruptReason) {
+    logHub("[RED ALERT] Keycard JSON corrupted (" + corruptReason + "). Summoning Inktomi + Anansi...");
+    let corpusCount = 0;
+    try {
+      const res = await fetch("../inktomi_anansi_web_index.json").catch(() => fetch("inktomi_anansi_web_index.json"));
+      if (res && res.ok) {
+        const idx = await res.json();
+        corpusCount = Array.isArray(idx) ? idx.length : Object.keys(idx || {}).length;
+      }
+    } catch (_) {}
+    logHub("[INKTOMI] Corpus weave respun (" + corpusCount + " indexed nodes verified).");
+
+    const rawBackup = localStorage.getItem(KEY_LAST_LOG);
+    if (rawBackup) {
+      try {
+        const snap = JSON.parse(rawBackup);
+        const restored = Object.assign({}, snap.card, {
+          emergency_meta: {
+            recovered_by: "ANANSI_WEAVER_V1",
+            recovered_at: new Date().toISOString(),
+            source_snapshot: snap.saved_at,
+            incident: corruptReason
+          }
+        });
+        localStorage.setItem(KEY_ACTIVE, JSON.stringify(restored));
+        logHub("[ANANSI] Repopulated last valid log from " + snap.saved_at + " with emergency metadata.");
+        return;
+      } catch (_) {}
+    }
+    localStorage.setItem(KEY_ACTIVE, JSON.stringify({
+      schema: "TECHNYE_KEYCARD_V1",
+      node_id: "LOCAL-RAFT",
+      handle: "@Sundance",
+      emergency_meta: { recovered_by: "ANANSI_FRESH_SEED", recovered_at: new Date().toISOString(), incident: corruptReason }
+    }));
+    logHub("[ANANSI] Seeded clean emergency recovery keycard.");
+  }
+
+  function inspectAndLoadKeycardFile(file) {
+    const reader = new FileReader();
+    reader.onload = async function(ev) {
+      const text = String(ev.target.result || "").trim();
+      let parsed = null;
+      try {
+        if (!text || (!text.startsWith("{") && !text.startsWith("["))) throw new Error("Non-JSON or truncated payload");
+        parsed = JSON.parse(text);
+        if (!parsed || typeof parsed !== "object" || (!parsed.handle && !parsed.node_id && !parsed.schema && !parsed.friend_code)) {
+          throw new Error("Missing TECHNYE_KEYCARD identity fields");
+        }
+      } catch (err) {
+        applyBeaconState("RED", "Corrupt JSON: " + err.message);
+        await triggerInktomiAnansiRecovery(err.message);
+        return;
+      }
+      let current = null;
+      try { current = JSON.parse(localStorage.getItem(KEY_ACTIVE) || "null"); } catch (_) {}
+      const activeId   = current ? (current.friend_code || current.node_id || current.handle || "") : "";
+      const incomingId = parsed.friend_code || parsed.node_id || parsed.handle || "";
+      const isForkNfc  = Boolean(activeId && incomingId && activeId !== incomingId) || Boolean(parsed.fork_ring && parsed.fork_ring !== "REVOLUTION_ECCHS");
+
+      if (isForkNfc) {
+        sessionStorage.setItem("TECHNYE_FORK_PREVIEW_JSON", JSON.stringify(parsed));
+        applyBeaconState("YELLOW", "Fork / Cross-Ring NFC (" + incomingId + "). Left unsaved; active card preserved.");
+        logHub("[YELLOW // FORK NFC] Sensed external ring keycard (" + incomingId + "). Left Yellow (unsaved).");
+      } else {
+        localStorage.setItem(KEY_ACTIVE, JSON.stringify(parsed));
+        snapshotGoodLog(parsed);
+        applyBeaconState("GREEN", "Verified active keycard (" + (incomingId || "LOCAL-RAFT") + "). Overwrite armed.");
+        logHub("[GREEN // KEYCARD SYNC] Verified " + (incomingId || "TECHNYE_KEYCARD_V1") + " — updated & snapshotted.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    const kcEl = Array.from(document.querySelectorAll("button, a, span"))
+      .find(el => /TECHNYE_KEYCARD/i.test(el.textContent || "") && el.children.length === 0);
+    if (kcEl && kcEl.parentElement) {
+      const fileInput = document.createElement("input");
+      fileInput.type = "file";
+      fileInput.accept = ".json,application/json";
+      fileInput.style.display = "none";
+      fileInput.addEventListener("change", function(e) {
+        if (e.target.files && e.target.files[0]) inspectAndLoadKeycardFile(e.target.files[0]);
+        fileInput.value = "";
+      });
+      const pill = document.createElement("button");
+      pill.type = "button";
+      pill.id = "kc-reader-pill";
+      pill.className = "kc-unlit";
+      pill.textContent = "READER: UNLIT (NO JSON)";
+      pill.addEventListener("click", function() { fileInput.click(); });
+      kcEl.parentElement.insertBefore(pill, kcEl.nextSibling);
+      kcEl.parentElement.insertBefore(fileInput, pill.nextSibling);
+    }
+    const existing = localStorage.getItem(KEY_ACTIVE);
+    if (!existing) {
+      applyBeaconState("UNLIT", "No TECHNYE_KEYCARD JSON loaded yet.");
+    } else {
+      try {
+        const obj = JSON.parse(existing);
+        snapshotGoodLog(obj);
+        applyBeaconState("GREEN", "Active keycard loaded (" + (obj.friend_code || obj.handle || "LOCAL-RAFT") + ").");
+      } catch (err) {
+        applyBeaconState("RED", "Stored keycard corrupted.");
+        triggerInktomiAnansiRecovery(err.message);
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>
+

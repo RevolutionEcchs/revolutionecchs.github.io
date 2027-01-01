@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" data-skin="bratpokalips">
 <head>
 <meta charset="UTF-8">
@@ -24,7 +24,7 @@
     <h1 style="margin:0 0 6px;">ANTHRO-PC JOIN GATE // TECHNYE WEBRING</h1>
     <p style="margin:0;font-size:13.5px;">No Group Code? Enter straight into the default <strong>Eggdrop Basilisk Node</strong>. Have a friend's Group Code or Shard Seed? Paste it below to drop directly into <strong>their version of Bratpokalips Town Hub</strong> and collect their node into your Webring.</p>
     <div class="row">
-      <a class="btn" href="eggdrop_basilisk_node.html">ENTER DEFAULT EGGDROP NODE &rarr;</a>
+      <a class="btn" href="04_WEB_PLATFORMS/eggdrop_basilisk_node.html">ENTER DEFAULT EGGDROP NODE &rarr;</a>
       <a class="btn sec" href="norea_lantern_sim.html">CUSTOMIZE MY ANTHRO-PC</a>
     </div>
   </div>
@@ -40,7 +40,7 @@
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <h2 style="margin:0;">COLLECTED WEBRING FRIENDS (<span id="ringCount">0</span>)</h2>
-      <a class="btn sec" href="eggdrop_basilisk_node.html" style="padding:5px 10px;font-size:11px;">JUMP TO EGGDROP</a>
+      <a class="btn sec" href="04_WEB_PLATFORMS/eggdrop_basilisk_node.html" style="padding:5px 10px;font-size:11px;">JUMP TO EGGDROP</a>
     </div>
     <div class="ring-grid" id="ringGrid"></div>
   </div>
@@ -79,14 +79,14 @@ function joinGroupCode() {
   const raw = document.getElementById("groupCodeIn").value;
   const entry = parseCode(raw);
   if (!entry) {
-    window.location.href = "eggdrop_basilisk_node.html";
+    window.location.href = "04_WEB_PLATFORMS/eggdrop_basilisk_node.html";
     return;
   }
   const ring = getRing().filter(x => x.code !== entry.code);
   ring.unshift({ ...entry, addedAt: new Date().toLocaleDateString() });
   saveRing(ring);
   localStorage.setItem("technye_active_group", JSON.stringify(entry));
-  const target = "bratpokalips_hub.html?group=" + encodeURIComponent(entry.code) + "&skin=" + encodeURIComponent(entry.skin);
+  const target = "04_WEB_PLATFORMS/bratpokalips_v07.html?group=" + encodeURIComponent(entry.code) + "&skin=" + encodeURIComponent(entry.skin);
   window.location.href = target;
 }
 
@@ -103,8 +103,8 @@ function renderRing() {
       <div style="font-weight:900;font-size:13px;">${item.label}</div>
       <div style="font-size:11px;color:var(--muted);margin:4px 0;">THEME: ${item.skin.toUpperCase()} | ADDED: ${item.addedAt}</div>
       <div class="row" style="margin-top:6px;">
-        <a class="btn" style="padding:5px 8px;font-size:11px;" href="bratpokalips_hub.html?group=${encodeURIComponent(item.code)}&skin=${encodeURIComponent(item.skin)}">VISIT HUB</a>
-        <a class="btn sec" style="padding:5px 8px;font-size:11px;" href="eggdrop_basilisk_node.html">EGGDROP</a>
+        <a class="btn" style="padding:5px 8px;font-size:11px;" href="04_WEB_PLATFORMS/bratpokalips_v07.html?group=${encodeURIComponent(item.code)}&skin=${encodeURIComponent(item.skin)}">VISIT HUB</a>
+        <a class="btn sec" style="padding:5px 8px;font-size:11px;" href="04_WEB_PLATFORMS/eggdrop_basilisk_node.html">EGGDROP</a>
       </div>
     </div>`).join("");
 }
@@ -114,3 +114,4 @@ renderRing();
 <script src="technye_shell.js"></script>
 </body>
 </html>
+

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" data-lens="grimoire">
 <head>
   <meta charset="UTF-8" />
@@ -77,8 +77,10 @@ window.addEventListener("DOMContentLoaded", () => {
   });
 });
 </script>
+<link rel="stylesheet" href="../technye_skins.css">
 </head>
 <body>
+<script src="../technye_nav.js"></script>
   <div class="shell">
     <header>
       <span class="tag">PROJECT TECHNYE // THE WIRE &amp; NOREA PODCAST READER</span>
@@ -179,23 +181,32 @@ window.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btn-sync-digest")?.addEventListener("click", refreshDigest);
 
   // Hook into the existing '+ ADD TO READER QUEUE' button so it auto-captions via Anansi Wire
-  const addBtn = Array.from(document.querySelectorAll("button")).find(b => /ADD TO READER QUEUE/i.test(b.textContent));
-  if (addBtn) {
-    addBtn.addEventListener("click", async () => {
-      const inputs = document.querySelectorAll("input[type='text'], input:not([type])");
-      const urlVal = inputs[0]?.value || "";
-      const titleVal = inputs[1]?.value || "";
-      const creatorVal = inputs[2]?.value || "@operator";
-      const notesVal = document.querySelector("textarea")?.value || "";
-      const roleVal = document.getElementById("wire-role")?.value || "SYSOP";
-      if (window.AnansiFeed && (urlVal || notesVal || titleVal)) {
+  const origAddEntry = window.addEntry;
+  window.addEntry = async function() {
+    const urlVal = document.getElementById("feedUrl")?.value.trim() || "";
+    const titleVal = document.getElementById("feedTitle")?.value.trim() || "";
+    const creatorVal = document.getElementById("feedAuthor")?.value.trim() || "@operator";
+    const notesVal = document.getElementById("feedCaption")?.value.trim() || "";
+    const roleVal = document.getElementById("wire-role")?.value || "SYSOP";
+
+    if (window.AnansiFeed && urlVal) {
+      const btn = document.querySelector("button.primary");
+      if (btn) btn.textContent = "FETCHING METADATA & CAPTIONS...";
+      try {
         const out = await window.AnansiFeed.ingest({
           url: urlVal, title: titleVal, creator: creatorVal, role: roleVal, text: notesVal
         });
+        if (out && out.entry) {
+          if (document.getElementById("feedTitle") && !titleVal) document.getElementById("feedTitle").value = out.entry.title;
+          if (document.getElementById("feedAuthor") && (!creatorVal || creatorVal === "@operator")) document.getElementById("feedAuthor").value = out.entry.creator;
+          if (document.getElementById("feedCaption") && !notesVal) document.getElementById("feedCaption").value = out.entry.text;
+        }
         if (out && out.digest) window.AnansiFeed.renderFlipboard("flipboard-cards", out.digest);
-      }
-    });
-  }
+      } catch (e) {}
+      if (btn) btn.textContent = "+ ADD TO READER QUEUE";
+    }
+    if (typeof origAddEntry === "function") origAddEntry();
+  };
   setTimeout(refreshDigest, 400);
 })();
 </script>

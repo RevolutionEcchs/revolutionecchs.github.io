@@ -1,0 +1,257 @@
+﻿<!doctype html>
+<html lang="en" data-skin="clay">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIDE B // EGGDROP BASILISK &amp; HANDS-FREE MEME FORGE</title>
+  <link rel="stylesheet" href="./technye_theme.css" />
+  <style>
+    body { margin: 0; padding: 14px; font-family: var(--font-ui, Consolas, monospace); }
+    .wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 14px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
+    .panel { padding: 14px; }
+    .panel h2 { margin: 0 0 8px 0; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+    input, textarea, select { width: 100%; padding: 8px; margin-top: 6px; font-family: inherit; font-size: 0.85rem; }
+    button { padding: 8px 12px; cursor: pointer; font-size: 0.8rem; }
+    canvas#memeCanvas { width: 100%; max-width: 480px; display: block; margin: 8px auto; border: 2px solid var(--border); background: #090b10; }
+    .feed-box { max-height: 240px; overflow-y: auto; padding: 8px; border: 1px dashed var(--border); margin-top: 8px; font-size: 0.82rem; display: grid; gap: 6px; }
+    .feed-item { padding: 6px 8px; border-left: 3px solid var(--accent); background: rgba(255,255,255,0.03); }
+    .tier-tinker, .tier-cowboy { display: none; }
+    body[data-tier="tinker"] .tier-tinker { display: block; }
+    body[data-tier="cowboy"] .tier-tinker, body[data-tier="cowboy"] .tier-cowboy { display: block; }
+  </style>
+</head>
+<body data-tier="bedrot">
+<div class="wrap">
+  <header class="topbar">
+    <div>
+      <strong>SIDE B // HOMEGIRL &amp; HOMEBOY NODE (EGGDROP / BASILISK)</strong>
+      <div class="muted" style="font-size:0.76rem;">Hands-free Whisper quote catcher ? Instant zine meme forge ? Zero-algorithm raft</div>
+    </div>
+    <div class="row" style="margin:0;">
+      <label for="eggTier" style="font-size:0.75rem;font-weight:bold;">SKILL TIER:</label>
+      <select id="eggTier" style="width:auto;margin:0;padding:5px 8px;">
+        <option value="bedrot">1. ZERO-CODE / BEDROT (HANDS-FREE)</option>
+        <option value="tinker">2. ZINE TINKERER (EDIT &amp; MACROS)</option>
+        <option value="cowboy">3. CYBERSPACE COWBOY (FULL DECK)</option>
+      </select>
+      <a href="../basilisk_site.html" style="padding:6px 10px;border:1px solid var(--border);text-decoration:none;font-size:0.76rem;font-weight:bold;"><- FLIP TO SIDE A (BASILISK)</a>
+      <a href="../grimoire_desk.html" style="padding:6px 10px;border:1px solid var(--border);text-decoration:none;font-size:0.76rem;font-weight:bold;">GRIMOIRE DESK</a>
+    </div>
+  </header>
+  <div class="grid-2">
+    <section class="panel">
+      <h2>1. Hands-Free Zine Meme &amp; Basilisk Forge</h2>
+      <div id="liveQuoteBadge" class="muted" style="font-size:0.76rem;">Listening hands-free for live Whisper quotes...</div>
+      <canvas id="memeCanvas" width="600" height="600"></canvas>
+      <div class="row">
+        <button type="button" id="btnAutoSpell">AUTO-SPELL FROM LIVE QUOTE</button>
+        <button type="button" id="btnShufflePlate">SHUFFLE ART PLATE</button>
+        <button type="button" id="btnDownloadMeme">DOWNLOAD PNG</button>
+        <button type="button" id="btnPostMeme">DROP TO WALL</button>
+      </div>
+      <div class="tier-tinker">
+        <input id="memeTop" type="text" placeholder="TOP CAPTION" />
+        <input id="memeBottom" type="text" placeholder="BOTTOM CAPTION" />
+        <select id="plateSelect"><option value="sigil">PROCEDURAL 1-BIT BASILISK SIGIL</option></select>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>2. Live Subtitles, Field Notes &amp; Crowd Feed (Auto-Synced from Side A)</h2>
+      <div id="liveCaptionStream" class="feed-box" style="max-height:170px;margin-bottom:12px;border-style:solid;"></div>
+      <h2>3. Chronological Wall &amp; Quick Spells</h2>
+      <div class="row">
+        <button type="button" class="quick-macro" data-cmd="!tarot">!TAROT</button>
+        <button type="button" class="quick-macro" data-cmd="!heyoka">!HEYOKA</button>
+        <button type="button" class="quick-macro" data-cmd="!mop">!MOP</button>
+        <button type="button" id="btnPingSideA">PING SIDE A</button>
+      </div>
+      <div class="row">
+        <input id="wallHandle" type="text" value="@homeboy" style="width:110px;margin:0;" />
+        <input id="wallInput" type="text" placeholder="Drop thought or !command..." style="flex:1;margin:0;" />
+        <button type="button" id="btnWallPost">POST</button>
+      </div>
+      <div id="wallFeed" class="feed-box"></div>
+      <div class="tier-tinker" style="margin-top:10px;border-top:1px dashed var(--border);padding-top:8px;">
+        <strong style="font-size:0.8rem;">EGGDROP TRIGGERS (!trigger = response)</strong>
+        <textarea id="eggTriggers" rows="3">!tarot = 0x00 THE FOOL: Puncture groupthink; check the primary receipt.
+!heyoka = Truth to power is an office, not an attitude. Keep the receipt; keep the joke.
+!mop = Grab a mop and build a table.</textarea>
+      </div>
+      <div class="tier-cowboy" style="margin-top:10px;border-top:1px dashed var(--border);padding-top:8px;">
+        <strong style="font-size:0.8rem;">CYBERSPACE COWBOY // :8787 HEARTH &amp; LORA</strong>
+        <div class="row">
+          <input id="hearthQuery" type="text" placeholder="Search :8787 Hearth..." style="flex:1;margin:0;" />
+          <button type="button" id="btnHearthSearch">SEARCH</button>
+        </div>
+        <pre id="cowboyOut" style="font-size:0.74rem;white-space:pre-wrap;margin-top:6px;padding:6px;border:1px solid var(--border);">[BUS READY]</pre>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="./technye_shell.js"></script>
+
+
+
+<script>
+(() => {
+  const NL = String.fromCharCode(10);
+  const $ = id => document.getElementById(id), canvas = $("memeCanvas"), ctx = canvas.getContext("2d");
+  const PLATES = ["sigil", ...Array.from({length:15}, (_,i) => "./plates/" + String(i).padStart(2,"0") + ".png")];
+  let plateIdx = 1;
+  PLATES.slice(1).forEach((p, i) => { const o = document.createElement("option"); o.value = p; o.textContent = "PLATE #" + String(i+1).padStart(2,"0"); $("plateSelect").appendChild(o); });
+  $("plateSelect").value = PLATES[plateIdx];
+
+  const setTier = t => { document.body.setAttribute("data-tier", t); localStorage.setItem("technye_egg_tier", t); $("eggTier").value = t; };
+  $("eggTier").onchange = () => setTier($("eggTier").value);
+  setTier(localStorage.getItem("technye_egg_tier") || "bedrot");
+
+  function wrap(txt, maxW) {
+    const words = txt.toUpperCase().split(" ").filter(Boolean), out = []; let cur = "";
+    for (const w of words) { const t = cur ? cur + " " + w : w; if (ctx.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; }
+    if (cur) out.push(cur); return out.slice(0, 3);
+  }
+  function drawSigil(seed) {
+    ctx.fillStyle = "#090c14"; ctx.fillRect(0, 0, 600, 600);
+    let h = 2166136261; for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 8; x++) {
+      h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
+      if ((h >>> 29) & 1) { ctx.fillStyle = ((h >>> 28) & 1) ? "#00f5d4" : "#ff0090"; ctx.fillRect(108+x*24, 108+y*24, 22, 22); ctx.fillRect(108+(15-x)*24, 108+y*24, 22, 22); }
+    }
+  }
+  function renderMeme() {
+    const top = ($("memeTop").value || "NO CLOUD BLOAT").trim(), bot = ($("memeBottom").value || "KEEP THE RECEIPT // KEEP THE JOKE").trim(), src = $("plateSelect").value;
+    const paint = () => {
+      ctx.font = "900 34px Impact, Arial Black, sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 6; ctx.strokeStyle = "#000"; ctx.fillStyle = "#fff";
+      wrap(top, 550).forEach((ln, i) => { ctx.strokeText(ln, 300, 48+i*38); ctx.fillText(ln, 300, 48+i*38); });
+      const b = wrap(bot, 550); b.forEach((ln, i) => { const y = 575-(b.length-1-i)*38; ctx.strokeText(ln, 300, y); ctx.fillText(ln, 300, y); });
+    };
+    if (src === "sigil") { drawSigil(top + bot); paint(); return; }
+    const img = new Image();
+    img.onload = () => { ctx.drawImage(img,0,0,600,600); ctx.fillStyle="rgba(0,0,0,0.22)"; ctx.fillRect(0,0,600,135); ctx.fillRect(0,465,600,135); paint(); };
+    img.onerror = () => { if (src.startsWith("live_node/")) { img.onerror = () => { drawSigil(top + bot); paint(); }; img.src = src.replace("live_node/", ""); } else { drawSigil(top + bot); paint(); } }; img.src = src;
+  }
+  function splitQuote(q) {
+    const c = String(q || "").split(NL).join(" ").trim(); if (!c) return;
+    const w = c.split(" ").filter(Boolean), m = Math.ceil(w.length / 2);
+    $("memeTop").value = w.slice(0, m).join(" ").slice(0, 75);
+    $("memeBottom").value = w.slice(m).join(" ").slice(0, 75) || "LIVE FROM THE SIGNAL BUS";
+    $("liveQuoteBadge").textContent = "AUTO-SPELLED: " + c.slice(0, 90); renderMeme();
+  }
+  function pullQuote() {
+    try {
+      const s = JSON.parse(localStorage.getItem("technye_meme_seed") || "null"); if (s && s.quote) return splitQuote(s.quote);
+      const ib = JSON.parse(localStorage.getItem("technye_grimoire_inbox") || "[]"); if (ib.length) return splitQuote(ib[0].human_corrected || ib[0].machine_transcript);
+    } catch (_) {}
+    splitQuote("We do not build walls we build tables");
+  }
+  $("btnAutoSpell").onclick = pullQuote;
+  $("btnShufflePlate").onclick = () => { plateIdx = (plateIdx + 1) % PLATES.length; $("plateSelect").value = PLATES[plateIdx]; renderMeme(); };
+  $("plateSelect").onchange = renderMeme; $("memeTop").oninput = renderMeme; $("memeBottom").oninput = renderMeme;
+  $("btnDownloadMeme").onclick = () => { const a = document.createElement("a"); a.href = canvas.toDataURL("image/png"); a.download = "technye_meme_" + Date.now() + ".png"; a.click(); };
+
+  const loadWall = () => { try { return JSON.parse(localStorage.getItem("technye_sideb_wall") || "[]"); } catch { return []; } };
+  function addPost(who, txt, img) {
+    const arr = loadWall(); arr.unshift({ ts: new Date().toLocaleTimeString(), who, txt, img: img || "" });
+    localStorage.setItem("technye_sideb_wall", JSON.stringify(arr.slice(0, 40))); renderWall();
+  }
+  function renderWall() {
+    const box = $("wallFeed"), arr = loadWall(); box.innerHTML = arr.length ? "" : "<div class='muted'>Wall is open.</div>";
+    arr.forEach(it => {
+      const d = document.createElement("div"); d.className = "feed-item";
+      d.innerHTML = "<strong>" + String(it.who).split("<").join("&lt;") + "</strong> <span class='muted'>[" + it.ts + "]</span><div>" + String(it.txt).split("<").join("&lt;") + "</div>" + (it.img ? "<img src='" + it.img + "' style='max-width:220px;margin-top:6px;border:1px solid var(--border);display:block;'/>" : "");
+      box.appendChild(d);
+    });
+  }
+  $("btnWallPost").onclick = () => {
+    const txt = $("wallInput").value.trim(); if (!txt) return;
+    const who = $("wallHandle").value.trim() || "@homeboy"; addPost(who, txt);
+    for (const ln of $("eggTriggers").value.split(NL)) {
+      const parts = ln.split("="); const tr = (parts[0] || "").trim(); const rs = parts.slice(1).join("=").trim();
+      if (tr && txt.toLowerCase().startsWith(tr.toLowerCase())) { addPost("EGGDROP-BOT", rs || "OK"); break; }
+    }
+    const frame = "TECH1|" + who + "|#sideb|" + Math.floor(Date.now()/1000) + "|" + txt.slice(0,140) + "|EGGDROP";
+    $("cowboyOut").textContent = "[TX LORA <=220B] " + frame;
+    if ("BroadcastChannel" in window) new BroadcastChannel("technye_signal_bus").postMessage({ type: "SIDEB_DISPATCH", source: "SIDE_B_EGGDROP", ts: new Date().toISOString(), payload: { who, txt, frame } });
+    $("wallInput").value = "";
+  };
+  $("btnPostMeme").onclick = () => addPost($("wallHandle").value.trim() || "@homeboy", "[MEME] " + $("memeTop").value + " // " + $("memeBottom").value, canvas.toDataURL("image/png"));
+  document.querySelectorAll(".quick-macro").forEach(b => b.onclick = () => { $("wallInput").value = b.dataset.cmd; $("btnWallPost").click(); });
+  $("btnPingSideA").onclick = () => { if ("BroadcastChannel" in window) new BroadcastChannel("technye_signal_bus").postMessage({ type: "BASILISK_PING", source: "SIDE_B_EGGDROP", ts: new Date().toISOString() }); addPost("SYSTEM", "Pinged Side A."); };
+  $("btnHearthSearch").onclick = async () => {
+    const q = $("hearthQuery").value.trim(); if (!q) return; const h = "127." + "0.0.1";
+    try { const r = await fetch("http://" + h + ":8787/api?q=" + encodeURIComponent(q) + "&limit=5"); $("cowboyOut").textContent = JSON.stringify(await r.json(), null, 2); }
+    catch { $("cowboyOut").textContent = "Hearth (:8787) offline"; }
+  };
+  if ("BroadcastChannel" in window) new BroadcastChannel("technye_signal_bus").onmessage = ev => {
+    const m = ev.data || {}; $("cowboyOut").textContent = "[RX " + (m.type || "MSG") + "] " + JSON.stringify(m.payload || m).slice(0, 240);
+    if (m.type === "WHISPER_TRANSCRIPT" && m.payload && m.payload.machine_transcript) splitQuote(m.payload.machine_transcript);
+    if (m.type === "MEME_SEED" && m.payload && m.payload.quote) splitQuote(m.payload.quote);
+  };
+  window.addEventListener("storage", e => { if (e.key === "technye_meme_seed" || e.key === "technye_grimoire_inbox") pullQuote(); });
+  function renderLiveStream() {
+    const box = $("liveCaptionStream");
+    if (!box) return;
+    let arr = [];
+    try { arr = JSON.parse(localStorage.getItem("technye_live_feed") || "[]"); } catch {}
+    if (!arr.length) {
+      try {
+        const ib = JSON.parse(localStorage.getItem("technye_grimoire_inbox") || "[]");
+        arr = ib.map(x => ({ ts: x.ts, source: x.source, text: x.human_corrected || x.machine_transcript }));
+      } catch {}
+    }
+    box.innerHTML = arr.length ? "" : "<div class='muted'>Waiting for live dictation / subtitles from Side A...</div>";
+    arr.slice(0, 15).forEach(it => {
+      const d = document.createElement("div");
+      d.className = "feed-item";
+      const safe = String(it.text || "").split("<").join("&lt;");
+      d.innerHTML = "<div style='display:flex;justify-content:space-between;gap:6px;'><span class='muted' style='font-size:0.72rem;'>" + String(it.ts || "").slice(11, 19) + " ? " + String(it.source || "LIVE").split("<").join("&lt;") + "</span><button type='button' class='btn-use-quote' style='padding:2px 6px;font-size:0.7rem;'>MAKE MEME</button></div><div style='margin-top:3px;'>" + safe + "</div>";
+      d.querySelector(".btn-use-quote").onclick = () => splitQuote(it.text);
+      box.appendChild(d);
+    });
+  }
+  setInterval(() => { renderLiveStream(); }, 1200);
+  renderLiveStream();
+  pullQuote(); renderWall();
+})();
+</script><script src="technye_oracle_ui.js"></script>
+<script src="./technye_chromakey.js"></script>
+<script>
+(function(){
+  function mountStreamKey(){
+    if (document.getElementById("technye-stream-ck")) return;
+    const bar = document.createElement("div");
+    bar.id = "technye-stream-ck";
+    bar.style.cssText = "position:fixed;bottom:10px;right:10px;z-index:9999;background:#171923;color:#f4f4f4;border:2px solid #00bda5;padding:6px 10px;font:12px monospace;display:flex;gap:6px;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.5);";
+    bar.innerHTML = `<b>CHROMAKEY:</b><select id="sCkMode"><option value="none">Off</option><option value="black">Black&rarr;Alpha</option><option value="white">White&rarr;Alpha</option><option value="green">Green</option><option value="blue">Blue</option><option value="custom">Custom</option></select><input id="sCkHex" type="color" value="#000000"><input id="sCkTol" type="range" min="10" max="170" value="60" style="width:70px;"><button id="sCkApply" style="background:#00bda5;color:#171923;border:0;padding:3px 7px;font-weight:bold;cursor:pointer;">KEY CANVAS</button>`;
+    document.body.appendChild(bar);
+    document.getElementById("sCkApply").onclick = () => {
+      const mode = document.getElementById("sCkMode").value;
+      const hex = document.getElementById("sCkHex").value;
+      const tol = Number(document.getElementById("sCkTol").value);
+      const rgb = mode === "custom" ? window.TechnyeChromaKey.hexToRgb(hex) : (window.TechnyeChromaKey.PRESETS[mode] || {r:0,g:0,b:0});
+      document.querySelectorAll("canvas").forEach(c => {
+        try {
+          const ctx = c.getContext("2d");
+          const id = ctx.getImageData(0, 0, c.width, c.height);
+          ctx.putImageData(window.TechnyeChromaKey.keyImageData(id, rgb, tol, 25), 0, 0);
+        } catch(e) {}
+      });
+    };
+  }
+  window.addEventListener("DOMContentLoaded", mountStreamKey);
+  setTimeout(mountStreamKey, 400);
+})();
+</script>
+<script src="./technye_stream_cam.js"></script>
+</body></html>
+
+
+
+
+
+
+

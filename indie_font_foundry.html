@@ -40,7 +40,7 @@ textarea { width: 100%; height: 80px; font-family: "Courier New", monospace; fon
     <div class="box">
       <strong>STEP 1: PICK A BRAND LOGO &amp; EXTRACT INDIVIDUAL LETTERS</strong><br>
       <div style="margin-top:6px;">
-        <button type='button' class='preset-btn' data-src='ecch_multiverse/Bratpokalips.jpg' data-word='BRATPOKALIPS'>BRATPOKALIPS</button> <button type='button' class='preset-btn' data-src='ecch_multiverse/gen_ecch_gold.jpg' data-word='GENECCH'>GEN ECCH GOLD</button> <button type='button' class='preset-btn' data-src='ecch_multiverse/gen_ecch_pink.jpg' data-word='GENECCH'>GEN ECCH PINK</button> <button type='button' class='preset-btn' data-src='logos_and_merch/logo_revelation_ecch_master.png' data-word='REVELATIONECCH'>REVELATION ECCH</button> <button type='button' class='preset-btn' data-src='ecch_multiverse/revolution_ecchs.jpg' data-word='REVOLUTIONECCHS'>REVOLUTION ECCHS</button> 
+        <button type='button' class='preset-btn' data-src='assets/ecch_multiverse/Bratpokalips.jpg' data-word='BRATPOKALIPS'>BRATPOKALIPS</button> <button type='button' class='preset-btn' data-src='assets/ecch_multiverse/gen_ecch_gold.jpg' data-word='GENECCH'>GEN ECCH GOLD</button> <button type='button' class='preset-btn' data-src='assets/ecch_multiverse/gen_ecch_pink.jpg' data-word='GENECCH'>GEN ECCH PINK</button> <button type='button' class='preset-btn' data-src='assets/logos_and_merch/logo_revelation_ecch_master.png' data-word='REVELATIONECCH'>REVELATION ECCH</button> <button type='button' class='preset-btn' data-src='assets/ecch_multiverse/revolution_ecchs.jpg' data-word='REVOLUTIONECCHS'>REVOLUTION ECCHS</button> 
         <input type="file" id="pick-img" accept="image/*" style="font-size:11px;">
       </div>
       <div style="margin-top:6px;">
@@ -527,7 +527,7 @@ textarea { width: 100%; height: 80px; font-family: "Courier New", monospace; fon
       a.href = url; a.download = famStr.replace(/[^a-zA-Z0-9_-]/g, "_") + ".ttf"; a.click();
 
       document.getElementById("css-out").value =
-        "@font-face {\n  font-family: '" + famStr + "';\n  src: url('fonts/" + famStr.replace(/[^a-zA-Z0-9_-]/g, "_") + ".ttf') format('truetype');\n}\n.ecch-title { font-family: '" + famStr + "', Impact, sans-serif; color: #ff2a85; }";
+        "@font-face {\n  font-family: '" + famStr + "';\n  src: url('assets/fonts/" + famStr.replace(/[^a-zA-Z0-9_-]/g, "_") + ".ttf') format('truetype');\n}\n.ecch-title { font-family: '" + famStr + "', Impact, sans-serif; color: #ff2a85; }";
     }
 document.querySelectorAll(".preset-btn").forEach(function(b) {
     b.addEventListener("click", function() { loadSource(b.getAttribute("data-src"), b.getAttribute("data-word")); });
@@ -1022,13 +1022,15 @@ document.querySelectorAll(".preset-btn").forEach(function(b) {
     renderSpriteBar();
   });
 
-  if ("ecch_multiverse/Bratpokalips.jpg") loadSource("ecch_multiverse/Bratpokalips.jpg", "BRATPOKALIPS");
+  if ("assets/ecch_multiverse/Bratpokalips.jpg") loadSource("assets/ecch_multiverse/Bratpokalips.jpg", "BRATPOKALIPS");
 })();
 </script>
 <script src="technye_ws_bus.js"></script>
 <script src="technye_shell.js"></script>
 </body>
 </html>
+
+
 
 
 

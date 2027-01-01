@@ -1,0 +1,520 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RevolutionEcchs: Bratpokalips v0.6</title><style>
+:root{--bg:#090514;--p:#140f24;--a:#1d1633;--t:#f4f0ff;--m:#b5aacb;
+--l:#8ace00;--k:#ff0090;--c:#00f5d4;--b:#4a3c66}
+body.soft{--bg:#f4efe6;--p:#fffdf9;--a:#ebe3d5;--t:#1e1a24;
+--m:#5a5266;--l:#2e7d00;--k:#b80066;--c:#006b6b;--b:#c4b8a3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);
+color:var(--t);font:15px/1.4 system-ui,sans-serif}
+header,main,.ft{max-width:1100px;margin:0 auto;padding:.8rem}
+header{border-bottom:1px solid var(--b);display:flex;
+flex-wrap:wrap;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:1.2rem;color:var(--l)}
+h2{margin:0 0 .5rem;font-size:1rem;color:var(--c)}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.8rem}
+.tb{background:var(--p);color:var(--t);border:1px solid var(--b);
+border-radius:8px;padding:.5rem .8rem;font-weight:600;cursor:pointer}
+.tb.act{background:var(--k);color:#fff;border-color:var(--k)}
+.pn{display:none}.pn.act{display:block}
+.gd{display:grid;grid-template-columns:repeat(auto-fit,
+minmax(300px,1fr));gap:.8rem}
+.cd{background:var(--p);border:1px solid var(--b);
+border-radius:12px;padding:.9rem}
+canvas{width:100%;max-width:440px;height:auto;display:block;
+margin:0 auto .6rem;background:#06030d;border:1px solid var(--b);
+border-radius:8px;image-rendering:pixelated}
+label{display:block;font-size:.8rem;color:var(--m);margin-top:.4rem}
+input,select,button{font:inherit;color:var(--t);background:var(--a);
+border:1px solid var(--b);border-radius:8px;padding:.45rem .6rem}
+input,select{width:100%;margin-top:.2rem}
+button{cursor:pointer;font-weight:600}
+button.pri{background:var(--l);color:#090514;border-color:var(--l)}
+button.acc{background:var(--k);color:#fff;border-color:var(--k)}
+.rw{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
+.bg{background:var(--a);border:1px solid var(--b);
+border-radius:6px;padding:.2rem .5rem;font-size:.78rem;font-weight:600}
+.tk{background:var(--a);border-left:3px solid var(--c);
+padding:.55rem .7rem;border-radius:6px;margin:.5rem 0;font-size:.86rem}
+.lg{height:150px;overflow-y:auto;background:#05020a;color:#8ace00;
+font:12px/1.4 monospace;padding:.6rem;border-radius:8px;
+border:1px solid var(--b)}
+.dp{display:grid;grid-template-columns:repeat(3,56px);gap:.35rem;
+justify-content:center;margin:.5rem 0}
+.ft{border-top:1px solid var(--b);font-size:.78rem;color:var(--m);
+display:flex;justify-content:space-between}</style></head><body>
+<header><div><h1>BRATPOKALIPS: Norea Lantern &amp; Dream Corridor</h1>
+</div><div class="rw"><button id="themeBtn">Soft Theme</button>
+<button id="exportBtn" class="pri">Export KEYCARD_V1</button>
+</div></header><main><nav class="tabs">
+<button class="tb act" data-t="t1">1. Keycard &amp; Hatch</button>
+<button class="tb" data-t="t2">2. 2.5D Habitat</button>
+<button class="tb" data-t="t3">3. Base &amp; Workshop</button>
+<button class="tb" data-t="t4">4. 2.5D Map Builder</button>
+<button class="tb" data-t="t5">5. Dream Corridor</button></nav>
+<section id="t1" class="pn act"><div class="gd"><div class="cd">
+<h2>Operator &amp; Companion Stage</h2>
+<canvas id="cStage" width="440" height="230"></canvas>
+<div class="rw" id="sHero"></div>
+<div class="tk" id="dHero">Scan a Domain or UPC seed.</div></div>
+<div class="cd"><h2>Domain / UPC Seed &amp; Paper-Doll</h2>
+<label>Operator Handle<input id="inHandle" value="VEX-09"></label>
+<label>Human Operator Gear<select id="inOpStyle">
+<option value="0">90s Taft Windbreaker + Amber Visor</option>
+<option value="1">Midnight Circus Duster + CRT Shades</option>
+<option value="2">Salvage Vest + Scanner Lens</option>
+</select></label>
+<label>Root Domain / URL / UPC Seed
+<input id="inSeed" value="archive.org/doom-96"></label>
+<div class="rw"><button id="btnHatch" class="pri">Hatch Seed
+</button><button id="btnRand">Random Barcode</button></div>
+<label>Companion Class<select id="inClass">
+<option value="BEAST">Beast (Pool-Bear / Scarf-Dog)</option>
+<option value="MACHINE">Machine (Twiki / CRT / Lizzy)</option>
+<option value="ANOMALY">Anomaly (Fae / Footnote God)</option>
+</select></label><label>Companion Persona<select id="inPersona">
+<option value="HYPE">Hype Sidekick (Scrappy)</option>
+<option value="MENTOR">Snarky Mentor (Mr. Peabody)</option>
+<option value="CONFIDANT">Devoted Confidant (StarCat)</option>
+<option value="GREMLIN">Glitch Gremlin (Heyoka)</option>
+</select></label><div class="rw">
+<button id="btnBonk" class="acc">MELEE (BONK)</button>
+<button id="btnPing">RANGED (PING)</button></div></div></div>
+</section><section id="t2" class="pn"><div class="gd">
+<div class="cd"><h2>2.5D Lantern Habitat</h2>
+<canvas id="cHab" width="440" height="240"></canvas>
+<div class="rw" id="sPet"></div>
+<div class="tk" id="dHab">Companion idling in CRT room.</div>
+</div><div class="cd"><h2>5-Button Care &amp; Oracle</h2>
+<div class="rw"><button id="bFeed" class="pri">1. FEED</button>
+<button id="bTrain">2. TRAIN</button>
+<button id="bClean">3. CLEAN</button>
+<button id="bLight">4. LIGHTS: ON</button>
+<button id="bOracle" class="acc">5. ORACLE</button></div>
+<label>Yes/No Crystal Ball Question
+<input id="inQ" placeholder="Ask your companion..."></label>
+<div class="rw"><button id="bAsk">Consult Oracle</button>
+<button id="bPass">Babysitter Pass</button></div>
+<pre id="outPass" style="font-size:.75rem;color:var(--c)"></pre>
+</div></div></section><section id="t3" class="pn">
+<div class="gd"><div class="cd"><h2>Pocket Hub &amp; Spawn</h2>
+<canvas id="cBase" width="440" height="240"></canvas>
+<div class="rw" id="sBase"></div>
+<div class="tk" id="dBase">CRT Respawn Point active.</div></div>
+<div class="cd"><h2>BBS Door Locks &amp; EE2 Bench</h2>
+<label>BBS Door Access<select id="inPerm">
+<option value="LOCKED">LOCKED: Sysop Only</option>
+<option value="KEYCARD">KEYCARD: Co-Op Cross-Play</option>
+<option value="PUBLIC">PUBLIC: Open Shop / Tavern</option>
+</select></label><div class="rw">
+<button id="bAnchor" class="pri">Anchor: ACTIVE</button>
+<button id="bHazTest">Test Integrity</button>
+<button id="bReanchor">Re-Anchor Bed</button></div><div class="rw">
+<button id="bTrans" class="acc">Transmute 15 DE (+15 Scrap)
+</button><button id="bGrind">Maze Grind (+25 XP)</button></div>
+<label>Tech Path<select id="inTech">
+<option value="0">Tier 1: Steam / Dieselpunk</option>
+<option value="1" disabled>Tier 2: Raypunk / Cyber (50 XP)
+</option><option value="2" disabled>Tier 3: Solarpunk (120 XP)
+</option></select></label><label>Magick Path<select id="inMag">
+<option value="0">Tier 1: Hedge Magick</option>
+<option value="1" disabled>Tier 2: Chaos Magick (50 XP)
+</option><option value="2" disabled>Tier 3: Brane-String (120 XP)
+</option></select></label></div></div></section>
+<section id="t4" class="pn"><div class="gd"><div class="cd">
+<h2>2.5D Isometric Map Builder</h2>
+<canvas id="cBuild" width="440" height="260"></canvas></div>
+<div class="cd"><h2>Tile Brush &amp; ROOM_V1 Export</h2>
+<label>Paint Brush<select id="inBrush">
+<option value="0">0: Floor</option>
+<option value="1">1: 2.5D Wall</option>
+<option value="2">2: Static Hazard</option>
+<option value="3">3: Barcode Encounter</option>
+<option value="4">4: Locked BBS Gate</option>
+<option value="5">5: Threshold Exit</option>
+</select></label><div class="rw">
+<button id="bResetMap">Reset Map</button>
+<button id="bExpMap" class="pri">Export ROOM_V1</button></div>
+<pre id="outMap" style="font-size:.74rem;color:var(--c);
+max-height:140px;overflow:auto"></pre></div></div></section>
+<section id="t5" class="pn"><div class="gd"><div class="cd">
+<div style="display:flex;justify-content:space-between;
+align-items:center;margin-bottom:.4rem">
+<h2 style="margin:0">Dream Corridor</h2>
+<button id="bFlip" class="acc">FLIP: 2.5D &harr; MADMAZE</button>
+</div><canvas id="cCor" width="440" height="250"></canvas>
+<div class="dp"><div></div><button id="mFwd">FWD</button>
+<div></div><button id="mL">TURN L</button>
+<button id="mBack">BACK</button><button id="mR">TURN R</button>
+</div></div><div class="cd"><h2>Sierra Verbs &amp; BBS</h2>
+<div class="rw" id="sCor"></div><div class="rw">
+<button id="vLook">LOOK</button>
+<button id="vScan" class="pri">SCAN</button>
+<button id="vUse">USE (Heal)</button>
+<button id="vBonk" class="acc">MELEE (BONK)</button>
+<button id="vPing">RANGED (PING)</button></div>
+<div class="lg" id="bbsLog" style="margin-top:.5rem"></div>
+<div style="display:flex;gap:.4rem;margin-top:.4rem">
+<input id="inCmd" placeholder="/look, /scan, /bonk, /ping">
+<button id="bCmd" class="pri">Send</button></div></div></div>
+</section></main><div class="ft">
+<span>RevolutionEcchs &bull; Sheetstain Multimedia</span>
+<span id="rBadge">12B: TECH1|VEX09|0000</span></div>
+<script>
+function mkGrid(){return["11111111","10020301","10110101",
+"10000101","12104001","10101101","13000051","11111111"]
+.map(r=>r.split("").map(Number));}
+const S={h:"VEX-09",op:0,seed:"archive.org/doom-96",cls:"BEAST",
+sub:0,per:"HYPE",name:"POOL-BEAR",
+pal:["#ff6b35","#00f5d4","#8ace00","#ff0090"],
+st:{hp:350,max:350,ward:45,atk:68,spd:52,de:60,scrap:20,xp:0},
+pet:{hun:82,hap:92,hlth:95,lit:true,days:1},
+base:{perm:"LOCKED",anc:true,bed:true,tech:0},view:"ISO",
+p:{x:1,y:1,d:1},imp:{x:0,y:1},foe:null,g:mkGrid()};
+const PALS=[["#ff6b35","#00f5d4","#8ace00","#ff0090"],
+["#a855f7","#38bdf8","#facc15","#fb7185"],
+["#10b981","#f59e0b","#6366f1","#ec4899"],
+["#e11d48","#22d3ee","#a3e635","#f97316"]];
+const SUBS={BEAST:["POOL-BEAR","SCARF-DOG","COYOTE-96",
+"TRASH-PANDA"],MACHINE:["TWIKI-DOME","CRT-BOT","LIZZY-CHROME",
+"SMASHER-MK4"],ANOMALY:["FAE-SHADE","FOOTNOTE-GOD",
+"MOTH-CRYPTID","SCP-MONOLITH"]};
+const LINES={HYPE:{H:"WHOA! Signal locked! Dream Corridor!",
+B:"HEADBUTT BONK!",P:"ZAP! Ranged beam!",F:"Munching bytes!"},
+MENTOR:{H:"Seed variance optimal.",B:"Kinetic impact.",
+P:"Pulse dispatched.",F:"Intake confirmed."},
+CONFIDANT:{H:"Right beside you through every rift.",
+B:"I will shield you!",P:"Starlight pulse!",F:"Bond warmer!"},
+GREMLIN:{H:"HEHE! Fresh polygons!",B:"BONK! Cathode rattle!",
+P:"PEW-PEW!",F:"Tastes like 1996 dial-up!"}};
+function hStr(s){let h=2166136261>>>0;for(let i=0;i<s.length;
+i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function hatch(raw,ovr){const c=(raw||"technye.local/imp")
+.trim().replace(/^https?:\/\//i,"").split("/");
+const hr=hStr(c[0]||"technye"),hp=hStr(c.slice(1).join("/")
+||"root");S.cls=ovr||["BEAST","MACHINE","ANOMALY"][hr%3];
+S.sub=(hr>>>4)%4;S.name=SUBS[S.cls][S.sub];S.pal=PALS[hp%4];
+S.st.atk=55+(hp%35);S.st.spd=40+((hp>>>5)%40);
+document.getElementById("inClass").value=S.cls;
+document.getElementById("rBadge").textContent="12B: TECH1|"
++S.h+"|"+(hr^hp).toString(16).toUpperCase().padStart(4,"0")
+.slice(0,4);}
+function bx(c,x,y,w,h,f,s){c.fillStyle=f;c.fillRect(x,y,w,h);
+if(s){c.strokeStyle=s;c.lineWidth=2;c.strokeRect(x,y,w,h);}}
+function isoBox(c,cx,cy,w,d,h,ct,cl,cr,st){
+c.beginPath();c.moveTo(cx,cy-h);c.lineTo(cx+w,cy+d-h);
+c.lineTo(cx,cy+d*2-h);c.lineTo(cx-w,cy+d-h);c.closePath();
+c.fillStyle=ct;c.fill();if(st){c.strokeStyle=st;c.stroke();}
+c.beginPath();c.moveTo(cx-w,cy+d-h);c.lineTo(cx,cy+d*2-h);
+c.lineTo(cx,cy+d*2);c.lineTo(cx-w,cy+d);c.closePath();
+c.fillStyle=cl;c.fill();if(st)c.stroke();
+c.beginPath();c.moveTo(cx+w,cy+d-h);c.lineTo(cx,cy+d*2-h);
+c.lineTo(cx,cy+d*2);c.lineTo(cx+w,cy+d);c.closePath();
+c.fillStyle=cr;c.fill();if(st)c.stroke();}
+function drawOp(c,x,y,st,off){
+const ct=["#4c1d95","#831843","#065f46"],
+tr=["#f59e0b","#00f5d4","#8ace00"],
+hr=["#38bdf8","#f472b6","#a3e635"];
+c.save();c.translate(x+(off||0),y);c.lineWidth=2;
+c.fillStyle="rgba(0,0,0,.45)";c.beginPath();
+c.ellipse(0,44,18,6,0,0,6.28);c.fill();
+bx(c,-11,22,8,18,"#1e293b","#090514");
+bx(c,3,22,8,18,"#1e293b","#090514");
+bx(c,-12,37,10,5,tr[st%3],"#090514");
+bx(c,2,37,10,5,tr[st%3],"#090514");
+bx(c,-15,-8,30,32,ct[st%3],"#090514");
+bx(c,-7,-8,14,32,"#0f172a","#090514");
+bx(c,-15,-8,4,32,tr[st%3],null);bx(c,11,-8,4,32,tr[st%3],null);
+bx(c,-12,-31,24,22,hr[st%3],"#090514");
+bx(c,-9,-26,18,16,"#fed7aa","#090514");
+bx(c,-8,-22,18,6,tr[st%3],"#090514");
+c.strokeStyle="#e2e8f0";c.lineWidth=3;c.beginPath();
+c.moveTo(14,10);c.lineTo(28,-22);c.stroke();
+c.strokeStyle="#ff0090";c.lineWidth=2;c.beginPath();
+c.moveTo(11,6);c.lineTo(19,12);c.stroke();c.restore();}
+function drawImp(c,x,y,cls,sub,pal,b){
+c.save();c.translate(x,y+(b||0));c.lineWidth=2;
+c.fillStyle="rgba(0,245,212,.22)";c.beginPath();
+c.ellipse(0,28,18,6,0,0,6.28);c.fill();
+if(cls==="BEAST"){if(sub===0){
+c.fillStyle="#0284c7";c.strokeStyle="#090514";c.beginPath();
+c.ellipse(0,18,22,9,0,0,6.28);c.fill();c.stroke();
+c.fillStyle="#92400e";c.beginPath();
+c.arc(0,2,14,0,6.28);c.fill();c.stroke();
+c.beginPath();c.arc(-11,-9,5,0,6.28);c.fill();c.stroke();
+c.beginPath();c.arc(11,-9,5,0,6.28);c.fill();c.stroke();
+bx(c,-6,-1,4,4,"#fff",null);bx(c,3,-1,4,4,"#fff",null);}
+else{bx(c,-13,4,26,16,pal[0],"#090514");
+bx(c,-11,20,6,7,pal[0],"#090514");
+bx(c,5,20,6,7,pal[0],"#090514");
+bx(c,-11,-14,22,18,pal[0],"#090514");
+bx(c,-13,2,26,5,pal[3],"#090514");
+bx(c,-18,4,7,11,pal[3],"#090514");
+bx(c,-9,-21,6,8,pal[1],"#090514");
+bx(c,3,-21,6,8,pal[1],"#090514");
+bx(c,-5,-8,4,4,"#090514",null);bx(c,4,-8,4,4,"#090514",null);}}
+else if(cls==="MACHINE"){
+bx(c,-12,4,24,18,pal[0],"#090514");
+bx(c,-8,8,16,10,"#0f172a","#090514");
+bx(c,-4,10,8,6,pal[3],null);
+bx(c,-14,-18,28,22,"#cbd5e1","#090514");
+bx(c,-10,-14,20,14,"#090514","#090514");
+bx(c,-6,-10,4,4,pal[1],null);bx(c,3,-10,4,4,pal[1],null);
+bx(c,-4,-4,9,2,pal[2],null);
+c.strokeStyle=pal[1];c.beginPath();c.moveTo(0,-18);
+c.lineTo(0,-26);c.stroke();bx(c,-3,-29,6,4,pal[3],"#090514");}
+else{c.fillStyle="#1e1b4b";c.strokeStyle=pal[1];c.beginPath();
+c.moveTo(0,-24);c.lineTo(17,22);c.lineTo(-17,22);c.closePath();
+c.fill();c.stroke();c.fillStyle=pal[2];c.beginPath();
+c.arc(0,-1,7,0,6.28);c.fill();c.fillStyle="#090514";
+c.beginPath();c.arc(0,-1,3,0,6.28);c.fill();}c.restore();}
+function drawDiorama(c,cx,cy,lit,tech,door,anc,bed){
+const wc=lit?["#261d42","#1e1b4b","#132e2b"]:["#0d0a1a"];
+const fc=lit?["#1a1430","#17153b","#0f2422"]:["#080612"];
+c.fillStyle=wc[tech%wc.length];c.beginPath();c.moveTo(cx,cy-115);
+c.lineTo(cx+115,cy-58);c.lineTo(cx+115,cy+12);
+c.lineTo(cx,cy-45);c.closePath();c.fill();
+c.beginPath();c.moveTo(cx,cy-115);c.lineTo(cx-115,cy-58);
+c.lineTo(cx-115,cy+12);c.lineTo(cx,cy-45);c.closePath();c.fill();
+c.fillStyle=fc[tech%fc.length];c.beginPath();c.moveTo(cx,cy-45);
+c.lineTo(cx+115,cy+12);c.lineTo(cx,cy+70);
+c.lineTo(cx-115,cy+12);c.closePath();c.fill();
+c.strokeStyle=lit?"#00f5d4":"#334155";c.lineWidth=1.5;
+for(let i=1;i<4;i++){const t=i/4;c.beginPath();
+c.moveTo(cx-115*t,cy-45+57*t);c.lineTo(cx+115*(1-t),cy-45+57*(1-t)+57*t);
+c.stroke();}
+c.strokeStyle="#ff0090";c.strokeRect(cx+26,cy-72,44,24);
+c.strokeStyle="#8ace00";c.beginPath();c.moveTo(cx+30,cy-60);
+c.lineTo(cx+42,cy-66);c.lineTo(cx+54,cy-54);c.lineTo(cx+66,cy-62);
+c.stroke();
+const dc=door==="LOCKED"?"#ef4444":door==="KEYCARD"?"#f59e0b":"#00f5d4";
+bx(c,cx-66,cy-74,24,42,"#090514",dc);
+if(anc)isoBox(c,cx+54,cy-4,16,8,22,"#38bdf8","#0284c7","#0369a1","#090514");
+if(bed)isoBox(c,cx-48,cy+6,18,9,14,"#f472b6","#db2777","#9d174d","#090514");
+isoBox(c,cx,cy+26,18,9,16,"#facc15","#eab308","#ca8a04","#090514");}
+function rStage(m){const c=document.getElementById("cStage")
+.getContext("2d");c.clearRect(0,0,440,230);
+const g=c.createLinearGradient(0,0,0,180);
+g.addColorStop(0,"#090514");g.addColorStop(1,"#2e1065");
+c.fillStyle=g;c.fillRect(0,0,440,185);
+c.fillStyle="#140f24";[[20,75,45,110],[80,55,55,130],
+[160,85,40,100],[280,60,60,125],[360,80,50,105]].forEach(b=>
+c.fillRect(b[0],b[1],b[2],b[3]));
+c.strokeStyle="#00f5d4";c.beginPath();
+c.ellipse(220,72,88,24,0,0,6.28);c.stroke();
+for(let x=0;x<440;x+=28)bx(c,x,185,28,45,
+(x/28)%2?"#1e1b4b":"#312e81","#090514");
+drawOp(c,135,142,S.op,m==="B"?32:0);
+drawImp(c,295,152,S.cls,S.sub,S.pal,m==="P"?-12:0);
+if(m==="P"){c.strokeStyle="#00f5d4";c.lineWidth=3;
+c.beginPath();c.moveTo(295,135);c.lineTo(415,115);c.stroke();}
+c.fillStyle="#00f5d4";c.font="bold 12px monospace";
+c.fillText(S.h+" // "+S.name+" ["+S.cls+"]",18,22);
+document.getElementById("sHero").innerHTML=
+"<span class=\"bg\">HP:"+S.st.hp+"</span>"+
+"<span class=\"bg\">ATK:"+S.st.atk+"</span>"+
+"<span class=\"bg\">SPD:"+S.st.spd+"</span>"+
+"<span class=\"bg\">DE:"+S.st.de+"</span>";}
+function rHab(){const c=document.getElementById("cHab")
+.getContext("2d");c.clearRect(0,0,440,240);
+drawDiorama(c,220,165,S.pet.lit,0,"PUBLIC",true,true);
+drawImp(c,220,145,S.cls,S.sub,S.pal,0);
+document.getElementById("sPet").innerHTML=
+"<span class=\"bg\">HUN:"+S.pet.hun+"%</span>"+
+"<span class=\"bg\">HAP:"+S.pet.hap+"%</span>"+
+"<span class=\"bg\">HLTH:"+S.pet.hlth+"%</span>";}
+function rBase(){const c=document.getElementById("cBase")
+.getContext("2d");c.clearRect(0,0,440,240);
+drawDiorama(c,220,165,true,S.base.tech,S.base.perm,
+S.base.anc,S.base.bed);
+drawOp(c,215,135,S.op,0);
+document.getElementById("sBase").innerHTML=
+"<span class=\"bg\">DOOR:"+S.base.perm+"</span>"+
+"<span class=\"bg\">ANC:"+(S.base.anc?"ON":"OFF")+"</span>"+
+"<span class=\"bg\">BED:"+(S.base.bed?"OK":"DOWN")+"</span>"+
+"<span class=\"bg\">XP:"+S.st.xp+"|SCRAP:"+S.st.scrap+"</span>";}
+function drawIso(c,ent){c.clearRect(0,0,440,260);
+const ox=220,oy=42,tw=23,th=11,
+cols=["#1e1b4b","#64748b","#ef4444","#00f5d4","#f59e0b","#ff0090"];
+for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+const sx=ox+(x-y)*tw,sy=oy+(x+y)*th,v=S.g[y][x];
+if(v===1)isoBox(c,sx,sy,tw,th,16,"#64748b","#475569","#334155","#090514");
+else{c.fillStyle=cols[v];c.strokeStyle="#090514";c.beginPath();
+c.moveTo(sx,sy);c.lineTo(sx+tw,sy+th);c.lineTo(sx,sy+th*2);
+c.lineTo(sx-tw,sy+th);c.closePath();c.fill();c.stroke();}}
+if(ent){drawImp(c,ox+(S.imp.x-S.imp.y)*tw,
+oy+(S.imp.x+S.imp.y)*th,S.cls,S.sub,S.pal,0);
+drawOp(c,ox+(S.p.x-S.p.y)*tw,
+oy+(S.p.x+S.p.y)*th-12,S.op,0);}}
+function drawMaze(c){c.clearRect(0,0,440,250);
+c.fillStyle="#0b1021";c.fillRect(0,0,440,125);
+c.fillStyle="#111827";c.fillRect(0,125,440,125);
+const ds=[[0,-1],[1,0],[0,1],[-1,0]],d=ds[S.p.d],
+ax=S.p.x+d[0],ay=S.p.y+d[1],ah=(S.g[ay]&&S.g[ay][ax]!==undefined)
+?S.g[ay][ax]:1;c.strokeStyle="#0284c7";c.lineWidth=2;
+c.strokeRect(120,52,200,146);c.beginPath();
+c.moveTo(0,0);c.lineTo(120,52);c.moveTo(440,0);
+c.lineTo(320,52);c.moveTo(0,250);c.lineTo(120,198);
+c.moveTo(440,250);c.lineTo(320,198);c.stroke();
+if(ah===1){bx(c,120,52,200,146,"#1e293b","#00f5d4");
+c.fillStyle="#00f5d4";c.fillText("BULKHEAD AHEAD",168,128);}
+else if(ah===3||S.foe){drawImp(c,220,132,"ANOMALY",1,S.pal,0);
+c.fillStyle="#ff0090";c.fillText("ANOMALY DETECTED!",162,74);}
+else if(ah===5){bx(c,175,72,90,126,"#831843","#00f5d4");
+c.fillStyle="#fff";c.fillText("EXIT PORTAL",184,136);}
+bx(c,10,10,52,52,"#090514","#475569");
+for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+c.fillStyle=S.g[y][x]?"#475569":"#0f172a";
+c.fillRect(12+x*6,12+y*6,5,5);}
+c.fillStyle="#fbbf24";c.fillRect(12+S.p.x*6,12+S.p.y*6,5,5);
+drawOp(c,95,180,S.op,0);
+drawImp(c,175,188,S.cls,S.sub,S.pal,0);}
+function rCor(){const c=document.getElementById("cCor")
+.getContext("2d");if(S.view==="ISO")drawIso(c,true);
+else drawMaze(c);document.getElementById("sCor").innerHTML=
+"<span class=\"bg\">POS:("+S.p.x+","+S.p.y+")</span>"+
+"<span class=\"bg\">DIR:"+["N","E","S","W"][S.p.d]+"</span>"+
+"<span class=\"bg\">HP:"+S.st.hp+"</span>"+
+"<span class=\"bg\">VIEW:"+S.view+"</span>";}
+function log(m){const b=document.getElementById("bbsLog");
+b.innerHTML+="<div>&gt; "+m+"</div>";b.scrollTop=b.scrollHeight;}
+function step(k){const ds=[[0,-1],[1,0],[0,1],[-1,0]],
+d=ds[S.p.d],nx=S.p.x+d[0]*k,ny=S.p.y+d[1]*k,
+t=(S.g[ny]&&S.g[ny][nx]!==undefined)?S.g[ny][nx]:1;
+if(t===1){log("Blocked by wall.");return;}
+if(t===4){log(S.name+" hacked BBS gate!");S.g[ny][nx]=0;}
+S.imp={x:S.p.x,y:S.p.y};S.p.x=nx;S.p.y=ny;
+if(t===2){S.st.hp=Math.max(10,S.st.hp-20);log("-20 HP.");}
+else if(t===3){S.foe={hp:90};log("Wild Anomaly! BONK/PING.");}
+else if(t===5){S.st.de+=25;S.st.xp+=30;log("+25 DE, +30 XP.");}
+else log("Moved to ("+nx+","+ny+").");rCor();}
+function cmd(raw){const c=raw.trim().toLowerCase();if(!c)return;
+if(c==="/flip"||c==="flip"){S.view=S.view==="ISO"?"MADMAZE":
+"ISO";log("View: "+S.view);rCor();}else if(c==="/look"||
+c==="look")log(S.name+": Sector ("+S.p.x+","+S.p.y+") ok.");
+else if(c==="/scan"||c==="scan"){S.st.de+=10;log("+10 DE.");
+rCor();}else if(c==="/bonk"||c==="bonk"){if(S.foe){
+S.foe.hp-=S.st.atk;log("BONK! "+S.st.atk+" dmg!");
+if(S.foe.hp<=0){S.foe=null;S.st.xp+=25;log("+25 XP.");}}
+else log("Swung at air.");rCor();}else if(c==="/ping"||
+c==="ping"){if(S.foe){const dmg=Math.round(S.st.spd*1.1);
+S.foe.hp-=dmg;log("PING! "+dmg+" dmg!");if(S.foe.hp<=0){
+S.foe=null;S.st.xp+=25;log("+25 XP.");}}else log("Echo.");
+rCor();}else log("Use /look /scan /bonk /ping /flip.");}
+document.querySelectorAll(".tb").forEach(b=>b.onclick=()=>{
+document.querySelectorAll(".tb").forEach(x=>
+x.classList.remove("act"));document.querySelectorAll(".pn")
+.forEach(x=>x.classList.remove("act"));b.classList.add("act");
+document.getElementById(b.dataset.t).classList.add("act");
+rStage();rHab();rBase();drawIso(document.getElementById("cBuild")
+.getContext("2d"),false);rCor();});
+document.getElementById("themeBtn").onclick=()=>
+document.body.classList.toggle("soft");
+document.getElementById("btnHatch").onclick=()=>{
+S.h=document.getElementById("inHandle").value||"VEX-09";
+S.op=+document.getElementById("inOpStyle").value;
+hatch(document.getElementById("inSeed").value,null);
+document.getElementById("dHero").textContent=S.name+": "+
+LINES[S.per].H;rStage();};
+document.getElementById("btnRand").onclick=()=>{
+const a=["https://neopets.com","049000042566",
+"homestarrunner.com","archive.org/bbs","786936224115"];
+const p=a[Math.floor(Math.random()*a.length)];
+document.getElementById("inSeed").value=p;hatch(p,null);
+document.getElementById("dHero").textContent=S.name+": "+
+LINES[S.per].H;rStage();};
+document.getElementById("inClass").onchange=e=>{
+S.cls=e.target.value;S.name=SUBS[S.cls][S.sub];rStage();};
+document.getElementById("inPersona").onchange=e=>{
+S.per=e.target.value;document.getElementById("dHero")
+.textContent=S.name+": "+LINES[S.per].H;};
+document.getElementById("btnBonk").onclick=()=>{
+document.getElementById("dHero").textContent=S.name+": "+
+LINES[S.per].B;rStage("B");setTimeout(()=>rStage(),350);};
+document.getElementById("btnPing").onclick=()=>{
+document.getElementById("dHero").textContent=S.name+": "+
+LINES[S.per].P;rStage("P");setTimeout(()=>rStage(),350);};
+document.getElementById("bFeed").onclick=()=>{
+S.pet.hun=Math.min(100,S.pet.hun+12);
+S.pet.hap=Math.min(100,S.pet.hap+5);
+document.getElementById("dHab").textContent=LINES[S.per].F;
+rHab();};
+document.getElementById("bTrain").onclick=()=>{S.st.atk+=2;
+S.pet.hap=Math.min(100,S.pet.hap+4);
+document.getElementById("dHab").textContent="+2 ATK!";rHab();};
+document.getElementById("bClean").onclick=()=>{
+S.pet.hlth=Math.min(100,S.pet.hlth+8);
+document.getElementById("dHab").textContent="Defragged!";rHab();};
+document.getElementById("bLight").onclick=e=>{
+S.pet.lit=!S.pet.lit;e.target.textContent="4. LIGHTS: "+
+(S.pet.lit?"ON":"OFF");rHab();};
+document.getElementById("bAsk").onclick=()=>{
+document.getElementById("dHab").textContent=S.pet.hap<90?
+"Need 90%+ Happiness!":"Oracle: "+["YES.","NO."]
+[Math.floor(Math.random()*2)];};
+document.getElementById("bPass").onclick=()=>{
+document.getElementById("outPass").textContent="PASS_V1: "+
+btoa(JSON.stringify({h:S.h,c:S.name}));};
+document.getElementById("inPerm").onchange=e=>{
+S.base.perm=e.target.value;rBase();};
+document.getElementById("bAnchor").onclick=e=>{
+S.base.anc=!S.base.anc;e.target.textContent="Anchor: "+
+(S.base.anc?"ACTIVE":"OFF");rBase();};
+document.getElementById("bHazTest").onclick=()=>{
+if(S.base.perm!=="LOCKED"&&!S.base.anc){S.base.bed=false;
+document.getElementById("dBase").textContent="Spawn breached!";}
+else document.getElementById("dBase").textContent="Spawn safe.";
+rBase();};
+document.getElementById("bReanchor").onclick=()=>{
+S.base.bed=true;S.base.anc=true;rBase();};
+document.getElementById("bTrans").onclick=()=>{
+if(S.st.de<15)return;S.st.de-=15;S.st.scrap+=15;rBase();};
+document.getElementById("bGrind").onclick=()=>{S.st.xp+=25;
+if(S.st.xp>=50){document.getElementById("inTech").options[1]
+.disabled=false;document.getElementById("inMag").options[1]
+.disabled=false;}if(S.st.xp>=120){
+document.getElementById("inTech").options[2].disabled=false;
+document.getElementById("inMag").options[2].disabled=false;}
+rBase();};
+document.getElementById("inTech").onchange=e=>{
+S.base.tech=+e.target.value;rBase();};
+document.getElementById("cBuild").onclick=e=>{
+const r=e.target.getBoundingClientRect(),
+mx=(e.clientX-r.left)*(440/r.width),
+my=(e.clientY-r.top)*(260/r.height),
+gx=Math.floor(((mx-220)/23+(my-38)/11)/2),
+gy=Math.floor(((my-38)/11-(mx-220)/23)/2);
+if(gx>=0&&gx<8&&gy>=0&&gy<8){
+S.g[gy][gx]=+document.getElementById("inBrush").value;
+drawIso(e.target.getContext("2d"),false);}};
+document.getElementById("bResetMap").onclick=()=>{
+S.g=mkGrid();drawIso(document.getElementById("cBuild")
+.getContext("2d"),false);};
+document.getElementById("bExpMap").onclick=()=>{
+document.getElementById("outMap").textContent=
+JSON.stringify({schema:"ROOM_V1",grid:S.g});};
+document.getElementById("bFlip").onclick=()=>cmd("/flip");
+document.getElementById("mFwd").onclick=()=>step(1);
+document.getElementById("mBack").onclick=()=>step(-1);
+document.getElementById("mL").onclick=()=>{S.p.d=(S.p.d+3)%4;rCor();};
+document.getElementById("mR").onclick=()=>{S.p.d=(S.p.d+1)%4;rCor();};
+document.getElementById("vLook").onclick=()=>cmd("/look");
+document.getElementById("vScan").onclick=()=>cmd("/scan");
+document.getElementById("vUse").onclick=()=>{
+S.st.hp=Math.min(S.st.max,S.st.hp+30);rCor();};
+document.getElementById("vBonk").onclick=()=>cmd("/bonk");
+document.getElementById("vPing").onclick=()=>cmd("/ping");
+document.getElementById("bCmd").onclick=()=>{
+const i=document.getElementById("inCmd");cmd(i.value);i.value="";};
+document.getElementById("exportBtn").onclick=()=>{
+const a=document.createElement("a");
+a.href=URL.createObjectURL(new Blob([JSON.stringify({
+schema:"TECHNYE_KEYCARD_V1",state:S},null,2)],
+{type:"application/json"}));
+a.download=S.h+"_keycard_v1.json";a.click();};
+hatch(S.seed,null);rStage();rHab();rBase();
+drawIso(document.getElementById("cBuild").getContext("2d"),false);
+rCor();log("BBS Door online.");
+</script>
+</body>
+</html>

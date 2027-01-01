@@ -1,0 +1,48 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11121a"><title>Revolution ECCHS — Avatar Forge</title>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="../technye_theme.css">
+<script src="../technye_chromakey.js"></script>
+</head>
+<body>
+<header class="top"><div><div class="eyebrow">REVOLUTION ECCHS / COMMUNITY TOOLS</div><h1>AVATAR <span>FORGE</span></h1></div><div class="top-actions"><button id="saveBtn">Save character</button><button id="exportPackBtn" class="quiet">Export character</button></div></header>
+<main class="layout">
+<section class="preview panel">
+<div class="section-head"><div><div class="eyebrow">LIVE COMPOSITOR</div><h2>Your character</h2></div><div class="segmented"><button data-mode="paper" class="selected">Paper</button><button data-mode="pixel">Pixel</button></div></div>
+<div class="stage"><svg id="avatar" viewBox="0 0 240 320" role="img" aria-label="Character preview"></svg></div>
+<div class="preview-actions"><button id="randomBtn">↻ Randomize</button><button id="resetBtn" class="quiet">Reset</button><button id="pngBtn" class="quiet">PNG</button><button id="svgBtn" class="quiet">SVG</button></div>
+<div class="field"><label for="characterName">Character name</label><input id="characterName" maxlength="48" value="Sundance"></div>
+<div class="field"><label for="origin">Origin</label><select id="origin"><option>Mutant</option><option>Human</option><option>Alien</option><option>Cybernetic</option><option>Occult</option><option>Experimental</option></select></div>
+</section>
+<section class="editor panel">
+<div class="section-head"><div><div class="eyebrow">PAPER DOLL WORKBENCH</div><h2>Customize</h2></div><span class="pill" id="assetCount">Starter assets</span></div>
+<div id="controls" class="controls"></div>
+<div class="palette-wrap"><div class="eyebrow">COLOR CHANNEL</div><div id="channels" class="chips"></div><div id="palette" class="palette"></div><label class="custom-color">Custom <input type="color" id="customColor" value="#00d5b2"></label></div>
+</section>
+<section class="commons panel">
+<div class="section-head"><div><div class="eyebrow">OPEN CONTRIBUTION SYSTEM</div><h2>Asset Commons</h2></div><span class="pill">Local-first</span></div>
+<p class="muted">Import your own art with its source and license attached. This starter project includes original demo vector assets; no third-party art is bundled.</p>
+<div class="import-grid">
+<label class="upload">Import asset artwork<input id="assetFiles" type="file" accept=".png,.svg,image/png,image/svg+xml" multiple></label>
+<label class="upload">Import pack manifest<input id="manifestFile" type="file" accept=".json,application/json"></label>
+</div>
+<div class="field"><label for="assetName">Asset title</label><input id="assetName" placeholder="e.g. Neon jacket"></div>
+<div class="field"><label for="assetCreator">Creator / attribution</label><input id="assetCreator" placeholder="Artist's credited name"></div>
+<div class="field"><label for="assetSource">Original source URL</label><input id="assetSource" type="url" placeholder="https://..."></div>
+<div class="field"><label for="assetLicense">License</label><select id="assetLicense"><option value="CC0-1.0">CC0 1.0</option><option value="CC-BY-4.0">CC BY 4.0</option><option value="CC-BY-SA-4.0">CC BY-SA 4.0</option><option value="CC-BY-NC-4.0">CC BY-NC 4.0 (restricted)</option><option value="CUSTOM">Custom / permission (review required)</option><option value="UNKNOWN">Unknown (not publishable)</option></select></div>
+<div class="field"><label for="assetSlot">Character slot</label><select id="assetSlot"><option>accessory</option><option>hair</option><option>head</option><option>torso</option><option>legs</option><option>footwear</option><option>effect</option></select></div>
+<button id="registerAssetBtn">Register imported artwork</button>
+<div id="assetStatus" class="status" aria-live="polite">No imported assets yet.</div>
+<div class="asset-list" id="assetList"></div>
+<div class="row-actions"><button id="exportCommonsBtn" class="quiet">Export Commons manifest</button><button id="creditsBtn" class="quiet">Attribution report</button></div>
+</section>
+</main>
+<footer><span>AVATAR FORGE · v0.1.0</span><span>Original demo artwork · Local storage · No account required</span></footer>
+<script type="module" src="js/app.js"></script>
+<script src="../technye_shell.js"></script>
+</body></html>
+
+
