@@ -13,6 +13,12 @@ button:hover { background: #333 !important; color: #ffe066 !important; }
 input, select { background: #fff !important; color: #111 !important; border: 1px solid #222 !important; }
 canvas, svg { image-rendering: pixelated; }
 </style>
+<style id='af-full-polish'>
+#af-first-society-blend { max-width: 1280px !important; width: 100% !important; margin: 16px auto !important; border-radius: 12px !important; }
+#technye-rpg-studio { width: 100% !important; }
+#af-skin-align ~ * button, main button, main label[for] { color: #f8fafc !important; background-color: #18181b !important; }
+main input, main select { color: #111827 !important; background-color: #ffffff !important; }
+</style>
 </head>
 <body>
 <header class="top"><div><div class="eyebrow">REVOLUTION ECCHS / COMMUNITY TOOLS</div><h1>AVATAR <span>FORGE</span></h1></div><div class="top-actions"><button id="saveBtn">Save character</button><button id="exportPackBtn" class="quiet">Export character</button></div></header>
@@ -172,93 +178,11 @@ canvas, svg { image-rendering: pixelated; }
 })();
 </script>
 <script>
-(function(){
-  if(document.getElementById("snes-16bit-sprite-lab")) return;
-  const host = document.getElementById("af-first-society-blend") || document.body;
-  const box = document.createElement("div");
-  box.id = "snes-16bit-sprite-lab";
-  box.style.cssText = "margin-top:12px;padding:10px;border:2px solid #111;background:#14141c;color:#f8f5ee;font-family:monospace;";
-  box.innerHTML =
-    "<div style='display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:8px;'>" +
-      "<strong>16-BIT SNES / TURBOGRAFX-16 LAYERED SPRITE COMPOSITOR (100% ORIGINAL IP // COMMERCIAL-SAFE)</strong>" +
-      "<span style='font-size:11px;color:#ffe066;'>32x48 Pixel Matrix &bull; Idle Frame + Sprite Sheet PNG</span>" +
-    "</div>" +
-    "<div style='display:flex;flex-wrap:wrap;gap:12px;align-items:center;'>" +
-      "<canvas id='snes-sprite-canvas' width='192' height='192' style='border:2px solid #ffe066;background:#1e2230;image-rendering:pixelated;'></canvas>" +
-      "<div style='flex:1;min-width:240px;display:grid;grid-template-columns:1fr 1fr;gap:6px;'>" +
-        "<select id='sp-arch'><option value='punk'>Archetype: Mutant Punk</option><option value='holo'>Archetype: Holo-Coat Walker</option><option value='lizard'>Archetype: Saurian Archivist</option><option value='glitch'>Archetype: 2099 Glitch</option></select>" +
-        "<select id='sp-gear'><option value='visor'>Headgear: Cyber Visor</option><option value='horns'>Headgear: Demon Horns</option><option value='shades'>Headgear: 80s Shades</option><option value='none'>Headgear: Bare</option></select>" +
-        "<select id='sp-coat'><option value='cyan'>Outfit: Neon Cyan Jacket</option><option value='crimson'>Outfit: Red Trench</option><option value='prism'>Outfit: Prism Holo-Coat</option><option value='gold'>Outfit: Core Corps White/Gold</option></select>" +
-        "<select id='sp-acc'><option value='wings'>Back/Item: Energy Wings</option><option value='deck'>Back/Item: Cassette Deck</option><option value='staff'>Back/Item: Orb Staff</option><option value='tome'>Back/Item: Grimoire</option></select>" +
-        "<button id='sp-rand' style='padding:6px;'>RANDOMIZE 16-BIT SPRITE</button>" +
-        "<button id='sp-png' style='padding:6px;'>EXPORT SPRITE PNG</button>" +
-      "</div>" +
-    "</div>";
-  host.appendChild(box);
 
-  let tick = 0;
-  function drawSprite(){
-    const c = document.getElementById("snes-sprite-canvas"); if(!c) return;
-    const ctx = c.getContext("2d"); ctx.imageSmoothingEnabled = false;
-    const arch = document.getElementById("sp-arch").value;
-    const gear = document.getElementById("sp-gear").value;
-    const coat = document.getElementById("sp-coat").value;
-    const acc = document.getElementById("sp-acc").value;
-    const bob = (tick % 2 === 1) ? 1 : 0;
-    const P = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x*6, (y+bob)*6, w*6, h*6); };
-
-    // SNES RPG tile floor backdrop
-    ctx.fillStyle = "#1b2030"; ctx.fillRect(0, 0, 192, 192);
-    ctx.fillStyle = "#252c42"; ctx.fillRect(12, 144, 168, 36);
-    ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.fillRect(54, 156, 84, 12);
-
-    // Back Accessory
-    if(acc === "wings"){ P(6,11,4,7,"#ff3399"); P(22,11,4,7,"#ff3399"); P(7,12,2,5,"#ff99cc"); P(23,12,2,5,"#ff99cc"); }
-    if(acc === "staff"){ P(24,6,1,20,"#c9a227"); P(23,4,3,3,"#00f5d4"); }
-
-    // Skin / Base Head & Body (16-bit shaded)
-    const skin = arch==="lizard"?"#6ab04c":arch==="glitch"?"#111116":"#f5cba7";
-    const shade = arch==="lizard"?"#487eb0":arch==="glitch"?"#ff003c":"#d4a373";
-    P(12,6,8,7,skin); P(12,11,8,2,shade);
-
-    // Hair & Headgear
-    if(arch === "punk"){ P(14,2,4,4,"#a3e635"); P(15,1,2,2,"#d9f99d"); }
-    if(arch === "holo"){ P(11,5,10,8,"#18181b"); P(12,6,8,2,"#27272a"); }
-    if(gear === "visor"){ P(12,8,8,2,"#ff2a85"); P(13,8,3,1,"#ffffff"); }
-    if(gear === "shades"){ P(12,8,8,2,"#00f5d4"); }
-    if(gear === "horns"){ P(11,4,2,3,"#f43f5e"); P(19,4,2,3,"#f43f5e"); }
-    if(arch === "glitch"){ P(12,8,8,1,"#ff003c"); }
-
-    // Outfit / Coat
-    const cMain = coat==="crimson"?"#b91c1c":coat==="prism"?"#a855f7":coat==="gold"?"#f8fafc":"#06b6d4";
-    const cTrim = coat==="crimson"?"#fca5a5":coat==="prism"?"#38bdf8":coat==="gold"?"#eab308":"#164e63";
-    P(10,13,12,9,cMain); P(14,13,4,9,cTrim);
-    P(8,14,2,7,cMain); P(22,14,2,7,cMain);
-
-    // Handheld Item
-    if(acc === "deck"){ P(7,17,5,3,"#334155"); P(8,18,3,1,"#38bdf8"); }
-    if(acc === "tome"){ P(21,16,4,4,"#92400e"); P(22,17,2,2,"#fde68a"); }
-
-    // Legs & Boots
-    P(12,22,3,4,"#1e293b"); P(17,22,3,4,"#1e293b");
-    P(11,26,4,2,"#f43f5e"); P(17,26,4,2,"#f43f5e");
-  }
-  ["sp-arch","sp-gear","sp-coat","sp-acc"].forEach(id => document.getElementById(id).onchange = drawSprite);
-  document.getElementById("sp-rand").onclick = function(){
-    ["sp-arch","sp-gear","sp-coat","sp-acc"].forEach(id => {
-      const s = document.getElementById(id); s.selectedIndex = Math.floor(Math.random()*s.options.length);
-    });
-    drawSprite();
-  };
-  document.getElementById("sp-png").onclick = function(){
-    const a = document.createElement("a"); a.href = document.getElementById("snes-sprite-canvas").toDataURL("image/png"); a.download = "technye_16bit_sprite.png"; a.click();
-  };
-  setInterval(() => { tick++; drawSprite(); }, 550);
-  drawSprite();
-})();
 </script>
 <script src='../technye_rpg_creator.js'></script>
 </body></html>
+
 
 
 
