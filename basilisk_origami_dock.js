@@ -18,3 +18,40 @@
   }
   document.readyState==="loading"?document.addEventListener("DOMContentLoaded",initNoreaDock):initNoreaDock();
 })();
+
+// === ONE-CLICK SPELL LOOM / WHISPER LOCAL BRIDGE LAUNCHER ===
+(function(){
+  function mountBridgeBtn(){
+    if(document.getElementById("loomBridgeBar"))return;
+    const bar=document.createElement("div");
+    bar.id="loomBridgeBar";
+    bar.style.cssText="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0;padding:6px 10px;border:1px solid var(--accent);border-radius:6px;background:var(--panel);font:12px monospace;";
+    bar.innerHTML=`<span id="loomStat">LOOM/WHISPER: CHECKING...</span>
+      <button type="button" id="btnWakeLoom" class="btn-pri" style="padding:4px 9px;font-size:11.5px;">LAUNCH SPELL LOOM (:8787)</button>
+      <button type="button" id="btnDlBridge" class="btn-sec" style="padding:4px 9px;font-size:11.5px;">GET ONE-CLICK .BAT</button>`;
+    const target=document.getElementById("norea-corner-dock")||document.body.firstElementChild;
+    target.insertAdjacentElement("afterbegin",bar);
+
+    async function pingBridge(){
+      let ok=false;
+      for(const u of ["http://127.0.0","http://127.0.0"]){
+        try{const r=await fetch(u,{mode:"no-cors"});if(r)ok=true;}catch(_){}
+      }
+      const st=document.getElementById("loomStat");
+      if(st)st.textContent=ok?"LOOM/WHISPER: ONLINE (:8787)":"LOOM/WHISPER: OFFLINE (CLICK TO LAUNCH)";
+    }
+    pingBridge();setInterval(pingBridge,6000);
+
+    document.getElementById("btnWakeLoom").onclick=()=>{
+      window.location.href="technye://start-loom";
+      setTimeout(pingBridge,1500);
+    };
+    document.getElementById("btnDlBridge").onclick=()=>{
+      const bat="@echo off\r\ncd /d \"%~dp0\"\r\nif exist start_technye_node.bat (call start_technye_node.bat) else (python spell_loom_server.py)\r\npause\r\n";
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(new Blob([bat],{type:"application/bat"}));
+      a.download="launch_spell_loom_whisper.bat";a.click();
+    };
+  }
+  document.readyState==="loading"?document.addEventListener("DOMContentLoaded",mountBridgeBtn):mountBridgeBtn();
+})();
